@@ -8,15 +8,18 @@
 //      jump link to each, a summary on every card, the tutorial as ten
 //      numbered steps in order, `<html lang>` matching the address, and no
 //      interface string showing in the other language.
-//   2. Each jump link lands its section's heading near the top of the
-//      window, below wherever the site header ends, and uncovered.
-//   3. The filter: "plugin" leaves only cards that say plugin and hides the
+//   2. The page heading and the description under it are in the page's
+//      language and marked with it: "Impara" and Italian on /it/learn.
+//   3. Each jump link lands its section's heading near the top of the
+//      window, below wherever the site header ends, and uncovered, at 1440
+//      (where the header must still be in view) and at 390.
+//   4. The filter: "plugin" leaves only cards that say plugin and hides the
 //      sections with none; "Part 4" keeps the fourth tutorial step; nonsense
 //      leaves nothing and shows the message; clearing it brings every card
 //      back.
-//   4. With JavaScript off, every card is on the page and the filter box is not.
-//   5. axe-core at 1440 and 390, light and dark, nothing allowlisted.
-//   6. No console errors on any of it.
+//   5. With JavaScript off, every card is on the page and the filter box is not.
+//   6. axe-core at 1440 and 390, light and dark, nothing allowlisted.
+//   7. No console errors on any of it.
 //
 // The rules are in scripts/learn-check.mjs, with tests in
 // scripts/test/learn.test.mjs.
@@ -27,6 +30,7 @@ import { retryAfterMs } from "./ratelimit.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import {
   snapshot, structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems,
+  headingProblems,
 } from "./learn-check.mjs";
 
 // What the page must list, from the items the import wrote, not from the page.
@@ -79,6 +83,32 @@ async function newPage(options) {
   return { context, page, errors };
 }
 
+// Click each jump link from the top of the page and say where its heading
+// landed, against the header as it is drawn at that moment.
+async function jumpProblems(page, sections, options) {
+  const problems = [];
+  for (const s of sections) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.click(`.docs-index__jump a[href="#${s.id}"]`);
+    await page.waitForFunction((id) => location.hash === `#${id}`, s.id);
+    await page.waitForTimeout(150);
+    const landing = await page.evaluate((id) => {
+      const h = document.getElementById(id);
+      const r = h.getBoundingClientRect();
+      // Where the header ends in the window now, 0 when it has scrolled
+      // away: measured, not read off its `position`, so a sticky rule that
+      // has no room to stick is not mistaken for one that does. The
+      // element measured is `body > header`, the one that sticks.
+      const header = document.querySelector("body > header");
+      const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      const at = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
+      return { top: r.top, headerBottom, hit: !!at && h.contains(at) };
+    }, s.id);
+    problems.push(...landingProblems(s.id, landing, options));
+  }
+  return problems;
+}
+
 async function typeInto(page, text) {
   await page.fill("#docs-filter", text);
   // The filter runs on every input event; nothing to wait for but a frame.
@@ -105,28 +135,22 @@ for (const path of PATHS) {
     const cards = first.sections.reduce((n, s) => n + s.cards.length, 0);
     report(`${path}  structure: ${first.sections.length} sections, ${cards} cards`, problems);
 
+    report(`${path}  heading and description: "${first.heading?.text}" / "${first.description?.text}"`, headingProblems(first));
+
     // Each jump link lands its heading near the top of the window, below
-    // the sticky header.
-    const jumpProblems = [];
-    for (const s of first.sections) {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.click(`.docs-index__jump a[href="#${s.id}"]`);
-      await page.waitForFunction((id) => location.hash === `#${id}`, s.id);
-      await page.waitForTimeout(150);
-      const landing = await page.evaluate((id) => {
-        const h = document.getElementById(id);
-        const r = h.getBoundingClientRect();
-        // Where the header ends in the window now, 0 when it has scrolled
-        // away: measured, not read off its `position`, so a sticky rule that
-        // has no room to stick is not mistaken for one that does.
-        const header = document.querySelector(".site-header");
-        const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-        const at = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
-        return { top: r.top, headerBottom, hit: !!at && h.contains(at) };
-      }, s.id);
-      jumpProblems.push(...landingProblems(s.id, landing));
+    // the sticky header, at 1440 where the header sticks and at 390 where
+    // it does not.
+    report(`${path}  jump links at 1440: ${first.sections.map((s) => s.id).join(", ")}`,
+      await jumpProblems(page, first.sections, { headerExpected: true }));
+    {
+      const phone = await newPage({ viewport: { width: 390, height: 844 } });
+      await open(phone.page, url);
+      report(`${path}  jump links at 390`, [
+        ...(await jumpProblems(phone.page, first.sections, { headerExpected: false })),
+        ...phone.errors,
+      ]);
+      await phone.context.close();
     }
-    report(`${path}  jump links: ${first.sections.map((s) => s.id).join(", ")}`, jumpProblems);
 
     await page.goto(url, { waitUntil: "networkidle" });
     const plugin = await typeInto(page, "plugin");

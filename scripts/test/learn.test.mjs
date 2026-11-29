@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems } from "../learn-check.mjs";
+import { structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems, headingProblems } from "../learn-check.mjs";
 
 const card = (title, extra = {}) => ({ title, summary: `About ${title}.`, step: null, number: null, visible: true, ...extra });
 const steps = (n) =>
@@ -150,4 +150,29 @@ test("filtering by a part number keeps that part, whose number is in its title",
   assert.deepEqual(filterProblems(snap, "Part 2"), []);
   snap.sections[1].cards[1].visible = false;
   assert.ok(filterProblems(snap, "Part 2").includes('"Part 2" is hidden for "Part 2"'));
+});
+
+test("where the header should stick, a heading landing with no header in view is a problem", () => {
+  const landed = { top: 155, headerBottom: 139, hit: true };
+  assert.deepEqual(landingProblems("start", landed, { headerExpected: true }), []);
+  assert.match(landingProblems("start", { top: 16, headerBottom: 0, hit: true }, { headerExpected: true })[0], /header is not in view/);
+  assert.deepEqual(landingProblems("start", { top: 16, headerBottom: 0, hit: true }, { headerExpected: false }), []);
+});
+
+test("the Italian page's heading and description are Italian and marked so", () => {
+  const it = {
+    lang: "it",
+    heading: { text: "Impara", lang: "it" },
+    description: { text: "La documentazione di Trovato, copiata dal repository di Trovato.", lang: "it" },
+  };
+  assert.deepEqual(headingProblems(it), []);
+  const english = { ...it, heading: { text: "Learn", lang: "en" }, description: { text: "The Trovato documentation.", lang: "en" } };
+  const problems = headingProblems(english);
+  assert.ok(problems.some((p) => p.includes('heading "Learn" is marked lang="en"')), problems.join("\n"));
+  assert.ok(problems.some((p) => p.includes("heading on the it page is English")), problems.join("\n"));
+  assert.ok(problems.some((p) => p.includes("description on the it page is English")), problems.join("\n"));
+  // Italian words marked as English are still wrong.
+  assert.match(headingProblems({ ...it, description: { ...it.description, lang: "en" } })[0], /marked lang="en"/);
+  assert.deepEqual(headingProblems({ lang: "en", heading: { text: "Learn", lang: "en" }, description: { text: "The docs.", lang: "en" } }), []);
+  assert.deepEqual(headingProblems({ lang: "it", heading: null, description: { text: "", lang: "it" } }), ["no heading", "no description"]);
 });

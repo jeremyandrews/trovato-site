@@ -200,39 +200,50 @@ th {
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
 
-/* Sticky, and slightly translucent once anything is behind it. The fallback
-   chain matters: engines without color-mix get the opaque surface, engines
-   without backdrop-filter get a slightly transparent one that still reads,
-   and the unthemed-element scan in scripts/shoot.mjs still measures a warm
-   background in both schemes because the mix is 88% surface. `transparent`
-   here is alpha, not a palette color. */
+/* The header stays at the top of the window while the page scrolls.
+
+   The sticky element is `<header class="header">` from base.html, the
+   body's own child, and not the `.site-header` bar inside it. A sticky box
+   sticks only within its parent, and the wrapper is exactly the bar's
+   height, so a sticky bar had no room to move and scrolled away on every
+   page (found in C18, fixed in C19).
+
+   Solid, not translucent: text scrolling under a see through header shows
+   through it. The z-index keeps it above anything the page positions. */
 .site-header {
     border-bottom: 1px solid var(--border);
     background: var(--surface);
 }
 
-/* Sticky only where the bar is one row tall. On a phone the header wraps to
-   three rows, and a sticky three-row header is a third of the screen gone. */
-@media (min-width: 48rem) {
-    .site-header {
+/* Sticky only from 64rem, where the bar is two rows: 139px, about a sixth
+   of a 900px window. Below that it wraps to three rows (197px at 768px, a
+   fifth of the window) and on a phone to four (239px at 390px, more than a
+   quarter), which is too much screen to give up on every page.
+
+   `--header-height` is the bar's height at that width, rounded up. It sets
+   where a fragment link lands. `npm run header` and `npm run learn` fail
+   when a heading lands under the header, so a taller bar is caught. */
+:root {
+    --header-height: 8.75rem;
+}
+
+/* Where a fragment link lands: below the sticky header, with a little air.
+   On the scroll container rather than on the headings, so every target
+   counts, whatever its element: a docs page anchors `h4` and `span` too. */
+html {
+    scroll-padding-top: var(--space-4);
+}
+
+@media (min-width: 64rem) {
+    .header {
         position: sticky;
         top: 0;
         z-index: 20;
     }
-}
 
-@supports (backdrop-filter: blur(1px)) {
-    .site-header {
-        background: color-mix(in srgb, var(--surface) 88%, transparent);
-        backdrop-filter: blur(8px);
+    html {
+        scroll-padding-top: calc(var(--header-height) + var(--space-4));
     }
-}
-
-/* A heading a fragment link lands on must clear the sticky header. */
-:target,
-h2[id],
-h3[id] {
-    scroll-margin-top: 6rem;
 }
 
 .site-header__bar {

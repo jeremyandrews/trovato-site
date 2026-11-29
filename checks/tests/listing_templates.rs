@@ -247,3 +247,43 @@ fn the_filter_ships_hidden_and_its_script_is_a_file() {
     );
     assert!(!html.contains(" onclick=") && !html.contains(" oninput="));
 }
+
+#[test]
+fn the_heading_and_description_are_in_both_languages() {
+    let mut tera = tera::Tera::default();
+    tera.add_template_file(root().join("templates").join(DOCS_INDEX), Some(DOCS_INDEX))
+        .unwrap();
+    let mut context = tera::Context::new();
+    context.insert(
+        "query",
+        &serde_json::json!({
+            "label": "Learn",
+            "description": "The docs.",
+            "display": { "header": "La documentazione." },
+        }),
+    );
+    context.insert(
+        "rows",
+        &serde_json::json!([doc_row("start", "Start here", "Read me", None)]),
+    );
+    let html = tera.render(DOCS_INDEX, &context).unwrap();
+    assert!(
+        html.contains(r#"<h1><span class="l10n" lang="en">Learn</span><span class="l10n" lang="it">Impara</span></h1>"#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"<span class="l10n" lang="en">The docs.</span><span class="l10n" lang="it">La documentazione.</span>"#),
+        "{html}"
+    );
+
+    // With no Italian description, the English one is printed once, marked as
+    // English, and never mislabelled as Italian.
+    let html = render_rows(
+        DOCS_INDEX,
+        serde_json::json!([doc_row("start", "Start here", "Read me", None)]),
+    );
+    assert!(
+        html.contains(r#"<p class="listing__description" lang="en">The docs.</p>"#),
+        "{html}"
+    );
+}
