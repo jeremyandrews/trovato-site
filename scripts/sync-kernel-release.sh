@@ -88,7 +88,8 @@ if [ "${1:-}" = "--set-version" ]; then
         die "v${new} does not resolve to a commit in jeremyandrews/trovato"
     rewrite "$contract" \
         -e "s/^version = \".*\"\$/version = \"${new}\"/" \
-        -e "s/^rev = \".*\"\$/rev = \"${resolved}\"/"
+        -e "s/^rev = \".*\"\$/rev = \"${resolved}\"/" \
+        -e "s/^docs_ref = \".*\"\$/docs_ref = \"v${new}\"/"
 elif [ -n "${1:-}" ]; then
     die "unknown argument '$1'"
 fi
@@ -97,6 +98,8 @@ version="$(field version)"
 rev="$(field rev)"
 [ -n "$version" ] || die "kernel-release.toml has no version"
 [ -n "$rev" ] || die "kernel-release.toml has no rev"
+docs_ref="$(field docs_ref)"
+[ -n "$docs_ref" ] || die "kernel-release.toml has no docs_ref"
 
 api="${version%.*}"
 short="$(printf '%.8s' "$rev")"
@@ -123,9 +126,10 @@ for f in docker-compose.yml docker-compose.production.yml \
     rewrite "$root/$f" -e "s/\${TROVATO_VERSION:-[^}]*}/\${TROVATO_VERSION:-${version}}/g"
 done
 
-# The tag the documentation importer mirrors from.
+# The ref the documentation importer mirrors from: the release tag, or an exact
+# kernel commit when docs_ref names one.
 rewrite "$root/tools/src/docs_import.rs" \
-    -e "s/^const TAG: &str = \".*\";\$/const TAG: \&str = \"v${version}\";/"
+    -e "s/^const REF: &str = \".*\";\$/const REF: \&str = \"${docs_ref}\";/"
 
 readme_block="$(mktemp)"
 cat > "$readme_block" <<BLOCK

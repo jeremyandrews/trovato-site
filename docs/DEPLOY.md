@@ -343,10 +343,13 @@ both of which drift if forgotten:
   no higher than its own. Repin at your convenience; repin before a major. Moving
   0.101.0 to 0.102.0 needed no plugin source change at all, and the rebuild took
   the same 22 seconds it took before.
-- **The documentation mirror.** `TAG` in `tools/src/docs_import.rs` names the
-  release the documentation is mirrored from. Change it, run
-  `cargo run -p tools --bin docs-import`, commit the result, deploy, and re-import
-  `/site/config/docs`. CI fails if the mirror and the tag disagree.
+- **The documentation mirror.** `docs_ref` in `kernel-release.toml` names the
+  kernel ref the documentation is mirrored from: the release tag, or an exact
+  commit on the kernel's main branch. Change it, run
+  `scripts/sync-kernel-release.sh` to write it into `REF` in
+  `tools/src/docs_import.rs`, run `cargo run -p tools --bin docs-import`, commit
+  the result, deploy, and re-import `/site/config/docs`. CI fails if the mirror
+  and the ref disagree. `--set-version` puts `docs_ref` back to the new tag.
 
 ## Changing the site
 

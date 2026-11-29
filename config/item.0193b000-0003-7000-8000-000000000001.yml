@@ -32,7 +32,7 @@ fields:
       <p>Gather builds the lists of content a site shows. It does the job Views does in Drupal, so if you&#8217;ve built a View, most of it will look familiar. Each list is a Gather query. Its definition (base table, filters, sorts, relationships, display) is stored as configuration, so it moves between environments as a file someone has reviewed.</p>
 
       <figure>
-      <img src="/static/docs/images/part-03/gather-queries-admin.png" width="1280" height="2046" alt="The Gather queries admin on the tutorial's site: a table of queries with labels, base tables, owning plugins and operations.">
+      <img src="/static/shots/gather-queries-admin.png" width="1280" height="2046" alt="The Gather queries admin on the tutorial's site: a table of queries with labels, base tables, owning plugins and operations.">
       <figcaption>The Gather queries of the tutorial&#8217;s site, in one admin table. Each row is a definition you can open, export and review.</figcaption>
       </figure>
 

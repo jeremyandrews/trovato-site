@@ -3,7 +3,7 @@
 //!     cargo run -p tools --bin docs-import
 //!     cargo run -p tools --bin docs-import -- --check
 //!
-//! Fetches each document from the public Trovato repository at the pinned tag,
+//! Fetches each document from the public Trovato repository at one exact ref,
 //! renders it, and writes the result into `config/docs/` and `static/docs/`. The
 //! output is committed, so a deploy imports it like any other config and
 //! production needs nothing from the machine that ran this.
@@ -11,19 +11,20 @@
 //! Images too: a document that shows a screenshot references it relative to its
 //! own directory (`images/part-01/installer-welcome.png`), and the mirror is
 //! not a mirror if those pixels stay behind in the kernel repository. Every
-//! image a mirrored document references is fetched from the same pinned tag
-//! and written under `static/docs/images/`, and both the `<img src>` and the
+//! image a mirrored document references is fetched from the same ref and
+//! written under `static/docs/images/`, and both the `<img src>` and the
 //! anchor wrapping it are rewritten to that path. Before this existed, every
 //! tutorial page rendered its screenshots broken, and each one's wrapping link
 //! pointed at a GitHub path that does not exist — `blob/{tag}/images/…`,
 //! missing the `docs/tutorial/` the file actually lives under.
 //!
 //! **Never from a local checkout.** The source is `raw.githubusercontent.com` at
-//! an exact tag. A generator that reads the working tree next door produces a
-//! site that matches whatever that tree happened to contain, which is how a
-//! documentation mirror quietly stops matching the release it claims to mirror.
+//! an exact ref: a release tag, or a full commit on the kernel's main branch.
+//! A generator that reads the working tree next door produces a site that
+//! matches whatever that tree happened to contain, which is how a documentation
+//! mirror quietly stops matching the snapshot it claims to mirror.
 //!
-//! Idempotent: same tag in, same bytes out. `--check` runs the whole thing and
+//! Idempotent: same ref in, same bytes out. `--check` runs the whole thing and
 //! reports whether anything would change, without writing, which is what CI runs.
 #![allow(clippy::print_stderr, clippy::print_stdout)]
 
@@ -36,9 +37,11 @@ use std::path::{Path, PathBuf};
 
 use docs::Doc;
 
-/// The release the site mirrors. One line, and the only thing to change when the
-/// kernel releases.
-const TAG: &str = "v0.105.0";
+/// The kernel ref the site mirrors: a release tag, or an exact commit on the
+/// kernel's main branch. Every document and every image comes from this one
+/// ref, so the site shows one consistent snapshot. Written from `docs_ref` in
+/// `kernel-release.toml` by `scripts/sync-kernel-release.sh`; edit it there.
+const REF: &str = "25e12179f9dc9c13f39950ba36b520a6cfe488e3";
 
 const REPO: &str = "jeremyandrews/trovato";
 
@@ -57,7 +60,7 @@ const LIVE_STAGE: &str = "0193a5a0-0000-7000-8000-000000000001";
 /// Not "now": a generator whose output depends on when it ran cannot be checked
 /// for idempotence, and every re-run would rewrite every file. The date a
 /// document was written is the kernel repository's business; what this site
-/// records is the release it was mirrored from, which is on the page.
+/// records is the ref it was mirrored from, which is on the page.
 const GENERATED_AT: i64 = 1_785_542_400; // 2026-08-01T00:00:00Z
 
 fn main() -> std::process::ExitCode {
@@ -188,7 +191,7 @@ fn main() -> std::process::ExitCode {
     }
 
     println!(
-        "\n{} documents and {} image(s) from {REPO} at {TAG}\n\
+        "\n{} documents and {} image(s) from {REPO} at {REF}\n\
          {} link(s) rewritten to this site, {} left pointing at GitHub\n\
          {} file(s) written, {} stale file(s)",
         ordered.len(),
@@ -237,12 +240,26 @@ fn rewrite_image_srcs(html: &str) -> String {
 
 /// Where a document's markdown is fetched from.
 fn raw_url(source: &str) -> String {
-    format!("https://raw.githubusercontent.com/{REPO}/{TAG}/{source}")
+    format!("https://raw.githubusercontent.com/{REPO}/{REF}/{source}")
 }
 
 /// Where a reader edits it.
 fn edit_url(source: &str) -> String {
-    format!("https://github.com/{REPO}/blob/{TAG}/{source}")
+    format!("https://github.com/{REPO}/blob/{REF}/{source}")
+}
+
+/// Whether the ref is a commit rather than a release tag.
+fn ref_is_commit() -> bool {
+    REF.len() == 40 && REF.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// The ref as a reader sees it: the release, or the commit on main.
+fn ref_in_words() -> String {
+    if ref_is_commit() {
+        format!("commit {} on its main branch", &REF[..8])
+    } else {
+        format!("release {REF}")
+    }
 }
 
 fn fetch(url: &str) -> Result<String, String> {
@@ -276,7 +293,7 @@ fn resolve_link(link: &str) -> Option<String> {
 
     // A link to an image lands on the mirrored copy, exactly where the
     // rewritten <img> inside it points. Before this branch existed the
-    // fallback below sent it to `blob/{tag}/images/…`, which is not a path
+    // fallback below sent it to `blob/{ref}/images/…`, which is not a path
     // the kernel repository has.
     if let Some(rest) = path.trim_start_matches("./").strip_prefix("images/") {
         return Some(format!("/static/docs/images/{rest}"));
@@ -291,7 +308,7 @@ fn resolve_link(link: &str) -> Option<String> {
         });
     }
 
-    Some(format!("https://github.com/{REPO}/blob/{TAG}/{normalized}"))
+    Some(format!("https://github.com/{REPO}/blob/{REF}/{normalized}"))
 }
 
 /// Resolve a repository-relative link against the `docs/` directory most of them
@@ -412,7 +429,7 @@ fn item_yaml(
     let body = serde_yml::to_string(&item).unwrap_or_default();
     format!(
         "# Generated by `cargo run -p tools --bin docs-import`. Do not edit.\n\
-         # Mirrored from {REPO} {source} at {TAG}.\n{body}",
+         # Mirrored from {REPO} {source} at {REF}.\n{body}",
         source = doc.source
     )
 }
@@ -432,6 +449,12 @@ fn alias_yaml(doc: &Doc) -> String {
 
 /// The listing behind `/learn`.
 fn docs_index_query() -> String {
+    let at = ref_in_words();
+    let newer = if ref_is_commit() {
+        " No release carries this text yet."
+    } else {
+        ""
+    };
     format!(
         "# Generated by `cargo run -p tools --bin docs-import`. Do not edit.\n\
          #\n\
@@ -440,7 +463,7 @@ fn docs_index_query() -> String {
          # order the documents are meant to be read rather than alphabetically.\n\
          query_id: trovato_site.docs_index\n\
          label: Learn\n\
-         description: The Trovato documentation, copied from Trovato’s repository at release {TAG}.\n\
+         description: The Trovato documentation, copied from Trovato’s repository at {at}.{newer}\n\
          definition:\n\
          \x20 base_table: item\n\
          \x20 item_type: docs\n\

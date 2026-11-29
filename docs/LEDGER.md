@@ -20,7 +20,7 @@ that starts cold reads this file and continues from the first unmet gate.
 | Kernel image | `ghcr.io/jeremyandrews/trovato:0.105.0` (local image id `95c1c8e6b726`) |
 | Plugin `api_version` | `0.105` |
 | Previous release | `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
-| Documentation mirror | `v0.105.0`, `TAG` in `tools/src/docs_import.rs`, written by `scripts/sync-kernel-release.sh` |
+| Documentation mirror | kernel `main` at commit `25e12179f9dc9c13f39950ba36b520a6cfe488e3` since C15 (`v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
 | Compose project | `trovato-site` |
 | Site port (local) | `127.0.0.1:3080` |
 | Proxy port (local, Phase 8) | `127.0.0.1:8443` |
@@ -1598,3 +1598,63 @@ the create route honour.
 | `field__label` on all 57 sitemap pages | none |
 
 Screenshots: `docs/screenshots/c11-*.png`.
+
+## C15: the tutorial mirror follows kernel main
+
+**2026-11-29.** Kernel pin unchanged at `v0.105.0`.
+
+### What changed
+
+The documentation under `/learn` is now mirrored from an exact commit on the
+kernel's `main` branch, `25e12179f9dc9c13f39950ba36b520a6cfe488e3` (trovato
+main after PR 376), instead of the release tag `v0.105.0`. Every document and
+every image comes from that one commit, so the site shows one snapshot.
+
+Why: kernel PRs 371, 372 and 376 rewrote the Ritrovo tutorial into ten parts
+with 85 new screenshots, and no kernel release carries it yet. Jeremy wants to
+review it on the site, as a web page.
+
+This should go back to a release tag at the next kernel pin bump.
+`scripts/sync-kernel-release.sh --set-version X.Y.Z` does that on its own: it
+sets `docs_ref` to the new tag.
+
+- `docs_ref` in `kernel-release.toml` is where the mirror's ref is authored,
+  beside the pin and apart from it. `scripts/sync-kernel-release.sh` writes it
+  into `REF` in `tools/src/docs_import.rs` (the constant was `TAG`).
+  `checks/tests/kernel_release.rs` checks the copy matches, as it did for the
+  tag, and a new test fails unless `docs_ref` is the pinned release's tag or a
+  full forty character commit.
+- The `/learn` description names the ref: a commit on the main branch, with a
+  note that no release carries the text yet, or the release when it is a tag.
+- The manifest lists ten parts, titled from each part's own first heading.
+  Slugs are unchanged, and Part 10 is `tutorial-10-best-practices`, so no
+  address moved and no redirect was needed.
+- No part links a recipe, so `docs/tutorial/recipes/` is not mirrored.
+  `OUTLINE.md` and `FEATURE-MAP.md` are not mirrored either.
+- Every other mirrored document still exists at the commit.
+- The Why page showed `part-03/gather-queries-admin.png`, which the new
+  tutorial dropped. The file is kept, unchanged, at
+  `static/shots/gather-queries-admin.png`, outside the importer's directory.
+- The Get started page said the tutorial had nine parts and that Part 2 was out
+  of date. Both are now wrong; the English and Italian text say ten parts.
+
+### Renderer fix
+
+The importer wrote HTML one markdown event at a time. The HTML writer keeps
+track of whether it is in a table's head or its body, and a writer started part
+way through a table believes it is in the head. Every body cell of every
+mirrored table was a `<th>`, and column alignment was lost. Tables are now
+written whole. A header row whose cells are all empty is left out: Parts 1 to 9
+open with a key and value table that has one, and axe failed it.
+
+### Checked
+
+| Check | Result |
+|---|---|
+| `./scripts/check-all.sh` on `./scripts/run.sh --fresh --proxy` | all gates PASS |
+| `docs-import --check` | 0 files written, 0 stale |
+| `/learn` on the review site | ten parts, in order |
+| Tutorial pages on the review site | 200; images 7, 5, 12, 15, 12, 12, 6, 7, 9 and 0, total 85, all 200; every `/learn/` link 200; Previous and Next unbroken from Part 1 to Part 10 |
+| Chrome at 1440 and 390 | no console error, no broken image, no page wider than 390 |
+
+Screenshots: `docs/screenshots/c15-*.png`.
