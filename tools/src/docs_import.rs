@@ -265,10 +265,16 @@ fn ref_in_words() -> String {
 
 /// The same, in Italian, for the description on `/it/learn`.
 fn ref_in_words_it() -> String {
-    if ref_is_commit() {
-        format!("al commit {} del suo ramo main", &REF[..8])
-    } else {
-        format!("alla release {REF}")
+    ref_in_words_it_for(REF)
+}
+
+/// `ref_in_words_it` for any ref: a commit by its first eight characters, a
+/// release tag whole, however short (`v1.0.0` is six).
+fn ref_in_words_it_for(r: &str) -> String {
+    let is_commit = r.len() == 40 && r.chars().all(|c| c.is_ascii_hexdigit());
+    match r.get(..8) {
+        Some(short) if is_commit => format!("al commit {short} del suo ramo main"),
+        _ => format!("alla release {r}"),
     }
 }
 
@@ -721,7 +727,9 @@ fn relative(root: &Path, path: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{REF, REPO, docs_index_query, join, resolve_link};
+    use super::{
+        REF, REPO, docs_index_query, join, ref_in_words_it, ref_in_words_it_for, resolve_link,
+    };
 
     fn github(path: &str) -> String {
         format!("https://github.com/{REPO}/blob/{REF}/{path}")
@@ -794,7 +802,17 @@ mod tests {
         let it = line("header: ");
         assert!(en.contains("The Trovato documentation"), "{en}");
         assert!(it.contains("La documentazione di Trovato"), "{it}");
-        assert!(it.contains(&REF[..8]), "{it}");
+        assert!(it.contains(&ref_in_words_it()), "{it}");
         assert!(!it.contains(" the "), "English in the Italian line: {it}");
+    }
+
+    #[test]
+    fn the_italian_ref_words_take_a_short_release_tag_or_a_commit() {
+        assert_eq!(ref_in_words_it_for("v1.0.0"), "alla release v1.0.0");
+        assert_eq!(ref_in_words_it_for("v0.105.0"), "alla release v0.105.0");
+        assert_eq!(
+            ref_in_words_it_for("25e12179f9dc9c13f39950ba36b520a6cfe488e3"),
+            "al commit 25e12179 del suo ramo main"
+        );
     }
 }

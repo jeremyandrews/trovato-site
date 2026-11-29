@@ -180,7 +180,9 @@ const ENGLISH = /\b(the|learn|documentation|copied|from|carries|yet)\b/i;
 
 // The page heading and the description under it: shown in the page's
 // language and marked as it. On /it/learn neither may be the English text.
-export function headingProblems(snap) {
+// `expected`, when given, is `{ heading, description }`, the exact words the
+// page must show, read from the configuration the import wrote.
+export function headingProblems(snap, expected = null) {
   const problems = [];
   const want = snap.lang === "it" ? "it" : "en";
   for (const [name, part] of [["heading", snap.heading], ["description", snap.description]]) {
@@ -190,6 +192,20 @@ export function headingProblems(snap) {
     }
     if (part.lang !== want) problems.push(`the ${name} "${part.text}" is marked lang="${part.lang}" on the ${want} page`);
     if (want === "it" && ENGLISH.test(part.text)) problems.push(`the ${name} on the it page is English: "${part.text}"`);
+    if (expected?.[name] && part.text !== expected[name]) {
+      problems.push(`the ${name} reads "${part.text}", not "${expected[name]}"`);
+    }
   }
   return problems;
+}
+
+// The heading and description each language must show, from the text of
+// config/gather_query.trovato_site.docs_index.yml: the label and the
+// description in English; "Impara" and `display.header` in Italian.
+export function expectedHeadings(yaml) {
+  const field = (re) => yaml.match(re)?.[1]?.trim() ?? null;
+  return {
+    en: { heading: field(/^label: (.+)$/m), description: field(/^description: (.+)$/m) },
+    it: { heading: "Impara", description: field(/^ {2}header: (.+)$/m) },
+  };
 }

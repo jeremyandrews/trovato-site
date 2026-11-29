@@ -8,8 +8,9 @@
 //      jump link to each, a summary on every card, the tutorial as ten
 //      numbered steps in order, `<html lang>` matching the address, and no
 //      interface string showing in the other language.
-//   2. The page heading and the description under it are in the page's
-//      language and marked with it: "Impara" and Italian on /it/learn.
+//   2. The page heading and the description under it are the words the
+//      config gives for the page's language, and marked with it: "Impara"
+//      and the Italian description on /it/learn.
 //   3. Each jump link lands its section's heading near the top of the
 //      window, below wherever the site header ends, and uncovered, at 1440
 //      (where the header must still be in view) and at 390.
@@ -30,7 +31,7 @@ import { retryAfterMs } from "./ratelimit.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import {
   snapshot, structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems,
-  headingProblems,
+  headingProblems, expectedHeadings,
 } from "./learn-check.mjs";
 
 // What the page must list, from the items the import wrote, not from the page.
@@ -41,6 +42,17 @@ const EXPECTED = inventoryFrom(
 if (EXPECTED.length === 0) {
   console.log("FAIL  no mirrored documents in config/docs");
   process.exit(1);
+}
+
+// The heading and description each page must show, from the same config.
+const HEADINGS = expectedHeadings(
+  readFileSync(new URL("../config/gather_query.trovato_site.docs_index.yml", import.meta.url), "utf8"),
+);
+for (const [lang, h] of Object.entries(HEADINGS)) {
+  if (!h.heading || !h.description) {
+    console.log(`FAIL  no ${lang} heading or description in the docs index config`);
+    process.exit(1);
+  }
 }
 
 const PATHS = ["/learn", "/it/learn"];
@@ -135,7 +147,7 @@ for (const path of PATHS) {
     const cards = first.sections.reduce((n, s) => n + s.cards.length, 0);
     report(`${path}  structure: ${first.sections.length} sections, ${cards} cards`, problems);
 
-    report(`${path}  heading and description: "${first.heading?.text}" / "${first.description?.text}"`, headingProblems(first));
+    report(`${path}  heading and description: "${first.heading?.text}" / "${first.description?.text}"`, headingProblems(first, HEADINGS[lang]));
 
     // Each jump link lands its heading near the top of the window, below
     // the sticky header, at 1440 where the header sticks and at 390 where

@@ -1851,14 +1851,17 @@ Screenshots: `docs/screenshots/c18-*.png`, with the page before the change as
 - **Gates.** `npm run header` (`scripts/header.mjs`, rules in
   `scripts/header-check.mjs`, tests in `scripts/test/header.test.mjs`) scrolls
   `/`, `/learn`, `/news` and a docs page by 1500px at 1440 and 390, light and
-  dark. At 1440 the header's top must be 0, nothing drawn over it, its
+  dark. A page that stops short of 1500px fails, except `/news`, which is
+  shorter and must reach its own end. A console message that only reports a
+  rate limited request is not counted, since the gates retry those. At 1440 the header's top must be 0, nothing drawn over it, its
   background solid. At 390 it may scroll away, and if it stays it may take no
   more than 15% of the window. It also follows a heading anchor in the middle
   of a docs page and checks it lands below the header, uncovered. On `main`
   it fails 10 checks. `npm run learn` now measures `body > header`, the
   element that sticks, fails a jump link at 1440 that lands with no header in
   view, runs the jump links at 390 as well, and checks that the heading and
-  description are in the page's language and marked with it. Both run in CI,
+  description are in the page's language, marked with it, and read exactly
+  what the docs index config gives for that language. Both run in CI,
   `scripts/check-all.sh` and `deploy/k3s/gate.sh`.
 
 Left as they were: the rest of the Italian leftovers (the menu's "Why",

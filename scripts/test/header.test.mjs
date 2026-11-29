@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stickyProblems } from "../header-check.mjs";
+import { stickyProblems, isRateLimitMessage } from "../header-check.mjs";
 
-const stuck = { top: 0, bottom: 139, height: 139, scrollY: 1500, viewportHeight: 900, hit: true, opaque: true, visible: true };
+const stuck = { top: 0, bottom: 139, height: 139, scrollY: 1500, maxScroll: 9000, viewportHeight: 900, hit: true, opaque: true, visible: true };
 
 test("a header stuck at the top, drawn on top and solid, has no problems", () => {
   assert.deepEqual(stickyProblems(stuck, { sticky: true }), []);
@@ -20,8 +20,21 @@ test("a covered or see through header is a problem", () => {
   assert.deepEqual(stickyProblems({ ...stuck, opaque: false }, { sticky: true }), ["the header's background is see through"]);
 });
 
-test("a page that did not scroll proves nothing", () => {
-  assert.match(stickyProblems({ ...stuck, scrollY: 0 }, { sticky: true })[0], /too short to tell/);
+test("a page that must scroll 1500px fails when it stops short", () => {
+  assert.match(stickyProblems({ ...stuck, scrollY: 120, maxScroll: 120 }, { sticky: true })[0], /scrolled to 120px, not 1500px/);
+  assert.match(stickyProblems({ ...stuck, scrollY: 0 }, { sticky: true })[0], /not 1500px/);
+});
+
+test("a short page passes only when scrolled to its end, and at least 100px", () => {
+  assert.deepEqual(stickyProblems({ ...stuck, scrollY: 383, maxScroll: 383 }, { sticky: true, full: false }), []);
+  assert.match(stickyProblems({ ...stuck, scrollY: 200, maxScroll: 383 }, { sticky: true, full: false })[0], /too short to tell/);
+  assert.match(stickyProblems({ ...stuck, scrollY: 60, maxScroll: 60 }, { sticky: true, full: false })[0], /too short to tell/);
+});
+
+test("a rate limited request's console message is not a page error", () => {
+  assert.ok(isRateLimitMessage("Failed to load resource: the server responded with a status of 429 (Too Many Requests)"));
+  assert.ok(!isRateLimitMessage("Failed to load resource: the server responded with a status of 404 (Not Found)"));
+  assert.ok(!isRateLimitMessage("TypeError: x is undefined"));
 });
 
 test("on a phone the header may scroll away, but not stay and take a quarter of the screen", () => {

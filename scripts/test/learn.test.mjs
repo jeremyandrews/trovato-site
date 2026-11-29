@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems, headingProblems } from "../learn-check.mjs";
+import { structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems, headingProblems, expectedHeadings } from "../learn-check.mjs";
 
 const card = (title, extra = {}) => ({ title, summary: `About ${title}.`, step: null, number: null, visible: true, ...extra });
 const steps = (n) =>
@@ -175,4 +175,26 @@ test("the Italian page's heading and description are Italian and marked so", () 
   assert.match(headingProblems({ ...it, description: { ...it.description, lang: "en" } })[0], /marked lang="en"/);
   assert.deepEqual(headingProblems({ lang: "en", heading: { text: "Learn", lang: "en" }, description: { text: "The docs.", lang: "en" } }), []);
   assert.deepEqual(headingProblems({ lang: "it", heading: null, description: { text: "", lang: "it" } }), ["no heading", "no description"]);
+});
+
+test("an English sentence marked Italian fails against the words the config gives", () => {
+  const expected = { heading: "Impara", description: "La documentazione di Trovato." };
+  const snap = {
+    lang: "it",
+    heading: { text: "Impara", lang: "it" },
+    description: { text: "Read this guide to get started.", lang: "it" },
+  };
+  assert.deepEqual(headingProblems(snap, expected), [
+    'the description reads "Read this guide to get started.", not "La documentazione di Trovato."',
+  ]);
+  snap.description.text = "La documentazione di Trovato.";
+  assert.deepEqual(headingProblems(snap, expected), []);
+});
+
+test("the expected headings are read from the docs index config", () => {
+  const yaml = "query_id: x\nlabel: Learn\ndescription: The docs.\ndisplay:\n  footer: null\n  header: La documentazione.\n";
+  assert.deepEqual(expectedHeadings(yaml), {
+    en: { heading: "Learn", description: "The docs." },
+    it: { heading: "Impara", description: "La documentazione." },
+  });
 });

@@ -4,7 +4,7 @@
 //   npm run header
 //
 // For `/`, `/learn`, `/news` and a docs page, at 1440 and 390, light and dark:
-//   1. Scrolled down 1500px, at 1440 the header's top is at 0, nothing is
+//   1. Scrolled down 1500px (/news, which is shorter, to its end), at 1440 the header's top is at 0, nothing is
 //      drawn over it, and its background is solid. At 390 it is not meant to
 //      stick (it is four rows tall there); it may scroll away, and if it ever
 //      stays it must take no more than 15% of the window.
@@ -18,10 +18,17 @@
 import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
-import { measureHeader, stickyProblems } from "./header-check.mjs";
+import { measureHeader, stickyProblems, isRateLimitMessage } from "./header-check.mjs";
 import { landingProblems } from "./learn-check.mjs";
 
-const PATHS = ["/", "/learn", "/news", "/learn/tutorial-01-hello-trovato"];
+// `full`: the page is long enough to scroll the whole 1500px, and must.
+// /news holds a few items and scrolls only as far as it goes.
+const PATHS = [
+  { path: "/", full: true },
+  { path: "/learn", full: true },
+  { path: "/news", full: false },
+  { path: "/learn/tutorial-01-hello-trovato", full: true },
+];
 const DOCS = "/learn/tutorial-01-hello-trovato";
 const SCROLL = 1500;
 // Where the header sticks: 64rem and up (static/css/site.css).
@@ -60,11 +67,11 @@ for (const scheme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
     const page = await context.newPage();
     const errors = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("console", (m) => m.type() === "error" && !isRateLimitMessage(m.text()) && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("response", (r) => r.status() >= 400 && r.status() !== 429 && errors.push(`${r.status()} ${r.url()}`));
 
-    for (const path of PATHS) {
+    for (const { path, full } of PATHS) {
       const status = await open(page, BASE + path);
       if (status !== 200) {
         report(`${path}  ${width} ${scheme}`, [`status ${status}`]);
@@ -74,7 +81,7 @@ for (const scheme of ["light", "dark"]) {
       await page.waitForTimeout(150);
       const m = await page.evaluate(measureHeader);
       const where = m ? `top ${Math.round(m.top)}px, ${Math.round(m.height)}px tall, scrolled ${Math.round(m.scrollY)}px` : "none";
-      report(`${path}  ${width} ${scheme}  header ${where}`, stickyProblems(m, { sticky }));
+      report(`${path}  ${width} ${scheme}  header ${where}`, stickyProblems(m, { sticky, scroll: SCROLL, full }));
     }
 
     // A heading anchor in the middle of a docs page.

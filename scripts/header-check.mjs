@@ -27,6 +27,8 @@ export function measureHeader() {
     bottom: r.bottom,
     height: r.height,
     scrollY: window.scrollY,
+    // How far the page can scroll at all.
+    maxScroll: document.documentElement.scrollHeight - window.innerHeight,
     viewportHeight: window.innerHeight,
     hit: !!at && header.contains(at),
     opaque: Number(alpha ?? slash ?? 1) === 1 && bg !== "transparent",
@@ -35,11 +37,18 @@ export function measureHeader() {
 }
 
 // What is wrong with the header after the page has been scrolled down.
-// `sticky` is whether the header is meant to stick at this width.
-export function stickyProblems(m, { sticky }) {
+// `sticky` is whether the header is meant to stick at this width. `scroll`
+// is how far the page was asked to scroll: a page that must be that long
+// (`full`) fails when it stopped short; a page allowed to be shorter must
+// have scrolled to its end, and at least 100px.
+export function stickyProblems(m, { sticky, scroll = 1500, full = true }) {
   if (!m) return ["no `body > header` on the page"];
   const problems = [];
-  if (m.scrollY < 100) problems.push(`the page only scrolled to ${Math.round(m.scrollY)}px, too short to tell`);
+  if (full && m.scrollY < scroll - 1) {
+    problems.push(`the page scrolled to ${Math.round(m.scrollY)}px, not ${scroll}px`);
+  } else if (!full && (m.scrollY < 100 || m.scrollY < Math.min(scroll, m.maxScroll) - 1)) {
+    problems.push(`the page only scrolled to ${Math.round(m.scrollY)}px, too short to tell`);
+  }
   if (sticky) {
     if (Math.abs(m.top) > 0.5) problems.push(`the header's top is at ${Math.round(m.top)}px, not 0`);
     if (!m.visible) problems.push("the header is not visible");
@@ -52,4 +61,11 @@ export function stickyProblems(m, { sticky }) {
     );
   }
   return problems;
+}
+
+// A console error that only says a request was rate limited. The gates
+// retry a 429 (and drop it from the failed responses they report), so the
+// message it leaves in the console is not an error in the page.
+export function isRateLimitMessage(text) {
+  return /status of 429\b/.test(text);
 }
