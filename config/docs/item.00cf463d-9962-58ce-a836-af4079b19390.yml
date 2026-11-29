@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/KNOWN-ISSUES.md
   html: |
-    <h1>Known issues</h1>
+    <h1 id="known-issues">Known issues</h1>
     <!-- version:begin -->
     <p>What is outstanding in 0.106.0.</p>
     <!-- version:end -->
@@ -17,8 +17,8 @@ fields:
     to each item, and <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/BACKLOG.md">docs/BACKLOG.md</a> lists every finding, including
     the smaller ones this page does not describe, with its verified status and whether a
     Ritrovo row waits on it.</p>
-    <h2>Security</h2>
-    <h3>Security findings from private development are not independently verified</h3>
+    <h2 id="security">Security</h2>
+    <h3 id="security-findings-from-private-development-are-not-independently-verified">Security findings from private development are not independently verified</h3>
     <p>Several security audits were run during private development and their findings
     were addressed, but the fixes have not been re-verified by anyone other than the
     person who made them, and the audits themselves were not independent. Treat the
@@ -26,14 +26,14 @@ fields:
     independent review of those findings is welcome; the brief written for one is
     <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/security/REVIEW-BRIEF.md">docs/security/REVIEW-BRIEF.md</a>. It does not
     block 1.0.</p>
-    <h3>Page-builder components accept arbitrary inline CSS</h3>
+    <h3 id="page-builder-components-accept-arbitrary-inline-css">Page-builder components accept arbitrary inline CSS</h3>
     <p><code>crates/kernel/src/content/page_builder.rs:91</code> carries a TODO to restrict
     allowed CSS properties to an allowlist. The Ammonia sanitizer currently permits
     the <code>style</code> attribute wholesale, so a component's markup can carry any
     declaration it likes. HTML tags and non-style attributes are constrained; CSS
     properties are not.</p>
     <p>This is related to the item below and the two should be fixed together.</p>
-    <h3>Content-Security-Policy still allows inline styles</h3>
+    <h3 id="content-security-policy-still-allows-inline-styles">Content-Security-Policy still allows inline styles</h3>
     <p><code>style-src</code> keeps <code>'unsafe-inline'</code>
     (<code>crates/kernel/src/middleware/security_headers.rs</code>) because the base template
     and the admin screens carry inline <code>style=</code> attributes, 305 of them across 44
@@ -44,7 +44,7 @@ fields:
     sessions, passkeys and the admin recovery settings) and five more on inline <code>on*=</code>
     handlers, and the enforcing policy blocks every one of them. Those have to move to
     <code>static/js/</code> as well. See BL-08 in <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/BACKLOG.md">docs/BACKLOG.md</a>.</p>
-    <h3>Dependency advisories are fixed, not suppressed</h3>
+    <h3 id="dependency-advisories-are-fixed-not-suppressed">Dependency advisories are fixed, not suppressed</h3>
     <p><code>cargo audit</code> runs in CI, and <code>.cargo/audit.toml</code> is where a suppression would
     be recorded, with its reasoning and a review date. Its ignore list is empty:
     every advisory against a crate in <code>Cargo.lock</code> has been fixed by upgrading the
@@ -64,8 +64,8 @@ fields:
     lettre (RUSTSEC-2026-0141) and quick-xml (RUSTSEC-2026-0194, -0195) entries no
     longer matched any crate in the lock and were removed. The rmcp advisory
     (RUSTSEC-2026-0189) was fixed earlier by moving <code>trovato-mcp</code> to rmcp 3.10.</p>
-    <h2>Completeness</h2>
-    <h3>There is no plugin registry, and no package format</h3>
+    <h2 id="completeness">Completeness</h2>
+    <h3 id="there-is-no-plugin-registry-and-no-package-format">There is no plugin registry, and no package format</h3>
     <p>A plugin is a directory containing a compiled <code>.wasm</code>, an <code>.info.toml</code> manifest
     and any migrations. <code>trovato plugin install &lt;name&gt;</code> takes a machine name and
     reads it from the plugin search path. There is no archive format, no install
@@ -77,7 +77,7 @@ fields:
     would eventually build on. Each directory still has to be named in the search
     path by hand; a plugin's own <code>static/</code> and <code>templates/</code> subdirectories are not
     discovered automatically.</p>
-    <h3>The committed reference plugin is a binary artifact</h3>
+    <h3 id="the-committed-reference-plugin-is-a-binary-artifact">The committed reference plugin is a binary artifact</h3>
     <p><code>plugins/ritrovo_importer/ritrovo_importer.wasm</code> is a compiled binary in a source
     repository, which is something to resolve rather than keep. It is now at least
     <strong>reproducible from public sources</strong>, which it was not: the header of
@@ -91,7 +91,8 @@ fields:
     plugin loader skips it —</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>WARN trovato::plugin::runtime: no .info.toml file found, skipping
          dir=…/trovato/plugins/ritrovo_importer
-    </code></pre></figure><p>— and <code>docs/tutorial/part-02-ritrovo-importer.md</code> has been stale since Ritrovo moved to
+    </code></pre></figure>
+    <p>— and <code>docs/tutorial/part-02-ritrovo-importer.md</code> has been stale since Ritrovo moved to
     its own repository. It tells the reader to read the plugin's source (not here), to run
     <code>cargo build -p ritrovo_importer</code> (not a workspace member), and that the manifest
     declares <code>default_enabled = true</code> (there is no manifest here, and the real one says
@@ -100,7 +101,7 @@ fields:
     built from public sources against the published SDK, loading on this kernel and running
     through the plugin-queue drain. That is worth having. Whether it is worth having as a
     committed binary, rather than fetched from a Ritrovo release, is the open question.</p>
-    <h3>Languages are configuration import only, on purpose</h3>
+    <h3 id="languages-are-configuration-import-only-on-purpose">Languages are configuration import only, on purpose</h3>
     <p>A site's language set is part of its definition rather than something an operator
     changes while running it: it is decided once, it belongs in the config set that a
     deployment applies, and <code>language.{code}.yml</code> is that. So there is no admin screen
@@ -145,7 +146,7 @@ fields:
     every config entity type there either names a screen that must serve or names the
     sentence above, and a new config entity type fails that test until somebody decides
     which it is.</p>
-    <h3>What is configuration import only, in full</h3>
+    <h3 id="what-is-configuration-import-only-in-full">What is configuration import only, in full</h3>
     <p><strong>Fifteen of the sixteen kernel config entity types have an admin screen</strong> (files have
     the media screen at <code>/admin/content/files</code>, plugin status <code>/admin/plugins</code>), and the sixteenth (<code>language</code>) is import-only by the decision above.
     A plugin's config tables (<code>[config] tables</code> in its manifest) are entity types too,
@@ -174,7 +175,7 @@ fields:
     containing a file it cannot parse: the run names every offending file, exits
     non-zero, and writes nothing. It used to skip such a file with a warning and report
     success, which meant an entity that never arrived with nothing that said why.</p>
-    <h3>A plugin enabled while the server runs registers its permissions on restart</h3>
+    <h3 id="a-plugin-enabled-while-the-server-runs-registers-its-permissions-on-restart">A plugin enabled while the server runs registers its permissions on restart</h3>
     <p><code>tap_perm</code> is dispatched at boot and its result stored, so every plugin enabled
     at startup has its permissions in the grid and nameable in a <code>role.*.yml</code> file.
     Enabling a plugin from <code>/admin/plugins</code> also refreshes its declarations
@@ -184,7 +185,7 @@ fields:
     the next restart. Its permissions then appear on the next start. This is the
     same restart boundary <code>plugin enable</code> on the CLI already documents and the one
     <code>tap_install</code> already waits for.</p>
-    <h3>A plugin's permissions cannot be granted by config import (fixed)</h3>
+    <h3 id="a-plugins-permissions-cannot-be-granted-by-config-import-fixed">A plugin's permissions cannot be granted by config import (fixed)</h3>
     <p><code>tap_perm</code> was declared in the WIT and not dispatched, so the kernel had no list
     of a plugin's permissions. Three things followed at once: the permission grid
     could not show or grant one, <code>config import</code> refused to name one, and saving the
@@ -198,18 +199,18 @@ fields:
     accepts one some role already holds, which covers a site whose plugin is
     currently disabled. The save now replaces only the permissions the form actually
     rendered, so a permission the grid did not show keeps whatever it had.</p>
-    <h3>Semantic search has no approximate index</h3>
+    <h3 id="semantic-search-has-no-approximate-index">Semantic search has no approximate index</h3>
     <p>Vector similarity is computed exactly, comparing against every candidate row.
     This is correct and it is fine at small scale; it does not stay fine as the
     corpus grows. There is no ivfflat or hnsw index on the embeddings table yet.</p>
-    <h3>Migrations only move forward</h3>
+    <h3 id="migrations-only-move-forward">Migrations only move forward</h3>
     <p>There is no down migration and no rollback. Recovering from a bad migration
     means restoring the database. Plan accordingly before upgrading a production
     site.</p>
-    <h3>Templates are read once, at startup</h3>
+    <h3 id="templates-are-read-once-at-startup">Templates are read once, at startup</h3>
     <p>There is no filesystem watch. <code>ThemeEngine::reload</code> exists and nothing calls it, so
     a template change needs a restart in development and production alike.</p>
-    <h3>A revision's authorship can change, and nothing else about it can</h3>
+    <h3 id="a-revisions-authorship-can-change-and-nothing-else-about-it-can">A revision's authorship can change, and nothing else about it can</h3>
     <p><code>item_revision</code> rows are immutable by database trigger: a revision is a snapshot,
     and a snapshot that can be edited is not a history. That invariant is now narrowed
     by one case. When an account is deleted, its revisions' <code>author_id</code> is set to the
@@ -226,7 +227,7 @@ fields:
     covered rather than silently exempted. See
     <code>crates/kernel/migrations/20260819000001_allow_revision_author_anonymization.sql</code>,
     which carries the reasoning.</p>
-    <h3>The two theme taps are declared and not dispatched</h3>
+    <h3 id="the-two-theme-taps-are-declared-and-not-dispatched">The two theme taps are declared and not dispatched</h3>
     <p><code>tap_theme</code> and <code>tap_preprocess_item</code> are in the WIT and nothing dispatches them.
     Each needs a decision first, and neither is what a plugin-served page uses to reach
     the theme — that is the <code>theme</code> field on the <code>tap_api</code> response, added at 0.101 and
@@ -240,7 +241,7 @@ fields:
     what a plugin would legitimately want to change, so a blanket deny-list is wrong
     too. <code>crates/kernel/tests/plugin_surfaces_test.rs</code> pins the current state, so this
     entry cannot drift out of date without a test failing.</p>
-    <h3>A plugin's outgoing mail works only while serving a request</h3>
+    <h3 id="a-plugins-outgoing-mail-works-only-while-serving-a-request">A plugin's outgoing mail works only while serving a request</h3>
     <p>The <code>mail</code> host interface refuses to send anywhere except the site's own contact
     address, so it cannot be used to reach strangers.</p>
     <p>How <em>often</em> a plugin may send is now bounded on every path by the <code>mail</code>
@@ -259,20 +260,20 @@ fields:
     background mail would need is therefore already in place and tested
     (<code>crates/kernel/tests/plugin_mail_rate_limit_test.rs</code>); enabling the delivery is
     BL-72 in <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/BACKLOG.md">docs/BACKLOG.md</a>.</p>
-    <h2>Contract and versioning</h2>
-    <h3>The frozen plugin contract is enforced by policy, not by tooling</h3>
+    <h2 id="contract-and-versioning">Contract and versioning</h2>
+    <h3 id="the-frozen-plugin-contract-is-enforced-by-policy-not-by-tooling">The frozen plugin contract is enforced by policy, not by tooling</h3>
     <p>The plugin boundary is frozen and does not change before 1.0. The <code>SDK Semver Gate</code> CI job runs <code>cargo-semver-checks</code> against it, but under SemVer's 0.x rules
     a breaking change is permitted by a minor bump, so the gate cannot fail one.
     Until 1.0.0 the freeze is held by review. See
     <a href="/learn/design-versioning">docs/design/Versioning.md</a>.</p>
-    <h3>An old pre-freeze manifest passes the version check</h3>
+    <h3 id="an-old-pre-freeze-manifest-passes-the-version-check">An old pre-freeze manifest passes the version check</h3>
     <p>The compatibility rule is <code>major ==</code> and <code>minor &lt;=</code>, so a manifest declaring an
     early <code>api_version</code> such as <code>"0.2"</code> is accepted by any kernel whose major is
     also <code>0</code>. Nothing was ever released against the pre-freeze API, so no such plugin exists
     outside this repository's own history, but the check is a compatibility gate and
     not a provenance check, and it is worth knowing which of the two it is.</p>
-    <h2>Testing</h2>
-    <h3>The local test gate is stronger than CI</h3>
+    <h2 id="testing">Testing</h2>
+    <h3 id="the-local-test-gate-is-stronger-than-ci">The local test gate is stronger than CI</h3>
     <p>CI splits the integration tests across three shards with three separate
     databases. A local <code>cargo test --all</code> runs every target against one database, so
     it catches cross-file interference through shared fixtures that CI can miss. The
@@ -281,7 +282,7 @@ fields:
     runs its targets <strong>twice</strong> against one database and fails if a pass grew the
     shared fixture, and the database it starts from is never migrated, so the harness
     has to prepare it. A single local <code>cargo test --all</code> demonstrates neither.</p>
-    <h3>What the suite needs, and what it waits for</h3>
+    <h3 id="what-the-suite-needs-and-what-it-waits-for">What the suite needs, and what it waits for</h3>
     <p>Re-inventoried 2026-10-05, when <code>cargo test --all</code> was made runnable twice:</p>
     <p><strong>No test reaches the network.</strong> Postgres and Redis are the only services, and
     everything else is served in-process: <code>update_status_test</code> and

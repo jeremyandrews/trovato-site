@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-04-editorial-engine.md
   html: |
-    <h1>Part 4: The editorial engine</h1>
+    <h1 id="part-4-the-editorial-engine">Part 4: The editorial engine</h1>
     <p>At the end of Part 2 thousands of conferences sat on Incoming, where no visitor
     can see them. Now you give the site people with different jobs: an editor who
     checks a conference and moves it on, and a publisher who decides
@@ -24,7 +24,7 @@ fields:
     requests" and asks you to wait 60 seconds. Use a separate browser profile (or
     a different browser) for each account, and keep one private window, signed in
     as nobody, for the visitor.</p>
-    <h2>Step 1: People and roles</h2>
+    <h2 id="step-1-people-and-roles">Step 1: People and roles</h2>
     <p>Sign in as <code>admin</code> and open <strong>People &gt; Users</strong> (<code>/admin/people</code>), then <strong>Add
     user</strong> (<code>/admin/people/add</code>). Create the first account:</p>
     <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
@@ -38,7 +38,7 @@ fields:
     There is no confirmation message. The kernel creates the account active even if
     you leave <strong>Active</strong> unticked, so to block an account, edit it after you create
     it.</p>
-    <p><img src="/static/docs/images/part-04/people-add.png" alt="" />The add-user form, with one checkbox per role</p>
+    <p><img src="/static/docs/images/part-04/people-add.png" alt="The add-user form, with one checkbox per role" /></p>
     <p>The passwords are the ones Ritrovo's <code>scripts/demo-users.sh</code> gives its demo
     accounts. Create <code>publisher_bob</code> (<code>ritrovo-publisher-demo</code>) and <code>viewer_carol</code>
     (<code>ritrovo-viewer-demo</code>) the same way, with no role ticked. Then give each a role
@@ -49,13 +49,14 @@ fields:
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato user role-add viewer_carol viewer</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">User &#39;viewer_carol&#39; now has role &#39;viewer&#39;.
     Running servers have dropped their cached copies; the next request reads the database.
-    </code></pre></figure><p><code>./trovato user roles viewer_carol</code> lists a user's roles. All three ways write
+    </code></pre></figure>
+    <p><code>./trovato user roles viewer_carol</code> lists a user's roles. All three ways write
     the same row, and the audit log records each (Step 6).</p>
-    <p><img src="/static/docs/images/part-04/people-list.png" alt="" />The users list with the three new accounts, all Active, and attendee_dan, who signs up in Part 6</p>
+    <p><img src="/static/docs/images/part-04/people-list.png" alt="The users list with the three new accounts, all Active, and attendee_dan, who signs up in Part 6" /></p>
     <p>The roles came from Ritrovo's configuration in Part 2, one file per role in
     <code>demo/config/</code>. <strong>People &gt; Roles</strong> (<code>/admin/people/roles</code>) lists them with a
     count of permissions and members: <code>editor</code> 13, <code>publisher</code> 17, <code>viewer</code> 2.</p>
-    <p><img src="/static/docs/images/part-04/roles.png" alt="" />The roles page as it ends up once Step 4 and later parts add permissions: each role's permission and member counts</p>
+    <p><img src="/static/docs/images/part-04/roles.png" alt="The roles page as it ends up once Step 4 and later parts add permissions: each role&#39;s permission and member counts" /></p>
     <p>The editor role holds <code>edit any content</code> but not
     <code>publish content</code>. The publisher role adds the permissions that make something
     public or remove it:</p>
@@ -80,13 +81,14 @@ fields:
     <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">view ai usage</span>
     <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">use full_html</span>
     <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">view own profile</span>
-    </span></code></pre></figure><p>The viewer holds <code>access content</code> and <code>search content</code>, the same as a visitor.</p>
+    </span></code></pre></figure>
+    <p>The viewer holds <code>access content</code> and <code>search content</code>, the same as a visitor.</p>
     <p><strong>People &gt; Permissions</strong> (<code>/admin/people/permissions</code>) is the whole grid: one
     row per permission, one column per role. The <strong>Declared by</strong> column says where
     each permission comes from: "Kernel", or the plugin that declares it in its
     <code>tap_perm</code>, such as <code>ritrovo_access</code> or <code>trovato_content_locking</code>. Saving the
     grid changes only the rows it shows.</p>
-    <p><img src="/static/docs/images/part-04/permissions.png" alt="" />The top of the permission grid as it is after Step 4: the Declared by column and one column per role, editor, publisher and viewer among them</p>
+    <p><img src="/static/docs/images/part-04/permissions.png" alt="The top of the permission grid as it is after Step 4: the Declared by column and one column per role, editor, publisher and viewer among them" /></p>
     <p>The comments at the top of Ritrovo's <code>editor</code>, <code>publisher</code> and <code>viewer</code> role
     files say no role can hold a plugin's permission, because the kernel does not
     dispatch <code>tap_perm</code>. That is out of date: the grid lists them, and a role can be
@@ -96,14 +98,14 @@ fields:
     permission the page needs and the roles that hold it. For the permission grid
     it says that the page needs "administer users" and that no role holds it, so
     only site administrators may open it.</p>
-    <p><img src="/static/docs/images/part-04/who-can.png" alt="" />Who can do this? for the permission grid</p>
+    <p><img src="/static/docs/images/part-04/who-can.png" alt="Who can do this? for the permission grid" /></p>
     <p>None of these roles can create a conference with the kernel's own add form.
     That needs <code>create conference content</code>, a permission <code>ritrovo_importer</code>
     declares and no Ritrovo role holds, so only the administrator can. People send
     conferences in through Ritrovo's submission form instead, in Part 5.</p>
-    <h2>Step 2: Stages</h2>
+    <h2 id="step-2-stages">Step 2: Stages</h2>
     <p>Open <strong>Configuration &gt; Stages</strong> (<code>/admin/structure/stages</code>):</p>
-    <p><img src="/static/docs/images/part-04/stages.png" alt="" />The four stages, with the number of items on each</p>
+    <p><img src="/static/docs/images/part-04/stages.png" alt="The four stages, with the number of items on each" /></p>
     <table><thead><tr><th style="text-align: left">Label</th><th style="text-align: left">Visibility</th><th style="text-align: left">Weight</th><th style="text-align: left">In use by</th></tr></thead><tbody>
     <tr><td style="text-align: left">Incoming</td><td style="text-align: left">internal</td><td style="text-align: left">0</td><td style="text-align: left">about 5,650 items</td></tr>
     <tr><td style="text-align: left">Curated</td><td style="text-align: left">internal</td><td style="text-align: left">5</td><td style="text-align: left">6 items</td></tr>
@@ -130,7 +132,7 @@ fields:
     </ol>
     <p>An item's published flag and its stage are separate. Every imported conference
     is published; the stage is what keeps Incoming private.</p>
-    <h2>Step 3: The workflow</h2>
+    <h2 id="step-3-the-workflow">Step 3: The workflow</h2>
     <p>One variable sets which stage an item may move to, and who may move it:
     <code>demo/config/variable.workflow.editorial.yml</code>:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">key</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">workflow.editorial</span>
@@ -152,42 +154,46 @@ fields:
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">to</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">incoming</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">permission</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-quoted tok-double tok-yaml"><span class="tok-punctuation tok-definition tok-string tok-begin tok-yaml">&quot;</span>edit any content<span class="tok-punctuation tok-definition tok-string tok-end tok-yaml">&quot;</span></span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">label</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-quoted tok-double tok-yaml"><span class="tok-punctuation tok-definition tok-string tok-begin tok-yaml">&quot;</span>Demote to Incoming<span class="tok-punctuation tok-definition tok-string tok-end tok-yaml">&quot;</span></span>
-    </span></code></pre></figure><p>The kernel enforces it. A user may move an item only along a transition whose
+    </span></code></pre></figure>
+    <p>The kernel enforces it. A user may move an item only along a transition whose
     permission they hold, and an administrator may move anything anywhere. Nothing
     goes from Incoming straight to Live, and no transition reaches Legal Review, so
     only the administrator can put an item there.</p>
-    <h3>Alice promotes</h3>
+    <h3 id="alice-promotes">Alice promotes</h3>
     <p>Sign in as <code>editor_alice</code> and open <strong>Content &gt; Content</strong> (<code>/admin/content</code>).
     Filter on <code>Garden City RubyConf</code> again and tick its row. Alice's <strong>Bulk action</strong>
     list offers one action, <strong>Move selected to stage</strong>. Choose it, choose
     <strong>Curated</strong> as the target stage, and click <strong>Apply</strong>:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Done: 1 item moved.
-    </code></pre></figure><p><img src="/static/docs/images/part-04/content-move-alice.png" alt="" />Alice's content list: the only bulk action she has is Move selected to stage</p>
+    </code></pre></figure>
+    <p><img src="/static/docs/images/part-04/content-move-alice.png" alt="Alice&#39;s content list: the only bulk action she has is Move selected to stage" /></p>
     <p>After a bulk action the list forgets its filter. Try a move she may not make:
     filter on <code>Garden City RubyConf</code> again, tick it and move it to <strong>Live</strong>.</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Error: 0 items moved. Failed: 1.
-    </code></pre></figure><p>The message does not say why: Curated to Live needs <code>publish content</code>, and Alice
+    </code></pre></figure>
+    <p>The message does not say why: Curated to Live needs <code>publish content</code>, and Alice
     does not hold it.</p>
-    <h3>Bob publishes</h3>
+    <h3 id="bob-publishes">Bob publishes</h3>
     <p>An open edit form locks its item for three minutes (Step 5), so close a form you
     do not save before another account opens the same item.</p>
     <p>Sign in as <code>publisher_bob</code>, find the conference, and click <strong>Edit Garden City
     RubyConf</strong>. Near the foot of the form, <strong>Move to stage</strong> offers what Bob may do
     from Curated: <strong>Stay on Curated</strong>, <strong>Incoming</strong> or <strong>Live</strong>. Choose <strong>Live</strong> and
     click <strong>Save</strong>.</p>
-    <p><img src="/static/docs/images/part-04/edit-move-bob.png" alt="" />Move to stage on Bob's edit form for a Curated conference: Stay on Curated, Incoming and Live</p>
+    <p><img src="/static/docs/images/part-04/edit-move-bob.png" alt="Move to stage on Bob&#39;s edit form for a Curated conference: Stay on Curated, Incoming and Live" /></p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Done: Conference Garden City RubyConf has been updated.
-    </code></pre></figure><p>Reload the private window: the conference page now opens for a visitor. It does
+    </code></pre></figure>
+    <p>Reload the private window: the conference page now opens for a visitor. It does
     not appear on <code>/conferences</code>, because that list shows upcoming conferences and
     this one was in 2015.</p>
     <p>Alice's form differs. On a Curated conference she sees <strong>Stay on Curated</strong> and
     <strong>Incoming</strong>; on a Live one there is no <strong>Move to stage</strong> at all, because no
     transition out of Live is hers. The edit form and the bulk action make the same
     check, and each move writes a revision and an audit entry like any other save.</p>
-    <h3>Ritrovo's editorial screen</h3>
+    <h3 id="ritrovos-editorial-screen">Ritrovo's editorial screen</h3>
     <p>Ritrovo has a screen of its own for this, at <code>/admin/content/editorial</code>. Open
     it as Bob and click the <strong>Curated</strong> tab:</p>
-    <p><img src="/static/docs/images/part-04/editorial-bob.png" alt="" />Ritrovo's editorial queue as Bob, on the Curated tab</p>
+    <p><img src="/static/docs/images/part-04/editorial-bob.png" alt="Ritrovo&#39;s editorial queue as Bob, on the Curated tab" /></p>
     <p>It is a plain page with tabs per stage, a checkbox per conference and one button
     per move the viewer may make. It is not linked from the admin menu. You will
     not use it, because of what it leaves out:</p>
@@ -207,23 +213,23 @@ fields:
     this screen shows at once, a reason that no longer holds: at this kernel a
     plugin's SQL write to the item table makes every server drop its cached items
     within a quarter of a second.</p>
-    <h2>Step 4: Fix a typo safely</h2>
-    <h3>Every save is live</h3>
+    <h2 id="step-4-fix-a-typo-safely">Step 4: Fix a typo safely</h2>
+    <h3 id="every-save-is-live">Every save is live</h3>
     <p>Sign in as Alice, find <code>RustConf 2027</code> on <code>/admin/content</code> (one of your three
     conferences from Part 1) and click <strong>Edit RustConf 2027</strong>. Change <strong>City</strong> from
     <code>Portland</code> to <code>Portland, Oregno</code>, with the typo. In <strong>Revision log message</strong>
     type <code>City: add the state</code>, then click <strong>Save</strong>.</p>
     <p>Load <code>/conferences/rustconf-2027</code> in the private window: the typo is already
     public. On this site, an editor's save goes straight to visitors.</p>
-    <h3>Compare and revert</h3>
+    <h3 id="compare-and-revert">Compare and revert</h3>
     <p>Open the conference's <strong>Revisions</strong> tab (<code>/item/{id}/revisions</code>):</p>
-    <p><img src="/static/docs/images/part-04/revisions.png" alt="" />The revision history as it ends up after this part: every save of it, newest first, the Part 1 save at the bottom</p>
+    <p><img src="/static/docs/images/part-04/revisions.png" alt="The revision history as it ends up after this part: every save of it, newest first, the Part 1 save at the bottom" /></p>
     <p>Each row is one save, newest first, with its date, author, title and log
     message. Alice's reads "City: add the state". If you did Part 3, its two saves
     (the speaker and the logo) are under hers, and the Part 1 save, "Created via
     admin UI", is at the bottom. The two radio columns pick two revisions; click
     <strong>Compare selected</strong>:</p>
-    <p><img src="/static/docs/images/part-04/compare.png" alt="" />Compare revisions: the City row, Portland removed and the new value added</p>
+    <p><img src="/static/docs/images/part-04/compare.png" alt="Compare revisions: the City row, Portland removed and the new value added" /></p>
     <p>The comparison shows each field that changed, the old value marked removed and
     the new one added, and counts the fields that did not change.</p>
     <p>Go back to the history and click <strong>Revert to the revision of …</strong> on the row
@@ -235,7 +241,7 @@ fields:
     <p>Imported conferences have no first revision, because the importer writes them
     with SQL. The first edit of one leaves nothing to revert to, so the
     history cannot bring back its original values.</p>
-    <h3>Turn on content moderation</h3>
+    <h3 id="turn-on-content-moderation">Turn on content moderation</h3>
     <p>The kernel can keep an edit to a public item away from visitors until someone
     publishes it. This is content moderation, and you switch it on per content
     type.</p>
@@ -260,7 +266,7 @@ fields:
     ahead of the published version.</p>
     <p>Moderation and stages are separate. A stage says where a conference is in the
     flow; moderation says which saved version of it visitors see.</p>
-    <h3>Alice saves a draft</h3>
+    <h3 id="alice-saves-a-draft">Alice saves a draft</h3>
     <p>As Alice, edit <code>RustConf 2027</code> again. The form has a new <strong>Moderation state</strong>
     box: "Current state: Published", and <strong>Change to</strong> offers only <strong>Draft</strong>. Set
     <strong>City</strong> to <code>Portland, Oregon</code>, type <code>City: add the state</code> as the log message,
@@ -268,15 +274,15 @@ fields:
     <p>The private window still shows <code>Portland</code>. The kernel saves Alice's change
     beside the published version, not over it. She can read it at
     <code>/item/{id}/latest</code>:</p>
-    <p><img src="/static/docs/images/part-04/latest.png" alt="" />The latest version: a draft ahead of the published one</p>
+    <p><img src="/static/docs/images/part-04/latest.png" alt="The latest version: a draft ahead of the published one" /></p>
     <blockquote>
     <p>This draft is ahead of the published version of RustConf 2027, which
     visitors see.</p>
     </blockquote>
-    <h3>Bob publishes it</h3>
+    <h3 id="bob-publishes-it">Bob publishes it</h3>
     <p>As Bob, open <strong>Content &gt; Moderated content</strong> (<code>/admin/content/moderated</code>). It
     lists every item with a newer version waiting:</p>
-    <p><img src="/static/docs/images/part-04/moderated.png" alt="" />Moderated content: RustConf 2027, Draft (ahead of the published version)</p>
+    <p><img src="/static/docs/images/part-04/moderated.png" alt="Moderated content: RustConf 2027, Draft (ahead of the published version)" /></p>
     <p>Click <strong>Revisions of RustConf 2027</strong>. The top row is Alice's draft, marked
     <strong>Draft</strong>; <strong>Compare selected</strong> shows her change against what visitors see.
     Then go back to <strong>Moderated content</strong> and click <strong>Edit RustConf 2027</strong>. The form
@@ -289,28 +295,29 @@ fields:
     <p>Under moderation a revert is a save like any other. When Alice reverts, the
     revert becomes a draft that waits for Bob; when Bob reverts, it is public at
     once.</p>
-    <h3>What moderation changes for moves</h3>
+    <h3 id="what-moderation-changes-for-moves">What moderation changes for moves</h3>
     <p>Every imported conference is published. Once conferences are moderated, the
     kernel saves Alice's move of a published conference as a draft, and the
     conference stays on its stage, though the message still says "Done: 1 item
     moved." The move you made in Step 3 came before moderation. From here on, Bob
     moves published conferences. Alice's moves of an unpublished conference, such
     as a submission in Part 5, still work.</p>
-    <h2>Step 5: Keep editors from colliding</h2>
-    <h3>Content locking</h3>
+    <h2 id="step-5-keep-editors-from-colliding">Step 5: Keep editors from colliding</h2>
+    <h3 id="content-locking">Content locking</h3>
     <p>The kernel's <code>trovato_content_locking</code> plugin is on by default. Open a
     conference's edit form as Alice, and then, while hers is still open, the same
     form as Bob. Bob sees:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Warning: editor_alice is editing this item. A save made now is refused until they finish, or until their lock lapses at 00:50 UTC if they stop editing.
-    </code></pre></figure><p>The time is when Alice's lock runs out, so yours differs.</p>
-    <p><img src="/static/docs/images/part-04/lock-bob.png" alt="" />Bob's edit form while Alice holds the lock</p>
+    </code></pre></figure>
+    <p>The time is when Alice's lock runs out, so yours differs.</p>
+    <p><img src="/static/docs/images/part-04/lock-bob.png" alt="Bob&#39;s edit form while Alice holds the lock" /></p>
     <p>If Bob saves anyway, the form comes back with "Another editor is editing this
     item. Your changes were not saved; try again when they have finished, or break
     their lock." A lock lasts three minutes and the open form renews it while it
     stays open. Alice's save releases it. Breaking a lock needs <code>break content lock</code>, which no Ritrovo role holds. An editor who opens a form and walks away
     blocks everyone else for three minutes, so close a form you are not going to
     save.</p>
-    <h3>Scheduled publishing</h3>
+    <h3 id="scheduled-publishing">Scheduled publishing</h3>
     <p>The kernel's <code>trovato_scheduled_publishing</code> plugin is on too, but it does not
     fit Ritrovo. It publishes an item whose fields hold <code>field_publish_on</code> as a Unix
     timestamp, and no form offers that field. It changes the published flag, not the
@@ -319,11 +326,11 @@ fields:
     and its address, <code>/admin/content/scheduled</code>, answers "Page not found". To use it
     on your own type, add an Integer field named <code>field_publish_on</code> and keep the
     items on Live unpublished until then.</p>
-    <h2>Step 6: Who did what</h2>
+    <h2 id="step-6-who-did-what">Step 6: Who did what</h2>
     <p>As <code>admin</code>, open <strong>Reports &gt; Audit log</strong> (<code>/admin/reports/audit</code>). Only an
     administrator can: the page needs <code>view audit log</code>, which no Ritrovo role
     holds.</p>
-    <p><img src="/static/docs/images/part-04/audit.png" alt="" />This part's rows in the audit log: Bob's publish and Alice's draft with moderation_state=draft on top, then the moderation permissions, the saves and moves, and the three accounts with their roles</p>
+    <p><img src="/static/docs/images/part-04/audit.png" alt="This part&#39;s rows in the audit log: Bob&#39;s publish and Alice&#39;s draft with moderation_state=draft on top, then the moderation permissions, the saves and moves, and the three accounts with their roles" /></p>
     <p>Each row has a time, a user, an action, a type and id, the address it came
     from and details. You find the three accounts and their roles from Step 1,
     Alice's and Bob's saves, the bulk moves, and Alice's draft with

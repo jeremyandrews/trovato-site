@@ -5,32 +5,40 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/ai-integration.md
   html: |
-    <h1>Trovato AI Integration</h1>
+    <h1 id="trovato-ai-integration">Trovato AI Integration</h1>
     <p><strong>Status:</strong> Design complete
     <strong>Date:</strong> 2026-02-22
     <strong>Context:</strong> Inspired by Drupal's AI module ecosystem, adapted to Trovato's WASM plugin architecture, tap system, and existing concepts.</p>
     <hr />
-    <h2>What Drupal Does (and What We Can Learn)</h2>
+    <h2 id="what-drupal-does-and-what-we-can-learn">What Drupal Does (and What We Can Learn)</h2>
     <p>Drupal's <a href="https://www.drupal.org/project/ai">AI module</a> (stable since October 2025, 3,200+ production sites) is built around a <strong>provider abstraction layer</strong> that normalizes access to 48+ AI services through a unified API. The key pieces:</p>
     <ol>
-    <li><p><strong>AI Core</strong> -- Provider plugin system. Each provider (OpenAI, Anthropic, Ollama, etc.) implements a standard interface for one or more "operation types" (chat, embeddings, text-to-image, speech-to-text, text-to-speech, moderation). Site builders pick a default provider per operation type. Swapping providers doesn't break site logic.</p>
+    <li>
+    <p><strong>AI Core</strong> -- Provider plugin system. Each provider (OpenAI, Anthropic, Ollama, etc.) implements a standard interface for one or more "operation types" (chat, embeddings, text-to-image, speech-to-text, text-to-speech, moderation). Site builders pick a default provider per operation type. Swapping providers doesn't break site logic.</p>
     </li>
-    <li><p><strong>Key module</strong> -- Centralized, secure API key storage. Keys stored in files, env vars, or external vaults. Providers reference keys by name, never by value in config.</p>
+    <li>
+    <p><strong>Key module</strong> -- Centralized, secure API key storage. Keys stored in files, env vars, or external vaults. Providers reference keys by name, never by value in config.</p>
     </li>
-    <li><p><strong>AI Automators</strong> -- Field-level AI integration. An automator links a prompt + source field to a target field. On entity save, the automator runs the prompt through the configured provider and populates the target. Automators can be chained (output of one feeds the next). This is the workhorse -- content summarization, taxonomy suggestion, alt-text generation, translation, tone adjustment.</p>
+    <li>
+    <p><strong>AI Automators</strong> -- Field-level AI integration. An automator links a prompt + source field to a target field. On entity save, the automator runs the prompt through the configured provider and populates the target. Automators can be chained (output of one feeds the next). This is the workhorse -- content summarization, taxonomy suggestion, alt-text generation, translation, tone adjustment.</p>
     </li>
-    <li><p><strong>AI Assistant API + Chatbot</strong> -- Conversational interface. An assistant has a system prompt and a set of "actions" (plugin-based). The LLM decides which actions to invoke based on user input. The chatbot is a thin frontend; the assistant API is the orchestration layer.</p>
+    <li>
+    <p><strong>AI Assistant API + Chatbot</strong> -- Conversational interface. An assistant has a system prompt and a set of "actions" (plugin-based). The LLM decides which actions to invoke based on user input. The chatbot is a thin frontend; the assistant API is the orchestration layer.</p>
     </li>
-    <li><p><strong>AI Search</strong> -- Embeddings + vector database integration via Search API. Content chunked, embedded, stored in Milvus/Pinecone/Qdrant. Enables semantic search and RAG (Retrieval-Augmented Generation) for chatbot context.</p>
+    <li>
+    <p><strong>AI Search</strong> -- Embeddings + vector database integration via Search API. Content chunked, embedded, stored in Milvus/Pinecone/Qdrant. Enables semantic search and RAG (Retrieval-Augmented Generation) for chatbot context.</p>
     </li>
-    <li><p><strong>AI CKEditor</strong> -- Inline AI in the rich text editor. Rewrite, translate, summarize, expand, adjust tone -- all without leaving the editor.</p>
+    <li>
+    <p><strong>AI CKEditor</strong> -- Inline AI in the rich text editor. Rewrite, translate, summarize, expand, adjust tone -- all without leaving the editor.</p>
     </li>
-    <li><p><strong>AI Content</strong> -- Assistive tools for content editing: taxonomy suggestions, moderation checks, automatic alt-text, tone adjustment.</p>
+    <li>
+    <p><strong>AI Content</strong> -- Assistive tools for content editing: taxonomy suggestions, moderation checks, automatic alt-text, tone adjustment.</p>
     </li>
-    <li><p><strong>AI Validations</strong> -- LLM-powered field validation rules.</p>
+    <li>
+    <p><strong>AI Validations</strong> -- LLM-powered field validation rules.</p>
     </li>
     </ol>
-    <h3>What's Good</h3>
+    <h3 id="whats-good">What's Good</h3>
     <ul>
     <li>Provider abstraction is the right core idea. Nobody wants vendor lock-in.</li>
     <li>Automators on fields are clever. They make AI invisible -- content just gets better as you save it.</li>
@@ -38,13 +46,13 @@ fields:
     <li>Search API integration for embeddings/RAG is well-thought-out.</li>
     <li>Key module as a separate dependency is clean separation of concerns.</li>
     </ul>
-    <h3>What's Overengineered (for Trovato's Purposes)</h3>
+    <h3 id="whats-overengineered-for-trovatos-purposes">What's Overengineered (for Trovato's Purposes)</h3>
     <ul>
     <li>The sheer number of sub-modules (AI Automators, AI Search, AI Assistants API, AI Chatbot, AI CKEditor, AI Content, AI Validations, AI External Moderation, AI Agents, AI Agents Explorer, AI Agents Modeler API...) is classic Drupal module sprawl. Many do one small thing.</li>
     <li>The "AI Agents" layer on top of "AI Assistants" on top of "AI Core" is three levels of abstraction where Trovato can do it in one.</li>
     <li>ECA (Event-Condition-Action) as the workflow engine is a Drupal-specific concept with no Trovato equivalent, and honestly, the tap system is cleaner.</li>
     </ul>
-    <h3>The Trovato Opportunity</h3>
+    <h3 id="the-trovato-opportunity">The Trovato Opportunity</h3>
     <p>Trovato's WASM plugin architecture, tap system, and host functions give us a natural integration surface that Drupal has to bolt on. A Trovato AI plugin can be simpler, more integrated, and more powerful because:</p>
     <ul>
     <li><strong>Taps are the automator system.</strong> <code>tap_item_presave</code> already fires before save. An AI-powered tap that enriches content before save IS the automator, without a separate "automator" abstraction.</li>
@@ -54,10 +62,10 @@ fields:
     <li><strong>Rate limiting already exists.</strong> Tower middleware for the REST API handles rate limiting. AI endpoints get the same treatment.</li>
     </ul>
     <hr />
-    <h2>Proposed Architecture</h2>
-    <h3>Layer 1: AI Core (Kernel-Level)</h3>
+    <h2 id="proposed-architecture">Proposed Architecture</h2>
+    <h3 id="layer-1-ai-core-kernel-level">Layer 1: AI Core (Kernel-Level)</h3>
     <p>This is NOT a plugin. It's a core Trovato subsystem, like caching or file storage. It provides:</p>
-    <h4>1.1 Provider Registry</h4>
+    <h4 id="11-provider-registry">1.1 Provider Registry</h4>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Providers are configured in site config, not in plugin code.
     </span><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Each provider implements a standard trait.
     </span>
@@ -77,8 +85,9 @@ fields:
     </span>    <span class="tok-variable tok-other tok-member tok-rust">models</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-generic tok-rust">HashMap<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>AiOperationType, String<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span>, <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Default model per operation type
     </span>    <span class="tok-variable tok-other tok-member tok-rust">rate_limit</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-generic tok-rust">Option<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>RateLimit<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span>,            <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Per-provider rate limit
     </span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>The site administrator configures providers via admin UI or config file. Each operation type has a site-wide default provider, overridable per-request.</p>
-    <h4>1.2 Secure Key Store</h4>
+    </span></code></pre></figure>
+    <p>The site administrator configures providers via admin UI or config file. Each operation type has a site-wide default provider, overridable per-request.</p>
+    <h4 id="12-secure-key-store">1.2 Secure Key Store</h4>
     <p>API keys stored outside the database, similar to Drupal's Key module:</p>
     <ul>
     <li><strong>Environment variables</strong> (recommended for production)</li>
@@ -86,7 +95,7 @@ fields:
     <li><strong>External vault</strong> (HashiCorp Vault, AWS Secrets Manager -- stretch goal)</li>
     </ul>
     <p>Keys referenced by name in all config. Never stored in plain text in the database. Never exposed in admin UI after initial entry (masked display). Never accessible to WASM plugins -- the kernel handles all authenticated API calls.</p>
-    <h4>1.3 Host Function: <code>ai_request()</code></h4>
+    <h4 id="13-host-function-ai_request">1.3 Host Function: <code>ai_request()</code></h4>
     <p>The single integration point for plugins:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Plugin calls:
     </span><span class="tok-storage tok-type tok-rust">let</span> response <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-support tok-function tok-rust">ai_request</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>AiRequest <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
@@ -102,7 +111,8 @@ fields:
             <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> No API key here. Ever. The kernel handles auth.
     </span>    </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>The kernel:</p>
+    </span></code></pre></figure>
+    <p>The kernel:</p>
     <ol>
     <li>Resolves the provider for the requested operation type</li>
     <li>Injects the API key from the secure key store</li>
@@ -112,7 +122,7 @@ fields:
     <li>Returns a normalized response</li>
     </ol>
     <p>This is the equivalent of Drupal's <code>getDefaultProviderForOperationType()</code>, but as a host function that any WASM plugin can call.</p>
-    <h4>1.4 AI-Aware Permissions</h4>
+    <h4 id="14-ai-aware-permissions">1.4 AI-Aware Permissions</h4>
     <p>New permissions declared via <code>tap_perm</code>:</p>
     <ul>
     <li><code>use ai</code> -- Base permission to trigger any AI operation</li>
@@ -126,9 +136,9 @@ fields:
     <li><code>view ai usage</code> -- Admin: view token usage, logs, costs</li>
     </ul>
     <p>These compose with existing role-based access. An editor with <code>use ai chat</code> can use AI-assisted content editing. An anonymous user without <code>use ai</code> cannot. Rate limits can differ per role (authenticated: 20 req/hr, editor: 100 req/hr, admin: unlimited).</p>
-    <h3>Layer 2: AI Plugin (WASM)</h3>
+    <h3 id="layer-2-ai-plugin-wasm">Layer 2: AI Plugin (WASM)</h3>
     <p>A <code>trovato_ai</code> plugin that uses the core AI subsystem to provide user-facing features. This is the equivalent of Drupal's AI Automators + AI Content + AI CKEditor + AI Assistants in one coherent plugin.</p>
-    <h4>2.1 Content Enrichment via Taps</h4>
+    <h4 id="21-content-enrichment-via-taps">2.1 Content Enrichment via Taps</h4>
     <p>The plugin implements taps that fire on standard content lifecycle events:</p>
     <p><strong><code>tap_item_presave</code></strong> -- Before an Item is saved, optionally run configured AI operations:</p>
     <ul>
@@ -159,7 +169,8 @@ fields:
     target_field = &quot;topics&quot;
     behavior = &quot;suggest&quot;        # presents suggestions in UI, doesn&#39;t auto-apply
     weight = 20
-    </code></pre></figure><p><strong><code>tap_item_view</code></strong> -- Inject AI-powered elements into the render tree:</p>
+    </code></pre></figure>
+    <p><strong><code>tap_item_view</code></strong> -- Inject AI-powered elements into the render tree:</p>
     <ul>
     <li>"Ask AI about this conference" expandable section on detail pages</li>
     <li>AI-generated "related conferences" suggestions (via embeddings similarity)</li>
@@ -171,7 +182,7 @@ fields:
     <li>"Suggest categories" button on taxonomy fields</li>
     <li>"Generate alt text" button on image upload fields</li>
     </ul>
-    <h4>2.2 AI-Powered Search</h4>
+    <h4 id="22-ai-powered-search">2.2 AI-Powered Search</h4>
     <p>Trovato's search architecture uses progressive enhancement: instant client-side results via Pagefind, with AI query expansion and streaming summaries layered on top. See <a href="/learn/design-search">search-architecture.md</a> for the full four-stage design.</p>
     <p><strong>Default path: Pagefind + AI query expansion</strong></p>
     <ul>
@@ -196,13 +207,14 @@ fields:
     <li>Those results become context for the chat prompt</li>
     <li>Access control is enforced on the Gather query, so the chatbot never leaks content the user can't see</li>
     </ul>
-    <h4>2.3 Conversational Interface (Chatbot)</h4>
+    <h4 id="23-conversational-interface-chatbot">2.3 Conversational Interface (Chatbot)</h4>
     <p>A chatbot Tile that can be placed in any Slot:</p>
     <p><strong>Frontend:</strong> A simple chat interface rendered as a Tile (assignable to Sidebar, or as a floating widget via a dedicated Slot). No external JS framework dependency -- Tera template + vanilla JS + SSE (Server-Sent Events) for streaming responses.</p>
     <p><strong>Backend:</strong> The plugin implements:</p>
     <ul>
     <li><code>tap_menu</code> -- Registers <code>/api/v1/chat</code> endpoint (POST, streaming SSE response)</li>
-    <li>Messages go through <code>ai_request(operation: Chat)</code> with:<ul>
+    <li>Messages go through <code>ai_request(operation: Chat)</code> with:
+    <ul>
     <li>System prompt configured by admin (site personality, instructions, boundaries)</li>
     <li>RAG context injected from semantic Gather query on user's message</li>
     <li>Conversation history (stored in session, configurable depth)</li>
@@ -228,7 +240,7 @@ fields:
     <li><strong>Navigate:</strong> Returns links to relevant pages. "Where can I submit a conference?" returns the submission form URL.</li>
     </ul>
     <p>Actions are declared as an enum in the plugin and described to the LLM via function-calling / tool-use in the system prompt. The LLM decides which action to invoke; the plugin executes it with full access control checks. This is the equivalent of Drupal's AI Assistant Actions, but using the existing <code>invoke_plugin</code> mechanism rather than a separate action plugin system.</p>
-    <h4>2.4 Admin UI</h4>
+    <h4 id="24-admin-ui">2.4 Admin UI</h4>
     <p>Under Configuration &gt; AI:</p>
     <ul>
     <li><strong>Providers:</strong> Add/edit/remove AI providers. Select API key from key store. Set default models per operation type. Test connection.</li>
@@ -237,7 +249,7 @@ fields:
     <li><strong>Usage &amp; Logs:</strong> Token usage over time, per-provider costs, request log with latency/model/plugin/user. Gander integration for profiling.</li>
     <li><strong>Rate Limits:</strong> Per-role AI rate limits (separate from REST API rate limits, though using the same Tower middleware).</li>
     </ul>
-    <h3>Layer 3: What Stays in Core vs. Plugin</h3>
+    <h3 id="layer-3-what-stays-in-core-vs-plugin">Layer 3: What Stays in Core vs. Plugin</h3>
     <table><thead><tr><th>Concern</th><th>Where</th><th>Why</th></tr></thead><tbody>
     <tr><td>Provider registry + config</td><td>Core</td><td>Security: API keys never touch WASM boundary</td></tr>
     <tr><td><code>ai_request()</code> host function</td><td>Core</td><td>Security + abstraction: plugins can't make direct AI API calls</td></tr>
@@ -259,7 +271,7 @@ fields:
     <tr><td>Alternative vector backends</td><td>Plugin (e.g., <code>trovato_qdrant</code>)</td><td>Optional: registers via <code>tap_vector_store</code></td></tr>
     </tbody></table>
     <hr />
-    <h2>How This Maps to Existing Trovato Concepts</h2>
+    <h2 id="how-this-maps-to-existing-trovato-concepts">How This Maps to Existing Trovato Concepts</h2>
     <table><thead><tr><th>Drupal AI Concept</th><th>Trovato Equivalent</th><th>Notes</th></tr></thead><tbody>
     <tr><td>AI Provider plugin</td><td>Provider config in site config</td><td>No separate module per provider. Config-driven.</td></tr>
     <tr><td>Key module</td><td>Secure key store (env vars / vault)</td><td>Built into core, not a dependency</td></tr>
@@ -277,8 +289,8 @@ fields:
     <tr><td>AI Agents + Modeler</td><td>Not needed</td><td>The tap system + <code>invoke_plugin</code> + Gather already provide orchestration</td></tr>
     </tbody></table>
     <hr />
-    <h2>Design Decisions</h2>
-    <h3>D1: pgvector with pluggable vector backend abstraction</h3>
+    <h2 id="design-decisions">Design Decisions</h2>
+    <h3 id="d1-pgvector-with-pluggable-vector-backend-abstraction">D1: pgvector with pluggable vector backend abstraction</h3>
     <p>pgvector is the default and ships with core. It's the right call -- Trovato already depends on PostgreSQL, and pgvector avoids operational complexity for the vast majority of sites. But the vector storage interface is abstracted behind a trait so that plugins can register alternative backends (Qdrant, Milvus, Weaviate) for sites that outgrow pgvector:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-trait tok-rust"><span class="tok-storage tok-type tok-trait tok-rust">trait</span> <span class="tok-entity tok-name tok-trait tok-rust">VectorStore</span>: Send + Sync <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">store_embedding</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-variable tok-parameter tok-rust">self</span>, <span class="tok-variable tok-parameter tok-rust">item_id</span><span class="tok-punctuation tok-separator tok-rust">:</span> ItemId, <span class="tok-variable tok-parameter tok-rust">field</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-type tok-rust">str</span>, <span class="tok-variable tok-parameter tok-rust">model</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-type tok-rust">str</span>, <span class="tok-variable tok-parameter tok-rust">embedding</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>[<span class="tok-storage tok-type tok-rust">f32</span>]</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span><span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
@@ -286,11 +298,12 @@ fields:
         <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">delete_embeddings</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-variable tok-parameter tok-rust">self</span>, <span class="tok-variable tok-parameter tok-rust">item_id</span><span class="tok-punctuation tok-separator tok-rust">:</span> ItemId</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span><span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">mark_stale</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-variable tok-parameter tok-rust">self</span>, <span class="tok-variable tok-parameter tok-rust">model</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-type tok-rust">str</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span><span class="tok-storage tok-type tok-rust">u64</span><span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>Core provides <code>PgVectorStore</code>. A plugin like <code>trovato_qdrant</code> could register an alternative via a new tap (e.g., <code>tap_vector_store</code>). The <code>SemanticSimilarity</code> Gather operator dispatches to whichever backend is active.</p>
-    <h3>D2: SSE for streaming, not WebSockets</h3>
+    </span></code></pre></figure>
+    <p>Core provides <code>PgVectorStore</code>. A plugin like <code>trovato_qdrant</code> could register an alternative via a new tap (e.g., <code>tap_vector_store</code>). The <code>SemanticSimilarity</code> Gather operator dispatches to whichever backend is active.</p>
+    <h3 id="d2-sse-for-streaming-not-websockets">D2: SSE for streaming, not WebSockets</h3>
     <p>SSE (Server-Sent Events) is the streaming transport for chat responses. It's one-directional (server to client), runs over plain HTTP (no proxy/CDN issues), auto-reconnects, and is what every major LLM API uses. A chatbot is inherently request-response: the user POSTs a message, the server streams back tokens. There's no need for bidirectional streaming.</p>
     <p>If a future feature genuinely needs bidirectional streaming (not chat), WebSocket support can be added alongside SSE without replacing it.</p>
-    <h3>D3: Granular token budget system</h3>
+    <h3 id="d3-granular-token-budget-system">D3: Granular token budget system</h3>
     <p>Token budgets are a first-class concept in the kernel. Budgets are per-vendor (because tokens mean different things to different providers) with per-role defaults and per-user overrides:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[ai.budgets]
     period = &quot;monthly&quot;       # or &quot;daily&quot;, &quot;weekly&quot;
@@ -307,7 +320,8 @@ fields:
 
     # Per-user overrides in admin UI, stored in user Record:
     # user.ai_budget_override = { &quot;openai&quot;: 100_000 }
-    </code></pre></figure><p>The kernel tracks token usage per request (from the provider's response metadata). When a role/user hits their budget, the configured action fires. The admin UI shows a usage dashboard with burn-down by provider, role, and user.</p>
+    </code></pre></figure>
+    <p>The kernel tracks token usage per request (from the provider's response metadata). When a role/user hits their budget, the configured action fires. The admin UI shows a usage dashboard with burn-down by provider, role, and user.</p>
     <p>Key points:</p>
     <ul>
     <li>Budgets are per-vendor because OpenAI tokens != Anthropic tokens != local model tokens</li>
@@ -315,9 +329,9 @@ fields:
     <li><code>action_on_limit</code> gives flexibility: hard deny, soft warning, or queue for later</li>
     <li>The usage log (already part of <code>ai_request()</code> observability) feeds the budget tracker</li>
     </ul>
-    <h3>D4: Local models supported by kernel, not shipped</h3>
+    <h3 id="d4-local-models-supported-by-kernel-not-shipped">D4: Local models supported by kernel, not shipped</h3>
     <p>The provider config with <code>base_url</code> already supports local models (Ollama, vLLM, llama.cpp server, etc.). The kernel doesn't need special handling -- a local model is just another provider with a <code>base_url</code> pointing to <code>localhost</code>. A distribution or plugin could bundle a local model setup, but the core Trovato demo doesn't ship one. That's the right boundary: kernel enables it, ecosystem builds on it.</p>
-    <h3>D5: MCP as a plugin</h3>
+    <h3 id="d5-mcp-as-a-plugin">D5: MCP as a plugin</h3>
     <p>Trovato exposes an MCP (Model Context Protocol) server via a <code>trovato_mcp</code> plugin. This plugin surfaces existing kernel capabilities (content CRUD, Gather queries, search, user management) as MCP tools and resources. External LLM tools (Claude Desktop, Cursor, VS Code, etc.) connect to the Trovato site as an MCP server and interact with content through the standard API.</p>
     <p>The plugin:</p>
     <ul>
@@ -327,7 +341,7 @@ fields:
     <li>Uses the existing REST API endpoints where they exist, adds MCP-specific wrappers where needed</li>
     </ul>
     <p>This is a separate plugin from <code>trovato_ai</code> -- MCP is about exposing Trovato to external AI tools, while <code>trovato_ai</code> is about bringing AI capabilities into Trovato. They can work together but neither depends on the other.</p>
-    <h3>D6: Embedding model tracking with automatic migration</h3>
+    <h3 id="d6-embedding-model-tracking-with-automatic-migration">D6: Embedding model tracking with automatic migration</h3>
     <p>Each embedding row stores the model identifier alongside the vector:</p>
     <figure class="code"><figcaption class="code__lang">sql</figcaption><pre class="code__body" tabindex="0" aria-label="sql code"><code class="language-sql"><span class="tok-source tok-sql"><span class="tok-meta tok-create tok-sql"><span class="tok-keyword tok-other tok-create tok-sql">CREATE</span> <span class="tok-keyword tok-other tok-sql">TABLE</span> <span class="tok-entity tok-name tok-function tok-sql">item_embeddings</span></span> (
         item_id UUID <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NOT NULL</span> <span class="tok-storage tok-modifier tok-sql">REFERENCES</span> item(id),
@@ -338,7 +352,8 @@ fields:
     </span>    created_at <span class="tok-storage tok-type tok-sql">TIMESTAMP</span><span class="tok-storage tok-type tok-sql">TZ</span> <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NOT NULL</span> <span class="tok-storage tok-modifier tok-sql">DEFAULT</span> now<span class="tok-meta tok-block tok-sql"><span class="tok-punctuation tok-section tok-scope tok-begin tok-sql">(</span><span class="tok-punctuation tok-section tok-scope tok-end tok-sql">)</span></span>,
         <span class="tok-storage tok-modifier tok-sql">PRIMARY KEY</span> (item_id, field_name)
     );
-    </span></code></pre></figure><p>When the admin changes the embedding model in config, the kernel:</p>
+    </span></code></pre></figure>
+    <p>When the admin changes the embedding model in config, the kernel:</p>
     <ol>
     <li>Marks all embeddings with the old model as stale</li>
     <li>Queues re-embedding jobs (using the existing queue system)</li>
@@ -347,7 +362,7 @@ fields:
     <li>A progress indicator shows re-indexing status in the admin UI</li>
     </ol>
     <p>The pgvector column uses <code>vector</code> without a fixed dimension (or the column is recreated if the new model has different dimensions -- this is a migration, not a hot swap). The queue handles the API cost gradually rather than all at once.</p>
-    <h3>D7: AI modules as kernel building blocks</h3>
+    <h3 id="d7-ai-modules-as-kernel-building-blocks">D7: AI modules as kernel building blocks</h3>
     <p>All AI-related functionality builds on the kernel's AI subsystem. The <code>ai_request()</code> host function, provider registry, key store, token budgets, and embedding storage are building blocks that any plugin can use. There is no separate "AI integration" path.</p>
     <p>Specifically for Ritrovo: <code>ritrovo_translate</code> calls <code>ai_request(operation: Chat)</code> with a translation prompt rather than implementing its own LLM integration. Any plugin that needs AI capabilities -- translation, content enrichment, moderation, summarization -- calls the same <code>ai_request()</code> function and benefits from the same provider abstraction, key management, rate limiting, and budget tracking.</p>
     <p>This means:</p>
@@ -357,7 +372,7 @@ fields:
     <li>Token budgets and rate limits apply uniformly across all AI usage</li>
     <li>The kernel's observability (logging, usage tracking) captures all AI operations regardless of which plugin initiated them</li>
     </ul>
-    <h3>D8: Stage-based human-in-the-middle for all AI mutations</h3>
+    <h3 id="d8-stage-based-human-in-the-middle-for-all-ai-mutations">D8: Stage-based human-in-the-middle for all AI mutations</h3>
     <p>AI can generate, enrich, and transform content freely -- but it never publishes. Every AI-initiated content mutation flows through Trovato's Stage system, ensuring human review before anything reaches site visitors. See the Stage Architecture for the full Stage design, including the <code>StageVisibility</code> enum (<code>Internal</code>, <code>Public</code>, <code>Accessible</code>).</p>
     <p><strong>The principle:</strong> AI writes to <code>Internal</code> stages only. Humans promote to the <code>Public</code> stage. No exceptions.</p>
     <p><strong>How it works:</strong></p>
@@ -390,10 +405,11 @@ fields:
     field = &quot;body&quot;
     behavior = &quot;specific_stage&quot;
     target_stage = &quot;incoming&quot;  # body changes are high-risk, full editorial pass
-    </code></pre></figure><p><strong>Audit trail:</strong> Every AI-initiated change records the originating field rule, the AI model used, and the input/output in the revision metadata. The revision log shows "AI: auto-summary via openai/gpt-4o" alongside human edits. This makes it trivial to diff what the AI changed vs. what a human wrote, and to revert AI-specific changes without losing human edits.</p>
+    </code></pre></figure>
+    <p><strong>Audit trail:</strong> Every AI-initiated change records the originating field rule, the AI model used, and the input/output in the revision metadata. The revision log shows "AI: auto-summary via openai/gpt-4o" alongside human edits. This makes it trivial to diff what the AI changed vs. what a human wrote, and to revert AI-specific changes without losing human edits.</p>
     <p><strong>Preview in production:</strong> Because AI changes land in <code>Internal</code> stages (not the <code>Public</code> stage), editors can preview AI-modified content on the production site using stage-scoped URLs. The Stage system already handles this: editors see <code>Internal</code> + <code>Public</code> stage content, anonymous users see <code>Public</code> stage only. AI-generated content is visible for review without a separate staging environment.</p>
     <hr />
-    <h2>Phasing</h2>
+    <h2 id="phasing">Phasing</h2>
     <p><strong>Phase A: Core foundation</strong> (can ship with Trovato Phase 4-5)</p>
     <ul>
     <li><code>ai_request()</code> host function</li>
@@ -425,7 +441,7 @@ fields:
     <li>Other plugins building on <code>ai_request()</code> (e.g., <code>ritrovo_translate</code> using Chat for translation)</li>
     </ul>
     <hr />
-    <h2>Related</h2>
+    <h2 id="related">Related</h2>
     <ul>
     <li><a href="https://www.drupal.org/project/ai">Drupal AI module</a> -- The inspiration. Stable since October 2025.</li>
     <li><a href="https://www.drupal.org/blog/drupals-ai-roadmap-for-2026">Drupal AI Roadmap 2026</a> -- Eight capabilities planned for 2026.</li>

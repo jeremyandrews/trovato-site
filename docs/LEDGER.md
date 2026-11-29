@@ -1658,3 +1658,35 @@ open with a key and value table that has one, and axe failed it.
 | Chrome at 1440 and 390 | no console error, no broken image, no page wider than 390 |
 
 Screenshots: `docs/screenshots/c15-*.png`.
+
+### Follow up: alt text, heading anchors, GitHub paths, and the pin guard
+
+Three more defects in the renderer and the importer, found by reading the
+mirrored pages closely, and one gap in the pin check.
+
+- **Alt text.** The renderer still flushed one event at a time outside a
+  table. The HTML writer reads an image's alt text from the events after the
+  image starts, so every screenshot had `alt=""` and its description printed as
+  a paragraph beside it: 85 images on the tutorial alone. The whole document now
+  goes through one writer, with code blocks passed in as finished HTML and each
+  table still written on its own.
+- **Heading anchors.** No heading had an id, so a link such as Part 9's
+  `part-10-best-practices.md#ai` opened the page at the top. A status check
+  cannot see this, because a browser never sends the fragment. Headings now get
+  GitHub's ids. Every fragment link between mirrored pages lands on an id,
+  except one the kernel's own text breaks (below).
+- **GitHub paths.** A link to a file the site does not mirror was turned into a
+  GitHub URL with its leading `../` stripped and its directory ignored, so
+  `../plugin-capabilities.md` from `docs/tutorial/` became
+  `blob/<ref>/plugin-capabilities.md`, which does not exist. Links now resolve
+  against the directory of the document they are written in. All 21 distinct
+  GitHub paths the mirror emits exist at the commit.
+- **The pin guard.** The docs ref test accepted any full commit whatever the
+  pin was, so moving the pin by hand and forgetting the commit would pass.
+  `docs_ref_for` in `kernel-release.toml` records the version a commit was
+  chosen under, and the test fails once the pin moves past it.
+
+Kernel text: `docs/design/Design-Query-Engine.md` line 105 opens a `rust` code
+fence that only closes at line 345, so the heading "Filter Groups and
+Aggregates" (line 334) is inside the code block, here and on GitHub, and
+`plugin-development.md`'s link to it has nothing to land on.

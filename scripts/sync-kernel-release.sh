@@ -89,7 +89,8 @@ if [ "${1:-}" = "--set-version" ]; then
     rewrite "$contract" \
         -e "s/^version = \".*\"\$/version = \"${new}\"/" \
         -e "s/^rev = \".*\"\$/rev = \"${resolved}\"/" \
-        -e "s/^docs_ref = \".*\"\$/docs_ref = \"v${new}\"/"
+        -e "s/^docs_ref = \".*\"\$/docs_ref = \"v${new}\"/" \
+        -e "s/^docs_ref_for = \".*\"\$/docs_ref_for = \"${new}\"/"
 elif [ -n "${1:-}" ]; then
     die "unknown argument '$1'"
 fi

@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-05-forms-and-input.md
   html: |
-    <h1>Part 5: Forms and user input</h1>
+    <h1 id="part-5-forms-and-user-input">Part 5: Forms and user input</h1>
     <p>In Part 4 you built the path a conference takes to go public. Now organisers
     send in their own conferences through a form Ritrovo serves. A
     submission arrives on Incoming, waits for an editor, and goes through Part 4's
@@ -17,7 +17,7 @@ fields:
     <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
     <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes</td></tr>
     </tbody></table>
-    <h2>Step 1: The submission form</h2>
+    <h2 id="step-1-the-submission-form">Step 1: The submission form</h2>
     <p>Sign in as <code>viewer_carol</code>. The account links sit on a second header row, under
     the brand. The row starts with <strong>Submit a Conference</strong>, which links to
     <code>/conferences/submit</code>, then <strong>Your profile</strong> and <strong>Account</strong>. The
@@ -25,13 +25,14 @@ fields:
     <code>tap_menu</code> and answers it in its <code>tap_api</code>, and it asks for the permission
     <code>create content</code>:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-storage tok-type tok-rust">const</span> <span class="tok-constant tok-other tok-rust">SUBMITTER</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-type tok-rust">str</span> <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>create content<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>Ritrovo grants <code>create content</code> to every signed-in account, so anyone with an
+    </span></code></pre></figure>
+    <p>Ritrovo grants <code>create content</code> to every signed-in account, so anyone with an
     account can submit. A visitor who is not signed in gets "Access denied" with a
     sign-in form.</p>
     <p>The form has three steps. Step 1, <strong>The conference</strong>, asks for <strong>Conference
     name</strong>, <strong>Website</strong>, <strong>Start date</strong>, <strong>End date</strong>, <strong>City</strong>, <strong>Country</strong> and
     <strong>This conference is online</strong>:</p>
-    <p><img src="/static/docs/images/part-05/submit-step1.png" alt="" />Submit a Conference, step 1 of 3</p>
+    <p><img src="/static/docs/images/part-05/submit-step1.png" alt="Submit a Conference, step 1 of 3" /></p>
     <p>Fill it in:</p>
     <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
     <tr><td style="text-align: left">Conference name</td><td style="text-align: left"><code>Trieste Rust Day 2027</code></td></tr>
@@ -46,12 +47,13 @@ fields:
     <strong>Conference name</strong>. The plugin checks them again on the server, because a
     request need not come from the browser at all. A request sent past the
     browser's check comes back with a list at the top:</p>
-    <p><img src="/static/docs/images/part-05/submit-errors.png" alt="" />Step 1 sent past the browser's check: the server's error list</p>
+    <p><img src="/static/docs/images/part-05/submit-errors.png" alt="Step 1 sent past the browser&#39;s check: the server&#39;s error list" /></p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Give the conference a name.
     Give the conference a start date.
     Give the conference a end date.
     Give a country, or mark the conference as online.
-    </code></pre></figure><p>The plugin also refuses an address with no <code>http://</code> or <code>https://</code>, and an end
+    </code></pre></figure>
+    <p>The plugin also refuses an address with no <code>http://</code> or <code>https://</code>, and an end
     date before the start date. Click <strong>Continue</strong>.</p>
     <p>Step 2, <strong>Call for papers and description</strong>, asks for <strong>Call for papers
     address</strong>, <strong>Call for papers closes</strong> and <strong>Description</strong> ("Plain text. A blank
@@ -60,14 +62,15 @@ fields:
     two paragraphs, <code>First paragraph.</code> and <code>Second paragraph.</code> with a blank line
     between them. Click <strong>Review</strong>:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">The call for papers closes after the conference ends. A CFP cannot close after the event it is for.
-    </code></pre></figure><p><img src="/static/docs/images/part-05/submit-step2.png" alt="" />Step 2 refusing a call for papers that closes after the conference</p>
+    </code></pre></figure>
+    <p><img src="/static/docs/images/part-05/submit-step2.png" alt="Step 2 refusing a call for papers that closes after the conference" /></p>
     <p>Change the closing date to <code>2027-03-01</code> and click <strong>Review</strong> again. Step 3
     shows what you entered, with the description escaped as plain text, and a note
     on what the form cannot take: a logo, and topics. No form on this site sets
     topics (Part 3, Step 4). An editor can add the logo from the edit form, but only
     after typing the description again in its block editor (see "Bob makes it
     public" in Step 2 below).</p>
-    <p><img src="/static/docs/images/part-05/submit-review.png" alt="" />Step 3: the review table</p>
+    <p><img src="/static/docs/images/part-05/submit-review.png" alt="Step 3: the review table" /></p>
     <p>Click <strong>Submit this conference</strong>:</p>
     <blockquote>
     <p>Thank you. Trieste Rust Day 2027 has been sent to the editors. It is not on
@@ -76,40 +79,41 @@ fields:
     listing, or in search, until one of them has reviewed it. Nobody will chase
     you for more detail: if something is missing, an editor fills it in.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-05/submit-thanks.png" alt="" />The thank-you page</p>
+    <p><img src="/static/docs/images/part-05/submit-thanks.png" alt="The thank-you page" /></p>
     <p>Each step's form carries a hidden <code>_token</code>, the session's CSRF token. The kernel
     checks it before the request reaches the plugin: it refuses a post with a wrong
     or missing token with 403 and a message that starts "Invalid or missing CSRF
     token", and the plugin never sees it. The kernel's own forms carry a form build
     id as well; a plugin route like this one carries the token only.</p>
-    <h2>Step 2: Where it lands</h2>
+    <h2 id="step-2-where-it-lands">Step 2: Where it lands</h2>
     <p>Look at the row the form wrote:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select i.status, sc.machine_name, i.fields-&gt;&#39;field_description&#39;
        from item i join stage_config sc on sc.tag_id = i.stage_id
        where i.title = &#39;Trieste Rust Day 2027&#39;<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">0|incoming|&quot;First paragraph.\n\nSecond paragraph.&quot;
-    </code></pre></figure><p>The submission is on Incoming and not published (status <code>0</code>), and its
+    </code></pre></figure>
+    <p>The submission is on Incoming and not published (status <code>0</code>), and its
     description is a plain string.
     The plugin writes the row with SQL, so it has no revision and no audit entry.</p>
     <p>Carol cannot see what she sent: <code>/item/{id}</code> is "Page not found" for her,
     because Incoming is internal.</p>
-    <h3>Alice finds it and promotes it</h3>
+    <h3 id="alice-finds-it-and-promotes-it">Alice finds it and promotes it</h3>
     <p>Sign in as <code>editor_alice</code> and open <strong>Content &gt; Content</strong> (<code>/admin/content</code>). The
     list is sorted by last update, so the submission is the top row, author
     <code>viewer_carol</code>, status <strong>Unpublished</strong>. Ritrovo's editorial screen would not
     show it: it lists the oldest 50 conferences on Incoming.</p>
-    <p><img src="/static/docs/images/part-05/content-submission.png" alt="" />The content list as Alice: the submission on top, Unpublished</p>
+    <p><img src="/static/docs/images/part-05/content-submission.png" alt="The content list as Alice: the submission on top, Unpublished" /></p>
     <p>Its title opens the edit form, which you do not save for a submission ("Bob
     makes it public" says why). Click the form's <strong>View</strong> tab instead: Alice sees
     the conference page with the description, and the call for papers badge
     (Step 4). The description is escaped text in one paragraph: the page does not
     split it at the blank line.</p>
-    <p><img src="/static/docs/images/part-05/submission-alice.png" alt="" />The submission as Alice sees it</p>
+    <p><img src="/static/docs/images/part-05/submission-alice.png" alt="The submission as Alice sees it" /></p>
     <p>Back on <strong>Content &gt; Content</strong>, tick its row, choose <strong>Move selected to stage</strong>,
     target <strong>Curated</strong>, and click <strong>Apply</strong>: "Done: 1 item moved." This move works
     under moderation, because the submission is not published.</p>
-    <h3>Bob makes it public</h3>
+    <h3 id="bob-makes-it-public">Bob makes it public</h3>
     <p>Sign in as <code>publisher_bob</code>, open <strong>Content &gt; Content</strong>, filter on the title and
     tick the row. Two bulk actions, each with <strong>Apply</strong>:</p>
     <ol>
@@ -128,17 +132,18 @@ fields:
     conference from its edit form.</p>
     <p>Ritrovo's editorial screen is no substitute (Part 4, Step 3): its <strong>Publish to
     Live</strong> leaves the published flag alone.</p>
-    <h2>Step 3: Rich text</h2>
+    <h2 id="step-3-rich-text">Step 3: Rich text</h2>
     <p>A conference's <strong>Description</strong> is a Blocks field: a list of blocks, each a
     paragraph, heading, list, quote, code, image or delimiter from the + menu, or
     an embed, made by pasting a YouTube or Vimeo link. Open any
     conference's edit form: the field is an editor with "Start writing or click +
     to add a block...".</p>
-    <p><img src="/static/docs/images/part-05/blocks-widget.png" alt="" />The Description field's block editor</p>
+    <p><img src="/static/docs/images/part-05/blocks-widget.png" alt="The Description field&#39;s block editor" /></p>
     <p>The editor's scripts load from <code>cdn.jsdelivr.net</code>, so a machine with no network
     gets no editor. The editor saves what you type as JSON:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>type<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>paragraph<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>weight<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span><span class="tok-constant tok-numeric tok-json">0</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>data<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>text<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>Appdevcon is a typed paragraph.<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span></span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span><span class="tok-punctuation tok-section tok-array tok-end tok-json">]</span></span>
-    </span></code></pre></figure><p>and the conference page renders each block, a paragraph as <code>&lt;p&gt;</code>. The kernel
+    </span></code></pre></figure>
+    <p>and the conference page renders each block, a paragraph as <code>&lt;p&gt;</code>. The kernel
     checks each block when you save. It refuses a block with HTML it would have to
     clean, and shows a message under the field. It does not clean the block and
     save it.</p>
@@ -151,11 +156,12 @@ fields:
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Plugin &#39;trovato_block_editor&#39; enabled.
     Note: if the server is running, restart it for CLI changes to take effect.
     Running servers have dropped their cached copies; the next request reads the database.
-    </code></pre></figure><p><strong>Extend</strong> shows the same rule: "Changes take effect when the server restarts
+    </code></pre></figure>
+    <p><strong>Extend</strong> shows the same rule: "Changes take effect when the server restarts
     (all servers, if more than one)."</p>
     <p>Rich text in the other fields goes through a text format. As <code>admin</code>, open
     <strong>Configuration &gt; Text formats</strong> (<code>/admin/config/formats</code>):</p>
-    <p><img src="/static/docs/images/part-05/formats.png" alt="" />Text formats, with the tags Filtered HTML keeps</p>
+    <p><img src="/static/docs/images/part-05/formats.png" alt="Text formats, with the tags Filtered HTML keeps" /></p>
     <table><thead><tr><th style="text-align: left">Format</th><th style="text-align: left">What it does</th><th style="text-align: left">Roles</th></tr></thead><tbody>
     <tr><td style="text-align: left">Filtered HTML</td><td style="text-align: left">Limit to allowed tags</td><td style="text-align: left">authenticated user, editor, publisher</td></tr>
     <tr><td style="text-align: left">Full HTML</td><td style="text-align: left">Trusted HTML (scripts and event handlers removed)</td><td style="text-align: left">publisher</td></tr>
@@ -171,8 +177,8 @@ fields:
     <p>Ritrovo's conference template prints a Summary only when it is a plain string.
     One saved through the kernel's form is stored with its format, so it does not
     show on the conference page.</p>
-    <h2>Step 4: Calls for papers</h2>
-    <h3>The list</h3>
+    <h2 id="step-4-calls-for-papers">Step 4: Calls for papers</h2>
+    <h3 id="the-list">The list</h3>
     <p>Open <code>/cfps</code> as a visitor. It is a gather,
     <code>demo/config/gather_query.ritrovo.open_cfps.yml</code>:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml">  <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">filters</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
@@ -194,27 +200,29 @@ fields:
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">field</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">fields.field_cfp_end_date</span>
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">nulls</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">last</span>
       <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">stage_aware</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-language tok-boolean tok-yaml">true</span>
-    </span></code></pre></figure><p>It lists conferences whose call for papers has an address and has not closed,
+    </span></code></pre></figure>
+    <p>It lists conferences whose call for papers has an address and has not closed,
     soonest deadline first. <code>stage_aware: true</code> makes it show what the viewer may
     see, so a visitor sees Live only.</p>
-    <p><img src="/static/docs/images/part-05/cfps.png" alt="" />Open CFPs: your submission, then RustConf 2027</p>
+    <p><img src="/static/docs/images/part-05/cfps.png" alt="Open CFPs: your submission, then RustConf 2027" /></p>
     <p>The list is short: your RustConf 2027 from Part 1 and the submission you
     published. Most imported conferences are past or have no call for papers, and
     those that do are on Curated. Bob can move a Curated conference to Live to add
     it.</p>
-    <h3>The countdown badge</h3>
+    <h3 id="the-countdown-badge">The countdown badge</h3>
     <p>Open the submission's page. Under the title:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">CFP Open — 92 days left
-    </code></pre></figure><p>The number is the days to the closing date, so yours will differ. With 14 days
+    </code></pre></figure>
+    <p>The number is the days to the closing date, so yours will differ. With 14 days
     or fewer the badge reads "CFP Closing", with 7 or fewer "CFP Urgent", and on
     the last day "CFP Closes Today!".</p>
-    <p><img src="/static/docs/images/part-05/cfp-badge.png" alt="" />A conference page with its CFP badge</p>
+    <p><img src="/static/docs/images/part-05/cfp-badge.png" alt="A conference page with its CFP badge" /></p>
     <p>The <code>ritrovo_cfp</code> plugin makes this badge in its <code>tap_item_view</code>, which adds
     markup to an item's page. That output arrives in a part of the page Ritrovo's
     conference template does not print, so
     <code>docs/tutorial/templates/elements/item--conference.html</code> draws the badge you see
     again, with the same rule.</p>
-    <h3>The date check that only logs</h3>
+    <h3 id="the-date-check-that-only-logs">The date check that only logs</h3>
     <p><code>ritrovo_cfp</code> also checks, on every save, that a call for papers does not close
     after its conference ends. As <code>admin</code>, edit an imported conference that has a
     call for papers, such as Appdevcon (not your submission: Step 2 says why), and
@@ -222,7 +230,8 @@ fields:
     counts down to the wrong date. The only trace is a warning, in <strong>Reports &gt;
     Recent log messages</strong> (<code>/admin/reports/log</code>):</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">saving &quot;Appdevcon&quot; anyway: The call for papers closes on 2027-12-31, after the conference ends on 2027-03-18. A CFP cannot close after the event it is for.
-    </code></pre></figure><p>Put the date back. The check runs in <code>tap_item_presave</code>, which can change the
+    </code></pre></figure>
+    <p>Put the date back. The check runs in <code>tap_item_presave</code>, which can change the
     fields of a save but cannot refuse it. The plugin's manifest says why it only
     logs:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">    # Checks that a CFP does not close after its conference ends. It can only
@@ -231,12 +240,13 @@ fields:
         # (FRICTION.md, G-PRESAVE-CANNOT-REFUSE). The rule is enforced where
         # something is allowed to say no, which is the submission form
         # `ritrovo_forms` serves.
-    </code></pre></figure><p>That is the refusal you saw in Step 1. A rule that must refuse belongs in a
+    </code></pre></figure>
+    <p>That is the refusal you saw in Step 1. A rule that must refuse belongs in a
     form's validation. The kernel's item forms run <code>tap_form_validate</code>, with form
     ids <code>item_add_conference</code> and <code>item_edit_conference</code>, and a plugin can return
     a field error there. <code>ritrovo_cfp</code> does not implement it yet, so the kernel
     form lets the bad date through.</p>
-    <h3>CAPTCHA</h3>
+    <h3 id="captcha">CAPTCHA</h3>
     <p>The submission form is open to every account, and right now anyone can register
     one (Part 6 adds approval). The kernel ships <code>trovato_captcha</code> for this, and
     Ritrovo leaves it off. It checks a Cloudflare Turnstile answer, so it needs a
@@ -248,11 +258,11 @@ fields:
     too, so it reaches neither. Do not turn it on for this site. Two things stand
     between a submission and the public site: the sign-in requirement and Part 4's
     review.</p>
-    <h2>Step 5: Kernel form features</h2>
+    <h2 id="step-5-kernel-form-features">Step 5: Kernel form features</h2>
     <p>The kernel's own add form for a conference is at
     <code>/admin/content/add/conference</code>. Only <code>admin</code> can open it (Part 4, Step 1).
     Open it as <code>admin</code>:</p>
-    <p><img src="/static/docs/images/part-05/item-add.png" alt="" />The kernel's conference add form, with required markers</p>
+    <p><img src="/static/docs/images/part-05/item-add.png" alt="The kernel&#39;s conference add form, with required markers" /></p>
     <ul>
     <li><strong>Required fields</strong> are marked: <strong>Conference Name</strong>, <strong>Start Date</strong> and <strong>End
     Date</strong>. The browser stops an empty send. A request sent empty past the

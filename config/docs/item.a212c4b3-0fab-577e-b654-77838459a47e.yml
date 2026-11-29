@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-09-ai-and-search.md
   html: |
-    <h1>Part 9: Search and AI</h1>
+    <h1 id="part-9-search-and-ai">Part 9: Search and AI</h1>
     <p>Visitors have searched Ritrovo since Part 2. Now you see how that search works
     and tune it, then turn to AI: editors get help writing on the edit
     form, members can ask the site a question, and visitors can find conferences
@@ -20,9 +20,9 @@ fields:
     <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
     <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes, plus 3 minutes to build the MCP server if you want it</td></tr>
     </tbody></table>
-    <h2>Step 1: Search</h2>
+    <h2 id="step-1-search">Step 1: Search</h2>
     <p>Open <a href="http://localhost:3000/search?q=rust">http://localhost:3000/search?q=rust</a>, signed in or not.</p>
-    <p><img src="/static/docs/images/part-09/search-results.png" alt="" />Search results for "rust"</p>
+    <p><img src="/static/docs/images/part-09/search-results.png" alt="Search results for &quot;rust&quot;" /></p>
     <p>On the test site the page said <code>5 results for "rust"</code>: Trieste Rust Day 2027,
     the conference you added in Part 5, then RustConf 2027, RustLab Firenze 2026,
     EuroRust 2027 and the About Ritrovo page. The API, below, ranks RustLab above
@@ -31,7 +31,7 @@ fields:
     Incoming have "rust" in their name. Search shows what is on Live. The one
     exception is a holder of the <code>use stages</code> permission who has switched their
     session to another stage: they see that stage, with Live beneath it.</p>
-    <h3>Who may search</h3>
+    <h3 id="who-may-search">Who may search</h3>
     <p><code>/search</code> and the JSON search ask for the <code>search content</code> permission. Ritrovo
     grants it to the anonymous user and to each of its own roles, so visitors
     search. A role without it gets <code>You are not allowed to search this site.</code> on
@@ -39,7 +39,8 @@ fields:
     <p>The API gives the same results as JSON, ten a page and at most 50:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>http://localhost:3000/api/v1/search?q=rust<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span></span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">{&quot;data&quot;:[{&quot;id&quot;:&quot;1b212fc5-...&quot;,&quot;type&quot;:&quot;conference&quot;,&quot;title&quot;:&quot;Trieste Rust Day 2027&quot;,&quot;rank&quot;:0.75990885,&quot;snippet&quot;:&quot;Trieste &lt;mark&gt;Rust&lt;/mark&gt; Day 2027 &quot;,&quot;url&quot;:&quot;/item/1b21...&quot;}...
-    </code></pre></figure><h3>Two layers</h3>
+    </code></pre></figure>
+    <h3 id="two-layers">Two layers</h3>
     <ul>
     <li><strong>The server search</strong> runs in Postgres, over a search vector the kernel keeps
     for every item. It answers <code>/search</code> and <code>/api/v1/search</code>, applies the viewer's
@@ -61,11 +62,12 @@ fields:
     <p>To have the kernel rebuild the browser index from scratch:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato search rebuild</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">A full search index rebuild will run at the next cron run (if the trovato_search plugin is installed).
-    </code></pre></figure><p>Within 300 seconds, <code>docker logs ritrovo-kernel</code> shows <code>search index: full build reason=a full rebuild was requested</code>.</p>
-    <h3>Field weights</h3>
+    </code></pre></figure>
+    <p>Within 300 seconds, <code>docker logs ritrovo-kernel</code> shows <code>search index: full build reason=a full rebuild was requested</code>.</p>
+    <h3 id="field-weights">Field weights</h3>
     <p>Go to <strong>Structure &gt; Content types</strong>, click <strong>Manage fields of Conference</strong>, then
     <strong>Search config</strong> (<code>/admin/structure/types/conference/search</code>).</p>
-    <p><img src="/static/docs/images/part-09/field-weights.png" alt="" />Search configuration for the conference type, with each field's weight</p>
+    <p><img src="/static/docs/images/part-09/field-weights.png" alt="Search configuration for the conference type, with each field&#39;s weight" /></p>
     <p>Each text field (Text or TextLong) has a weight, from A (highest) to D. The
     title is always A. Ritrovo sets <strong>Description</strong> (a Blocks field) to B and
     <strong>City</strong> and <strong>Country</strong> to C, in its <code>search_field_config.*.yml</code> files.
@@ -87,19 +89,19 @@ fields:
     weight of</strong> that field in the table. Then click <strong>Reindex all content</strong> so
     existing items pick up the new weight. The checkboxes at the top take the type
     out of search, or its comments.</p>
-    <h3>What people search for</h3>
+    <h3 id="what-people-search-for">What people search for</h3>
     <p><strong>Reports &gt; Search report</strong> (<code>/admin/reports/search</code>) shows the searches of the
     last 7, 30 or 90 days, the top queries, and the ones that found nothing. It
     stores a count per day and not who searched, strips email addresses and long
     numbers, and holds the last 90 days.
     Searches in the browser layer are counted too.</p>
-    <p><img src="/static/docs/images/part-09/search-report.png" alt="" />The search report: top queries, and the queries that found nothing</p>
+    <p><img src="/static/docs/images/part-09/search-report.png" alt="The search report: top queries, and the queries that found nothing" /></p>
     <p><strong>Configuration &gt; Search settings</strong> (<code>/admin/config/search</code>) tunes ranking:
     recency, boosts per type and priority pages. Its <strong>AI stages</strong> (query expansion,
     an AI summary above the results, follow-up questions) are all off in Ritrovo.
     Each one calls the chat provider on a search. Leave them off for now; the
     server refuses a stage that is off, and does not only hide it.</p>
-    <h2>Step 2: AI providers</h2>
+    <h2 id="step-2-ai-providers">Step 2: AI providers</h2>
     <p>Go to <strong>Extend &gt; AI providers</strong> (<code>/admin/system/ai-providers</code>).</p>
     <p>Ritrovo's configuration from Part 2 set up two providers: Anthropic for chat,
     with <code>claude-haiku-5-5</code>, and OpenAI for embeddings, with
@@ -110,10 +112,11 @@ fields:
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-comment tok-line tok-number-sign tok-yaml"><span class="tok-punctuation tok-definition tok-comment tok-line tok-number-sign tok-yaml">#</span> NO KEY IS HERE, OR ANYWHERE IN THIS REPOSITORY. `api_key_env` is the NAME of
     </span><span class="tok-comment tok-line tok-number-sign tok-yaml"><span class="tok-punctuation tok-definition tok-comment tok-line tok-number-sign tok-yaml">#</span> an environment variable the kernel reads when it makes a call, and the value
     </span><span class="tok-comment tok-line tok-number-sign tok-yaml"><span class="tok-punctuation tok-definition tok-comment tok-line tok-number-sign tok-yaml">#</span> is never stored. docker-compose.demo.yml passes both through to the kernel,
-    </span></span></code></pre></figure><p>So the key is in neither the database nor a config export. Your containers do
+    </span></span></code></pre></figure>
+    <p>So the key is in neither the database nor a config export. Your containers do
     not use that compose file; "Adding a key", below, puts the variables in your
     kernel's environment.</p>
-    <h3>What the site sends with no key</h3>
+    <h3 id="what-the-site-sends-with-no-key">What the site sends with no key</h3>
     <p>Part 8 showed the site log filling with 401s from the embedding provider. Both
     providers are <strong>Enabled</strong>, as Ritrovo ships them, and the kernel calls an
     enabled provider whether or not its key is set. Every item you saved through the
@@ -125,7 +128,7 @@ fields:
     <p>Recent log messages**, type <code>AI provider</code> in <strong>Message contains</strong>, and click
     <strong>Filter</strong>:</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-09/site-log-ai.png" alt="" />The site log filtered to AI provider failures</p>
+    <p><img src="/static/docs/images/part-09/site-log-ai.png" alt="The site log filtered to AI provider failures" /></p>
     <p>It costs nothing, since the provider refuses the request. But your content
     leaves the site, to a provider you have no account with, and the log fills.
     Until you have a key, turn both providers off:</p>
@@ -138,7 +141,7 @@ fields:
     every AI feature answers "not available" without a request leaving the site.
     The site log still records each such answer, as a warning <code>Service unavailable</code>. The kernel drops the embedding jobs already queued at their next
     try, and logs nothing for them. The items stay waiting, and only the backfill in Step 4 queues them again.</p>
-    <p><img src="/static/docs/images/part-09/ai-providers.png" alt="" />The AI providers screen: Anthropic and OpenAI, keys not set, both Disabled</p>
+    <p><img src="/static/docs/images/part-09/ai-providers.png" alt="The AI providers screen: Anthropic and OpenAI, keys not set, both Disabled" /></p>
     <p>While the providers are off:</p>
     <ul>
     <li><strong>Default Providers</strong>, below the list, offers only enabled providers. Do not
@@ -150,19 +153,21 @@ fields:
     granted in Part 4, and its <code>conference</code> type turns moderation off. Keep such
     changes in your own config set (Part 8) and import that.</li>
     </ul>
-    <h3>The Test button</h3>
+    <h3 id="the-test-button">The Test button</h3>
     <p>Each provider has a <strong>Test</strong> button, <strong>Test Anthropic</strong> and <strong>Test OpenAI</strong>. It
     asks the provider for its list of models, which costs nothing. With no key, the
     <strong>Connection Test Result</strong> panel shows the provider's refusal:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">❌ HTTP 401 Unauthorized: {&quot;type&quot;:&quot;error&quot;,&quot;error&quot;:{&quot;type&quot;:&quot;authentication_error&quot;,&quot;message&quot;:&quot;x-api-key header is required&quot;},...
-    </code></pre></figure><p>The test goes out even for a disabled provider, since you asked for it.</p>
-    <h3>Adding a key</h3>
+    </code></pre></figure>
+    <p>The test goes out even for a disabled provider, since you asked for it.</p>
+    <h3 id="adding-a-key">Adding a key</h3>
     <p>When you have a key, add it to the env file from Part 8, by the variable name
     the provider screen shows. Run these from inside your <code>ritrovo/</code> checkout, as
     in Part 8. Add a line only for a key you have:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-support tok-function tok-echo tok-shell">echo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>RITROVO_ANTHROPIC_API_KEY=sk-ant-...<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&gt;&gt;</span> ../ritrovo.env</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-support tok-function tok-echo tok-shell">echo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>RITROVO_OPENAI_API_KEY=sk-...<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&gt;&gt;</span> ../ritrovo.env</span>
-    </span></code></pre></figure><p>Never write <code>RITROVO_OPENAI_API_KEY=</code> with nothing after it. The kernel counts a
+    </span></code></pre></figure>
+    <p>Never write <code>RITROVO_OPENAI_API_KEY=</code> with nothing after it. The kernel counts a
     variable that is set as a key, even an empty one: the screen would say <code>(set)</code>,
     and every call would go out with an empty key.</p>
     <p>The environment is fixed when a container is created, so create the kernel
@@ -173,10 +178,10 @@ fields:
     <p>Never put a key in a file in the Ritrovo checkout, in a commit or in a config
     set. The checkout is mounted into the container and Ritrovo's repository is
     public.</p>
-    <h2>Step 3: Budgets</h2>
+    <h2 id="step-3-budgets">Step 3: Budgets</h2>
     <p>Before any member can spend money, check how much they may spend. Go to
     <strong>Extend &gt; AI budgets</strong> (<code>/admin/system/ai-budgets</code>).</p>
-    <p><img src="/static/docs/images/part-09/ai-budgets.png" alt="" />AI Token Budgets: the per-role grid for both providers</p>
+    <p><img src="/static/docs/images/part-09/ai-budgets.png" alt="AI Token Budgets: the per-role grid for both providers" /></p>
     <p>The top of the page is usage for the period: tokens and requests per provider,
     and the top users, each with a <strong>Details for</strong> <em>name</em> link. Below it, <strong>Budget
     Configuration</strong>:</p>
@@ -198,7 +203,8 @@ fields:
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">authenticated</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-numeric tok-integer tok-yaml">20000</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">editor</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-numeric tok-integer tok-yaml">100000</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">publisher</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-numeric tok-integer tok-yaml">100000</span>
-    </span></code></pre></figure><p>and the same three lines for OpenAI, then a <code>plugin_defaults</code> line that caps
+    </span></code></pre></figure>
+    <p>and the same three lines for OpenAI, then a <code>plugin_defaults</code> line that caps
     Ritrovo's translation drafts at 20,000 tokens a day. The grid has a column
     <strong>authenticated</strong> beside <strong>authenticated user</strong>. The first is not a role you can
     give anyone: it is the kernel's name for every signed-in member, so the 20,000
@@ -214,7 +220,8 @@ fields:
     In a test with a day's usage already past 20,000, AI Assist answered 429 and
     the popover read:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Rate limit exceeded for token_budget. Retry after 3600s.
-    </code></pre></figure><p>The usage dashboard then listed that user with the tokens used, and their
+    </code></pre></figure>
+    <p>The usage dashboard then listed that user with the tokens used, and their
     <strong>Details for</strong> page takes a limit for one person, under <strong>Per-User Overrides</strong>,
     blank to use the role's.</p>
     <p>What the budget does not cover: embeddings. No budget limits them, because the
@@ -223,15 +230,15 @@ fields:
     full embedding of its 5,698 items at under 0.013 USD, and a similar-conference
     search at about two millionths of a dollar. The usage log estimates cost from
     the prices in <code>variable.ai_pricing.yml</code>.</p>
-    <h2>Step 4: AI in the site</h2>
+    <h2 id="step-4-ai-in-the-site">Step 4: AI in the site</h2>
     <p>Each feature below needs the chat provider or the embedding provider. With the
     providers off, each one answers that AI is not available, and no request leaves
     the site.</p>
-    <h3>AI Assist on the edit form</h3>
+    <h3 id="ai-assist-on-the-edit-form">AI Assist on the edit form</h3>
     <p>Open any conference's edit form as <code>admin</code>. Next to the text fields is an <strong>AI
     Assist</strong> button. Click it next to <strong>Summary</strong>: a popover offers <strong>Rewrite</strong>,
     <strong>Expand</strong>, <strong>Shorten</strong>, <strong>Translate</strong> and <strong>Adjust Tone</strong>. Choose <strong>Shorten</strong>.</p>
-    <p><img src="/static/docs/images/part-09/ai-assist-unavailable.png" alt="" />The AI Assist popover saying AI is temporarily unavailable</p>
+    <p><img src="/static/docs/images/part-09/ai-assist-unavailable.png" alt="The AI Assist popover saying AI is temporarily unavailable" /></p>
     <p>With no provider, the popover reads <code>AI is temporarily unavailable</code>, with a
     <strong>Dismiss</strong> button. With a key, it shows the shortened text.</p>
     <p>The buttons are on every one-line and multi-line text field, including some
@@ -239,18 +246,18 @@ fields:
     the source id. The Blocks description has none. AI Assist needs the <code>use ai</code> and
     <code>use ai chat</code> permissions, and it counts against the <code>ai_assist</code> rate limit, 10
     a minute.</p>
-    <h3>The Ask Ritrovo chat tile</h3>
+    <h3 id="the-ask-ritrovo-chat-tile">The Ask Ritrovo chat tile</h3>
     <p>Signed in, any public page has an <strong>Ask Ritrovo</strong> tile in the sidebar. A visitor
     does not see it: Ritrovo's tile is for the <code>authenticated user</code> role, and not on
     <code>/admin</code> pages. Type <code>Rust</code> and click <strong>Send</strong>.</p>
-    <p><img src="/static/docs/images/part-09/chat-tile.png" alt="" />The Ask Ritrovo tile: "Rust" sent, and the answer "Error: AI is temporarily unavailable"</p>
+    <p><img src="/static/docs/images/part-09/chat-tile.png" alt="The Ask Ritrovo tile: &quot;Rust&quot; sent, and the answer &quot;Error: AI is temporarily unavailable&quot;" /></p>
     <p>With no provider it answers <code>Error: AI is temporarily unavailable</code>. With a key
     the answer is drawn from the site's own Live conferences: the chat searches
     first and gives the model the results. Its settings are at <strong>Extend &gt; AI chat</strong>
     (<code>/admin/system/ai-chat</code>): the system prompt, how many search results it uses,
     the model's maximum tokens, how many turns of history it keeps, and
     <strong>Requests per hour per user</strong>, 20 in Ritrovo.</p>
-    <h3>The conference assistant</h3>
+    <h3 id="the-conference-assistant">The conference assistant</h3>
     <p>Ritrovo's <code>ritrovo_cfp</code> plugin adds an assistant for editors. It is configured
     at <strong>Extend &gt; AI assistant</strong> (<code>/admin/system/ai-assistant</code>), which lists the
     <strong>Conference assistant</strong>: it can look up conferences and calls for papers, and
@@ -264,11 +271,11 @@ fields:
     a message box and a counter, <code>0 of 40 messages, 0 of 20000 tokens.</code> Click
     <strong>Which Rust conferences are coming up?</strong>, which puts the question in the
     message box, and click <strong>Send</strong> below the message box.</p>
-    <p><img src="/static/docs/images/part-09/assistant.png" alt="" />The conference assistant for EuroRust 2027</p>
+    <p><img src="/static/docs/images/part-09/assistant.png" alt="The conference assistant for EuroRust 2027" /></p>
     <p>With no provider, the assistant answers <code>AI is temporarily unavailable</code>, and
     nothing changes.
     With a key it answers from the site's data, through its three tools.</p>
-    <h3>Similar conferences</h3>
+    <h3 id="similar-conferences">Similar conferences</h3>
     <p><a href="http://localhost:3000/conferences/similar?q=rust+conferences+in+europe">http://localhost:3000/conferences/similar?q=rust+conferences+in+europe</a> lists
     Live conferences ranked by how close their text is to the query. It is a gather
     with the kernel's <code>semantic_similarity</code> filter, over pgvector, the extension in
@@ -283,7 +290,7 @@ fields:
     Ritrovo's <code>docs/AI.md</code> shows under "Similar conferences"; cron then embeds up to
     100 items a run. The backfill sends every item on every stage, Incoming and
     editors' notes included.</p>
-    <h2>Step 5: MCP</h2>
+    <h2 id="step-5-mcp">Step 5: MCP</h2>
     <p><code>trovato-mcp</code> is the kernel's server for the Model Context Protocol (MCP), the
     protocol AI clients such as Claude Desktop use to call tools. It lets an MCP
     client, such as Claude Desktop, list, read, search, create and change content on
@@ -292,12 +299,14 @@ fields:
     <p>It is not in the image; you build it from the kernel's source. It runs on your
     machine and connects to the site's Postgres and Redis directly.</p>
     <ol>
-    <li><p><strong>Build it</strong> from the kernel commit your image was built from. It took two
+    <li>
+    <p><strong>Build it</strong> from the kernel commit your image was built from. It took two
     and a half minutes on the test machine. From inside <code>ritrovo/</code>, cargo uses
     Ritrovo's pinned Rust and says so:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> install<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>git</span> https://github.com/jeremyandrews/trovato.git<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>rev</span> cad74d6509e115d9cd0005566843549be1c3a03a<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>locked</span> trovato-mcp</span>
     </span></code></pre></figure></li>
-    <li><p><strong>Reach the database and Redis.</strong> Your containers publish neither. Create
+    <li>
+    <p><strong>Reach the database and Redis.</strong> Your containers publish neither. Create
     <code>ritrovo-postgres</code> and <code>ritrovo-redis</code> again with their ports published on
     loopback only, at the addresses Ritrovo's <code>docker-compose.mcp.yml</code> uses:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> rm<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>f</span> ritrovo-postgres ritrovo-redis</span>
@@ -306,10 +315,12 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-pg:/var/lib/postgresql/data<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> 127.0.0.1:55433:5432 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  pgvector/pgvector:pg16</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-redis<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> 127.0.0.1:56380:6379 redis:7-alpine</span>
-    </span></code></pre></figure><p>The database is on its volume and survives. Redis starts empty, so everyone
+    </span></code></pre></figure>
+    <p>The database is on its volume and survives. Redis starts empty, so everyone
     is signed out. <code>ritrovo-kernel</code> reconnects on its own within a few seconds.</p>
     </li>
-    <li><p><strong>Give it the same plugins and templates</strong> the site runs. It builds the same
+    <li>
+    <p><strong>Give it the same plugins and templates</strong> the site runs. It builds the same
     kernel state the site does, and refuses to start without the templates. From
     inside your <code>ritrovo/</code> checkout:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">mkdir</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> <span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp</span>
@@ -317,14 +328,16 @@ fields:
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> cp ritrovo-kernel:/app/plugins <span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/kernel-plugins</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cp</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>R</span> overlay/plugins <span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/ritrovo-plugins</span>
     </span></code></pre></figure></li>
-    <li><p><strong>Give it an API token.</strong> The new Redis signed you out. Sign in as the
+    <li>
+    <p><strong>Give it an API token.</strong> The new Redis signed you out. Sign in as the
     account the client should act as (<code>editor_alice</code> on the test site). Open
     <code>/user/tokens</code>, give the token a name and an expiry in days, and click
     <strong>Create token</strong>. The token is in the field under <strong>Your new
     token</strong>, shown once. Save it:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-support tok-function tok-printf tok-shell">printf</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%s\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>PASTE-THE-TOKEN-HERE<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&gt;</span> <span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/token</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">chmod</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> 600 <span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/token</span>
-    </span></code></pre></figure><p>A token can do anything its account can, so never make one as <code>admin</code>, and
+    </span></code></pre></figure>
+    <p>A token can do anything its account can, so never make one as <code>admin</code>, and
     revoke it when you are done.</p>
     </li>
     </ol>
@@ -342,10 +355,12 @@ fields:
     </span>  TEMPLATES_DIR=<span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/kernel-templates:<span class="tok-meta tok-group tok-expansion tok-parameter tok-shell"><span class="tok-punctuation tok-definition tok-variable tok-shell">$</span><span class="tok-variable tok-other tok-readwrite tok-shell">PWD</span></span>/docs/tutorial/templates <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  PLUGINS_DIR=<span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/kernel-plugins:<span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/ritrovo-plugins <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  trovato-mcp<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>token-file</span> <span class="tok-meta tok-group tok-expansion tok-tilde"><span class="tok-variable tok-language tok-tilde tok-shell">~</span></span>/.ritrovo-mcp/token <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&lt;</span> /dev/null</span>
-    </span></code></pre></figure><p>Among its log lines is this one, for the account that made the token
+    </span></code></pre></figure>
+    <p>Among its log lines is this one, for the account that made the token
     (<code>editor_alice</code> on the test site):</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">INFO trovato_mcp: Authenticated MCP user user_id=... username=editor_alice is_admin=false permissions=20
-    </code></pre></figure><p>That line means the token works and the server loaded the site's plugins and
+    </code></pre></figure>
+    <p>That line means the token works and the server loaded the site's plugins and
     templates. Before it, <code>loaded enabled plugins ... failed=0</code> says every plugin
     loaded. Ignore the WARN lines and
     <code>JWT_SECRET is not configured; OAuth2 disabled</code>: the MCP server does not use
@@ -364,7 +379,7 @@ fields:
     returns the same conferences as the search page. <code>run_gather</code> refuses Ritrovo's
     gathers, because their ids contain a dot (<code>ritrovo.upcoming_conferences</code>) and
     the tool accepts only lowercase letters, digits and underscores.</p>
-    <h2>Step 6: With no key</h2>
+    <h2 id="step-6-with-no-key">Step 6: With no key</h2>
     <p>What each AI feature does with no key depends on whether its provider is
     enabled. Turned off, as in Step 2, nothing leaves the site. Left on, as Ritrovo
     ships, these send a request with no key, and the provider refuses it:</p>

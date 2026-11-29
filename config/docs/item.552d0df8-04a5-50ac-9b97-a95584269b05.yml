@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-06-community.md
   html: |
-    <h1>Part 6: Community</h1>
+    <h1 id="part-6-community">Part 6: Community</h1>
     <p>So far only you and your staff have accounts. Now a visitor signs up as an
     attendee, waits for you to let them in, signs in with a passkey, comments
     on a conference and follows it. You choose who may register, approve the new
@@ -19,7 +19,7 @@ fields:
     </tbody></table>
     <p>You switch between accounts often in this part. Keep <code>admin</code> signed in in your
     normal window, and use a private window for the attendee and the others.</p>
-    <h2>Step 1: Choose who may register</h2>
+    <h2 id="step-1-choose-who-may-register">Step 1: Choose who may register</h2>
     <p>Sign in as <code>admin</code> and open <strong>Configuration &gt; Site settings</strong>
     (<code>/admin/config/site</code>). The <strong>User registration</strong> section has three choices:</p>
     <ul>
@@ -33,14 +33,16 @@ fields:
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-comment tok-line tok-number-sign tok-yaml"><span class="tok-punctuation tok-definition tok-comment tok-line tok-number-sign tok-yaml">#</span> User registration mode: open with admin approval
     </span><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">key</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">allow_user_registration</span>
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">value</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-language tok-boolean tok-yaml">true</span>
-    </span></code></pre></figure><p>The comment says approval, but the value means <strong>Open</strong>. <code>allow_user_registration</code>
+    </span></code></pre></figure>
+    <p>The comment says approval, but the value means <strong>Open</strong>. <code>allow_user_registration</code>
     is the kernel's older yes-or-no setting, kept as a fallback, and <code>true</code> reads as
     Open. The setting the kernel uses now is <code>user_registration</code>, with the values
     <code>open</code>, <code>approval</code> and <code>admin_only</code>. A site that sets neither is Admin only.</p>
     <p>Select <strong>Visitors, but administrator approval is required</strong> and click <strong>Save
     settings</strong>:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Done: Settings saved successfully.
-    </code></pre></figure><p><img src="/static/docs/images/part-06/registration-mode.png" alt="" />Site settings with registration set to administrator approval</p>
+    </code></pre></figure>
+    <p><img src="/static/docs/images/part-06/registration-mode.png" alt="Site settings with registration set to administrator approval" /></p>
     <p>Any save of this form writes <code>user_registration</code> and removes the old
     <code>allow_user_registration</code> row. On your site that happened when you saved the
     front page in Part 3, so <code>user_registration</code> is now the only source of the
@@ -48,7 +50,7 @@ fields:
     <code>variable.user_registration.yml</code>, and Part 8 puts it in your own config set.
     The <strong>Notifications</strong> section on the same page has <strong>Notify admin when new
     users register</strong>. Leave it off: Step 10 shows that this site sends no mail.</p>
-    <h2>Step 2: Register as an attendee</h2>
+    <h2 id="step-2-register-as-an-attendee">Step 2: Register as an attendee</h2>
     <p>In the private window, open <a href="http://localhost:3000/user/register">http://localhost:3000/user/register</a>. <strong>Create new
     account</strong> asks for a username, an email address and a password twice. Fill it
     in:</p>
@@ -64,7 +66,7 @@ fields:
     <p>Thank you for applying for an account. Your account is currently pending
     approval by the site administrator.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-06/register-pending.png" alt="" />The registration page after applying, pending approval</p>
+    <p><img src="/static/docs/images/part-06/register-pending.png" alt="The registration page after applying, pending approval" /></p>
     <p>The account exists, blocked. Try to sign in as <code>attendee_dan</code> at <code>/user/login</code>:
     the page says "Invalid username or password", the same words as for a wrong
     password, so that nobody can learn which accounts exist. You cannot sign in
@@ -80,17 +82,17 @@ fields:
     email. Please contact the site administrator to activate your account.</p>
     </blockquote>
     <p>Either way, on a site with no mail an administrator lets each new member in.</p>
-    <h2>Step 3: Approve the account</h2>
+    <h2 id="step-3-approve-the-account">Step 3: Approve the account</h2>
     <p>Back in the admin window, open <strong>People &gt; Users</strong> (<code>/admin/people</code>).
     <code>attendee_dan</code> is listed with the status <strong>Blocked</strong>.</p>
-    <p><img src="/static/docs/images/part-06/people-blocked.png" alt="" />The users list with attendee_dan blocked</p>
+    <p><img src="/static/docs/images/part-06/people-blocked.png" alt="The users list with attendee_dan blocked" /></p>
     <p>There is no separate approval queue. An account waiting for approval shows as
     Blocked, the same as one you blocked yourself, so the blocked accounts in this
     list are the queue.</p>
     <p>Click <strong>Edit attendee_dan</strong>. Under <strong>Status and permissions</strong>, tick
     <strong>Active</strong> ("Blocked users cannot log in.") and click <strong>Save changes</strong>. You are
     back on the list, and Dan is Active.</p>
-    <p><img src="/static/docs/images/part-06/user-active.png" alt="" />Dan's account with Active ticked</p>
+    <p><img src="/static/docs/images/part-06/user-active.png" alt="Dan&#39;s account with Active ticked" /></p>
     <p>Leave the roles alone. Every signed-in account holds <strong>authenticated user</strong>,
     and Ritrovo's grants on that role are what an attendee needs:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">permissions</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
@@ -105,11 +107,12 @@ fields:
     <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">use ai chat</span>
     <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">use filtered_html</span>
     <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">view own profile</span>
-    </span></code></pre></figure><p>That is <code>demo/config/role.00000000-0000-0000-0000-000000000002.yml</code>. It grants
+    </span></code></pre></figure>
+    <p>That is <code>demo/config/role.00000000-0000-0000-0000-000000000002.yml</code>. It grants
     posting comments and editing your own, but not deleting them.</p>
     <p>In the private window, sign in as <code>attendee_dan</code> / <code>dan-attendee-pw-2026</code>. It
     works now.</p>
-    <h2>Step 4: The attendee's pages</h2>
+    <h2 id="step-4-the-attendees-pages">Step 4: The attendee's pages</h2>
     <p>Dan's header has two links about him.</p>
     <p><strong>Account</strong> opens <code>/user/profile</code>, the kernel's account page: username, email
     address and timezone, a password change, <strong>Download my data (JSON)</strong> (once an
@@ -118,14 +121,15 @@ fields:
     a short bio, which only Dan sees for now, and a link to the conferences Dan
     follows. In <strong>About you</strong>, type:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Rust developer in Lyon. First EuroRust this year.
-    </code></pre></figure><p>Click <strong>Save profile</strong>. The page says "Your profile has been saved." and shows
+    </code></pre></figure>
+    <p>Click <strong>Save profile</strong>. The page says "Your profile has been saved." and shows
     the text under <strong>How it will read</strong>.</p>
-    <p><img src="/static/docs/images/part-06/bio.png" alt="" />Dan's profile page with the saved bio</p>
-    <h2>Step 5: Sign in with a passkey</h2>
+    <p><img src="/static/docs/images/part-06/bio.png" alt="Dan&#39;s profile page with the saved bio" /></p>
+    <h2 id="step-5-sign-in-with-a-passkey">Step 5: Sign in with a passkey</h2>
     <p>A passkey lets a member sign in with their device instead of a password. Still
     as Dan, open <a href="http://localhost:3000/user/passkeys">http://localhost:3000/user/passkeys</a>. Nothing links here yet, so
     type the address.</p>
-    <p><img src="/static/docs/images/part-06/passkeys.png" alt="" />The passkeys page, before a passkey is added</p>
+    <p><img src="/static/docs/images/part-06/passkeys.png" alt="The passkeys page, before a passkey is added" /></p>
     <p>Under <strong>Name this device (optional)</strong>, type <code>laptop</code> and click <strong>Register a
     passkey</strong>. Your browser or password manager asks you to confirm, and the
     passkey appears under <strong>Your passkeys</strong>.</p>
@@ -144,11 +148,11 @@ fields:
     <p>Now open <code>/user/sessions</code>. <strong>Active sessions</strong> lists every device signed in to
     the account, with its IP address, when it signed in and when it was last
     active. The browser you are using is marked "(this device)".</p>
-    <p><img src="/static/docs/images/part-06/sessions.png" alt="" />Dan's active sessions</p>
+    <p><img src="/static/docs/images/part-06/sessions.png" alt="Dan&#39;s active sessions" /></p>
     <p><strong>Rename</strong> gives a session a name you recognise. <strong>Sign out everywhere else</strong>
     ends every session but this one, which is what a member does after losing a
     phone.</p>
-    <h2>Step 6: Set how comments work</h2>
+    <h2 id="step-6-set-how-comments-work">Step 6: Set how comments work</h2>
     <p>Comments come from the kernel's <code>trovato_comments</code> plugin, which is on by
     default. Each content type has its own settings. As <code>admin</code>, open
     <strong>Structure &gt; Content types</strong>, edit <strong>Conference</strong>
@@ -159,7 +163,7 @@ fields:
     <tr><td style="text-align: left">Display order</td><td style="text-align: left">Oldest first; Newest first</td><td style="text-align: left">Oldest first</td></tr>
     <tr><td style="text-align: left">Comments per page</td><td style="text-align: left">a number</td><td style="text-align: left">50</td></tr>
     </tbody></table>
-    <p><img src="/static/docs/images/part-06/type-comment-settings.png" alt="" />The comment settings on the conference type</p>
+    <p><img src="/static/docs/images/part-06/type-comment-settings.png" alt="The comment settings on the conference type" /></p>
     <p>Ritrovo's <code>item_type.conference.yml</code> sets none of these, so the kernel's
     defaults apply, and they suit a conference. Leave them.</p>
     <p>The <strong>Basic Page</strong> type has the same defaults, which leave comments open on
@@ -170,11 +174,12 @@ fields:
     (<code>/admin/structure/types/page/edit</code>), set <strong>Comments</strong> to <strong>Hidden: not shown,
     no new comments</strong>, and click <strong>Save content type</strong>. The front page loses its
     empty thread.</p>
-    <h2>Step 7: Post, reply and edit</h2>
+    <h2 id="step-7-post-reply-and-edit">Step 7: Post, reply and edit</h2>
     <p>In Dan's window, open <a href="http://localhost:3000/conferences/eurorust-2027">http://localhost:3000/conferences/eurorust-2027</a>. Below
     the conference is <strong>Add a Comment</strong>. In <strong>Your comment</strong>, type:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Is anyone else coming from Lyon? Happy to share a train.
-    </code></pre></figure><p>Leave <strong>Subject (optional)</strong> empty: a subject typed on this page is not kept.
+    </code></pre></figure>
+    <p>Leave <strong>Subject (optional)</strong> empty: a subject typed on this page is not kept.
     Click <strong>Post Comment</strong>. The page reloads at your comment, says "Your comment was
     posted." and the heading reads <strong>Comments (1)</strong>.</p>
     <p>Now a second member answers. Click <strong>Logout</strong>, and sign in as <code>viewer_carol</code> /
@@ -183,23 +188,25 @@ fields:
     below the thread now says "Replying to comment …" with a <strong>Cancel</strong> button, and
     the cursor is in <strong>Your comment</strong>. Type:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Yes! Train from Lyon Part-Dieu on the first morning. See you there.
-    </code></pre></figure><p>Click <strong>Post Comment</strong>. The reply sits under Dan's comment, indented, and the
+    </code></pre></figure>
+    <p>Click <strong>Post Comment</strong>. The reply sits under Dan's comment, indented, and the
     heading reads <strong>Comments (2)</strong>.</p>
-    <p><img src="/static/docs/images/part-06/comment-thread.png" alt="" />The thread on EuroRust 2027: Dan's comment and Carol's reply</p>
+    <p><img src="/static/docs/images/part-06/comment-thread.png" alt="The thread on EuroRust 2027: Dan&#39;s comment and Carol&#39;s reply" /></p>
     <p>Sign back in as Dan. His comment has <strong>Reply</strong> and <strong>Edit</strong>, and no <strong>Delete</strong>,
     because Ritrovo grants <code>edit own comments</code> and not <code>delete own comments</code>. Click
     <strong>Edit</strong>. <strong>Edit comment</strong> opens at <code>/comment/{id}/edit</code>. Change the text to:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Is anyone else coming from Lyon? Happy to share a train, either day.
-    </code></pre></figure><p>Click <strong>Save</strong>. Back on the conference: "Your comment has been updated."</p>
+    </code></pre></figure>
+    <p>Click <strong>Save</strong>. Back on the conference: "Your comment has been updated."</p>
     <p>The <strong>Recent Comments</strong> tile in the sidebar of <code>/</code> and of every conference page
     lists the five newest published comments on Live items. Ritrovo's importer rewrites
     it on each cron run, so both comments appear there within 30 seconds.</p>
-    <h2>Step 8: Moderate</h2>
+    <h2 id="step-8-moderate">Step 8: Moderate</h2>
     <p>As <code>admin</code>, open <strong>Content &gt; Comments</strong> (<code>/admin/content/comments</code>). It lists
     every comment, with its author, the item it is on, its status and when it was
     posted. Filter with <strong>Comment or author contains</strong>, or by <strong>Status</strong>: Pending
     review, Published, Unpublished or Spam.</p>
-    <p><img src="/static/docs/images/part-06/admin-comments.png" alt="" />The comment moderation screen with Dan's and Carol's comments</p>
+    <p><img src="/static/docs/images/part-06/admin-comments.png" alt="The comment moderation screen with Dan&#39;s and Carol&#39;s comments" /></p>
     <p>Each row has <strong>Unpublish</strong>, <strong>Mark as spam</strong>, <strong>Edit</strong> and <strong>Delete</strong>, each
     named after the comment. Click <strong>Unpublish</strong> on Carol's reply and reload the
     conference page in Dan's window: the reply is gone from the thread. The <strong>Recent
@@ -214,23 +221,25 @@ fields:
     Ritrovo grants both roles <code>administer comments</code>.</p>
     <p><strong>E-mail content authors about new comments</strong> is ticked. On this site it does
     nothing, for the reason in Step 10.</p>
-    <h2>Step 9: Follow a conference</h2>
+    <h2 id="step-9-follow-a-conference">Step 9: Follow a conference</h2>
     <p>Ritrovo's <code>ritrovo_notify</code> plugin lets a member keep a list of conferences they
     follow. Nothing on the conference page links to it yet, so you reach it by
     address.</p>
     <p>You need the conference's id. Find it:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select id from item where type = &#39;conference&#39; and title = &#39;EuroRust 2027&#39;<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
-    </span></code></pre></figure><p>As Dan, open <strong>Your profile</strong> (<code>/user/bio</code>) and click <strong>Your subscriptions</strong>.
+    </span></code></pre></figure>
+    <p>As Dan, open <strong>Your profile</strong> (<code>/user/bio</code>) and click <strong>Your subscriptions</strong>.
     The address is <code>/user/{Dan's id}/subscriptions</code>, and the page says "You are not
     following any conferences yet." Add <code>?conference=</code> and the conference id to the
     end of that address, and open it:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">http://localhost:3000/user/&lt;Dan&#39;s id&gt;/subscriptions?conference=&lt;EuroRust&#39;s id&gt;
-    </code></pre></figure><p>The page now offers <strong>EuroRust 2027</strong> with a <strong>Subscribe</strong> button. Click it:</p>
+    </code></pre></figure>
+    <p>The page now offers <strong>EuroRust 2027</strong> with a <strong>Subscribe</strong> button. Click it:</p>
     <blockquote>
     <p>You are now subscribed to EuroRust 2027.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-06/subscriptions.png" alt="" />Dan's subscriptions, following EuroRust 2027</p>
+    <p><img src="/static/docs/images/part-06/subscriptions.png" alt="Dan&#39;s subscriptions, following EuroRust 2027" /></p>
     <p>EuroRust 2027 is in the list, with <strong>Unsubscribe</strong> beside it. A member sees only
     their own list: Dan opening another member's address gets "You can only see your
     own subscriptions." The <strong>My Subscriptions</strong> tile in the sidebar, shown only to
@@ -244,10 +253,10 @@ fields:
     a member's id, and the kernel looks up the address
     (<a href="/learn/plugin-development#mailing-a-member">Mailing a member</a>). Ritrovo does
     not use it yet.</p>
-    <h2>Step 10: Mail</h2>
+    <h2 id="step-10-mail">Step 10: Mail</h2>
     <p>Open <strong>Configuration &gt; Site settings</strong> again and scroll to <strong>Email delivery</strong>.
     It is read-only:</p>
-    <p><img src="/static/docs/images/part-06/email-delivery.png" alt="" />The read-only Email delivery panel: SMTP host not configured</p>
+    <p><img src="/static/docs/images/part-06/email-delivery.png" alt="The read-only Email delivery panel: SMTP host not configured" /></p>
     <blockquote>
     <p>Set in the server environment (SMTP_HOST, SMTP_PORT, SMTP_ENCRYPTION,
     SMTP_FROM_EMAIL, SMTP_USERNAME, SMTP_PASSWORD) and read at startup; change
@@ -255,13 +264,15 @@ fields:
     </blockquote>
     <p><strong>SMTP host</strong> reads "not configured: mail is not sent". Click <strong>Send test email</strong>:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Error: Email service is not configured. Set the SMTP_HOST environment variable and restart the server.
-    </code></pre></figure><p>The kernel builds its mail service only when <code>SMTP_HOST</code> is set. Without it,
+    </code></pre></figure>
+    <p>The kernel builds its mail service only when <code>SMTP_HOST</code> is set. Without it,
     the kernel sends nothing and queues nothing for later. The outbox table that the mail
     workers drain stays empty, and no admin screen shows it:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select count(*) from mail_outbox<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">0
-    </code></pre></figure><p>So on this site no verification mail goes to a new member, no notice of a new
+    </code></pre></figure>
+    <p>So on this site no verification mail goes to a new member, no notice of a new
     registration goes to you, and no comment notice goes to a content's author.
     When a member deletes their account, the kernel says a confirmation will follow
     by mail, and it sends none.</p>

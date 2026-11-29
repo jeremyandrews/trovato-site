@@ -5,10 +5,10 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-error-codes.md
   html: |
-    <h1>Plugin Error Codes Reference</h1>
+    <h1 id="plugin-error-codes-reference">Plugin Error Codes Reference</h1>
     <p>When a host function call fails, it returns a negative <code>i32</code> error code. This document explains each code and how to handle it.</p>
     <p>The authoritative source is <code>crates/plugin-sdk/src/host_errors.rs</code>.</p>
-    <h2>General Host Errors</h2>
+    <h2 id="general-host-errors">General Host Errors</h2>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-1</td><td><code>ERR_MEMORY_MISSING</code></td><td>WASM module does not export <code>"memory"</code></td><td>Plugin build issue — ensure the WASM target exports memory</td></tr>
     <tr><td>-2</td><td><code>ERR_PARAM1_READ</code></td><td>First parameter read failed (UTF-8 or out-of-bounds)</td><td>Plugin code bug — check string parameter encoding</td></tr>
@@ -16,7 +16,7 @@ fields:
     <tr><td>-4</td><td><code>ERR_PARAM3_READ</code></td><td>Third parameter read failed</td><td>Check extra parameters (DB params, etc.)</td></tr>
     <tr><td>-10</td><td><code>ERR_NO_SERVICES</code></td><td>Tap executed without request context</td><td>Only occurs in background taps without AppState</td></tr>
     </tbody></table>
-    <h2>Database Errors</h2>
+    <h2 id="database-errors">Database Errors</h2>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-11</td><td><code>ERR_DDL_REJECTED</code></td><td>SQL statement rejected (CREATE, DROP, ALTER, etc.)</td><td>Use <code>execute_raw()</code> for DML; <code>query_raw()</code> for SELECT only</td></tr>
     <tr><td>-12</td><td><code>ERR_SQL_FAILED</code></td><td>SQL execution failed (syntax, constraint, timeout)</td><td>Review query; check statement timeout (5s for plugins)</td></tr>
@@ -26,7 +26,7 @@ fields:
     <tr><td>-82</td><td><code>ERR_DB_BATCH_TOO_LARGE</code></td><td><code>insert-many</code> was given more than 500 rows, or <code>search-index-enqueue</code> more than 10,000 ids; nothing was written (added by B80; B218)</td><td>Split the batch</td></tr>
     </tbody></table>
     <p>An array <code>where</code> on <code>update</code> or <code>delete</code> that is empty, names an unknown op, or has an empty <code>in</code> list is <code>-14</code>, as are <code>insert-many</code> rows that disagree on their columns, and a <code>search-index-enqueue</code> argument that is not a JSON array of UUIDs.</p>
-    <h2>AI API Errors</h2>
+    <h2 id="ai-api-errors">AI API Errors</h2>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-20</td><td><code>ERR_AI_NO_PROVIDER</code></td><td>No provider configured for this operation type</td><td>Admin must configure a provider in AI settings</td></tr>
     <tr><td>-21</td><td><code>ERR_AI_REQUEST_FAILED</code></td><td>HTTP request to AI provider failed</td><td>Check provider availability; retry later</td></tr>
@@ -37,7 +37,7 @@ fields:
     <tr><td>-26</td><td><code>ERR_AI_BUDGET_EXCEEDED</code></td><td>Token budget exceeded for current period</td><td>Wait for budget reset or increase limit in admin</td></tr>
     <tr><td>-27</td><td><code>ERR_AI_PERMISSION_DENIED</code></td><td>User lacks AI permission</td><td>Grant <code>use ai</code> or operation-specific permission</td></tr>
     </tbody></table>
-    <h2>HTTP API Errors</h2>
+    <h2 id="http-api-errors">HTTP API Errors</h2>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-30</td><td><code>ERR_HTTP_REQUEST_FAILED</code></td><td>Network/DNS/connection error</td><td>Check endpoint availability</td></tr>
     <tr><td>-31</td><td><code>ERR_HTTP_TIMEOUT</code></td><td>Request timed out (30s default)</td><td>Reduce response time or increase timeout</td></tr>
@@ -63,7 +63,7 @@ fields:
     epoch (the epoch cuts CPU, the transfer budget cuts the wire). Inherited, unchanged
     gaps: the SSRF fence is literal-string / IP-literal based — DNS-rebinding (TOCTOU)
     and redirect re-validation remain out of scope and are not widened by this surface.</p>
-    <h2>Item API Errors</h2>
+    <h2 id="item-api-errors">Item API Errors</h2>
     <p><code>get-item</code>, <code>save-item</code>, <code>delete-item</code>, <code>query-items</code> and, since B80,
     <code>list-translations</code>, <code>save-translation</code> and <code>delete-translation</code> (SDK: <code>get_item</code>,
     <code>save_item</code>, <code>delete_item</code>, <code>query_items</code>, <code>list_translations</code>,
@@ -79,14 +79,14 @@ fields:
     <tr><td>-64</td><td><code>ERR_ITEM_SERVICE_UNAVAILABLE</code></td><td>The dispatch path carries no item service, so nothing was decided or written; the server log names the plugin and the call</td><td>A kernel wiring fault or a test harness that never bound one, not a plugin error: report it</td></tr>
     <tr><td>-65</td><td><code>ERR_ITEM_INVALID_FIELDS</code></td><td><code>save-item</code> was refused by the field value check every item write runs: a field holds more values than its <code>cardinality</code> allows, or a <code>CategoryReference</code> field holds something that is not a tag of its category. Nothing was written</td><td>Send no more values than the field's cardinality, and only tag ids of the field's category, as a list</td></tr>
     </tbody></table>
-    <h2>Text Format Errors</h2>
+    <h2 id="text-format-errors">Text Format Errors</h2>
     <p>Returned by <code>host::filter_text</code> (<code>trovato:kernel/text-format</code>, added by B71).</p>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-70</td><td><code>ERR_TEXT_FORMAT_NOT_PERMITTED</code></td><td>The user the plugin acts for may not use this format</td><td>Filter with a format they may use; <code>plain_text</code> always works</td></tr>
     <tr><td>-71</td><td><code>ERR_TEXT_FORMAT_UNKNOWN</code></td><td>No such format</td><td>Use a format listed at <code>/admin/config/formats</code>; <code>plain_text</code> always exists</td></tr>
     <tr><td>-72</td><td><code>ERR_TEXT_FORMAT_TOO_LARGE</code></td><td>The filtered text is larger than the output buffer</td><td>Filter smaller pieces</td></tr>
     </tbody></table>
-    <h2>Query Errors</h2>
+    <h2 id="query-errors">Query Errors</h2>
     <p><code>query.run</code> (added by B80). It also returns <code>-12</code> when a statement fails or runs
     past the 5 second timeout, <code>-14</code> for JSON that is not a definition or options
     object, <code>-16</code> for a table outside the plugin's allowlist, and <code>-61</code> for a content
@@ -95,7 +95,7 @@ fields:
     <tr><td>-80</td><td><code>ERR_QUERY_INVALID</code></td><td>The definition is refused: <code>stage_aware = false</code> on content, an include, <code>semantic_similarity</code>, a plugin-table base joining content, a <code>url</code> filter other than <code>equals</code> or <code>in</code>, or anything the gather validator rejects</td><td>The host log names the reason; see <code>docs/design/plugin-query-surface.md</code></td></tr>
     <tr><td>-81</td><td><code>ERR_QUERY_BOUND</code></td><td>More than 100 rows per call, 32 filters (grouped ones and <code>having</code> included), 8 sorts, 3 relationships, filter groups nested past 3, or more than 8 <code>group_by</code> columns or aggregates</td><td>Page with <code>page</code>, or split the query</td></tr>
     </tbody></table>
-    <h2>Vocabulary Errors</h2>
+    <h2 id="vocabulary-errors">Vocabulary Errors</h2>
     <p>Returned by <code>host::create_owned_vocabulary</code> and <code>host::list_owned_vocabularies</code>
     (<code>trovato:kernel/vocabulary</code>, added by B108). They also return <code>-12</code> when the
     write or read fails and <code>-14</code> for a request that is not valid JSON.</p>
@@ -104,21 +104,21 @@ fields:
     <tr><td>-91</td><td><code>ERR_VOCABULARY_INVALID</code></td><td>The id is not a machine name of at most 32 characters, the label is empty, or the owner id is empty or longer than 255</td><td>Fix the request</td></tr>
     <tr><td>-92</td><td><code>ERR_VOCABULARY_EXISTS</code></td><td>A vocabulary with this id exists</td><td>Put the owner in the id, or list the owner's vocabularies first</td></tr>
     </tbody></table>
-    <h2>Timer Errors</h2>
+    <h2 id="timer-errors">Timer Errors</h2>
     <p>Returned by <code>host::timer_set</code> (<code>trovato:kernel/timer</code> <code>set</code>, added by B278).
     <code>get</code> returns <code>-103</code> (<code>ERR_SDK_OUTPUT_BUFFER_EXCEEDED</code>) rather than a timer cut
     short if it does not fit the output buffer, which a payload within the
     ceiling always does.
     <code>set</code> also returns <code>-12</code> when the write fails and <code>-14</code> for a request that is
     not valid JSON; <code>cancel</code> and <code>get</code> return <code>-12</code> when the read or write fails.
-    See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-timers.md">plugin-timers.md</a>.</p>
+    See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-timers.md">plugin-timers.md</a>.</p>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-95</td><td><code>ERR_TIMER_INVALID</code></td><td>The name is empty, longer than 255 bytes or has a control character, or the time is not a valid second</td><td>Fix the request</td></tr>
     <tr><td>-96</td><td><code>ERR_TIMER_PAYLOAD_TOO_LARGE</code></td><td>The payload's JSON is over the site's <code>max_payload_bytes</code> (default 4096, at most 65536)</td><td>Carry an id and read the rest in the handler</td></tr>
     <tr><td>-97</td><td><code>ERR_TIMER_REPEAT_TOO_SHORT</code></td><td>The repeat interval is under the site's <code>min_repeat_secs</code> (default 60)</td><td>Repeat less often, or use cron</td></tr>
     <tr><td>-98</td><td><code>ERR_TIMER_LIMIT</code></td><td>A new name, and the plugin holds as many timers as the site's <code>max_per_plugin</code> (default 10,000); replacing a timer it holds is never refused for this</td><td>Cancel timers it no longer needs, or ask the operator to raise the limit</td></tr>
     </tbody></table>
-    <h2>User Directory Errors</h2>
+    <h2 id="user-directory-errors">User Directory Errors</h2>
     <p>Returned by <code>host::load_users</code>, <code>host::find_user_by_name</code> and
     <code>host::find_users_by_name_prefix</code> (<code>trovato:kernel/user-api</code> <code>load-users</code>,
     <code>find-user-by-name</code> and <code>find-users-by-name-prefix</code>; the first added by B73,
@@ -130,7 +130,7 @@ fields:
     <tr><td>-76</td><td><code>ERR_USER_NAME_INVALID</code></td><td><code>find-user-by-name</code>'s name was empty or longer than 255 characters</td><td>Pass a name within that range</td></tr>
     <tr><td>-77</td><td><code>ERR_USER_NAME_PREFIX_INVALID</code></td><td><code>find-users-by-name-prefix</code>'s prefix was empty or longer than 255 characters</td><td>Pass a prefix within that range</td></tr>
     </tbody></table>
-    <h2>Mail to Member Errors</h2>
+    <h2 id="mail-to-member-errors">Mail to Member Errors</h2>
     <p>Returned by <code>host::mail_send_to_user</code> (<code>trovato:kernel/mail</code> <code>send-to-user</code>,
     added by B73), besides the <code>ERR_MAIL_*</code> codes <code>mail_send_to_site_contacts</code>
     returns for a malformed message (-52), no SMTP host (-50), a failed delivery
@@ -140,7 +140,7 @@ fields:
     <tr><td>-57</td><td><code>ERR_MAIL_RECIPIENT_UNAVAILABLE</code></td><td>No such user, the user is blocked, or the user has no address (one code for all three)</td><td>Do not retry</td></tr>
     <tr><td>-58</td><td><code>ERR_MAIL_OPTED_OUT</code></td><td>The member unsubscribed from this plugin's mail</td><td>Do not retry; the member can resubscribe from their account page</td></tr>
     </tbody></table>
-    <h2>Queue API Errors</h2>
+    <h2 id="queue-api-errors">Queue API Errors</h2>
     <p><code>queue.push</code> (byte-identical, unchanged) returns <code>-1</code> memory missing, <code>-2</code>/<code>-3</code>
     parameter read, <code>-4</code> malformed payload JSON, <code>-5</code> DB insert failed. The additive
     <code>queue.enqueue</code> (P11d / D-48, carries <code>priority</code>/<code>delay</code>) adds:</p>
@@ -150,7 +150,7 @@ fields:
     <tr><td>-36</td><td><code>ERR_QUEUE_INSERT_FAILED</code></td><td><code>enqueue</code> DB insert failed</td><td>Transient — the job was not enqueued; retry</td></tr>
     </tbody></table>
     <p>See <a href="/learn/plugin-queue"><code>plugin-queue.md</code></a> for queue semantics (at-least-once delivery, backoff, dead-lettering).</p>
-    <h2>SDK-Side Errors</h2>
+    <h2 id="sdk-side-errors">SDK-Side Errors</h2>
     <p>These are produced by SDK wrapper functions before/after the WASM boundary:</p>
     <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th><th>Recovery</th></tr></thead><tbody>
     <tr><td>-100</td><td><code>ERR_SDK_SERIALIZE</code></td><td>JSON serialization failed before calling host</td><td>Plugin code bug — check serde derives</td></tr>
@@ -158,7 +158,7 @@ fields:
     <tr><td>-102</td><td><code>ERR_SDK_DESERIALIZE</code></td><td>Response JSON deserialization failed</td><td>SDK version mismatch or kernel bug</td></tr>
     <tr><td>-103</td><td><code>ERR_SDK_OUTPUT_BUFFER_EXCEEDED</code></td><td>Result exceeded 256KB buffer limit</td><td>Add LIMIT to queries or paginate</td></tr>
     </tbody></table>
-    <h2>Handling Errors in Plugins</h2>
+    <h2 id="handling-errors-in-plugins">Handling Errors in Plugins</h2>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>query<span class="tok-punctuation tok-separator tok-rust">,</span> log</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span>host_errors<span class="tok-punctuation tok-terminator tok-rust">;</span>
 
@@ -184,7 +184,8 @@ fields:
     </span>        <span class="tok-support tok-function tok-rust">log</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>error<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_plugin<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>host error: <span class="tok-constant tok-other tok-placeholder tok-rust">{code}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
-    </span></code></pre></figure><h3>Best Practice</h3>
+    </span></code></pre></figure>
+    <h3 id="best-practice">Best Practice</h3>
     <ul>
     <li>Always match specific error codes you can handle, then fall through to a generic log</li>
     <li>Never panic on host errors — panics crash the WASM instance and disable the plugin</li>

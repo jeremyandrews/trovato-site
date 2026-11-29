@@ -5,8 +5,8 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Architecture.md
   html: |
-    <h1>Trovato: Architecture Components</h1>
-    <h2>Stack</h2>
+    <h1 id="trovato-architecture-components">Trovato: Architecture Components</h1>
+    <h2 id="stack">Stack</h2>
     <table><thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead><tbody>
     <tr><td>HTTP</td><td>Axum + Tokio</td><td>Async web framework, Tower middleware</td></tr>
     <tr><td>Database</td><td>PostgreSQL + SQLx</td><td>Content, users, config, search vectors</td></tr>
@@ -19,7 +19,7 @@ fields:
     <tr><td>Files</td><td>Local / S3</td><td>Pluggable FileStorage trait</td></tr>
     <tr><td>Observability</td><td>tracing + Prometheus</td><td>Structured logs, metrics on /metrics</td></tr>
     </tbody></table>
-    <h2>Core Subsystems</h2>
+    <h2 id="core-subsystems">Core Subsystems</h2>
     <ol>
     <li><strong>Web Layer</strong> (Axum): Static routes + dynamic route handler via MenuRegistry</li>
     <li><strong>Sessions/Auth</strong>: Redis-backed, stage-aware sessions</li>
@@ -37,13 +37,13 @@ fields:
     <li><strong>Caching</strong>: Tag-based invalidation via Lua scripts, two-tier (moka + Redis)</li>
     <li><strong>Observability</strong>: Gander profiling middleware, Prometheus metrics, health check</li>
     </ol>
-    <h2>Key Design Rules</h2>
+    <h2 id="key-design-rules">Key Design Rules</h2>
     <ol>
     <li><strong>Kernel holds no persistent state.</strong> All state in Postgres or Redis. Horizontal scaling without session affinity.</li>
     <li><strong>Plugins are untrusted.</strong> WASM boundary enforces isolation. Structured DB API prevents injection.</li>
     <li><strong>No opaque HTML from plugins.</strong> JSON Render Elements only. Kernel handles sanitization.</li>
     </ol>
-    <h2>Database Schema (20+ tables)</h2>
+    <h2 id="database-schema-20-tables">Database Schema (20+ tables)</h2>
     <p>Core: users, sessions, item, item_revision, item_type, field_config, stage, stage_association, category_vocabulary, category_term, category_term_hierarchy, permission, role, role_permission, menu_router, system (plugins), variable, cache, queue, search_dataset, search_field_config, file_managed, form_state_cache</p>
   markdown: |
     # Trovato: Architecture Components

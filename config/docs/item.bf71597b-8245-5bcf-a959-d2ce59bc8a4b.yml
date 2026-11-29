@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/ROADMAP.md
   html: |
-    <h1>Roadmap</h1>
+    <h1 id="roadmap">Roadmap</h1>
     <!-- version:begin -->
     <p>Trovato is at 0.106.0.</p>
     <!-- version:end -->
@@ -15,10 +15,10 @@ fields:
     the complete ledger: every kernel finding recorded by this tree and by the projects
     built on it, verified against the code and classified as blocking 1.0, due in
     1.0.x, or after, and marked where a Ritrovo row waits on it.</p>
-    <h2>The road to 1.0</h2>
+    <h2 id="the-road-to-10">The road to 1.0</h2>
     <p>1.0 means the CMS is finished to the standard the plugin contract already meets:
     a site can be built, configured and operated through the interface.</p>
-    <h3>What Ritrovo gates</h3>
+    <h3 id="what-ritrovo-gates">What Ritrovo gates</h3>
     <p><a href="https://github.com/jeremyandrews/ritrovo">Ritrovo</a>, the reference conference site,
     audited all 107 promises in its design brief against the released image on
     2026-09-17 and found 48 of them blocked on this kernel. By the ruling of that date
@@ -37,7 +37,7 @@ fields:
     changing observable behaviour, which cannot arrive in a patch release afterwards.
     The fifth, routing <code>save-item</code> through <code>ItemService</code>, is recommended as an opt-in
     addition now and a default at 2.0.</p>
-    <h3>Security review, in public</h3>
+    <h3 id="security-review-in-public">Security review, in public</h3>
     <p>The security findings from private development were addressed but not
     independently verified. An independent review of them against a public codebase
     is welcome, and <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/security/REVIEW-BRIEF.md">docs/security/REVIEW-BRIEF.md</a>
@@ -47,14 +47,14 @@ fields:
     page-builder CSS allowlist (<code>crates/kernel/src/content/page_builder.rs:91</code>) and
     extracting inline styles so <code>style-src 'unsafe-inline'</code> can come out of the CSP.
     Those two are related and land together.</p>
-    <h3>Dependency advisories</h3>
+    <h3 id="dependency-advisories">Dependency advisories</h3>
     <p>The wasmtime and cranelift batch is <strong>done</strong>: the runtime is on 49.0.2 and no
     advisory against it remains. What is left is smaller. The quick-xml pair is
     blocked on an upstream <code>plist</code> release and is tracked rather than worked. The
     rmcp DNS-rebinding advisory does not apply to the STDIO transport Trovato uses,
     but taking rmcp 1.4 is worthwhile independently, and it is a breaking API change
     to <code>trovato-mcp</code>.</p>
-    <h3>The remaining admin screens</h3>
+    <h3 id="the-remaining-admin-screens">The remaining admin screens</h3>
     <p><strong>This block is done, and the sentence above is now checkable line by line.</strong></p>
     <p>Twelve of the thirteen config entity types have an admin screen. The thirteenth,
     <code>language</code>, is import-only by a decision recorded in KNOWN-ISSUES.md rather than by
@@ -84,14 +84,14 @@ fields:
     needed no kernel plumbing: the render layer reads <code>menu_link</code> per request, so an
     edit shows on the next page load without a restart. Plugin-registered navigation
     is listed read-only beside it, because it is not rows.</p>
-    <h3>Self-service account management</h3>
+    <h3 id="self-service-account-management">Self-service account management</h3>
     <p><strong>Done.</strong> A person can delete their own account (<code>/user/delete</code>) and download their
     own data (<code>/user/data-export</code>). Both were absent, which for a site operated from the
     EU with open registration made GDPR articles 15 and 17 unanswerable, and which Drupal
     6 had in core. Deleting an account reattributes its content to the anonymous author
     rather than destroying it; KNOWN-ISSUES.md records the one invariant that had to be
     narrowed to make it possible at all.</p>
-    <h3>A contact form, and the three plugin surfaces it needed</h3>
+    <h3 id="a-contact-form-and-the-three-plugin-surfaces-it-needed">A contact form, and the three plugin surfaces it needed</h3>
     <p><strong>Done.</strong> A visitor can reach the site owner: <code>plugins/trovato_contact</code> serves
     <code>/contact</code>, and it is a plugin because kernel minimality puts a feature in one.</p>
     <p>It could not be written before, and the three reasons were all missing kernel
@@ -108,7 +108,7 @@ fields:
     away: <code>tap_theme</code> and <code>tap_preprocess_item</code> are still declared and not dispatched,
     each for a stated reason, and a plugin's outgoing mail works only on the web-facing
     path, where it is rate-limited; from a cron tap or a queue worker it always fails.</p>
-    <h3>Test isolation</h3>
+    <h3 id="test-isolation">Test isolation</h3>
     <p><strong>Done.</strong> <code>cargo test --all -- --test-threads=1</code> passes twice in a row against one
     database that was never dropped, starting from a database that was never
     migrated, and each CI shard runs its targets twice to keep it that way.</p>
@@ -132,7 +132,7 @@ fields:
     content-translation form stopped rendering any of that type's fields. Each shard
     now snapshots the role count, the content type count and <code>page</code>'s field list
     between its two passes and fails if any of them climbed.</p>
-    <h3>The committed plugin binary</h3>
+    <h3 id="the-committed-plugin-binary">The committed plugin binary</h3>
     <p><code>plugins/ritrovo_importer/ritrovo_importer.wasm</code> is a compiled artifact checked into a
     source repository. It is now reproducible from public sources — Ritrovo builds against
     this repository's SDK, and the test header records the commit, the SDK revision and the
@@ -144,27 +144,27 @@ fields:
     no manifest, so the loader skips it, and <code>docs/tutorial/part-02-ritrovo-importer.md</code> has
     been stale since Ritrovo moved out — it tells the reader to build a package that is not
     a workspace member and to read source that is not here. That tutorial part needs a pass.</p>
-    <h2>After 1.0</h2>
+    <h2 id="after-10">After 1.0</h2>
     <p>These are not 1.0 blockers. A site can be built and run without them.</p>
-    <h3>Plugin distribution</h3>
+    <h3 id="plugin-distribution">Plugin distribution</h3>
     <p>A package format and somewhere to publish to. Today a plugin is a directory and
     distribution is out of band. The search-path support added in 0.99.0 is the
     groundwork: an application already lives in its own repository and contributes
     plugins and templates from there. A package format formalises what that
     directory looks like; a registry makes it findable.</p>
-    <h3>An approximate vector index</h3>
+    <h3 id="an-approximate-vector-index">An approximate vector index</h3>
     <p>Exact cosine comparison is correct and it is fine on a small corpus. An ivfflat
     or hnsw index on the embeddings table is what makes semantic search hold up as
     content grows, and the point at which it matters is the point to do it.</p>
-    <h3>Migration rollback</h3>
+    <h3 id="migration-rollback">Migration rollback</h3>
     <p>Migrations only move forward. A release is rolled back by redeploying the
     previous image, which runs on the newer schema (<code>UPGRADING.md</code>, "Rolling back").
     What is left is rolling back the schema itself: down migrations, or a supported
     way to recover from a bad data migration without restoring a backup.</p>
-    <h3>Production template reloading</h3>
+    <h3 id="production-template-reloading">Production template reloading</h3>
     <p>Template reloading on filesystem change is a development convenience. Making it
     safe in production is a small piece of work that nobody has needed yet.</p>
-    <h2>How the version number moves</h2>
+    <h2 id="how-the-version-number-moves">How the version number moves</h2>
     <p>Everything in Trovato carries one version and moves in lock-step, so 1.0.0 is
     also plugin API <code>(1, 0)</code> and an SDK 1.0.0. At that point the freeze stops being
     policy and becomes something <code>cargo-semver-checks</code> can enforce, because SemVer's

@@ -5,11 +5,11 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-development.md
   html: |-
-    <h1>Trovato Plugin Development Guide</h1>
+    <h1 id="trovato-plugin-development-guide">Trovato Plugin Development Guide</h1>
     <p>This guide covers everything you need to know to develop plugins for Trovato CMS.
     For the signatures on one page (taps, host calls, field types, builders), see
     <a href="/learn/plugin-quick-reference">plugin-quick-reference.md</a>.</p>
-    <h2>Table of Contents</h2>
+    <h2 id="table-of-contents">Table of Contents</h2>
     <ol>
     <li><a href="#quick-start">Quick Start</a></li>
     <li><a href="#plugin-structure">Plugin Structure</a></li>
@@ -30,20 +30,22 @@ fields:
     <li><a href="#best-practices">Best Practices</a></li>
     </ol>
     <hr />
-    <h2>Quick Start</h2>
-    <h3>Prerequisites</h3>
+    <h2 id="quick-start">Quick Start</h2>
+    <h3 id="prerequisites">Prerequisites</h3>
     <ul>
     <li>Rust toolchain with <code>wasm32-wasip1</code> target</li>
     <li>Running Trovato kernel with PostgreSQL and Redis</li>
     </ul>
     <p>Install the WASM target:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">rustup</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> target add wasm32-wasip1</span>
-    </span></code></pre></figure><h3>Create a New Plugin</h3>
+    </span></code></pre></figure>
+    <h3 id="create-a-new-plugin">Create a New Plugin</h3>
     <ol>
     <li>Create the plugin directory:</li>
     </ol>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">mkdir</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> plugins/my_plugin/src</span>
-    </span></code></pre></figure><ol start="2">
+    </span></code></pre></figure>
+    <ol start="2">
     <li>Create <code>plugins/my_plugin/Cargo.toml</code>:</li>
     </ol>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[package]
@@ -58,7 +60,8 @@ fields:
     trovato-sdk = { path = &quot;../../crates/plugin-sdk&quot; }
     serde = { version = &quot;1.0&quot;, features = [&quot;derive&quot;] }
     serde_json = &quot;1.0&quot;
-    </code></pre></figure><ol start="3">
+    </code></pre></figure>
+    <ol start="3">
     <li>Create <code>plugins/my_plugin/my_plugin.info.toml</code>:</li>
     </ol>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;my_plugin&quot;
@@ -68,7 +71,8 @@ fields:
     [taps]
     implements = [&quot;tap_item_info&quot;]
     weight = 0
-    </code></pre></figure><ol start="4">
+    </code></pre></figure>
+    <ol start="4">
     <li>Create <code>plugins/my_plugin/src/lib.rs</code>:</li>
     </ol>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">prelude<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-keyword tok-operator tok-rust">*</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
@@ -89,26 +93,29 @@ fields:
             </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
         <span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><ol start="5">
+    </span></code></pre></figure>
+    <ol start="5">
     <li>Add <code>"plugins/my_plugin"</code> to <code>members</code> in the root <code>Cargo.toml</code> (the
     workspace lists its members one by one, so <code>-p my_plugin</code> fails until you
     do), then build the plugin:</li>
     </ol>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> build<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> my_plugin<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>target</span> wasm32-wasip1<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>release</span></span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cp</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> target/wasm32-wasip1/release/my_plugin.wasm plugins/my_plugin/</span>
-    </span></code></pre></figure><ol start="6">
+    </span></code></pre></figure>
+    <ol start="6">
     <li>Restart the kernel to load your plugin.</li>
     </ol>
     <hr />
-    <h2>Plugin Structure</h2>
-    <h3>Directory Layout</h3>
+    <h2 id="plugin-structure">Plugin Structure</h2>
+    <h3 id="directory-layout">Directory Layout</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>plugins/my_plugin/
     ├── Cargo.toml           # Rust package configuration
     ├── my_plugin.info.toml  # Plugin metadata and tap declarations
     ├── my_plugin.wasm       # Compiled WASM binary (generated)
     └── src/
         └── lib.rs           # Plugin source code
-    </code></pre></figure><h3>Plugin Metadata (<code>.info.toml</code>)</h3>
+    </code></pre></figure>
+    <h3 id="plugin-metadata-infotoml">Plugin Metadata (<code>.info.toml</code>)</h3>
     <p>Every plugin requires an info file declaring its metadata and capabilities:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;blog&quot;
     description = &quot;Provides a blog content type with tags&quot;
@@ -136,17 +143,18 @@ fields:
     <tr><td><code>[taps].weight</code></td><td>No</td><td>Execution order (default: 0)</td></tr>
     <tr><td><code>[migrations].files</code></td><td>No</td><td>Array of SQL migration file paths</td></tr>
     <tr><td><code>[migrations].depends_on</code></td><td>No</td><td>Plugin names whose migrations run first</td></tr>
-    <tr><td><code>[capabilities]</code></td><td>No</td><td>What the plugin may reach: host interfaces, tables, <code>raw_sql</code> and the background grants. Absent means nothing. See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-capabilities.md">plugin-capabilities.md</a></td></tr>
+    <tr><td><code>[capabilities]</code></td><td>No</td><td>What the plugin may reach: host interfaces, tables, <code>raw_sql</code> and the background grants. Absent means nothing. See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-capabilities.md">plugin-capabilities.md</a></td></tr>
     <tr><td><code>[config].tables</code></td><td>No</td><td>The plugin's own tables that hold site configuration, carried by <code>config export</code> and <code>config import</code> (API 0.105). See <a href="#configuration-tables">Configuration Tables</a></td></tr>
     <tr><td><code>[config].secret_columns</code></td><td>No</td><td>Per config table, the columns that hold a secret, a password, a token, a key or a hash of one; never exported (API 0.105). See <a href="#secret-columns">Secret Columns</a></td></tr>
     </tbody></table>
-    <h3>Configuration Tables</h3>
+    <h3 id="configuration-tables">Configuration Tables</h3>
     <p>A table your migrations create that holds site configuration (a list of
     redirects, image styles, API clients) should travel with the site's other
     configuration. Name it under <code>[config]</code>:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[config]
     tables = [&quot;redirect&quot;]
-    </code></pre></figure><p><code>trovato config export</code> then writes each row as <code>redirect.&lt;primary key&gt;.yml</code>,
+    </code></pre></figure>
+    <p><code>trovato config export</code> then writes each row as <code>redirect.&lt;primary key&gt;.yml</code>,
     a map of column to value, after the kernel's own config entities, and
     <code>trovato config import</code> upserts the rows by primary key, in the order the
     plugins' migrations run. A row whose other unique key (a <code>name</code>, say) is held
@@ -158,14 +166,15 @@ fields:
     else that changes while the site runs. The table must be one your migrations
     create and the table needs a primary key. Whether the plugin is enabled travels
     too, as <code>plugin_status.&lt;name&gt;.yml</code>.</p>
-    <h3>Secret Columns</h3>
+    <h3 id="secret-columns">Secret Columns</h3>
     <p>A config set is meant to be committed to a repository, so it never carries a
     secret. Name every column of a config table that holds a secret, a password, a
     token, an API or signing key, or a hash of one:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[config]
     tables = [&quot;webhook&quot;]
     secret_columns = { webhook = [&quot;secret&quot;] }
-    </code></pre></figure><p>Export writes such a column as <code>env:TROVATO_SECRET_&lt;TABLE&gt;_&lt;PK&gt;_&lt;COLUMN&gt;</code> (upper
+    </code></pre></figure>
+    <p>Export writes such a column as <code>env:TROVATO_SECRET_&lt;TABLE&gt;_&lt;PK&gt;_&lt;COLUMN&gt;</code> (upper
     case, every other character <code>_</code>), or leaves it out when it is empty. Import
     keeps the value the target row already holds; failing that it reads the named
     variable from its environment; failing that it refuses the row and writes
@@ -178,23 +187,25 @@ fields:
     <code>access_token</code>, ...) is treated as secret even if you forget to name it, and
     export warns. Name it anyway: the declaration is the contract, the name check
     is the backstop.</p>
-    <h3>SQL Migrations</h3>
+    <h3 id="sql-migrations">SQL Migrations</h3>
     <p>Plugins can include SQL migrations that run at startup. Add a <code>[migrations]</code> section:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[migrations]
     files = [
         &quot;migrations/001_gather_queries.sql&quot;,
         &quot;migrations/002_roles.sql&quot;,
     ]
-    </code></pre></figure><p><strong>Execution ordering:</strong> Kernel tables are created first, then plugin migrations run in dependency order (topological sort). This means your migrations can safely reference kernel tables (<code>item</code>, <code>gather_query</code>, <code>url_alias</code>, <code>roles</code>, <code>role_permissions</code>).</p>
+    </code></pre></figure>
+    <p><strong>Execution ordering:</strong> Kernel tables are created first, then plugin migrations run in dependency order (topological sort). This means your migrations can safely reference kernel tables (<code>item</code>, <code>gather_query</code>, <code>url_alias</code>, <code>roles</code>, <code>role_permissions</code>).</p>
     <p><strong>Forward-only:</strong> Migrations have no rollback mechanism. Each file runs exactly once, tracked in the <code>plugin_migration</code> table. Use idempotent SQL patterns (<code>ON CONFLICT ... DO UPDATE/DO NOTHING</code>) so migrations are safe to re-run if the tracking state is lost.</p>
     <p><strong>Gather query field references:</strong> Filter and sort field paths (e.g., <code>"fields.display_name"</code>) are not validated against content type definitions at registration time. Double-check that field names in your gather query JSON match the <code>field_name</code> values in your <code>tap_item_info</code> definitions — a typo will silently produce NULL comparisons at query time.</p>
-    <h3>Gathers that require a permission</h3>
+    <h3 id="gathers-that-require-a-permission">Gathers that require a permission</h3>
     <p>A gather is public unless it says otherwise: its page, its route aliases, its
     feed and the JSON API serve its rows to whoever asks, filtered only by item
     access. A gather over your own tables, or one listing things only some roles
     should see, declares the permission a viewer needs in its definition:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>access<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span>: <span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>permission<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>view network devices<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span> </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>Seeded from a migration, next to the definition it guards:</p>
+    </span></code></pre></figure>
+    <p>Seeded from a migration, next to the definition it guards:</p>
     <figure class="code"><figcaption class="code__lang">sql</figcaption><pre class="code__body" tabindex="0" aria-label="sql code"><code class="language-sql"><span class="tok-source tok-sql"><span class="tok-keyword tok-other tok-DML tok-sql">INSERT INTO</span> gather_query (query_id, label, description, definition, display, plugin, created, changed)
     <span class="tok-keyword tok-other tok-DML tok-II tok-sql">VALUES</span> (
         <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>ng_device_list<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>,
@@ -214,12 +225,14 @@ fields:
         definition <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-other tok-database-name tok-sql">EXCLUDED</span>.<span class="tok-constant tok-other tok-table-name tok-sql">definition</span>,
         display    <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-other tok-database-name tok-sql">EXCLUDED</span>.<span class="tok-constant tok-other tok-table-name tok-sql">display</span>,
         changed    <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-other tok-database-name tok-sql">EXCLUDED</span>.<span class="tok-constant tok-other tok-table-name tok-sql">changed</span>;
-    </span></code></pre></figure><p>For a gather that already exists, add the key in a later migration rather than
+    </span></code></pre></figure>
+    <p>For a gather that already exists, add the key in a later migration rather than
     rewriting the whole definition:</p>
     <figure class="code"><figcaption class="code__lang">sql</figcaption><pre class="code__body" tabindex="0" aria-label="sql code"><code class="language-sql"><span class="tok-source tok-sql"><span class="tok-keyword tok-other tok-DML tok-sql">UPDATE</span> gather_query
     <span class="tok-keyword tok-other tok-DML tok-sql">SET</span> definition <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> jsonb_set(definition, <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>{access}<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>, <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>{&quot;permission&quot;: &quot;view network devices&quot;}<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>::jsonb)
     <span class="tok-keyword tok-other tok-DML tok-sql">WHERE</span> query_id <span class="tok-keyword tok-other tok-data-integrity tok-sql">IN</span> (<span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>ng_device_list<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>, <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>ng_device_online<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>);
-    </span></code></pre></figure><p>Declare the permission itself in <code>tap_perm</code> (see
+    </span></code></pre></figure>
+    <p>Declare the permission itself in <code>tap_perm</code> (see
     <a href="#defining-permissions">Defining Permissions</a>) so an administrator can grant it.</p>
     <p>What the kernel then does for a viewer without it, before the query runs:</p>
     <table><thead><tr><th>Path</th><th>Anonymous visitor</th><th>Signed-in user without it</th></tr></thead><tbody>
@@ -242,7 +255,7 @@ fields:
     when the address it points at is one they could open: not a gather they may not
     run, and not a plugin route whose <code>tap_menu</code> permission they lack. A link under
     one that is not drawn is not drawn either.</p>
-    <h3>Gather feeds</h3>
+    <h3 id="gather-feeds">Gather feeds</h3>
     <p>A gather declares a feed in its display config and gets an RSS 2.0 document at
     the path it names and an Atom 1.0 document beside it:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>feed<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span>: <span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -332,7 +345,7 @@ fields:
     response, before the <code>304</code> check, never one per entry or per term. So a
     renamed account or a relabelled term invalidates the <code>ETag</code> of exactly the
     feeds that print it, at once, rather than waiting for the entry's next edit.</p>
-    <h4>A feed per author, per tag, per anything the gather takes</h4>
+    <h4 id="a-feed-per-author-per-tag-per-anything-the-gather-takes">A feed per author, per tag, per anything the gather takes</h4>
     <p>A feed path may carry one argument, as a whole segment before the last:
     <code>/blog/author/{user}/feed.xml</code>, <code>/tag/{term}/rss.xml</code>. The argument is bound
     exactly the way the gather's own page binds it: by the <code>display.routes</code>
@@ -352,7 +365,8 @@ fields:
         <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>path<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>/blog/feed.xml<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
         <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>paths<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>/blog/author/{user}/feed.xml<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-array tok-json">,</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>/blog/tag/{tag}/feed.xml<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-section tok-array tok-end tok-json">]</span></span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>with the definition filtering <code>author_id</code> on <code>{"url_arg": "author"}</code> and
+    </span></code></pre></figure>
+    <p>with the definition filtering <code>author_id</code> on <code>{"url_arg": "author"}</code> and
     <code>fields.field_tags</code> (<code>has_tag</code>) on <code>{"url_arg": "tag"}</code>. That gives
     <code>/blog/feed.xml</code>, <code>/blog/author/jeremy/feed.xml</code> and <code>/blog/tag/rust/feed.xml</code>,
     each with its <code>.atom</code> sibling.</p>
@@ -364,9 +378,9 @@ fields:
     A path with two arguments, an argument inside a segment (<code>/rss/{slug}.xml</code>),
     or an argument no route binds is skipped at startup with a warning.</p>
     <hr />
-    <h2>The Tap System</h2>
+    <h2 id="the-tap-system">The Tap System</h2>
     <p>Taps are the primary way plugins interact with the kernel. Each tap is a named hook that plugins can implement.</p>
-    <h3>Implementing a Tap</h3>
+    <h3 id="implementing-a-tap">Implementing a Tap</h3>
     <p>Use the <code>#[plugin_tap]</code> macro to mark a function as a tap implementation:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">prelude<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-keyword tok-operator tok-rust">*</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
 
@@ -375,13 +389,15 @@ fields:
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Return content type definitions
     </span>    <span class="tok-support tok-macro tok-rust">vec!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>For taps that can fail, use <code>#[plugin_tap_result]</code>:</p>
+    </span></code></pre></figure>
+    <p>For taps that can fail, use <code>#[plugin_tap_result]</code>:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap_result</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_cron</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">_input</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Value</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span>, String<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> An `Err` is logged by the kernel with the plugin and tap named.
     </span>    <span class="tok-support tok-type tok-rust">Ok</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Tap and route size limit</h3>
+    </span></code></pre></figure>
+    <h3 id="tap-and-route-size-limit">Tap and route size limit</h3>
     <p>A tap or a plugin-served route (<code>tap_api</code>) may send and receive up to
     <strong>8 MiB</strong> each way — the input the kernel hands it and the JSON (or, for
     <code>tap_api</code>, the body) it returns. Both directions share one ceiling,
@@ -399,12 +415,12 @@ fields:
     <p>If a tap legitimately needs to send more than 8 MiB — a large export, for
     instance — paginate it across multiple calls rather than asking for a larger
     limit; nothing in the protocol changes to accommodate one call that large.</p>
-    <h3>Available Taps</h3>
-    <h4>Content Type Definition</h4>
+    <h3 id="available-taps">Available Taps</h3>
+    <h4 id="content-type-definition">Content Type Definition</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>tap_item_info</code></td><td>None</td><td><code>Vec&lt;ContentTypeDefinition&gt;</code></td><td>Register content types and fields</td></tr>
     </tbody></table>
-    <h4>Item Lifecycle</h4>
+    <h4 id="item-lifecycle">Item Lifecycle</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>tap_item_view</code></td><td><code>Item</code></td><td><code>String</code> of HTML, or a <code>RenderElement</code></td><td>Add to an item's page; the kernel draws a returned render tree with the theme</td></tr>
     <tr><td><code>tap_item_view_alter</code></td><td></td><td></td><td>Declared in the WIT, not called by the kernel yet</td></tr>
@@ -415,7 +431,7 @@ fields:
     <tr><td><code>tap_item_delete</code></td><td>the item being deleted</td><td>ignored</td><td>Notification before the row is removed. It cannot abort the delete</td></tr>
     <tr><td><code>tap_item_access</code></td><td><code>ItemAccessInput</code></td><td><code>AccessResult</code></td><td>Control item visibility</td></tr>
     </tbody></table>
-    <h4>Forms</h4>
+    <h4 id="forms">Forms</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>tap_form_alter</code></td><td>the form as JSON</td><td>the form as JSON</td><td>Change a form before it is rendered</td></tr>
     <tr><td><code>tap_form_validate</code></td><td><code>{form_id, values}</code></td><td><code>{}</code> or <code>{"errors": [...]}</code></td><td>Refuse a submission, on a field or the whole form</td></tr>
@@ -449,7 +465,8 @@ fields:
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         form
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>Declare the form taps with <code>serde_json::Value</code> (or a typed struct) in and out,
+    </span></code></pre></figure>
+    <p>Declare the form taps with <code>serde_json::Value</code> (or a typed struct) in and out,
     never <code>String</code>: <code>#[plugin_tap]</code> deserializes the input as the parameter's type
     and serializes the return value, so a <code>String</code> parameter expects a JSON string
     and refuses the object the kernel sends.</p>
@@ -471,21 +488,21 @@ fields:
     succeeded, once per save. <code>item_id</code> is the item created or updated, or <code>null</code>
     for the profile form. Its return value is ignored. It cannot refuse the save;
     use <code>tap_form_validate</code> for that.</p>
-    <h4>System</h4>
+    <h4 id="system">System</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>tap_menu</code></td><td>None</td><td><code>Vec&lt;MenuDefinition&gt;</code></td><td>Register routes</td></tr>
     <tr><td><code>tap_perm</code></td><td>None</td><td><code>Vec&lt;PermissionDefinition&gt;</code></td><td>Define permissions</td></tr>
     <tr><td><code>tap_admin_nav</code></td><td>None</td><td><code>Vec&lt;AdminNavDefinition&gt;</code></td><td>Admin sidebar links and dashboard cards (<a href="#admin-sidebar-links-and-dashboard-cards">below</a>)</td></tr>
     <tr><td><code>tap_cron</code></td><td><code>CronInput</code> (<code>timestamp</code>)</td><td><code>Result&lt;(), String&gt;</code></td><td>Background tasks</td></tr>
-    <tr><td><code>tap_timer</code></td><td><code>TimerInput</code></td><td><code>{}</code>, or <code>{"error": "..."}</code> (fail)</td><td>One of the plugin's timers is due (<a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-timers.md">timer docs</a>): <strong>should be idempotent</strong></td></tr>
+    <tr><td><code>tap_timer</code></td><td><code>TimerInput</code></td><td><code>{}</code>, or <code>{"error": "..."}</code> (fail)</td><td>One of the plugin's timers is due (<a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-timers.md">timer docs</a>): <strong>should be idempotent</strong></td></tr>
     <tr><td><code>tap_queue_info</code></td><td>None</td><td><code>[{name, concurrency}]</code></td><td>Declare owned queues + worker concurrency (<a href="/learn/plugin-queue">queue docs</a>)</td></tr>
     <tr><td><code>tap_queue_worker</code></td><td>Job payload</td><td>Any (return) / trap (fail)</td><td>Process one queued job — <strong>must be idempotent</strong> (<a href="/learn/plugin-queue">queue docs</a>)</td></tr>
     <tr><td><code>tap_install</code></td><td>None</td><td><code>Result&lt;(), String&gt;</code></td><td>First-time setup</td></tr>
     <tr><td><code>tap_enable</code>, <code>tap_disable</code></td><td></td><td></td><td>Declared in the WIT, not called by the kernel yet</td></tr>
     </tbody></table>
     <hr />
-    <h2>Content Types and Fields</h2>
-    <h3>Defining a Content Type</h3>
+    <h2 id="content-types-and-fields">Content Types and Fields</h2>
+    <h3 id="defining-a-content-type">Defining a Content Type</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_item_info</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Vec<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>ContentTypeDefinition<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-support tok-macro tok-rust">vec!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span>
@@ -509,7 +526,8 @@ fields:
             </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
         <span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Field Types</h3>
+    </span></code></pre></figure>
+    <h3 id="field-types">Field Types</h3>
     <table><thead><tr><th>Type</th><th>Rust Definition</th><th>Description</th></tr></thead><tbody>
     <tr><td>Text</td><td><code>FieldType::Text { max_length: Option&lt;usize&gt; }</code></td><td>Single-line text</td></tr>
     <tr><td>TextLong</td><td><code>FieldType::TextLong</code></td><td>Multi-line text with format</td></tr>
@@ -522,7 +540,7 @@ fields:
     <tr><td>Reference</td><td><code>FieldType::RecordReference(target_type)</code></td><td>Reference to another item, of one content type</td></tr>
     <tr><td>Category reference</td><td><code>FieldType::CategoryReference(category_id)</code></td><td>Tags of one category: a JSON array of tag uuid strings, whatever the cardinality. Every write refuses a value that is not a tag of that category. Added in B72 (0.105.0). <code>FieldType</code> is <code>#[non_exhaustive]</code>, so a plugin that matches on it needs a <code>_</code> arm</td></tr>
     </tbody></table>
-    <h3>Field Options</h3>
+    <h3 id="field-options">Field Options</h3>
     <p>Every field definition, in Rust or in an <code>item_type.*.yml</code> config file, takes
     these options besides its name, type and label:</p>
     <table><thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
@@ -555,7 +573,8 @@ fields:
             <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">visible_when</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
               <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">field</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">field_online</span>
               <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">equals</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-quoted tok-double tok-yaml"><span class="tok-punctuation tok-definition tok-string tok-begin tok-yaml">&quot;</span>1<span class="tok-punctuation tok-definition tok-string tok-end tok-yaml">&quot;</span></span>
-    </span></code></pre></figure><h3>Working with Items</h3>
+    </span></code></pre></figure>
+    <h3 id="working-with-items">Working with Items</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_item_view</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">item</span><span class="tok-punctuation tok-separator tok-rust">:</span> Item</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> RenderElement</span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Get typed field values
@@ -573,10 +592,11 @@ fields:
             .<span class="tok-support tok-function tok-rust">child</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>body<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-meta tok-path tok-rust">render<span class="tok-punctuation tok-accessor tok-rust">::</span></span>filtered_markup<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>value<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>format</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">build</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
             .<span class="tok-support tok-function tok-rust">build</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>The tap receives the bare <code>Item</code> and adds its output to the item's page. A
+    </span></code></pre></figure>
+    <p>The tap receives the bare <code>Item</code> and adds its output to the item's page. A
     returned render tree is drawn with the theme's element templates; the shipped
     plugins (<code>trovato_seo</code>, <code>trovato_book</code>) return a <code>String</code> of HTML instead.</p>
-    <h3>Item Structure</h3>
+    <h3 id="item-structure">Item Structure</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> SYNC: field names and types must match `crates/kernel/src/models/item.rs`.
     </span><span class="tok-meta tok-struct tok-rust"><span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-storage tok-type tok-struct tok-rust">struct</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-entity tok-name tok-struct tok-rust">Item</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-variable tok-other tok-member tok-rust">id</span><span class="tok-punctuation tok-separator tok-rust">:</span> Uuid,
@@ -592,10 +612,11 @@ fields:
     </span>    <span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-variable tok-other tok-member tok-rust">created</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-storage tok-type tok-rust">i64</span>,             <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Unix timestamp
     </span>    <span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-variable tok-other tok-member tok-rust">changed</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-storage tok-type tok-rust">i64</span>,
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><hr />
-    <h2>Rendering Output</h2>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="rendering-output">Rendering Output</h2>
     <p>Plugins return <code>RenderElement</code> trees that the kernel converts to HTML.</p>
-    <h3>Element Types</h3>
+    <h3 id="element-types">Element Types</h3>
     <table><thead><tr><th>Type</th><th>Description</th><th>Key Properties</th></tr></thead><tbody>
     <tr><td><code>container</code></td><td>Wrapper element</td><td>Children</td></tr>
     <tr><td><code>markup</code></td><td>HTML content</td><td><code>#value</code>, <code>#tag</code>, <code>#format</code></td></tr>
@@ -603,7 +624,7 @@ fields:
     <p>The SDK builds only these two types: <code>render::link</code> is a <code>markup</code> element with
     tag <code>a</code> and an <code>href</code> attribute. The renderer has no <code>table</code> or <code>list</code> type;
     any other <code>#type</code> is drawn as a generic wrapper around its children.</p>
-    <h3>Using the Builder API</h3>
+    <h3 id="using-the-builder-api">Using the Builder API</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span>render<span class="tok-punctuation tok-terminator tok-rust">;</span>
 
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Container with children
@@ -623,7 +644,8 @@ fields:
     </span><span class="tok-storage tok-type tok-rust">let</span> link <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">render<span class="tok-punctuation tok-accessor tok-rust">::</span></span>link<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>/path/to/page<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Click here<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         .<span class="tok-support tok-function tok-rust">class</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>button<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         .<span class="tok-support tok-function tok-rust">build</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><h3>Weight-Based Ordering</h3>
+    </span></code></pre></figure>
+    <h3 id="weight-based-ordering">Weight-Based Ordering</h3>
     <p>Children are rendered in weight order (lower first):</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-path tok-rust">render<span class="tok-punctuation tok-accessor tok-rust">::</span></span>container<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         .<span class="tok-support tok-function tok-rust">child</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>footer<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-meta tok-path tok-rust">render<span class="tok-punctuation tok-accessor tok-rust">::</span></span>markup<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>footer<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>...<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">weight</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">100</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">build</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
@@ -631,7 +653,8 @@ fields:
         .<span class="tok-support tok-function tok-rust">child</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>main<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-meta tok-path tok-rust">render<span class="tok-punctuation tok-accessor tok-rust">::</span></span>markup<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>main<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>...<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">weight</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">0</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">build</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         .<span class="tok-support tok-function tok-rust">build</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Renders: header, main, footer
-    </span></span></code></pre></figure><h3>RenderElement JSON Structure</h3>
+    </span></span></code></pre></figure>
+    <h3 id="renderelement-json-structure">RenderElement JSON Structure</h3>
     <p>Internally, RenderElements are JSON with <code>#</code>-prefixed metadata:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
         <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>#type<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>container<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
@@ -649,27 +672,30 @@ fields:
             <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>#format<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>filtered_html<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span>
         </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><hr />
-    <h2>Host Functions</h2>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="host-functions">Host Functions</h2>
     <p>Plugins access kernel services through host functions.</p>
-    <h3>Logging</h3>
+    <h3 id="logging">Logging</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span>host<span class="tok-punctuation tok-terminator tok-rust">;</span>
 
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> level: &quot;trace&quot;, &quot;debug&quot;, &quot;info&quot;, &quot;warn&quot; or &quot;error&quot;
     </span><span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>log<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>info<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_plugin<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Processing item<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>log<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>error<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_plugin<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Something went wrong<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><h3>Persistent Variables</h3>
+    </span></code></pre></figure>
+    <h3 id="persistent-variables">Persistent Variables</h3>
     <p>Store configuration that persists across requests:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Get with default (Result&lt;String, i32&gt;)
     </span><span class="tok-storage tok-type tok-rust">let</span> value <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>variables_get<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_plugin_setting<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>default_value<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
 
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Set value
     </span><span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>variables_set<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_plugin_setting<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>new_value<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><h3>Request Context</h3>
+    </span></code></pre></figure>
+    <h3 id="request-context">Request Context</h3>
     <p>The WIT declares a <code>request-context</code> interface (get and set a value for the
     rest of one request), but the SDK has no binding for it yet, so a plugin
     cannot call it through <code>trovato_sdk::host</code>.</p>
-    <h3>Current User</h3>
+    <h3 id="current-user">Current User</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Get current user ID
     </span><span class="tok-storage tok-type tok-rust">let</span> user_id <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>current_user_id<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
 
@@ -681,7 +707,8 @@ fields:
     </span><span class="tok-keyword tok-control tok-rust">if</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>current_user_has_permission<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>administer my_plugin<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Logic for someone who may administer this plugin.
     </span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
-    </span></code></pre></figure><h3>Other Users</h3>
+    </span></code></pre></figure>
+    <h3 id="other-users">Other Users</h3>
     <p><code>host::load_users</code> answers public facts about users the plugin is not serving,
     by id: name, status (<code>"active"</code> or <code>"blocked"</code>), timezone, language and when
     the account was created. Never an address, a password hash or the user's
@@ -698,7 +725,8 @@ fields:
     <span class="tok-keyword tok-control tok-rust">for</span> user <span class="tok-keyword tok-operator tok-rust">in</span> users.<span class="tok-support tok-function tok-rust">iter</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">filter</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">|</span></span></span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-variable tok-parameter tok-rust">u</span><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">|</span></span> </span><span class="tok-meta tok-function tok-closure tok-rust">u.status <span class="tok-keyword tok-operator tok-rust">=</span><span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>active<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> user.name, user.timezone, user.language, user.created
     </span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
-    </span></code></pre></figure><p>Look a digest's recipients up in batches of 100, not one at a time.</p>
+    </span></code></pre></figure>
+    <p>Look a digest's recipients up in batches of 100, not one at a time.</p>
     <p><code>host::find_user_by_name</code> and <code>host::find_users_by_name_prefix</code> answer the
     same shape, by name instead of by id, so a plugin can resolve a name a person
     typed to the account it names — the groups plugin's "add member by name"
@@ -715,7 +743,8 @@ fields:
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> A short, sorted list for an autocomplete widget as the plugin&#39;s user
     </span><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> types; at most 10 results, not caller-configurable.
     </span><span class="tok-storage tok-type tok-rust">let</span> matches <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>find_users_by_name_prefix<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>js<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>Neither call filters a blocked account or the anonymous account out of its
+    </span></code></pre></figure>
+    <p>Neither call filters a blocked account or the anonymous account out of its
     answer: the visibility rule is the one <code>load_users</code> already has — nothing
     beyond the <code>user_directory</code> capability gate itself, the same rule the
     kernel's own <code>/admin/people</code> listing uses for an administrator. A plugin that
@@ -725,7 +754,7 @@ fields:
     manifest capability, <code>user_directory</code> (B73, after 0.104.0). <code>find-user-by-name</code>
     and <code>find-users-by-name-prefix</code> are two more functions in the same interface,
     sharing that capability (B179, after 0.104.0). No existing signature changed.</p>
-    <h3>Mailing a Member</h3>
+    <h3 id="mailing-a-member">Mailing a Member</h3>
     <p><code>host::mail_send_to_user</code> sends a plain text message to one of the site's
     members, by user id. The kernel looks the address up: the plugin never sees
     it, in a return value, an error or a log line. It needs <code>mail</code> in
@@ -745,7 +774,8 @@ fields:
     </span>    <span class="tok-support tok-type tok-rust">Err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">host_errors<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-constant tok-other tok-rust">ERR_MAIL_RATE_LIMITED</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-keyword tok-operator tok-rust">=&gt;</span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
         <span class="tok-support tok-type tok-rust">Err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>code</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-keyword tok-operator tok-rust">=&gt;</span> <span class="tok-keyword tok-control tok-rust">return</span> <span class="tok-support tok-type tok-rust">Err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>mail failed: <span class="tok-constant tok-other tok-placeholder tok-rust">{code}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
-    </span></code></pre></figure><p>Every message goes from the site's <code>from</code> address and ends with a footer
+    </span></code></pre></figure>
+    <p>Every message goes from the site's <code>from</code> address and ends with a footer
     linking to <code>/user/mail/unsubscribe/{token}</code>; the same link is in its
     <code>List-Unsubscribe</code> header, with <code>List-Unsubscribe-Post: List-Unsubscribe=One-Click</code>, so a mail client's unsubscribe button works. The
     opt out is per member and per plugin. A member sees what they turned off on
@@ -766,7 +796,7 @@ fields:
     <p>ABI: a new function, <code>send-to-user</code>, in the existing <code>mail</code> interface and a
     new manifest capability, <code>mail_users</code> (B73, after 0.104.0). No existing
     signature changed.</p>
-    <h3>Item Operations</h3>
+    <h3 id="item-operations">Item Operations</h3>
     <p>Declare <code>item-api</code> in <code>host_interfaces</code>. Every call acts as the user the plugin
     is handling a request for, with that user's answer; from cron or a queue worker
     the plugin needs <code>item_background = true</code>, and then acts with kernel authority.</p>
@@ -798,7 +828,8 @@ fields:
         <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>item_id<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> id<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>language<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>it<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>title<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Ciao<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>fields<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>body<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>value<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>…<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>format<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>plain_text<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-storage tok-type tok-rust">let</span> removed <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>delete_translation<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>id<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>it<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>              <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Ok(false): there was none
-    </span></span></code></pre></figure><p>For a listing, use a query (below): <code>query_items</code> takes one type, one order and
+    </span></span></code></pre></figure>
+    <p>For a listing, use a query (below): <code>query_items</code> takes one type, one order and
     no joins, and returns whole items rather than the columns a list shows.</p>
     <p>A translation write is an edit of the item. It needs <code>edit</code> access, or
     <code>translate content</code> and <code>view</code>, as the admin translation screen does. The
@@ -818,7 +849,7 @@ fields:
     made it, and a write nested four write taps deep is refused with
     <code>ERR_ITEM_WRITE_DEPTH</code>. Every error code is listed in
     <a href="/learn/plugin-error-codes#item-api-errors">plugin-error-codes.md</a>.</p>
-    <h3>Queries</h3>
+    <h3 id="queries">Queries</h3>
     <p>Declare <code>query</code> in <code>host_interfaces</code>. <code>host::query</code> runs a Gather definition,
     the JSON a site's gather is stored as, through the same pipeline as a gather
     page, for the user the plugin is acting for:</p>
@@ -852,7 +883,8 @@ fields:
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">1</span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>The kernel decides what the query sees, and the plugin cannot change it: an
+    </span></code></pre></figure>
+    <p>The kernel decides what the query sees, and the plugin cannot change it: an
     item query reads only what the viewer may view, on the request's stages, in its
     language, with the fields they may not see removed, and <code>stage_aware = false</code>
     is refused. A query over one of the plugin's own tables (migration-owned or in
@@ -862,7 +894,7 @@ fields:
     and a definition carries at most 32 filters, 8 sorts and 3 relationships.
     From cron or a queue worker an item query needs <code>item_background</code>. Every error
     code is in <a href="/learn/plugin-error-codes#query-errors">plugin-error-codes.md</a>, and
-    the design is <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/design/plugin-query-surface.md">plugin-query-surface.md</a>.</p>
+    the design is <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/plugin-query-surface.md">plugin-query-surface.md</a>.</p>
     <p><code>filter_groups</code> add <code>or</code> (and nested <code>and</code>) to a definition, at most three deep.
     Every grouped filter counts toward the 32. Over the plugin's own table,
     <code>group_by</code>, <code>aggregates</code> (<code>count</code>, <code>sum</code>, <code>min</code>, <code>max</code>, <code>avg</code>), <code>having</code> and
@@ -880,9 +912,10 @@ fields:
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>Both are described in
+    </span></code></pre></figure>
+    <p>Both are described in
     <a href="/learn/design-query-engine#filter-groups-and-aggregates">Design-Query-Engine.md</a>.</p>
-    <h3>Text Formats</h3>
+    <h3 id="text-formats">Text Formats</h3>
     <p>Declare <code>text-format</code> in <code>host_interfaces</code>. <strong>A plugin that renders HTML a user
     wrote must pass it through <code>host::filter_text</code> before returning it.</strong> The
     kernel filters the fields it renders itself; it does not filter what a plugin
@@ -891,7 +924,8 @@ fields:
 
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> The same filter the kernel applies when it renders a field in that format.
     </span><span class="tok-storage tok-type tok-rust">let</span> safe <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>filter_text<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>comment_body<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>filtered_html<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>The format must be one the user the plugin is acting for may use, by the rule
+    </span></code></pre></figure>
+    <p>The format must be one the user the plugin is acting for may use, by the rule
     the item forms apply: <code>plain_text</code> always, and any other format with its
     <code>use &lt;format&gt;</code> permission (<code>use filtered_html</code>, <code>use full_html</code>, or that of a
     format the site added at <code>/admin/config/formats</code>). Anything else is an error,
@@ -901,7 +935,7 @@ fields:
     output buffer. Filter with the format the text was written in, and when the
     author's format is not one the viewer's request may use, fall back to
     <code>plain_text</code>, which is always allowed and escapes everything.</p>
-    <h3>Timers</h3>
+    <h3 id="timers">Timers</h3>
     <p>Declare <code>timer</code> in <code>host_interfaces</code> and <code>tap_timer</code> in <code>taps</code>. A timer runs
     work at a known Unix second, once or every <code>repeat_secs</code>, on exactly one
     server; the kernel calls <code>tap_timer</code> with its name and payload. Use it for
@@ -916,12 +950,13 @@ fields:
         payload<span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>json<span class="tok-keyword tok-operator tok-rust">!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>poll<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> poll_id </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>timer_cancel<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>close:<span class="tok-constant tok-other tok-placeholder tok-rust">{poll_id}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>Setting a name again replaces the timer. A plugin sees and changes only its
+    </span></code></pre></figure>
+    <p>Setting a name again replaces the timer. A plugin sees and changes only its
     own timers. Errors -95 to -98 say which limit refused it. The whole contract,
-    retries and the exactly once guarantee are in <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-timers.md">plugin-timers.md</a>.</p>
+    retries and the exactly once guarantee are in <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-timers.md">plugin-timers.md</a>.</p>
     <hr />
-    <h2>Access Control</h2>
-    <h3>Implementing Access Control</h3>
+    <h2 id="access-control">Access Control</h2>
+    <h3 id="implementing-access-control">Implementing Access Control</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_item_access</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">input</span><span class="tok-punctuation tok-separator tok-rust">:</span> ItemAccessInput</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> AccessResult</span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> ItemAccessInput provides lightweight access fields (not the full Item):
@@ -941,8 +976,9 @@ fields:
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Defer to kernel&#39;s permission fallback (&quot;{operation} {type} content&quot;)
     </span>    <span class="tok-meta tok-path tok-rust">AccessResult<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Neutral
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p><strong>Note:</strong> The kernel already handles published-item access (checking <code>"access content"</code> permission) and has a permission fallback that checks <code>"{operation} {type} content"</code>. Most plugins should return <code>Neutral</code> and rely on this built-in behavior. Only implement <code>tap_item_access</code> if you need custom logic beyond standard permission checks.</p>
-    <h3>AccessResult Values</h3>
+    </span></code></pre></figure>
+    <p><strong>Note:</strong> The kernel already handles published-item access (checking <code>"access content"</code> permission) and has a permission fallback that checks <code>"{operation} {type} content"</code>. Most plugins should return <code>Neutral</code> and rely on this built-in behavior. Only implement <code>tap_item_access</code> if you need custom logic beyond standard permission checks.</p>
+    <h3 id="accessresult-values">AccessResult Values</h3>
     <table><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody>
     <tr><td><code>Grant</code></td><td>Explicitly allow access</td></tr>
     <tr><td><code>Deny</code></td><td>Explicitly deny (wins over Grant)</td></tr>
@@ -950,8 +986,8 @@ fields:
     </tbody></table>
     <p><strong>Aggregation rule:</strong> Deny &gt; Grant &gt; Neutral. If all plugins return Neutral, the kernel falls back to role permissions: <code>"{operation} any content"</code>, <code>"{operation} any {type}"</code> and <code>"{operation} {type} content"</code>, then for the item's author <code>"{operation} own content"</code> and <code>"{operation} own {type}"</code>, and for an author viewing their own unpublished item, <code>"view own unpublished content"</code>.</p>
     <hr />
-    <h2>Menus and Permissions</h2>
-    <h3>Registering Routes</h3>
+    <h2 id="menus-and-permissions">Menus and Permissions</h2>
+    <h3 id="registering-routes">Registering Routes</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_menu</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Vec<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>MenuDefinition<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-support tok-macro tok-rust">vec!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span>
@@ -967,7 +1003,8 @@ fields:
                 .<span class="tok-support tok-function tok-rust">parent</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>/admin<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Defining Permissions</h3>
+    </span></code></pre></figure>
+    <h3 id="defining-permissions">Defining Permissions</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_perm</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Vec<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>PermissionDefinition<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-support tok-macro tok-rust">vec!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span>
@@ -985,14 +1022,16 @@ fields:
             </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>For plugins with multiple content types, use the <code>crud_for_type</code> helper to generate
+    </span></code></pre></figure>
+    <p>For plugins with multiple content types, use the <code>crud_for_type</code> helper to generate
     standard create/edit/delete permissions matching the kernel's fallback format:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_perm</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Vec<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>PermissionDefinition<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-storage tok-type tok-rust">let</span> types <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_article<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_comment<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         types.<span class="tok-support tok-function tok-rust">iter</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">flat_map</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">|</span></span></span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-variable tok-parameter tok-rust">t</span><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">|</span></span> </span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-path tok-rust">PermissionDefinition<span class="tok-punctuation tok-accessor tok-rust">::</span></span>crud_for_type<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>t</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">collect</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Admin sidebar links and dashboard cards</h3>
+    </span></code></pre></figure>
+    <h3 id="admin-sidebar-links-and-dashboard-cards">Admin sidebar links and dashboard cards</h3>
     <p>A plugin's own <code>/admin/...</code> page renders inside the kernel's <code>page--admin.html</code>,
     with the same sidebar and dashboard every kernel admin page gets — filtered to
     what the signed-in viewer may actually open. A plugin adds its own entry to
@@ -1013,7 +1052,8 @@ fields:
     </span>        .<span class="tok-support tok-function tok-rust">with_keywords</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>teams<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>cohorts<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> optional: other search words
     </span>    <span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p><code>AdminNavDefinition</code> is <code>#[non_exhaustive]</code>: build it with <code>new</code> and the
+    </span></code></pre></figure>
+    <p><code>AdminNavDefinition</code> is <code>#[non_exhaustive]</code>: build it with <code>new</code> and the
     builders above, never a struct literal, so a field added later never breaks
     your plugin's build.</p>
     <p><code>permission</code> is display filtering only, exactly like every kernel sidebar
@@ -1081,16 +1121,18 @@ fields:
             other <span class="tok-keyword tok-operator tok-rust">=&gt;</span> <span class="tok-meta tok-path tok-rust">ApiResponse<span class="tok-punctuation tok-accessor tok-rust">::</span></span>error<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">404</span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>no such callback: <span class="tok-constant tok-other tok-placeholder tok-rust">{other}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>List the tap in the plugin's info file next to the others, or the kernel never
+    </span></code></pre></figure>
+    <p>List the tap in the plugin's info file next to the others, or the kernel never
     calls it:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[taps]
     implements = [&quot;tap_perm&quot;, &quot;tap_menu&quot;, &quot;tap_api&quot;, &quot;tap_admin_nav&quot;]
-    </code></pre></figure><p>A page is an admin page when its path starts with <code>/admin</code>
+    </code></pre></figure>
+    <p>A page is an admin page when its path starts with <code>/admin</code>
     (<code>ThemeEngine::is_admin_path</code>, the rule the kernel already uses to pick
     <code>page--admin.html</code> and to theme an admin error page). Any such page, kernel or
     plugin, gets the sidebar; a plugin page elsewhere does not.</p>
     <hr />
-    <h3>Serving a Request Directly (<code>tap_api</code>), and Accepting a File</h3>
+    <h3 id="serving-a-request-directly-tap_api-and-accepting-a-file">Serving a Request Directly (<code>tap_api</code>), and Accepting a File</h3>
     <p>A <code>MenuRoute</code> with <code>handler_type = "api"</code> and a <code>callback</code> is not a page the
     theme renders — it is a request the kernel dispatches straight to your
     plugin's <code>tap_api</code>, with the method, path, query, params, body and caller
@@ -1111,7 +1153,8 @@ fields:
             other <span class="tok-keyword tok-operator tok-rust">=&gt;</span> <span class="tok-meta tok-path tok-rust">ApiResponse<span class="tok-punctuation tok-accessor tok-rust">::</span></span>error<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">404</span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>no such callback: <span class="tok-constant tok-other tok-placeholder tok-rust">{other}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>CSRF is already enforced before your tap runs: a state-changing method needs
+    </span></code></pre></figure>
+    <p>CSRF is already enforced before your tap runs: a state-changing method needs
     an <code>X-CSRF-Token</code> header or a <code>_token</code> field (multipart or form-urlencoded),
     unless the caller authenticated with an <code>Authorization: Bearer</code> token. The
     body size cap (<code>MAX_REQUEST_BODY</code>, the 8 MiB plugin I/O ceiling) applies to
@@ -1141,10 +1184,11 @@ fields:
             <span class="tok-support tok-type tok-rust">Err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>code</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-keyword tok-operator tok-rust">=&gt;</span> <span class="tok-meta tok-path tok-rust">ApiResponse<span class="tok-punctuation tok-accessor tok-rust">::</span></span>error<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">500</span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>save failed: <span class="tok-constant tok-other tok-placeholder tok-rust">{code}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>A file your route stores but never references from an item stays <code>Temporary</code>
+    </span></code></pre></figure>
+    <p>A file your route stores but never references from an item stays <code>Temporary</code>
     and is removed by the kernel's temporary-file cleanup — a plugin cannot leak
     storage by accepting an upload nobody attaches.</p>
-    <h3>Serving a Form</h3>
+    <h3 id="serving-a-form">Serving a Form</h3>
     <p>A <code>tap_api</code> page that takes input should not write its own <code>&lt;form&gt;</code>. Put the
     form in <code>ApiResponse::form</code> and the kernel builds, draws and checks it, the
     same way it does its own forms: <code>FormService::build</code> mints the token, runs
@@ -1175,7 +1219,8 @@ fields:
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> ... act on `message` ...
     </span>    <span class="tok-meta tok-path tok-rust">ApiResponse<span class="tok-punctuation tok-accessor tok-rust">::</span></span>themed<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Thank you<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>&lt;p&gt;Received.&lt;/p&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>The form value has the shape <code>tap_form_alter</code> receives: a <code>form_id</code>, and
+    </span></code></pre></figure>
+    <p>The form value has the shape <code>tap_form_alter</code> receives: a <code>form_id</code>, and
     <code>elements</code> keyed by input name, each with a <code>type</code> (<code>textfield</code>, <code>textarea</code>,
     <code>select</code>, <code>checkbox</code>, <code>checkboxes</code>, <code>radio</code>, <code>hidden</code>, <code>input</code> with an
     <code>input_type</code>, <code>submit</code>, <code>markup</code>, <code>fieldset</code>) and optional <code>title</code>,
@@ -1222,7 +1267,7 @@ fields:
     <p><code>ApiResponse::form</code>, <code>ApiResponse::with_form</code>, <code>ApiRequest::form_values</code> and
     <code>ApiRequest::form_value</code> were added after 0.105.0 (B83b). Each is optional,
     so a plugin built before them is unchanged.</p>
-    <h3>Showing a Status Message</h3>
+    <h3 id="showing-a-status-message">Showing a Status Message</h3>
     <p>A <code>tap_api</code> answer can carry status messages for the visitor: "Subscribed.",
     "Nothing was sent: the list is closed." The kernel shows them once, in the
     theme's <code>messages</code> block, where its own "Saved." messages go, on the next page
@@ -1236,7 +1281,8 @@ fields:
     </span>    <span class="tok-meta tok-path tok-rust">ApiResponse<span class="tok-punctuation tok-accessor tok-rust">::</span></span>themed<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Newsletter<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>&lt;p&gt;Thank you.&lt;/p&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
             .<span class="tok-support tok-function tok-rust">with_message</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-path tok-rust">StatusMessage<span class="tok-punctuation tok-accessor tok-rust">::</span></span>status<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>You are subscribed.<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p><code>StatusMessage::status</code>, <code>::warning</code> and <code>::error</code> pick how it is shown (an
+    </span></code></pre></figure>
+    <p><code>StatusMessage::status</code>, <code>::warning</code> and <code>::error</code> pick how it is shown (an
     error interrupts a screen reader; the others do not). The text is plain text:
     the kernel escapes it, and a <code>{name}</code> in it is shown as written, not filled in.
     In the response JSON the field is <code>messages</code>, a list of <code>{"level", "text"}</code>;
@@ -1244,14 +1290,14 @@ fields:
     <p><code>ApiResponse::messages</code>, <code>ApiResponse::with_message</code>, <code>StatusMessage</code> and
     <code>MessageLevel</code> were added after 0.105.0 (B85b). The field is optional, so a
     plugin built before it is unchanged.</p>
-    <h3>Escaping HTML</h3>
+    <h3 id="escaping-html">Escaping HTML</h3>
     <p>Anything a visitor or an editor typed goes through <code>render::escape_html</code>
     (also <code>trovato_sdk::escape_html</code>) before it lands in HTML your plugin writes
     itself: the kernel does not sanitize a <code>tap_api</code> body or a view tap's string.
     It replaces <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>"</code> and <code>'</code>. Added after 0.105.0 (B83b); before it
     each plugin carried its own copy.</p>
     <hr />
-    <h2>Database Operations</h2>
+    <h2 id="database-operations">Database Operations</h2>
     <p>The <code>db</code> calls work on the plugin's own tables: the ones its migrations
     create, and any it lists in <code>db_tables</code>. Each call is checked against that
     allowlist, and the kernel's protected tables are refused whatever the
@@ -1260,7 +1306,7 @@ fields:
     <code>host::save_translation</code>, which decide access, fire the item taps and keep the
     item cache right. A <code>db</code> write to <code>item</code> or <code>item_translation</code> would do none
     of that.</p>
-    <h3>Structured Calls</h3>
+    <h3 id="structured-calls">Structured Calls</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>db<span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>json<span class="tok-punctuation tok-terminator tok-rust">;</span>
 
@@ -1294,27 +1340,29 @@ fields:
 
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Up to 500 rows in one statement: all or none (-82 over the bound).
     </span><span class="tok-storage tok-type tok-rust">let</span> written <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">db<span class="tok-punctuation tok-accessor tok-rust">::</span></span>insert_many<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_votes<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>rows_to_write</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>A condition's <code>op</code> is one of <code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>in</code>, <code>not_in</code>,
+    </span></code></pre></figure>
+    <p>A condition's <code>op</code> is one of <code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>in</code>, <code>not_in</code>,
     <code>is_null</code> or <code>is_not_null</code>. An empty <code>where</code>, an unknown op or an empty <code>in</code>
     list is refused with <code>-14</code>, so none of them can turn into "every row". Values
     bind as their JSON type, and a string binds as text. To compare a <code>uuid</code>
     column, store the key as text or filter on it in a <a href="#queries">query</a>.</p>
     <p>To count, sum or group your own rows, use <code>host::query</code> with <code>group_by</code> and
     <code>aggregates</code> (<a href="#queries">Queries</a>) rather than raw SQL.</p>
-    <h3>Raw SQL (Requires <code>raw_sql</code>)</h3>
+    <h3 id="raw-sql-requires-raw_sql">Raw SQL (Requires <code>raw_sql</code>)</h3>
     <p><code>raw_sql = true</code> under <code>[capabilities]</code> lets a plugin read any table outside
     the protected floor, with no viewer, stage or language. Keep it for what the
     structured calls and <code>host::query</code> cannot express: recursive CTEs, window
     functions, extension operators, locking reads.</p>
     <p>The admin plugin listing marks every plugin holding it and boot logs one line
-    naming them all; <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-capabilities.md">plugin-capabilities.md</a> is
+    naming them all; <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-capabilities.md">plugin-capabilities.md</a> is
     what to tell an administrator the grant means.</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-storage tok-type tok-rust">let</span> rows <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>query_raw<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>SELECT * FROM my_table WHERE name = $1<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>Example<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-storage tok-type tok-rust">let</span> affected <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>execute_raw<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>
         <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>UPDATE my_table SET counter = counter + 1 WHERE id = $1<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>id</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><h3>The static search index: queue what you change</h3>
+    </span></code></pre></figure>
+    <h3 id="the-static-search-index-queue-what-you-change">The static search index: queue what you change</h3>
     <p>The site's static search index (Pagefind, under <code>/pagefind/</code>) is updated item by
     item. Each change to what an item's search page is built from queues that item,
     and the next cron run rewrites only the queued items' part of the index.
@@ -1329,14 +1377,16 @@ fields:
         <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>rating</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>id</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Queued already: nothing more to do.
-    </span></span></code></pre></figure><p><strong>The rule:</strong> when your plugin changes something else that decides what an
+    </span></span></code></pre></figure>
+    <p><strong>The rule:</strong> when your plugin changes something else that decides what an
     item's search page holds, call <code>host::search_index_enqueue</code> afterwards with the
     ids of the items it affects. The usual case is data of your own that your
     <code>tap_field_access</code> reads: the index is built as the anonymous visitor, so a
     change to which fields that visitor may see changes the page.</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>execute_raw<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>UPDATE my_plugin_field_embargo SET lifted = true WHERE item_id = $1::uuid<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>id</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>search_index_enqueue<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span>id.<span class="tok-support tok-function tok-rust">as_str</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>   <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Ok(rows queued)
-    </span></span></code></pre></figure><ul>
+    </span></span></code></pre></figure>
+    <ul>
     <li>Queuing twice is harmless. Queuing an item that is not searchable (a draft, a
     workspace item, one anonymous visitors cannot see) is also harmless: the
     updater takes it out of the index or leaves it out.</li>
@@ -1349,13 +1399,13 @@ fields:
     <p>Without the call, such a change reaches search only at the next full rebuild.
     That happens after compaction or when an operator runs <code>trovato search rebuild</code>, which may be days away.</p>
     <hr />
-    <h2>Caching</h2>
+    <h2 id="caching">Caching</h2>
     <p>The WIT declares a <code>cache-api</code> interface (get, set and invalidate by tag), but
     the SDK has no binding for it yet, so a plugin cannot call the kernel cache
     through <code>trovato_sdk::host</code>.</p>
     <hr />
-    <h2>Inter-Plugin Communication</h2>
-    <h3>Calling Another Plugin</h3>
+    <h2 id="inter-plugin-communication">Inter-Plugin Communication</h2>
+    <h3 id="calling-another-plugin">Calling Another Plugin</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Check if plugin exists
     </span><span class="tok-keyword tok-control tok-rust">if</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>plugin_exists<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>other_plugin<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Invoke a function: the payload and the answer are JSON strings,
@@ -1366,8 +1416,9 @@ fields:
             <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-support tok-macro tok-rust">json!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>key<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>value<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">to_string</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
-    </span></code></pre></figure><hr />
-    <h2>Letting an assistant configure your plugin</h2>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="letting-an-assistant-configure-your-plugin">Letting an assistant configure your plugin</h2>
     <p>A person can configure your plugin by talking to it. You declare what is
     configurable, describe the thing being configured, and answer the model's tool
     calls; the kernel runs the conversation, and <strong>every change the model wants to
@@ -1385,10 +1436,11 @@ fields:
     # `user-api` so a tool can check the caller&#39;s permission at the moment of the
     # change, which is where the change happens.
     host_interfaces = [&quot;variables&quot;, &quot;user-api&quot;, &quot;logging&quot;]
-    </code></pre></figure><p>A tap the manifest does not list is never dispatched, so an exported tap missing
+    </code></pre></figure>
+    <p>A tap the manifest does not list is never dispatched, so an exported tap missing
     from <code>implements</code> is silently dead. The whole example below is
     <code>plugins/test_assistant_scope</code>.</p>
-    <h3>1. Declare what can be configured</h3>
+    <h3 id="1-declare-what-can-be-configured">1. Declare what can be configured</h3>
     <p><code>tap_assistant_scopes</code> runs once at startup, without services. Return a scope per
     configurable thing:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
@@ -1418,7 +1470,8 @@ fields:
             </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p><code>id_kind</code> decides what the <code>{scope_id}</code> in <code>/ai/assistant/{scope}/{scope_id}</code>
+    </span></code></pre></figure>
+    <p><code>id_kind</code> decides what the <code>{scope_id}</code> in <code>/ai/assistant/{scope}/{scope_id}</code>
     means. <code>Item</code> takes a Trovato item id and the kernel checks it exists and is one
     of the types in <code>item_types</code> — and puts a launcher link on that item's page for
     you. <code>String</code> takes any opaque string of at most 128 bytes. <code>None</code> is a site-wide
@@ -1429,7 +1482,7 @@ fields:
     <code>"type": "object"</code>, and there are caps (32 tools, 6 suggestions, an 8 KiB
     prompt). Dropped scopes are listed at <code>/admin/system/ai-assistant</code>, so check
     there first if a scope does not appear.</p>
-    <h3>2. Describe what is being configured</h3>
+    <h3 id="2-describe-what-is-being-configured">2. Describe what is being configured</h3>
     <p><code>tap_assistant_context</code> runs when a conversation opens or is reset, with services
     and the caller's real permissions. The <code>snapshot</code> is the model's whole view of
     your domain: write plain labelled lines, current and complete enough that most
@@ -1443,12 +1496,13 @@ fields:
         </span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         .<span class="tok-support tok-function tok-rust">link</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>View widget<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>/widget/<span class="tok-constant tok-other tok-placeholder tok-rust">{id}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>Keep the whole tap result under the 8 MiB tap output limit
+    </span></code></pre></figure>
+    <p>Keep the whole tap result under the 8 MiB tap output limit
     (<code>PLUGIN_IO_MAX_BYTES</code>; 64 KiB for a plugin built before B181). A larger one is
     replaced with an error, not truncated. The kernel then truncates the snapshot
     again to the site's configured cap, at a line boundary, and appends
     <code>[snapshot truncated]</code>.</p>
-    <h3>3. Answer tool calls</h3>
+    <h3 id="3-answer-tool-calls">3. Answer tool calls</h3>
     <p><code>tap_assistant_tool</code> runs with services and the caller's real permissions. It is
     called for a read tool as soon as the model asks, and for a write tool twice:
     once to describe, once to apply.</p>
@@ -1484,7 +1538,8 @@ fields:
             other <span class="tok-keyword tok-operator tok-rust">=&gt;</span> <span class="tok-meta tok-path tok-rust">AssistantToolResult<span class="tok-punctuation tok-accessor tok-rust">::</span></span>failed<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>no such tool: <span class="tok-constant tok-other tok-placeholder tok-rust">{other}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p><code>content</code> is what the model reads; <code>summary</code> is the one sentence a person reads
+    </span></code></pre></figure>
+    <p><code>content</code> is what the model reads; <code>summary</code> is the one sentence a person reads
     in the transcript, and a <code>Describe</code> <strong>must</strong> set it. The kernel truncates
     <code>content</code> to the site's cap and appends <code>[result truncated]</code>.</p>
     <p>A tool the scope did not declare is never dispatched. Arguments are checked
@@ -1492,7 +1547,7 @@ fields:
     them; anything deeper is yours to validate. A trap, a timeout or an unreadable
     result becomes <code>ok: false</code> with a generic message to the model and the detail in
     the log, so one broken tool does not end a conversation.</p>
-    <h3>Writing a good scope</h3>
+    <h3 id="writing-a-good-scope">Writing a good scope</h3>
     <ul>
     <li><strong>Name a permission that means something.</strong> It is the gate; an administrator
     passes it, and everybody else needs it plus <code>use ai</code> and <code>use ai assistant</code>.</li>
@@ -1509,21 +1564,22 @@ fields:
     It renders nothing when the assistant is off.</li>
     </ul>
     <hr />
-    <h2>Owned vocabularies</h2>
+    <h2 id="owned-vocabularies">Owned vocabularies</h2>
     <p>A vocabulary (a category) normally belongs to the site: one list of terms,
     administered under <code>/admin/structure/categories</code> by whoever holds <code>administer categories</code>. A site plugin that models groups, clubs or projects can give each
     of them <strong>their own vocabularies</strong>, administered by that owner's managers with
     the kernel's own term list and term form (B108). A vocabulary with no owner
     behaves exactly as before.</p>
     <p>A plugin does three things.</p>
-    <h3>1. Declare the kind of owner</h3>
+    <h3 id="1-declare-the-kind-of-owner">1. Declare the kind of owner</h3>
     <p>In the manifest:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[[vocabulary_owners]]
     owner_type = &quot;group&quot;                         # [a-z][a-z0-9_]*, at most 64
     label = &quot;Group&quot;                              # what the screens call one owner
     path = &quot;/group/{owner}/categories&quot;           # where the kernel serves them
     permission = &quot;administer group categories&quot;   # optional, see below
-    </code></pre></figure><p><code>path</code> is three segments with <code>{owner}</code> in the middle. Its first segment may not
+    </code></pre></figure>
+    <p><code>path</code> is three segments with <code>{owner}</code> in the middle. Its first segment may not
     be one the kernel serves (<code>admin</code>, <code>api</code>, <code>user</code>, <code>item</code>, <code>static</code>, …); the
     manifest is refused if it is. An owner type or path another enabled plugin
     already declared is skipped with a warning (the first plugin by name keeps it).
@@ -1537,7 +1593,7 @@ fields:
     <tr><td><code>POST …/{vocabulary}/terms/{term}/delete</code></td><td>delete a term</td></tr>
     </tbody></table>
     <p>Link to them from your own pages; the kernel adds no menu entry.</p>
-    <h3>2. Create the owner's vocabularies</h3>
+    <h3 id="2-create-the-owners-vocabularies">2. Create the owner's vocabularies</h3>
     <p>With the <code>vocabulary</code> host interface (<code>host_interfaces = ["vocabulary", …]</code>),
     usually when the owner is created:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span>host<span class="tok-punctuation tok-terminator tok-rust">;</span>
@@ -1548,11 +1604,12 @@ fields:
         .<span class="tok-support tok-function tok-rust">hierarchy</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">1</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-storage tok-type tok-rust">let</span> vocabulary <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>create_owned_vocabulary<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>request</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-storage tok-type tok-rust">let</span> all <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>list_owned_vocabularies<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>group<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>group_id</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>The id is a site-wide machine name (lowercase letters, digits and underscores,
+    </span></code></pre></figure>
+    <p>The id is a site-wide machine name (lowercase letters, digits and underscores,
     at most 32), so put the owner in it. A plugin may only create and list
     vocabularies for owner types it declares (<code>-90</code>); a bad id or label is <code>-91</code>;
     an id in use is <code>-92</code>.</p>
-    <h3>3. Decide who administers an owner's terms</h3>
+    <h3 id="3-decide-who-administers-an-owners-terms">3. Decide who administers an owner's terms</h3>
     <p>Implement <code>tap_vocabulary_owner_access</code> (list it under <code>[taps] implements</code>). The
     kernel calls it, on the declaring plugin only, for every request to an owner
     route by a signed-in user:</p>
@@ -1570,7 +1627,8 @@ fields:
             <span class="tok-meta tok-path tok-rust">VocabularyOwnerAccess<span class="tok-punctuation tok-accessor tok-rust">::</span></span>neutral<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>group.id</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>The kernel decides:</p>
+    </span></code></pre></figure>
+    <p>The kernel decides:</p>
     <ul>
     <li>an anonymous user is sent to sign in, whatever the tap says;</li>
     <li><code>not_found()</code> (no owner id) is a 404;</li>
@@ -1583,7 +1641,7 @@ fields:
     id, and only the declared permission (or a superuser) admits.</p>
     <p>A vocabulary, or a term, that belongs to another owner is a 404 under this
     owner's route.</p>
-    <h3>Limiting a reference field to the item's owner</h3>
+    <h3 id="limiting-a-reference-field-to-the-items-owner">Limiting a reference field to the item's owner</h3>
     <p>A term reference field (<code>FieldType::RecordReference("category_term")</code>) can be
     limited to the vocabularies the item's owner owns, through a field setting:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-storage tok-type tok-rust">let</span> <span class="tok-storage tok-modifier tok-rust">mut</span> field <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">FieldDefinition<span class="tok-punctuation tok-accessor tok-rust">::</span></span>new<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>field_topics<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-meta tok-path tok-rust">FieldType<span class="tok-punctuation tok-accessor tok-rust">::</span></span>RecordReference<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>category_term<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span>.<span class="tok-support tok-function tok-rust">into</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
@@ -1592,7 +1650,8 @@ fields:
     field.settings <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>json<span class="tok-keyword tok-operator tok-rust">!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>vocabulary_owner<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>owner_type<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>group<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>owner_field<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>field_group<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><p>The item's owner is the value of <code>owner_field</code> on the same item: an id, or a
+    </span></code></pre></figure>
+    <p>The item's owner is the value of <code>owner_field</code> on the same item: an id, or a
     reference <code>{"target_id": …}</code>. Every save, whether from a form, the API or a
     plugin, then refuses a term from any other vocabulary, a site-wide one included,
     and any term at all on an item with no owner. A form shows the refusal at the
@@ -1604,7 +1663,7 @@ fields:
     terms from site-wide vocabularies only. Either way, suggestions go only to a user
     who may edit the field.</p>
     <hr />
-    <h2>Page builder components</h2>
+    <h2 id="page-builder-components">Page builder components</h2>
     <p>A plugin can add components to the page builder (the <code>trovato_page_builder</code>
     editor and the <code>PageBuilder</code> field type) without touching the kernel. A
     component is three files in the plugin directory: a declaration, a Tera
@@ -1620,11 +1679,12 @@ fields:
     │       └── promo-cards.html         # the template
     └── static/
         └── promo-cards.css              # the stylesheet
-    </code></pre></figure><p>The kernel's own components (Hero, Columns, Card Grid and the rest) are
+    </code></pre></figure>
+    <p>The kernel's own components (Hero, Columns, Card Grid and the rest) are
     declared the same way, in
     <code>crates/kernel/src/content/page_builder_components/standard/</code>. They are the
     best set of examples there is.</p>
-    <h3>How the registry is built</h3>
+    <h3 id="how-the-registry-is-built">How the registry is built</h3>
     <p>At boot the kernel builds one component registry: the standard set, then every
     <code>components/*.component.toml</code> of every <strong>enabled</strong> plugin, plugins in name
     order and files in name order. Everything reads from it:</p>
@@ -1642,7 +1702,7 @@ fields:
     component either: declare a new type instead.</p>
     <p>Like the rest of a plugin, components are restart bound: enabling, disabling or
     editing a plugin's components takes effect when the server restarts.</p>
-    <h3>Why TOML</h3>
+    <h3 id="why-toml">Why TOML</h3>
     <p>The declaration is TOML, the format of <code>.info.toml</code>, rather than JSON or a
     Rust tap: a plugin author already writes it, it allows comments (a component
     file explains its choices), the kernel already parses it, and it is read with
@@ -1650,7 +1710,7 @@ fields:
     a limit that silently never applies. A declaration rather than a tap also means
     the registry needs no plugin code to run before the first request, and the
     editor gets the same schema the server validates with.</p>
-    <h3>The declaration</h3>
+    <h3 id="the-declaration">The declaration</h3>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml"># components/promo-cards.component.toml
     type = &quot;PromoCards&quot;            # unique across the site; PascalCase
     label = &quot;Promo cards&quot;          # what the editor&#39;s component list shows
@@ -1668,13 +1728,14 @@ fields:
     label = &quot;Heading&quot;
     max_length = 80
     default = &quot;Why teams choose us&quot;
-    </code></pre></figure><p>Every field takes <code>name</code> (letters, digits and underscores, starting with a
+    </code></pre></figure>
+    <p>Every field takes <code>name</code> (letters, digits and underscores, starting with a
     letter; <code>id</code> is reserved), <code>type</code>, and optionally <code>label</code>, <code>help</code> (a line under
     the field in the editor), <code>required</code>, <code>default</code> (what a newly dropped component
     starts with; it is not applied at render time), <code>hidden</code> (kept and validated,
     not shown in the editor) and <code>deprecated</code> (a sentence saying what replaced it;
     implies the field is on its way out).</p>
-    <h3>Field types</h3>
+    <h3 id="field-types-1">Field types</h3>
     <p>Every rule below is checked on the server when the page is saved. A page that
     breaks one is refused with an error naming the component and the field, for
     example <code>field_layout.content[2].cards[1].title: is required</code>; the item form
@@ -1696,7 +1757,7 @@ fields:
     viewer may not see, an item of another type than <code>item_type</code>, a gather the
     viewer may not run, or one that no longer exists is simply absent, and the
     template renders without it.</p>
-    <h4>Markdown</h4>
+    <h4 id="markdown">Markdown</h4>
     <p>A <code>rich_text</code> field's <code>&lt;name&gt;_html</code> and the <code>markdown</code> Tera filter
     (<code>{{ body | markdown | safe }}</code>, <code>markdown(min_heading=2)</code> to shift headings)
     are one renderer, <code>trovato_kernel::theme::render_markdown</code>. It reads CommonMark
@@ -1716,7 +1777,7 @@ fields:
     attribute may be <code>checked</code>. A theme
     styles alignment with the classes, for example
     <code>td.align-right { text-align: right; }</code>; the kernel ships no table CSS.</p>
-    <h3>Templates</h3>
+    <h3 id="templates">Templates</h3>
     <p>A component's template is found on the kernel's template search path, the
     same one every page template uses. An enabled plugin's <code>templates/</code> directory
     is on it at the lowest precedence, below the kernel's <code>templates/</code> and any
@@ -1757,11 +1818,12 @@ fields:
       &lt;/article&gt;
       {% endfor %}
     &lt;/section&gt;
-    </code></pre></figure><p>The kernel's accessibility checks apply to plugin components too: an <code>image</code>
+    </code></pre></figure>
+    <p>The kernel's accessibility checks apply to plugin components too: an <code>image</code>
     field without alt text that is not marked decorative is refused on save, and
     the component renders as an accessibility error rather than as an unlabelled
     image. A page whose headings skip a level is logged as a warning.</p>
-    <h3>Stylesheets</h3>
+    <h3 id="stylesheets">Stylesheets</h3>
     <p><code>stylesheets</code> lists CSS files under the plugin's <code>static/</code> directory. The
     kernel serves an enabled plugin's <code>static/</code> at <code>/static/plugins/&lt;plugin&gt;/</code>,
     and a page links each stylesheet in its <code>&lt;head&gt;</code> once, and only if a component
@@ -1772,7 +1834,7 @@ fields:
     own elements: the theme colours headings and paragraphs, and a heading on a
     dark background will take the theme's dark colour unless your rule is at least
     as specific (<code>.promo-cards .promo-cards__title</code>).</p>
-    <h3>In the editor</h3>
+    <h3 id="in-the-editor">In the editor</h3>
     <p>The editor needs no change for a new component. Each field type has its
     editor control (a textarea for <code>rich_text</code> with a server-rendered preview, a
     media library picker with an alt text box and a decorative checkbox for
@@ -1780,7 +1842,7 @@ fields:
     canvas shows a plugin component by asking the kernel to render it
     (<code>POST /api/v1/page-builder/preview</code>) with the same template, sanitizer and
     checks as the page, so what the editor shows is what the page will show.</p>
-    <h3>A complete example</h3>
+    <h3 id="a-complete-example">A complete example</h3>
     <p><code>plugins/test_page_builder_components</code> is a working plugin with two
     components: <code>PromoCards</code> (a heading over a list of cards, each with an
     eyebrow, a title, rich text and a link, and a select of how many cards to a
@@ -1791,14 +1853,14 @@ fields:
     with an error at each field. The same plugin declares the two root fields
     above in <code>components/page.root.toml</code> and ships the footer call to action tile
     template, and the same test file renders a page in each footer mode.</p>
-    <h3>Page root fields</h3>
+    <h3 id="page-root-fields">Page root fields</h3>
     <p>A page builder page has one built in page level field, its <code>title</code>. A plugin
     can declare more, for settings that belong to the page rather than to any one
     component: whether the site's footer call to action shows on this page, a
     page's accent, a campaign code. They are declared in the same field format as
     component fields, edited in the editor's page settings form, checked on every
     save by the same rules, and handed to page, region and tile templates.</p>
-    <h4>The file</h4>
+    <h4 id="the-file">The file</h4>
     <p>Root fields live in <code>components/&lt;name&gt;.root.toml</code>, beside the components. A
     plugin may ship more than one such file; they are read in file name order
     after its components. The file holds only what a root field needs: a list of
@@ -1823,7 +1885,8 @@ fields:
     type = &quot;rich_text&quot;
     label = &quot;Custom call to action&quot;
     max_length = 280
-    </code></pre></figure><p>It is a file of its own, not a <code>[page_root]</code> table in a component file,
+    </code></pre></figure>
+    <p>It is a file of its own, not a <code>[page_root]</code> table in a component file,
     because a root field belongs to no component: it has no type name, template,
     category or stylesheet, a component file must have most of those, and a page
     needs its root fields whether or not that component is on it. The file is the
@@ -1837,14 +1900,14 @@ fields:
     error naming both plugins and both files, as a duplicate component type does.
     A <code>default</code> the field's own rules refuse (a select default that is not one of
     its options) is an error at boot too.</p>
-    <h4>Defaults</h4>
+    <h4 id="defaults">Defaults</h4>
     <p>Unlike a component field's, a root field's <code>default</code> is applied when the page
     renders: a page with no value for the field (absent, <code>null</code> or empty text),
     and every page with no page builder content at all, gets the declared default.
     A theme or tile template can therefore rely on <code>page_root.footer_cta_mode</code>
     always having a value when the field declares a default. The editor also
     starts a new page's settings at the defaults.</p>
-    <h4>Validation</h4>
+    <h4 id="validation">Validation</h4>
     <p>On every create and update through the item service, a page builder field's
     root is checked like a component's props: each declared root field by its
     type and limits, <code>title</code> as text. An error is reported at
@@ -1861,7 +1924,7 @@ fields:
     directly under <code>root</code> in older ones. The editor stores them flat,
     <code>{ "root": { "title": "…", "footer_cta_mode": "hide" } }</code>; the kernel reads
     either shape, and a key in both takes the value under <code>props</code>.</p>
-    <h4>Templates: <code>page_root</code></h4>
+    <h4 id="templates-page_root">Templates: <code>page_root</code></h4>
     <p>Every page template (<code>page.html</code> and its suggestions), the item template, and
     every tile template rendered on the same request receive <code>page_root</code>:</p>
     <ul>
@@ -1893,7 +1956,8 @@ fields:
     {# SAFE: body is the tile&#39;s body, already through its text format&#39;s filter pipeline. #}
     &lt;div class=&quot;footer-cta footer-cta--default&quot;&gt;{{ body | safe }}&lt;/div&gt;
     {%- endif -%}
-    </code></pre></figure><h4>In the editor</h4>
+    </code></pre></figure>
+    <h4 id="in-the-editor-1">In the editor</h4>
     <p><code>GET /api/v1/page-builder/components</code> serves the root fields beside the
     components, as <code>root_fields</code>: each in the component field format plus its
     <code>source</code>. The editor builds its page settings form (Puck's root fields, shown
@@ -1901,8 +1965,8 @@ fields:
     each declared root field in load order, with the same control per type as a
     component field.</p>
     <hr />
-    <h2>Testing</h2>
-    <h3>Unit Testing</h3>
+    <h2 id="testing">Testing</h2>
+    <h3 id="unit-testing">Unit Testing</h3>
     <p>Create tests in your plugin's <code>src/lib.rs</code>:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">cfg</span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust">test</span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-module tok-rust"><span class="tok-storage tok-type tok-module tok-rust">mod</span> <span class="tok-entity tok-name tok-module tok-rust">tests</span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
@@ -1915,9 +1979,11 @@ fields:
             <span class="tok-support tok-macro tok-rust">assert_eq!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>types<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">0</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>.machine_name<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_type<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>Run with:</p>
+    </span></code></pre></figure>
+    <p>Run with:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> test<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> my_plugin</span>
-    </span></code></pre></figure><h3>Integration Testing</h3>
+    </span></code></pre></figure>
+    <h3 id="integration-testing">Integration Testing</h3>
     <p>For full integration tests, use the kernel's integration-test helper
     <code>TestApp</code>, in <code>crates/kernel/tests/common/mod.rs</code>. It is not part of the kernel
     library, so the test file lives in <code>crates/kernel/tests/</code>:</p>
@@ -1935,15 +2001,17 @@ fields:
 
         <span class="tok-support tok-macro tok-rust">assert_eq!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>response.<span class="tok-support tok-function tok-rust">status</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-meta tok-path tok-rust">StatusCode<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-constant tok-other tok-rust">OK</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><hr />
-    <h2>Deployment</h2>
-    <h3>Building for Production</h3>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="deployment">Deployment</h2>
+    <h3 id="building-for-production">Building for Production</h3>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> Build optimized WASM (the plugin must be listed in the workspace `members`)</span><span class="tok-comment tok-line tok-number-sign tok-shell">
     </span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> build<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> my_plugin<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>target</span> wasm32-wasip1<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>release</span></span>
 
     <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> Copy to plugins directory</span><span class="tok-comment tok-line tok-number-sign tok-shell">
     </span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cp</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> target/wasm32-wasip1/release/my_plugin.wasm plugins/my_plugin/</span>
-    </span></code></pre></figure><h3>Plugin Loading</h3>
+    </span></code></pre></figure>
+    <h3 id="plugin-loading">Plugin Loading</h3>
     <p>The kernel automatically loads plugins on startup:</p>
     <ol>
     <li>Reads all <code>*.info.toml</code> files in <code>/plugins/</code></li>
@@ -1952,11 +2020,11 @@ fields:
     <li>Compiles WASM modules</li>
     <li>Registers taps in the tap registry</li>
     </ol>
-    <h3>Enabling/Disabling</h3>
+    <h3 id="enablingdisabling">Enabling/Disabling</h3>
     <p>Plugins can be enabled or disabled at <code>/admin/plugins</code> or with <code>trovato plugin enable &lt;name&gt;</code> and <code>trovato plugin disable &lt;name&gt;</code>. Disabled plugins are not loaded.</p>
     <hr />
-    <h2>Best Practices</h2>
-    <h3>Do</h3>
+    <h2 id="best-practices">Best Practices</h2>
+    <h3 id="do">Do</h3>
     <ul>
     <li><strong>Use the SDK prelude</strong>: <code>use trovato_sdk::prelude::*;</code>, plus <code>use trovato_sdk::host;</code> for host calls (the prelude does not include <code>host</code>)</li>
     <li><strong>Return meaningful errors</strong>: <code>Err("Specific error message".into())</code></li>
@@ -1964,7 +2032,7 @@ fields:
     <li><strong>Check permissions</strong>: Before sensitive operations</li>
     <li><strong>Handle missing data gracefully</strong>: Use <code>Option</code> and provide defaults</li>
     </ul>
-    <h3>Don't</h3>
+    <h3 id="dont">Don't</h3>
     <ul>
     <li><strong>Don't panic</strong>: Panics abort the tap; return errors instead</li>
     <li><strong>Don't use global mutable state</strong>: Each request gets a fresh instance</li>
@@ -1973,14 +2041,14 @@ fields:
     <li><strong>Don't assume execution order</strong>: Use tap weights for ordering</li>
     <li><strong>Don't store secrets in code</strong>: Use persistent variables</li>
     </ul>
-    <h3>Performance Tips</h3>
+    <h3 id="performance-tips">Performance Tips</h3>
     <ol>
     <li><strong>Minimize cross-boundary calls</strong>: Batch data access when possible</li>
     <li><strong>Keep payloads small</strong>: Large JSON payloads add serialization overhead</li>
     <li><strong>Avoid deep nesting</strong>: In RenderElement trees</li>
     <li><strong>Use weight ordering</strong>: Instead of nested conditionals</li>
     </ol>
-    <h3>Security</h3>
+    <h3 id="security">Security</h3>
     <ol>
     <li><strong>Always validate input</strong>: Don't trust data from users</li>
     <li><strong>Use structured queries</strong>: Never concatenate SQL</li>
@@ -1989,7 +2057,7 @@ fields:
     <li><strong>Don't expose sensitive data</strong>: In error messages</li>
     </ol>
     <hr />
-    <h2>Appendix: Complete Example</h2>
+    <h2 id="appendix-complete-example">Appendix: Complete Example</h2>
     <p>Here's a complete blog plugin example. It is a teaching example: the shipped
     <code>plugins/trovato_blog</code> is smaller (no <code>tap_item_view</code>, its listing a gather at
     <code>/blog</code>), so read its source for what the kernel ships.</p>
@@ -2107,7 +2175,8 @@ fields:
     </span>    <span class="tok-storage tok-type tok-rust">let</span> secs <span class="tok-keyword tok-operator tok-rust">=</span> timestamp<span class="tok-punctuation tok-terminator tok-rust">;</span>
         <span class="tok-support tok-macro tok-rust">format!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span><span class="tok-constant tok-other tok-placeholder tok-rust">{}</span><span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-separator tok-rust">,</span> secs<span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Replace with proper formatting
     </span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p>With <code>blog.info.toml</code>:</p>
+    </span></code></pre></figure>
+    <p>With <code>blog.info.toml</code>:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;blog&quot;
     description = &quot;Provides a blog content type with tags&quot;
     version = &quot;1.0.0&quot;

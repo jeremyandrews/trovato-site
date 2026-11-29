@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-07-going-global.md
   html: |
-    <h1>Part 7: Going global</h1>
+    <h1 id="part-7-going-global">Part 7: Going global</h1>
     <p>Many of the conferences on Ritrovo happen in Italy, and their audience reads
     Italian. Now you see how the site already serves Italian: under the <code>/it/</code>
     prefix, with Italian text for fifteen conferences and the front page, at
@@ -18,14 +18,14 @@ fields:
     <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
     <tr><td style="text-align: left">Time</td><td style="text-align: left">about 20 minutes</td></tr>
     </tbody></table>
-    <h2>Step 1: The site's two languages</h2>
+    <h2 id="step-1-the-sites-two-languages">Step 1: The site's two languages</h2>
     <p>Sign in as <code>admin</code> and open <strong>Configuration &gt; Languages</strong>
     (<code>/admin/config/languages</code>):</p>
     <blockquote>
     <p>The languages content can be written and read in. Each is served under its
     own address prefix.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-07/languages.png" alt="" />The languages screen: English, the default, and Italiano under /it/</p>
+    <p><img src="/static/docs/images/part-07/languages.png" alt="The languages screen: English, the default, and Italiano under /it/" /></p>
     <table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Code</th><th style="text-align: left">Address prefix</th><th style="text-align: left">Direction</th><th style="text-align: left">Weight</th></tr></thead><tbody>
     <tr><td style="text-align: left">English, marked Default</td><td style="text-align: left"><code>en</code></td><td style="text-align: left">None</td><td style="text-align: left">Left to right</td><td style="text-align: left">0</td></tr>
     <tr><td style="text-align: left">Italiano</td><td style="text-align: left"><code>it</code></td><td style="text-align: left"><code>/it/</code></td><td style="text-align: left">Left to right</td><td style="text-align: left">1</td></tr>
@@ -36,14 +36,16 @@ fields:
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">direction</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">ltr</span>
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">is_default</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-language tok-boolean tok-yaml">false</span>
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">weight</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-numeric tok-integer tok-yaml">1</span>
-    </span></code></pre></figure><p>The default language has no prefix. Below the table, <strong>Serve the default
+    </span></code></pre></figure>
+    <p>The default language has no prefix. Below the table, <strong>Serve the default
     language under its prefix too (/en/...)</strong> is off, so the kernel redirects an
     address that starts with <code>/en/</code>, permanently, to the same address without it:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code} %{redirect_url}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  http://localhost:3000/en/conferences</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">308 http://localhost:3000/conferences
-    </code></pre></figure><p>Leave it off. Keep one address per page in the default language.</p>
-    <h2>Step 2: How a request gets its language</h2>
+    </code></pre></figure>
+    <p>Leave it off. Keep one address per page in the default language.</p>
+    <h2 id="step-2-how-a-request-gets-its-language">Step 2: How a request gets its language</h2>
     <p>The kernel picks the language of each request in this order:</p>
     <ol>
     <li>the address prefix: <code>/it/...</code> is Italian;</li>
@@ -56,12 +58,13 @@ fields:
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>H</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>Accept-Language: it-IT,it<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span></span>  <span class="tok-keyword tok-operator tok-logical tok-pipe tok-shell">|</span> <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">grep</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>&lt;html[^&gt;]*&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span></span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">&lt;html lang=&quot;it&quot; dir=&quot;ltr&quot;&gt;
-    </code></pre></figure><p>Without the header, the same address answers <code>&lt;html lang="en" dir="ltr"&gt;</code>.</p>
+    </code></pre></figure>
+    <p>Without the header, the same address answers <code>&lt;html lang="en" dir="ltr"&gt;</code>.</p>
     <p>Open <a href="http://localhost:3000/it/">http://localhost:3000/it/</a> in the browser. The front page greets you in
     Italian, with <strong>Tutte le conferenze</strong>, <strong>Call for papers aperte</strong> and <strong>Cerca</strong>
     under the welcome text.</p>
-    <p><img src="/static/docs/images/part-07/italian-front.png" alt="" />The front page at /it/, its welcome text and buttons in Italian</p>
-    <h2>Step 3: An Italian conference</h2>
+    <p><img src="/static/docs/images/part-07/italian-front.png" alt="The front page at /it/, its welcome text and buttons in Italian" /></p>
+    <h2 id="step-3-an-italian-conference">Step 3: An Italian conference</h2>
     <p>The fifteen Italian conferences you imported in Part 2 come from
     <code>demo/config/seed-italian/</code>. Each conference has four files there: the item,
     its Italian translation, and two aliases. The item itself is in English, with
@@ -76,7 +79,8 @@ fields:
       <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">type</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">paragraph</span>
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">data</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">text</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-quoted tok-double tok-yaml"><span class="tok-punctuation tok-definition tok-string tok-begin tok-yaml">&quot;</span>Codemotion è la più grande conferenza tech in Italia. Due giorni di talk, workshop e networking con oltre 2.000 sviluppatori da tutta Europa.<span class="tok-punctuation tok-definition tok-string tok-end tok-yaml">&quot;</span></span>
-    </span></code></pre></figure><p>A translation holds only what differs: a title and any fields. When a page is
+    </span></code></pre></figure>
+    <p>A translation holds only what differs: a title and any fields. When a page is
     asked for in Italian, the kernel lays the translation over the item, field by
     field, and shows the item's own value for every field the translation leaves
     out.</p>
@@ -85,12 +89,12 @@ fields:
     other way round, the English text would never be shown. The seed's <code>README.md</code>
     explains this under "Why the record is English and the translation Italian".</p>
     <p>Open <a href="http://localhost:3000/it/conferenze/rustlab-firenze-2026">http://localhost:3000/it/conferenze/rustlab-firenze-2026</a>.</p>
-    <p><img src="/static/docs/images/part-07/italian-conference.png" alt="" />RustLab Firenze 2026 in Italian, with the EN switcher</p>
+    <p><img src="/static/docs/images/part-07/italian-conference.png" alt="RustLab Firenze 2026 in Italian, with the EN switcher" /></p>
     <p>The description is Italian. The page has a language switcher, <strong>EN</strong>, that links
     to the English page, <code>/item/{id}</code>; on the English page it reads <strong>IT</strong> and links
     <code>/it/item/{id}</code>. Ritrovo's conference template draws it. Listings and the front
     page have no switcher.</p>
-    <h2>Step 4: Translate a conference</h2>
+    <h2 id="step-4-translate-a-conference">Step 4: Translate a conference</h2>
     <p>Your three conferences from Part 1 have no Italian. Ritrovo's
     <code>ritrovo_translate</code> plugin keeps a list of what is waiting. Open
     <a href="http://localhost:3000/admin/content/translations">http://localhost:3000/admin/content/translations</a>. The admin menu has no link
@@ -100,14 +104,15 @@ fields:
     Italian conferences are translated into English, every other one into
     Italian. Translate opens the translate screen, which saves the translation.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-07/translations-queue.png" alt="" />The translations queue, soonest conference first</p>
+    <p><img src="/static/docs/images/part-07/translations-queue.png" alt="The translations queue, soonest conference first" /></p>
     <p>Each row has the conference's start date, stage, language, a <strong>Translate into
     it</strong> link and an AI draft column. The list holds upcoming conferences, ordered
     by start date, 50 to a page, so EuroRust 2027, in October, is near the bottom.
     Go straight to its translate screen instead. You found its id in Part 6:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select id from item where type = &#39;conference&#39; and title = &#39;EuroRust 2027&#39;<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
-    </span></code></pre></figure><p>Open <code>http://localhost:3000/admin/content/&lt;that id&gt;/translate/it</code>. <strong>Translation
+    </span></code></pre></figure>
+    <p>Open <code>http://localhost:3000/admin/content/&lt;that id&gt;/translate/it</code>. <strong>Translation
     (it): EuroRust 2027</strong> has one box per text field of the conference, each with
     its English under it as "Original: ..." (or "The original is empty."). Fill
     in four:</p>
@@ -120,12 +125,13 @@ fields:
     <p>The Summary's original shows as it is stored, with its text format:
     <code>{"format":"filtered_html","value":"Rust in Europe, two days of talks."}</code>. Type
     only the Italian text.</p>
-    <p><img src="/static/docs/images/part-07/translate-screen.png" alt="" />The translate screen for EuroRust 2027, each box with its original</p>
+    <p><img src="/static/docs/images/part-07/translate-screen.png" alt="The translate screen for EuroRust 2027, each box with its original" /></p>
     <p>Leave the other boxes empty. A box you leave empty is not translated, so the
     page keeps the original: the website link stays what it is in English. Click
     <strong>Save translation</strong>:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Done: The it translation has been saved.
-    </code></pre></figure><p>Open <a href="http://localhost:3000/it/conferences/eurorust-2027">http://localhost:3000/it/conferences/eurorust-2027</a>. The title is
+    </code></pre></figure>
+    <p>Open <a href="http://localhost:3000/it/conferences/eurorust-2027">http://localhost:3000/it/conferences/eurorust-2027</a>. The title is
     "EuroRust 2027 a Parigi", the place "Parigi, Francia", and the <strong>Website ↗</strong>
     link is still there. The Italian summary shows under the title, though the
     English one does not: the translate screen saves it as a plain string, which is
@@ -139,7 +145,7 @@ fields:
     needs an AI provider. This tutorial leaves it off; Part 9 sets up the
     providers it would call. A draft is never
     published by itself: a person saves the translation on this screen.</p>
-    <h2>Step 5: An Italian address</h2>
+    <h2 id="step-5-an-italian-address">Step 5: An Italian address</h2>
     <p>EuroRust's Italian page answers at <code>/it/conferences/eurorust-2027</code>: the kernel
     strips <code>/it/</code>, finds the English alias, and serves the page in Italian. The
     seeded conferences have Italian slugs, <code>/it/conferenze/...</code>. Give EuroRust one.</p>
@@ -156,7 +162,8 @@ fields:
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code} %{redirect_url}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  http://localhost:3000/it/conferences/eurorust-2027</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">308 http://localhost:3000/it/conferenze/eurorust-2027
-    </code></pre></figure><p>The alias is <code>/conferenze/...</code>, not <code>/it/conferenze/...</code>. The kernel removes the
+    </code></pre></figure>
+    <p>The alias is <code>/conferenze/...</code>, not <code>/it/conferenze/...</code>. The kernel removes the
     language prefix and records the language before it looks the alias up, so the
     lookup is for <code>/conferenze/eurorust-2027</code> in Italian. An alias stored with <code>/it</code>
     in it would answer only at <code>/it/it/...</code>. Ritrovo's Italian aliases are stored
@@ -164,7 +171,8 @@ fields:
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">source</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">/gather/ritrovo.upcoming_conferences</span>
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">alias</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">/conferenze</span>
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">language</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">it</span>
-    </span></code></pre></figure><p>Pathauto does not make Italian aliases. Ritrovo's
+    </span></code></pre></figure>
+    <p>Pathauto does not make Italian aliases. Ritrovo's
     <code>variable.pathauto_patterns.yml</code> lists Italian patterns next to the English
     ones:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml">  <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">conference</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">conferences/[title]</span>
@@ -173,17 +181,18 @@ fields:
     </span>  <span class="tok-comment tok-line tok-number-sign tok-yaml"><span class="tok-punctuation tok-definition tok-comment tok-line tok-number-sign tok-yaml">#</span> handles /it/ routing and language detection automatically.
     </span>  <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">conference__it</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">it/conferenze/[title]</span>
       <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">speaker__it</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">it/relatori/[title]</span>
-    </span></code></pre></figure><p>The kernel reads one pattern per content type, <code>conference</code> and <code>speaker</code>,
+    </span></code></pre></figure>
+    <p>The kernel reads one pattern per content type, <code>conference</code> and <code>speaker</code>,
     and never looks at the <code>__it</code> keys. Saving a translation creates no alias. On
     this site, the Italian slugs are the ones the seed brought and the ones you add
     by hand.</p>
     <p>Open <a href="http://localhost:3000/it/conferenze">http://localhost:3000/it/conferenze</a>, the Italian listing.</p>
-    <p><img src="/static/docs/images/part-07/italian-listing.png" alt="" />The Italian listing at /it/conferenze: Italian page, English labels</p>
+    <p><img src="/static/docs/images/part-07/italian-listing.png" alt="The Italian listing at /it/conferenze: Italian page, English labels" /></p>
     <p>The page is in Italian (<code>&lt;html lang="it"&gt;</code>), and the main menu links stay under
     <code>/it/</code>. Each conference card links to <code>/item/{id}</code>, with no prefix, so clicking
     one opens the English page; the <strong>IT</strong> switcher there brings you back to
     Italian. The footer links have no prefix either.</p>
-    <h2>Step 6: Interface strings</h2>
+    <h2 id="step-6-interface-strings">Step 6: Interface strings</h2>
     <p>The listing's labels are English: the menu, "Upcoming Conferences", the filter
     form, "View details →", the footer. These are interface strings, the words the
     templates and the kernel write, not the content. Ritrovo has Italian for 54
@@ -194,12 +203,15 @@ fields:
 
     msgid &quot;Page not found&quot;
     msgstr &quot;Pagina non trovata&quot;
-    </code></pre></figure><p>Load them into the site's catalogue:</p>
+    </code></pre></figure>
+    <p>Load them into the site's catalogue:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato locale import<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>language</span> it /ritrovo/demo/config/locale/it.po</span>
-    </span></code></pre></figure><p>It prints a log line, then:</p>
+    </span></code></pre></figure>
+    <p>It prints a log line, then:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Imported 54 translations into &#39;it&#39;.
     Running servers have dropped their cached copies; the next request reads the database.
-    </code></pre></figure><p>The import changes a string only where the kernel passes it through its
+    </code></pre></figure>
+    <p>The import changes a string only where the kernel passes it through its
     translation function (<code>t</code> in a template, <code>i18n::translate</code> in the kernel's own
     code), and only if <code>it.po</code> has it. On this site you can see it in one place: the
     error page. Open an address that does not exist,

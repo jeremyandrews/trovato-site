@@ -5,9 +5,9 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Terminology.md
   html: |
-    <h1>Trovato: Terminology Mapping</h1>
+    <h1 id="trovato-terminology-mapping">Trovato: Terminology Mapping</h1>
     <p>Trovato uses its own terminology rather than Drupal's. This reference maps old Drupal terms to their Trovato equivalents.</p>
-    <h2>Renamed Concepts</h2>
+    <h2 id="renamed-concepts">Renamed Concepts</h2>
     <table><thead><tr><th>Drupal Term</th><th>Trovato Term</th><th>Notes</th></tr></thead><tbody>
     <tr><td>Node</td><td>Item</td><td>Content items (not Rust AST nodes)</td></tr>
     <tr><td>Hook</td><td>Tap</td><td>Extension points (e.g., tap_item_view, tap_form_alter)</td></tr>
@@ -19,9 +19,9 @@ fields:
     <tr><td>Region</td><td>Slot</td><td>Theme layout regions</td></tr>
     <tr><td>Workspace</td><td>Stage</td><td>Content staging environments (live, draft, campaign, etc.)</td></tr>
     </tbody></table>
-    <h2>Unchanged Terms</h2>
+    <h2 id="unchanged-terms">Unchanged Terms</h2>
     <p>Field, User, Permission, Menu, Cache, Kernel, Cron, Queue, Theme, Filter</p>
-    <h2>Database Table Renames</h2>
+    <h2 id="database-table-renames">Database Table Renames</h2>
     <table><thead><tr><th>Old</th><th>New</th></tr></thead><tbody>
     <tr><td>node</td><td>item</td></tr>
     <tr><td>node_revision</td><td>item_revision</td></tr>
@@ -33,7 +33,7 @@ fields:
     <tr><td>workspace_association</td><td>stage_association</td></tr>
     <tr><td>workspace_deletion</td><td>stage_deletion</td></tr>
     </tbody></table>
-    <h2>Naming Convention Notes</h2>
+    <h2 id="naming-convention-notes">Naming Convention Notes</h2>
     <ul>
     <li>"WASM module" (lowercase, the binary artifact) is still valid technical terminology</li>
     <li>"Plugin" (capitalized or in CMS context) replaces "Module" as the extensibility concept</li>
