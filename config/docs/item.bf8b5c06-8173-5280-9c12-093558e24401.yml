@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-02-ritrovo-importer.md
   html: |
-    <h1 id="part-2-ritrovo-arrives">Part 2: Ritrovo arrives</h1>
+    <span id="part-2-ritrovo-arrives"></span>
     <p>In Part 1 you typed in three conferences. Now about five and a half thousand
     more arrive on their own, from the public
     <a href="https://github.com/tech-conferences/conference-data">confs.tech</a> data set, and

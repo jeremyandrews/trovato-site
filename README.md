@@ -67,6 +67,7 @@ cargo clippy --all-targets -- -D warnings         # lints, warnings denied
 cargo test --all                  # the plugin, the contrast of every token pairing, the content set
 cargo run -p tools --bin docs-import -- --check   # the documentation mirror matches the pinned tag
 npm run crawl                     # every page reachable from the front page, and the language switcher round trip
+npm run links                     # every listing links pretty paths; a docs page links its crumb and has one <h1>
 npm run a11y                      # axe-core, both colour schemes, nothing allowlisted
 npm run shoot                     # both widths, both schemes, no overflow, no off-origin requests
 ./scripts/check-moderation.sh     # comment moderation fails closed

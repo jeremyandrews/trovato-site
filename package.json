@@ -8,6 +8,7 @@
     "a11y": "node scripts/a11y.mjs",
     "crawl": "node scripts/crawl.mjs",
     "front": "node scripts/front.mjs",
+    "links": "node scripts/links.mjs",
     "test": "node --test 'scripts/test/*.test.mjs'"
   },
   "devDependencies": {

@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-06-community.md
   html: |
-    <h1 id="part-6-community">Part 6: Community</h1>
+    <span id="part-6-community"></span>
     <p>So far only you and your staff have accounts. Now a visitor signs up as an
     attendee, waits for you to let them in, signs in with a passkey, comments
     on a conference and follows it. You choose who may register, approve the new

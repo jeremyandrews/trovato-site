@@ -80,6 +80,11 @@ jobs:
       - name: Front page
         run: npm run front
 
+      # Every listing links each item at its pretty path, and a documentation
+      # page links its "Documentation" crumb and has one <h1>.
+      - name: Listing links
+        run: npm run links
+
       # axe-core over one page per template family, in both colour schemes.
       # Nothing is allowlisted.
       - name: Accessibility

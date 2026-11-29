@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/ROADMAP.md
   html: |
-    <h1 id="roadmap">Roadmap</h1>
+    <span id="roadmap"></span>
     <!-- version:begin -->
     <p>Trovato is at 0.106.0.</p>
     <!-- version:end -->

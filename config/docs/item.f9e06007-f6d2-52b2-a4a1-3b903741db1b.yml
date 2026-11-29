@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-08-production-ready.md
   html: |
-    <h1 id="part-8-production-ready">Part 8: Production ready</h1>
+    <span id="part-8-production-ready"></span>
     <p>Ritrovo works on your machine. Now you get it ready to run in public. You give
     the kernel the secrets and settings a public site needs, learn what it caches
     and how to clear it, watch it through its probes, metrics and logs, take a

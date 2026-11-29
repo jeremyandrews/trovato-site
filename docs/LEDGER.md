@@ -2,7 +2,7 @@
 
 **Status:** Complete. Gate 13 rebuilt the front page as a grid of eight bold
 claims with five new pages behind it; the kernel pin is unchanged.
-**Last updated:** 2026-11-26
+**Last updated:** 2026-11-29
 **Where things stand:** The site is built, checked and reproducible. A clean-room rebuild
 reaches a populated, themed, working site in 22.5 seconds from destroyed volumes, and every
 gate passes against it. What stands between this repository and https://trovato.rs serving
@@ -1690,3 +1690,60 @@ Kernel text: `docs/design/Design-Query-Engine.md` line 105 opens a `rust` code
 fence that only closes at line 345, so the heading "Filter Groups and
 Aggregates" (line 334) is inside the code block, here and on GitHub, and
 `plugin-development.md`'s link to it has nothing to land on.
+
+## C16: listings link pretty paths, the docs crumb links, one title per docs page
+
+**Why the listings linked UUIDs.** The four listing templates (`/learn`,
+`/news`, `/blog`, `/blog/archive`) printed `/item/{{ row.id }}`. The news
+template said Gather cannot reach `url_alias`, and the others pointed at it.
+That was untrue. Since kernel PR 85 (`09c2a587`, well before `v0.105.0`), the
+kernel gives every Gather row a `url`: its alias when it has one, else
+`/item/{id}`. At the pinned tag, `crates/kernel/src/gather/gather_service.rs`
+line 1360 is
+`object.insert("url".to_string(), serde_json::Value::String(url));`.
+Every aliased page existed. The listings just linked past it, and the crawl
+passed because `/item/{uuid}` answers 200.
+
+- **Listings.** All four templates link `row.url`, and fall back to
+  `/item/{{ row.id }}` only when a row has no `url`. The comments say so.
+- **The Documentation crumb.** The item route sends the content type crumb with
+  `path: null`. `templates/page.html` maps it by name, and had no entry for the
+  docs type. "Documentation" now maps to `/learn`. The if-chain goes away when
+  the site pins a kernel release with linked breadcrumbs (`[B336]`).
+- **One title.** The page template prints the item title as the `<h1>`, and the
+  mirrored markdown opens with its own `# Title`, so the title showed twice.
+  The renderer now drops the opening `<h1>` when it says the same words as the
+  site's title, ignoring case and spacing. It drops it after heading ids are
+  assigned, so later ids still match GitHub's. That changed 13 pages: the ten
+  tutorial parts, Known issues, Roadmap and Versioning. The other 24 documents
+  open with a heading that says something else (for example "Trovato Coding
+  Standards" under the title "Coding standards"), so they keep it.
+- **A gate for it.** `scripts/links.mjs` (`npm run links`) fetches the four
+  listings, follows each `/item/{uuid}` link, and fails when that page's
+  canonical path is an alias. It also fails when Part 1's "Documentation" crumb
+  is not a link to `/learn`, or when the page has more than one `<h1>`. The
+  rules are in `scripts/links-check.mjs`, with tests in
+  `scripts/test/links.test.mjs`. The gate runs in CI, in
+  `scripts/check-all.sh` and in `deploy/k3s/gate.sh`.
+
+- **Escaped for the attribute.** An alias is free text, and the kernel allows
+  an `&` in one. The listings print `row.url` through `escape_xml`, which
+  escapes `&`, `"`, `<`, `>` and `'` and leaves slashes alone.
+  `checks/tests/listing_templates.rs` renders all four templates with Tera and
+  an alias holding a quote.
+- **The title's anchor stays.** Where the repeated heading is dropped, an empty
+  `<span>` keeps its id, so `#part-1-hello-trovato` still has a target.
+- **The gate reads attributes as a browser does.** It decodes character
+  references, so `&#x2F;item&#x2F;{uuid}` counts as an item link. It finds the
+  canonical link whatever order its attributes are in, and an item page with
+  no canonical URL fails, because then the gate cannot tell.
+
+Search results still link `/item/{id}`. They need the kernel fix.
+
+| Check | Result |
+|---|---|
+| `npm run links` on `main` (`9d7e5be`), `./scripts/run.sh --fresh --proxy` | FAIL: 44 aliased items linked by UUID across the four listings; the crumb is text; 2 `<h1>` |
+| `npm run links` on this branch, same | PASS |
+| `docs-import --check` | 0 files written, 0 stale |
+
+Screenshots: `docs/screenshots/c16-*.png`.

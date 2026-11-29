@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Versioning.md
   html: |
-    <h1 id="versioning">Versioning</h1>
+    <span id="versioning"></span>
     <p>Trovato has <strong>one version number</strong>. The kernel, the SDK crates, every plugin,
     every plugin manifest, the plugin API tuple and the Docker tags all carry it,
     and they all move together.</p>
