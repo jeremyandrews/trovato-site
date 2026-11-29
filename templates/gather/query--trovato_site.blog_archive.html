@@ -2,7 +2,9 @@
 
    Gather has no GROUP BY and no aggregates, so the grouping is done here. The
    rows arrive newest-first, so tracking the previous row's year and emitting a
-   heading when it changes is enough — no sorting, no second pass. #}
+   heading when it changes is enough — no sorting, no second pass.
+
+   On the `row.url` links, see the news listing template. #}
 <div class="listing listing--archive">
     <h1>{{ query.label }}</h1>
 
@@ -23,7 +25,7 @@
     {% set_global current_year = year %}
     {% endif %}
         <li class="archive__item">
-            <a href="/item/{{ row.id }}">{{ row.title }}</a>
+            <a href="{{ row.url | default(value="/item/" ~ row.id) | safe }}">{{ row.title }}</a>
             <time class="archive__date" datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date(format="%-d %B") }}</time>
         </li>
     {% if loop.last %}</ul>{% endif %}

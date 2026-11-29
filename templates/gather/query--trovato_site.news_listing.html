@@ -5,12 +5,14 @@
    listing rendered by the kernel's own template shows titles and dates and no
    text at all.
 
-   Links go to `/item/{{ row.id }}` and not to the item's alias. Gather cannot
-   reach `url_alias`: a relationship joins on column equality, and the alias join
-   is an expression (`source = '/item/' || id::text`). No Tera filter resolves an
-   alias either. Every page's canonical URL is still its alias, and so is every
-   entry in the site's sitemap, so what a crawler indexes is the friendly path —
-   it is the visible href in a listing that cannot be. #}
+   Links go to `row.url`. The kernel gives every Gather row a `url`: the item's
+   alias when it has one, else `/item/{id}` (kernel PR 85, `resolve_row_urls`).
+   It is looked up once for the whole listing. The `/item/` fallback is only for
+   a row with no `url` at all.
+
+   SAFE on `row.url`: the kernel builds it from the item's own id or from its
+   row in `url_alias`, which an administrator writes. Escaping renders every
+   slash as `&#x2F;`. #}
 <div class="listing listing--news">
     <h1>{{ query.label }}</h1>
 
@@ -24,7 +26,7 @@
     <ul class="listing__items">
         {% for row in rows %}
         <li class="teaser">
-            <h2 class="teaser__title"><a href="/item/{{ row.id }}">{{ row.title }}</a></h2>
+            <h2 class="teaser__title"><a href="{{ row.url | default(value="/item/" ~ row.id) | safe }}">{{ row.title }}</a></h2>
             <p class="teaser__meta">
                 <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date }}</time>
             </p>

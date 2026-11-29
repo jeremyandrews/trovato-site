@@ -125,7 +125,9 @@
    The mapping is an if-chain and not a dictionary because Tera has no object
    literal: `{% raw %}{% set m = {"News": "/news"} %}{% endraw %}` does not parse, and a template
    that does not parse is not an error page — the kernel falls back to dumping
-   the item's fields into a bare document. That is how this was found. #}
+   the item's fields into a bare document. That is how this was found.
+   The chain goes away when the site pins a kernel release with linked
+   breadcrumbs ([B336]). #}
 {% if breadcrumbs is defined and breadcrumbs %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
     {% for crumb in breadcrumbs %}
@@ -141,6 +143,7 @@
     {%- if not path and crumb.title == "Blog Post" -%}{%- set path = "/blog" -%}{%- endif -%}
     {%- if not path and crumb.title == "Blog" -%}{%- set path = "/blog" -%}{%- endif -%}
     {%- if not path and crumb.title == "Archive" -%}{%- set path = "/blog/archive" -%}{%- endif -%}
+    {%- if not path and crumb.title == "Documentation" -%}{%- set path = "/learn" -%}{%- endif -%}
     {%- if path -%}
     {# SAFE: a kernel-built path or one of the literals above. Escaping renders
        every slash as `&#x2F;` — legal, and unreadable in a view-source. #}

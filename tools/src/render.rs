@@ -1,6 +1,6 @@
 //! Markdown to HTML, with the code highlighted and the links rewritten.
 
-use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
 use crate::highlight;
 
@@ -16,12 +16,16 @@ pub struct Rendered {
 /// `resolve` maps a link as written in the kernel repository to where it lives on
 /// this site, or returns `None` to leave it pointing at GitHub.
 ///
+/// `title` is the title the site gives the document. The page template prints
+/// it as the page's `<h1>`, so a document that opens with the same words as its
+/// own `# Title` loses that heading here: see `drop_leading_title`.
+///
 /// The whole document goes through one HTML writer. The writer keeps state
 /// across events: whether it is in a table's head or its body, and the text
 /// that becomes an image's `alt`. A writer started part way through either
 /// gets it wrong, which is how every table body cell came out as a `<th>` and
 /// every screenshot lost its alt text to a stray paragraph beside it.
-pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rendered {
+pub fn render(markdown: &str, title: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rendered {
     let mut options = Options::empty();
     options.insert(Options::ENABLE_TABLES);
     options.insert(Options::ENABLE_STRIKETHROUGH);
@@ -110,6 +114,7 @@ pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rende
     }
 
     add_heading_ids(&mut events);
+    drop_leading_title(&mut events, title);
 
     let mut out = String::with_capacity(markdown.len() * 2);
     flush(&mut events, &mut out);
@@ -156,6 +161,53 @@ fn add_heading_ids(events: &mut [Event]) {
     }
 }
 
+/// Drop the document's opening `<h1>` when it repeats `title`.
+///
+/// Every mirrored document starts with its own `# Title`, and the page template
+/// already prints the site's title as the page's `<h1>`. When the two say the
+/// same thing, the page showed it twice: once as the page title and again
+/// below the "Mirrored from" line. A heading that says something else stays,
+/// because then it is not a repeat.
+///
+/// Runs after `add_heading_ids`, so every later heading keeps the id GitHub
+/// gives it. GitHub counts the opening heading when it numbers repeats.
+fn drop_leading_title(events: &mut Vec<Event>, title: &str) {
+    if !matches!(
+        events.first(),
+        Some(Event::Start(Tag::Heading {
+            level: HeadingLevel::H1,
+            ..
+        }))
+    ) {
+        return;
+    }
+    let Some(end) = events
+        .iter()
+        .position(|e| matches!(e, Event::End(TagEnd::Heading(_))))
+    else {
+        return;
+    };
+    let mut text = String::new();
+    for event in &events[1..end] {
+        if let Event::Text(t) | Event::Code(t) = event {
+            text.push_str(t);
+        }
+    }
+    if same_words(&text, title) {
+        events.drain(..=end);
+    }
+}
+
+/// Whether two titles are the same words, ignoring case and spacing.
+fn same_words(a: &str, b: &str) -> bool {
+    let words = |s: &str| {
+        s.split_whitespace()
+            .map(str::to_lowercase)
+            .collect::<Vec<_>>()
+    };
+    words(a) == words(b)
+}
+
 /// A heading's text as GitHub's anchor for it.
 fn slug(text: &str) -> String {
     text.trim()
@@ -199,7 +251,7 @@ mod tests {
     use super::render;
 
     fn html(markdown: &str) -> String {
-        render(markdown, &|_| None).html
+        render(markdown, "A title", &|_| None).html
     }
 
     #[test]
@@ -231,7 +283,7 @@ mod tests {
 
     #[test]
     fn links_in_a_table_are_rewritten() {
-        let out = render("| [a](x.md) |\n| - |\n| [b](y.md) |\n", &|l| {
+        let out = render("| [a](x.md) |\n| - |\n| [b](y.md) |\n", "A title", &|l| {
             Some(format!("/learn/{l}"))
         })
         .html;
@@ -272,6 +324,30 @@ mod tests {
         ] {
             assert!(out.contains(&format!("id=\"{id}\"")), "{id} in {out}");
         }
+    }
+
+    #[test]
+    fn an_opening_h1_that_repeats_the_title_is_dropped() {
+        let out = html("# A Title\n\nText.\n\n## A title\n");
+        assert!(!out.contains("<h1"), "{out}");
+        assert!(out.starts_with("<p>Text.</p>"), "{out}");
+        // GitHub counted the dropped heading, so the next one keeps its `-1`.
+        assert!(out.contains(r#"<h2 id="a-title-1">A title</h2>"#), "{out}");
+    }
+
+    #[test]
+    fn an_opening_h1_that_says_something_else_stays() {
+        let out = html("# Another title\n\nText.\n");
+        assert!(
+            out.contains(r#"<h1 id="another-title">Another title</h1>"#),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn an_h1_that_is_not_first_stays() {
+        let out = html("Text.\n\n# A title\n");
+        assert!(out.contains(r#"<h1 id="a-title">A title</h1>"#), "{out}");
     }
 
     #[test]

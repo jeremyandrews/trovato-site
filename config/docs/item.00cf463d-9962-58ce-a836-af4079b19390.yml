@@ -5,7 +5,6 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/KNOWN-ISSUES.md
   html: |
-    <h1 id="known-issues">Known issues</h1>
     <!-- version:begin -->
     <p>What is outstanding in 0.106.0.</p>
     <!-- version:end -->

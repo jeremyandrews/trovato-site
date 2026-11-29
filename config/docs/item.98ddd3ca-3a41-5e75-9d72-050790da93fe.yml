@@ -5,7 +5,6 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-03-look-and-feel.md
   html: |
-    <h1 id="part-3-look-and-feel-and-finding-a-conference">Part 3: Look and feel, and finding a conference</h1>
     <p>At the end of Part 2 the site had thousands of conferences and Ritrovo's
     templates already drawing them. You find out which file draws which page, so you
     can look at any screen of the site and know where it comes from. You give a

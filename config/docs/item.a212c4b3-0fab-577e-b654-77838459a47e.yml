@@ -5,7 +5,6 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-09-ai-and-search.md
   html: |
-    <h1 id="part-9-search-and-ai">Part 9: Search and AI</h1>
     <p>Visitors have searched Ritrovo since Part 2. Now you see how that search works
     and tune it, then turn to AI: editors get help writing on the edit
     form, members can ask the site a question, and visitors can find conferences

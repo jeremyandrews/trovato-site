@@ -5,7 +5,6 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-07-going-global.md
   html: |
-    <h1 id="part-7-going-global">Part 7: Going global</h1>
     <p>Many of the conferences on Ritrovo happen in Italy, and their audience reads
     Italian. Now you see how the site already serves Italian: under the <code>/it/</code>
     prefix, with Italian text for fifteen conferences and the front page, at

@@ -5,7 +5,6 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-01-hello-trovato.md
   html: |
-    <h1 id="part-1-hello-trovato">Part 1: Hello, Trovato</h1>
     <p>By the end of this part you have a Trovato site running on your machine, a
     <code>conference</code> content type you built yourself, three conferences, and a page at
     <code>/conferences</code> that lists them, soonest first, each at a readable address like
