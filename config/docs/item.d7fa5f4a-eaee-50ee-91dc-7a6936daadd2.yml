@@ -60,9 +60,9 @@ fields:
     </code></pre></figure><!-- version:begin -->
     <p>With a kernel at API 0.106:</p>
     <table><thead><tr><th>Plugin API</th><th>Compatible?</th><th>Reason</th></tr></thead><tbody>
-    <tr><th>0.106</th><th>Yes</th><th>Exact match</th></tr>
-    <tr><th>0.42</th><th>Yes</th><th>Same major, older minor: the kernel provides everything it asks for</th></tr>
-    <tr><th>0.107</th><th>No</th><th>Needs host functions this kernel may not export</th></tr>
+    <tr><td>0.106</td><td>Yes</td><td>Exact match</td></tr>
+    <tr><td>0.42</td><td>Yes</td><td>Same major, older minor: the kernel provides everything it asks for</td></tr>
+    <tr><td>0.107</td><td>No</td><td>Needs host functions this kernel may not export</td></tr>
     </tbody></table>
     <!-- version:end -->
     <p>| 1.0 | No | Major version mismatch |</p>
@@ -87,10 +87,10 @@ fields:
     SDK, a new tap a plugin may choose to implement. A plugin built before the
     addition keeps working unchanged. Additions since the last release tag:</p>
     <table><thead><tr><th>Since</th><th>Addition</th><th>Where</th></tr></thead><tbody>
-    <tr><th>v0.105.0</th><th><code>ApiResponse::form</code> and <code>ApiResponse::with_form</code>: a <code>tap_api</code> page hands the kernel a form to build, draw and check (B83b)</th><th><code>trovato-sdk</code> <code>types.rs</code>; <a href="/learn/plugin-development#serving-a-form">plugin-development.md</a></th></tr>
-    <tr><th>v0.105.0</th><th><code>ApiRequest::form_values</code> and <code>ApiRequest::form_value</code>: the checked values of a submitted plugin form (B83b)</th><th><code>trovato-sdk</code> <code>types.rs</code></th></tr>
-    <tr><th>v0.105.0</th><th><code>render::escape_html</code>, re-exported as <code>trovato_sdk::escape_html</code> (B83b)</th><th><code>trovato-sdk</code> <code>render.rs</code></th></tr>
-    <tr><th>v0.105.0</th><th><code>ApiResponse::messages</code>, <code>ApiResponse::with_message</code>, <code>StatusMessage</code> and <code>MessageLevel</code>: status messages a <code>tap_api</code> answer leaves for the visitor's next page (B85b)</th><th><code>trovato-sdk</code> <code>types.rs</code>; <a href="/learn/plugin-development#showing-a-status-message">plugin-development.md</a></th></tr>
+    <tr><td>v0.105.0</td><td><code>ApiResponse::form</code> and <code>ApiResponse::with_form</code>: a <code>tap_api</code> page hands the kernel a form to build, draw and check (B83b)</td><td><code>trovato-sdk</code> <code>types.rs</code>; <a href="/learn/plugin-development#serving-a-form">plugin-development.md</a></td></tr>
+    <tr><td>v0.105.0</td><td><code>ApiRequest::form_values</code> and <code>ApiRequest::form_value</code>: the checked values of a submitted plugin form (B83b)</td><td><code>trovato-sdk</code> <code>types.rs</code></td></tr>
+    <tr><td>v0.105.0</td><td><code>render::escape_html</code>, re-exported as <code>trovato_sdk::escape_html</code> (B83b)</td><td><code>trovato-sdk</code> <code>render.rs</code></td></tr>
+    <tr><td>v0.105.0</td><td><code>ApiResponse::messages</code>, <code>ApiResponse::with_message</code>, <code>StatusMessage</code> and <code>MessageLevel</code>: status messages a <code>tap_api</code> answer leaves for the visitor's next page (B85b)</td><td><code>trovato-sdk</code> <code>types.rs</code>; <a href="/learn/plugin-development#showing-a-status-message">plugin-development.md</a></td></tr>
     </tbody></table>
     <p>These ship in the version <code>[workspace.package]</code> already names (0.106.0), which
     is ahead of the newest tag, so no version was raised for them.</p>

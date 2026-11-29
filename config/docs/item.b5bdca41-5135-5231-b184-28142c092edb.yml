@@ -11,11 +11,11 @@ fields:
     submission arrives on Incoming, waits for an editor, and goes through Part 4's
     flow to Live. Speakers get a list of calls for papers that are still open, and
     each conference page counts down the days to its deadline.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 4 finished, with the three accounts and content moderation on for conferences</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 30 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 4 finished, with the three accounts and content moderation on for conferences</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes</td></tr>
     </tbody></table>
     <h2>Step 1: The submission form</h2>
     <p>Sign in as <code>viewer_carol</code>. The account links sit on a second header row, under
@@ -33,13 +33,13 @@ fields:
     <strong>This conference is online</strong>:</p>
     <p><img src="/static/docs/images/part-05/submit-step1.png" alt="" />Submit a Conference, step 1 of 3</p>
     <p>Fill it in:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Conference name</th><th><code>Trieste Rust Day 2027</code></th></tr>
-    <tr><th>Website</th><th><code>https://example.com/trieste-rust</code></th></tr>
-    <tr><th>Start date</th><th><code>2027-05-08</code></th></tr>
-    <tr><th>End date</th><th><code>2027-05-10</code></th></tr>
-    <tr><th>City</th><th><code>Trieste</code></th></tr>
-    <tr><th>Country</th><th><code>Italy</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Conference name</td><td style="text-align: left"><code>Trieste Rust Day 2027</code></td></tr>
+    <tr><td style="text-align: left">Website</td><td style="text-align: left"><code>https://example.com/trieste-rust</code></td></tr>
+    <tr><td style="text-align: left">Start date</td><td style="text-align: left"><code>2027-05-08</code></td></tr>
+    <tr><td style="text-align: left">End date</td><td style="text-align: left"><code>2027-05-10</code></td></tr>
+    <tr><td style="text-align: left">City</td><td style="text-align: left"><code>Trieste</code></td></tr>
+    <tr><td style="text-align: left">Country</td><td style="text-align: left"><code>Italy</code></td></tr>
     </tbody></table>
     <p>The browser checks the required fields and the address before it sends
     anything. Click <strong>Continue</strong> with the step empty and the browser stops at
@@ -156,10 +156,10 @@ fields:
     <p>Rich text in the other fields goes through a text format. As <code>admin</code>, open
     <strong>Configuration &gt; Text formats</strong> (<code>/admin/config/formats</code>):</p>
     <p><img src="/static/docs/images/part-05/formats.png" alt="" />Text formats, with the tags Filtered HTML keeps</p>
-    <table><thead><tr><th>Format</th><th>What it does</th><th>Roles</th></tr></thead><tbody>
-    <tr><th>Filtered HTML</th><th>Limit to allowed tags</th><th>authenticated user, editor, publisher</th></tr>
-    <tr><th>Full HTML</th><th>Trusted HTML (scripts and event handlers removed)</th><th>publisher</th></tr>
-    <tr><th>Plain Text</th><th>Escape all HTML</th><th>every role</th></tr>
+    <table><thead><tr><th style="text-align: left">Format</th><th style="text-align: left">What it does</th><th style="text-align: left">Roles</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Filtered HTML</td><td style="text-align: left">Limit to allowed tags</td><td style="text-align: left">authenticated user, editor, publisher</td></tr>
+    <tr><td style="text-align: left">Full HTML</td><td style="text-align: left">Trusted HTML (scripts and event handlers removed)</td><td style="text-align: left">publisher</td></tr>
+    <tr><td style="text-align: left">Plain Text</td><td style="text-align: left">Escape all HTML</td><td style="text-align: left">every role</td></tr>
     </tbody></table>
     <p>Filtered HTML keeps the tags in its list, such as <code>&lt;p&gt;</code>, <code>&lt;a&gt;</code>, <code>&lt;strong&gt;</code>,
     headings, lists, tables and <code>&lt;img&gt;</code>, and on them only these attributes: <code>href</code>,

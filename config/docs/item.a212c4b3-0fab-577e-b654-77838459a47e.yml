@@ -14,11 +14,11 @@ fields:
     and you make sure the site sends nothing to a provider while you have no key. You can
     follow the whole part without a key; where a key changes what you see, the text
     says so.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 8 finished. Optional: an Anthropic API key, an OpenAI API key, or both</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 30 minutes, plus 3 minutes to build the MCP server if you want it</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 8 finished. Optional: an Anthropic API key, an OpenAI API key, or both</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes, plus 3 minutes to build the MCP server if you want it</td></tr>
     </tbody></table>
     <h2>Step 1: Search</h2>
     <p>Open <a href="http://localhost:3000/search?q=rust">http://localhost:3000/search?q=rust</a>, signed in or not.</p>
@@ -329,11 +329,11 @@ fields:
     </li>
     </ol>
     <p>The server takes four variables, and the token file as <code>--token-file ~/.ritrovo-mcp/token</code>. In a shell, type them unquoted, so <code>~</code> expands:</p>
-    <table><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody>
-    <tr><th><code>DATABASE_URL</code></th><th><code>postgres://trovato:trovato@127.0.0.1:55433/ritrovo</code></th></tr>
-    <tr><th><code>REDIS_URL</code></th><th><code>redis://127.0.0.1:56380/0</code></th></tr>
-    <tr><th><code>TEMPLATES_DIR</code></th><th><code>~/.ritrovo-mcp/kernel-templates:&lt;your checkout&gt;/docs/tutorial/templates</code></th></tr>
-    <tr><th><code>PLUGINS_DIR</code></th><th><code>~/.ritrovo-mcp/kernel-plugins:~/.ritrovo-mcp/ritrovo-plugins</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Variable</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left"><code>DATABASE_URL</code></td><td style="text-align: left"><code>postgres://trovato:trovato@127.0.0.1:55433/ritrovo</code></td></tr>
+    <tr><td style="text-align: left"><code>REDIS_URL</code></td><td style="text-align: left"><code>redis://127.0.0.1:56380/0</code></td></tr>
+    <tr><td style="text-align: left"><code>TEMPLATES_DIR</code></td><td style="text-align: left"><code>~/.ritrovo-mcp/kernel-templates:&lt;your checkout&gt;/docs/tutorial/templates</code></td></tr>
+    <tr><td style="text-align: left"><code>PLUGINS_DIR</code></td><td style="text-align: left"><code>~/.ritrovo-mcp/kernel-plugins:~/.ritrovo-mcp/ritrovo-plugins</code></td></tr>
     </tbody></table>
     <p>Check that it starts, from inside your <code>ritrovo/</code> checkout. The server talks to
     its client on standard input; this gives it an empty one, so it stops at once:</p>
@@ -368,14 +368,14 @@ fields:
     <p>What each AI feature does with no key depends on whether its provider is
     enabled. Turned off, as in Step 2, nothing leaves the site. Left on, as Ritrovo
     ships, these send a request with no key, and the provider refuses it:</p>
-    <table><thead><tr><th>Feature</th><th>With no key, providers enabled</th><th>Request sent?</th><th>Providers disabled</th></tr></thead><tbody>
-    <tr><th>Embedding on save (cron)</th><th>nothing visible; the site log fills with 401s</th><th>yes, the item's text</th><th>no request</th></tr>
-    <tr><th>AI Assist</th><th><code>AI is temporarily unavailable</code></th><th>yes</th><th>same answer, no request</th></tr>
-    <tr><th>Ask Ritrovo tile</th><th><code>Error: AI is temporarily unavailable</code></th><th>yes</th><th>same answer, no request</th></tr>
-    <tr><th>Conference assistant</th><th><code>The model provider refused the request.</code></th><th>yes</th><th><code>AI is temporarily unavailable</code>, no request</th></tr>
-    <tr><th>Similar conferences</th><th><code>No similar conferences found.</code></th><th>yes, the visitor's query, on each view</th><th>same answer, no request</th></tr>
-    <tr><th>Search AI stages</th><th>off in Ritrovo: the server answers 404</th><th>no</th><th>no</th></tr>
-    <tr><th>Provider Test button</th><th>the provider's 401</th><th>yes, when you click it</th><th>yes, when you click it</th></tr>
+    <table><thead><tr><th style="text-align: left">Feature</th><th style="text-align: left">With no key, providers enabled</th><th style="text-align: left">Request sent?</th><th style="text-align: left">Providers disabled</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Embedding on save (cron)</td><td style="text-align: left">nothing visible; the site log fills with 401s</td><td style="text-align: left">yes, the item's text</td><td style="text-align: left">no request</td></tr>
+    <tr><td style="text-align: left">AI Assist</td><td style="text-align: left"><code>AI is temporarily unavailable</code></td><td style="text-align: left">yes</td><td style="text-align: left">same answer, no request</td></tr>
+    <tr><td style="text-align: left">Ask Ritrovo tile</td><td style="text-align: left"><code>Error: AI is temporarily unavailable</code></td><td style="text-align: left">yes</td><td style="text-align: left">same answer, no request</td></tr>
+    <tr><td style="text-align: left">Conference assistant</td><td style="text-align: left"><code>The model provider refused the request.</code></td><td style="text-align: left">yes</td><td style="text-align: left"><code>AI is temporarily unavailable</code>, no request</td></tr>
+    <tr><td style="text-align: left">Similar conferences</td><td style="text-align: left"><code>No similar conferences found.</code></td><td style="text-align: left">yes, the visitor's query, on each view</td><td style="text-align: left">same answer, no request</td></tr>
+    <tr><td style="text-align: left">Search AI stages</td><td style="text-align: left">off in Ritrovo: the server answers 404</td><td style="text-align: left">no</td><td style="text-align: left">no</td></tr>
+    <tr><td style="text-align: left">Provider Test button</td><td style="text-align: left">the provider's 401</td><td style="text-align: left">yes, when you click it</td><td style="text-align: left">yes, when you click it</td></tr>
     </tbody></table>
     <p>After three failures, the kernel stops making that kind of call (chat, or
     embedding) for a while: its circuit breaker opens. The conference assistant then

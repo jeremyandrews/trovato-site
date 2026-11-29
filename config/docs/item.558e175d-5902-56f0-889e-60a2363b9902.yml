@@ -13,11 +13,11 @@ fields:
     people, and you set the site up so an editor's fix to a public conference waits
     as a draft until the publisher has read it. Every change leaves a revision you
     can compare and revert, and an entry in the audit log.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 2 finished (Part 3 is not needed for this part)</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 40 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 2 finished (Part 3 is not needed for this part)</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 40 minutes</td></tr>
     </tbody></table>
     <p>You switch between four accounts in this part. Sign-in is limited to five
     attempts a minute from one address, so a sixth quick sign-in answers "Too many
@@ -27,12 +27,12 @@ fields:
     <h2>Step 1: People and roles</h2>
     <p>Sign in as <code>admin</code> and open <strong>People &gt; Users</strong> (<code>/admin/people</code>), then <strong>Add
     user</strong> (<code>/admin/people/add</code>). Create the first account:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Username</th><th><code>editor_alice</code></th></tr>
-    <tr><th>Email</th><th><code>editor_alice@ritrovo.example</code></th></tr>
-    <tr><th>Password</th><th><code>ritrovo-editor-demo</code></th></tr>
-    <tr><th>Active</th><th>ticked</th></tr>
-    <tr><th>Roles</th><th><code>editor</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Username</td><td style="text-align: left"><code>editor_alice</code></td></tr>
+    <tr><td style="text-align: left">Email</td><td style="text-align: left"><code>editor_alice@ritrovo.example</code></td></tr>
+    <tr><td style="text-align: left">Password</td><td style="text-align: left"><code>ritrovo-editor-demo</code></td></tr>
+    <tr><td style="text-align: left">Active</td><td style="text-align: left">ticked</td></tr>
+    <tr><td style="text-align: left">Roles</td><td style="text-align: left"><code>editor</code></td></tr>
     </tbody></table>
     <p>Click <strong>Create user</strong>. The users list opens with the new row, status Active.
     There is no confirmation message. The kernel creates the account active even if
@@ -104,11 +104,11 @@ fields:
     <h2>Step 2: Stages</h2>
     <p>Open <strong>Configuration &gt; Stages</strong> (<code>/admin/structure/stages</code>):</p>
     <p><img src="/static/docs/images/part-04/stages.png" alt="" />The four stages, with the number of items on each</p>
-    <table><thead><tr><th>Label</th><th>Visibility</th><th>Weight</th><th>In use by</th></tr></thead><tbody>
-    <tr><th>Incoming</th><th>internal</th><th>0</th><th>about 5,650 items</th></tr>
-    <tr><th>Curated</th><th>internal</th><th>5</th><th>6 items</th></tr>
-    <tr><th>Legal Review</th><th>internal</th><th>7</th><th>nothing</th></tr>
-    <tr><th>Live</th><th>public</th><th>10</th><th>the rest, plus aliases, menu links and tiles</th></tr>
+    <table><thead><tr><th style="text-align: left">Label</th><th style="text-align: left">Visibility</th><th style="text-align: left">Weight</th><th style="text-align: left">In use by</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Incoming</td><td style="text-align: left">internal</td><td style="text-align: left">0</td><td style="text-align: left">about 5,650 items</td></tr>
+    <tr><td style="text-align: left">Curated</td><td style="text-align: left">internal</td><td style="text-align: left">5</td><td style="text-align: left">6 items</td></tr>
+    <tr><td style="text-align: left">Legal Review</td><td style="text-align: left">internal</td><td style="text-align: left">7</td><td style="text-align: left">nothing</td></tr>
+    <tr><td style="text-align: left">Live</td><td style="text-align: left">public</td><td style="text-align: left">10</td><td style="text-align: left">the rest, plus aliases, menu links and tiles</td></tr>
     </tbody></table>
     <p>A stage is where an item sits in the editorial flow. Live is the one public
     stage. An internal stage is visible only to signed-in people the site lets in.</p>
@@ -250,10 +250,10 @@ fields:
     <p>Click <strong>Save content type</strong>. No Ritrovo role holds a moderation permission yet,
     and without one an editor cannot save a conference at all. Open <strong>People &gt;
     Permissions</strong> and tick these boxes, then click <strong>Save permissions</strong>:</p>
-    <table><thead><tr><th>Permission</th><th>editor</th><th>publisher</th></tr></thead><tbody>
-    <tr><th><code>use editorial transition create_new_draft</code></th><th>✓</th><th>✓</th></tr>
-    <tr><th><code>use editorial transition publish</code></th><th></th><th>✓</th></tr>
-    <tr><th><code>view latest version</code></th><th>✓</th><th>✓</th></tr>
+    <table><thead><tr><th style="text-align: left">Permission</th><th style="text-align: left">editor</th><th style="text-align: left">publisher</th></tr></thead><tbody>
+    <tr><td style="text-align: left"><code>use editorial transition create_new_draft</code></td><td style="text-align: left">✓</td><td style="text-align: left">✓</td></tr>
+    <tr><td style="text-align: left"><code>use editorial transition publish</code></td><td style="text-align: left"></td><td style="text-align: left">✓</td></tr>
+    <tr><td style="text-align: left"><code>view latest version</code></td><td style="text-align: left">✓</td><td style="text-align: left">✓</td></tr>
     </tbody></table>
     <p><code>create_new_draft</code> lets a role save a draft, <code>publish</code> lets it make a draft the
     version visitors see, and <code>view latest version</code> lets it read a draft that is

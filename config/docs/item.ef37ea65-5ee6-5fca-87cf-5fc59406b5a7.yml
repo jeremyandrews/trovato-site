@@ -116,36 +116,36 @@ fields:
     exactly as it did. The search page now renders that block from the model, with
     Tera's <code>json_encode</code> filter.</p>
     <table><thead><tr><th>Setting</th><th>Default</th><th>Range</th></tr></thead><tbody>
-    <tr><th><code>recency_boost_max</code></th><th>0.5</th><th>0 to 10</th></tr>
-    <tr><th><code>recency_half_life_days</code></th><th>365</th><th>1 to 36500</th></tr>
-    <tr><th><code>recency_penalty_after_days</code></th><th>1825</th><th>1 to 36500</th></tr>
-    <tr><th><code>recency_max_penalty</code></th><th>0.3</th><th>0 to 1</th></tr>
-    <tr><th><code>title_match_boost</code></th><th>1.0</th><th>0 to 100</th></tr>
-    <tr><th><code>title_all_terms_multiplier</code></th><th>1.5</th><th>0 to 100</th></tr>
-    <tr><th><code>content_match_boost</code></th><th>0.4</th><th>0 to 100</th></tr>
-    <tr><th><code>excerpt_length</code></th><th>300</th><th>50 to 2000</th></tr>
-    <tr><th><code>results_per_page</code></th><th>10</th><th>1 to 100</th></tr>
-    <tr><th><code>max_pagefind_results</code></th><th>50</th><th>1 to 500</th></tr>
-    <tr><th><code>ai_summary_top_n</code></th><th>5</th><th>1 to 20</th></tr>
-    <tr><th><code>ai_summary_max_chars</code></th><th>2000</th><th>100 to 20000</th></tr>
-    <tr><th><code>type_boosts</code></th><th>none (every type 1.0)</th><th>each 0 to 100, keyed by item type machine name</th></tr>
-    <tr><th><code>priority_pages</code></th><th>none</th><th>at most 50 keyword and path pairs; keyword 1 to 100 characters, path starting with <code>/</code></th></tr>
-    <tr><th><code>priority_boost</code></th><th>10.0</th><th>1 to 100</th></tr>
-    <tr><th><code>expand</code>, <code>summarize</code>, <code>followup</code></th><th>on</th><th></th></tr>
-    <tr><th><code>max_followups</code></th><th>3</th><th>0 to 20</th></tr>
-    <tr><th><code>analytics_enabled</code></th><th>on</th><th></th></tr>
-    <tr><th><code>analytics_retention_days</code></th><th>90</th><th>1 to 365</th></tr>
-    <tr><th><code>sentiment_enabled</code></th><th>off</th><th></th></tr>
-    <tr><th><code>index_compaction_percent</code></th><th>5.0</th><th>0.5 to 50: the share of a language's Pagefind page slots that may be tombstones (left by deleted or unpublished items and not yet reused) before cron compacts the index with one full build that renumbers densely; see <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/incremental-search-index.md">incremental-search-index.md</a></th></tr>
+    <tr><td><code>recency_boost_max</code></td><td>0.5</td><td>0 to 10</td></tr>
+    <tr><td><code>recency_half_life_days</code></td><td>365</td><td>1 to 36500</td></tr>
+    <tr><td><code>recency_penalty_after_days</code></td><td>1825</td><td>1 to 36500</td></tr>
+    <tr><td><code>recency_max_penalty</code></td><td>0.3</td><td>0 to 1</td></tr>
+    <tr><td><code>title_match_boost</code></td><td>1.0</td><td>0 to 100</td></tr>
+    <tr><td><code>title_all_terms_multiplier</code></td><td>1.5</td><td>0 to 100</td></tr>
+    <tr><td><code>content_match_boost</code></td><td>0.4</td><td>0 to 100</td></tr>
+    <tr><td><code>excerpt_length</code></td><td>300</td><td>50 to 2000</td></tr>
+    <tr><td><code>results_per_page</code></td><td>10</td><td>1 to 100</td></tr>
+    <tr><td><code>max_pagefind_results</code></td><td>50</td><td>1 to 500</td></tr>
+    <tr><td><code>ai_summary_top_n</code></td><td>5</td><td>1 to 20</td></tr>
+    <tr><td><code>ai_summary_max_chars</code></td><td>2000</td><td>100 to 20000</td></tr>
+    <tr><td><code>type_boosts</code></td><td>none (every type 1.0)</td><td>each 0 to 100, keyed by item type machine name</td></tr>
+    <tr><td><code>priority_pages</code></td><td>none</td><td>at most 50 keyword and path pairs; keyword 1 to 100 characters, path starting with <code>/</code></td></tr>
+    <tr><td><code>priority_boost</code></td><td>10.0</td><td>1 to 100</td></tr>
+    <tr><td><code>expand</code>, <code>summarize</code>, <code>followup</code></td><td>on</td><td></td></tr>
+    <tr><td><code>max_followups</code></td><td>3</td><td>0 to 20</td></tr>
+    <tr><td><code>analytics_enabled</code></td><td>on</td><td></td></tr>
+    <tr><td><code>analytics_retention_days</code></td><td>90</td><td>1 to 365</td></tr>
+    <tr><td><code>sentiment_enabled</code></td><td>off</td><td></td></tr>
+    <tr><td><code>index_compaction_percent</code></td><td>5.0</td><td>0.5 to 50: the share of a language's Pagefind page slots that may be tombstones (left by deleted or unpublished items and not yet reused) before cron compacts the index with one full build that renumbers densely; see <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/incremental-search-index.md">incremental-search-index.md</a></td></tr>
     </tbody></table>
     <h3>Which backend applies which signal</h3>
     <table><thead><tr><th>Signal</th><th>Browser (Pagefind, <code>scolta.js</code> <code>scoreResults</code>)</th><th>Server (<code>SearchService::search</code>, tsvector)</th></tr></thead><tbody>
-    <tr><th>Field weights (<code>search_field_config</code>, per type)</th><th>yes, as <code>data-pagefind-weight</code> in the index</th><th>yes, as <code>setweight</code> in the trigger</th></tr>
-    <tr><th>Title as weight A</th><th>yes</th><th>yes</th></tr>
-    <tr><th>Type boost</th><th>yes, multiplies the score by <code>TYPE_BOOSTS[meta.type]</code></th><th>yes, multiplies <code>ts_rank</code>; the boosts are bound as two arrays and joined with <code>unnest</code>, in the same query</th></tr>
-    <tr><th>Priority pages</th><th>yes, multiplies by <code>priority_boost</code> when the normalized query holds the keyword as a whole word and the result URL is the path</th><th>no</th></tr>
-    <tr><th>Recency boost and age penalty</th><th>yes</th><th>no</th></tr>
-    <tr><th>Title and excerpt match boosts</th><th>yes</th><th>no</th></tr>
+    <tr><td>Field weights (<code>search_field_config</code>, per type)</td><td>yes, as <code>data-pagefind-weight</code> in the index</td><td>yes, as <code>setweight</code> in the trigger</td></tr>
+    <tr><td>Title as weight A</td><td>yes</td><td>yes</td></tr>
+    <tr><td>Type boost</td><td>yes, multiplies the score by <code>TYPE_BOOSTS[meta.type]</code></td><td>yes, multiplies <code>ts_rank</code>; the boosts are bound as two arrays and joined with <code>unnest</code>, in the same query</td></tr>
+    <tr><td>Priority pages</td><td>yes, multiplies by <code>priority_boost</code> when the normalized query holds the keyword as a whole word and the result URL is the path</td><td>no</td></tr>
+    <tr><td>Recency boost and age penalty</td><td>yes</td><td>no</td></tr>
+    <tr><td>Title and excerpt match boosts</td><td>yes</td><td>no</td></tr>
     </tbody></table>
     <p>Recency, the match boosts and priority pages stay browser signals by design: the
     brief puts them in the browser, where Pagefind's results already carry the date,
@@ -157,10 +157,10 @@ fields:
     <code>data-pagefind-weight</code> from its letter, at the ratios of PostgreSQL's default
     <code>ts_rank</code> weights scaled so A is Pagefind's maximum:</p>
     <table><thead><tr><th>Letter</th><th><code>ts_rank</code> weight</th><th><code>data-pagefind-weight</code></th></tr></thead><tbody>
-    <tr><th>A</th><th>1.0</th><th>10.0</th></tr>
-    <tr><th>B</th><th>0.4</th><th>4.0</th></tr>
-    <tr><th>C</th><th>0.2</th><th>2.0</th></tr>
-    <tr><th>D</th><th>0.1</th><th>1.0</th></tr>
+    <tr><td>A</td><td>1.0</td><td>10.0</td></tr>
+    <tr><td>B</td><td>0.4</td><td>4.0</td></tr>
+    <tr><td>C</td><td>0.2</td><td>2.0</td></tr>
+    <tr><td>D</td><td>0.1</td><td>1.0</td></tr>
     </tbody></table>
     <p>The title is A, as in the trigger, and sits inside the indexed region with
     <code>data-pagefind-meta="title"</code>, so a title alone is findable. Fields are ordered by
@@ -179,8 +179,8 @@ fields:
     retention set, on <code>/admin/config/search</code>. Read at <code>/admin/reports/search</code>.</p>
     <p><strong>What is stored, and only this.</strong> Two tables:</p>
     <table><thead><tr><th>Table</th><th>Key</th><th>Counters</th></tr></thead><tbody>
-    <tr><th><code>search_query_daily</code></th><th>UTC <code>day</code>, normalized <code>query</code></th><th><code>searches</code>, <code>zero_results</code></th></tr>
-    <tr><th><code>search_daily</code></th><th>UTC <code>day</code></th><th><code>expansion_hits</code>, <code>expansion_misses</code>, <code>satisfied</code>, <code>confused</code>, <code>unmet</code></th></tr>
+    <tr><td><code>search_query_daily</code></td><td>UTC <code>day</code>, normalized <code>query</code></td><td><code>searches</code>, <code>zero_results</code></td></tr>
+    <tr><td><code>search_daily</code></td><td>UTC <code>day</code></td><td><code>expansion_hits</code>, <code>expansion_misses</code>, <code>satisfied</code>, <code>confused</code>, <code>unmet</code></td></tr>
     </tbody></table>
     <p>The query is stored as <code>search::analytics::normalize_for_analytics</code> leaves it:
     trimmed, whitespace collapsed, lowercased (the same <code>search::normalize_query</code>
@@ -272,17 +272,17 @@ fields:
     </ul>
     <h3><code>trovato_search</code> Plugin</h3>
     <table><thead><tr><th>Component</th><th>Implementation</th><th>Notes</th></tr></thead><tbody>
-    <tr><th>Change detection</th><th>Table triggers and kernel writers</th><th>Item, comment and alias writes are queued by triggers in their own transaction; the type screens and workspace publishing queue their items; plugins call <code>host::search_index_enqueue</code> for changes no trigger sees</th></tr>
-    <tr><th>Index generation</th><th>Kernel <code>cron/pagefind.rs</code></th><th>Drains the queue through <code>cron/search_update.rs</code> (only the queued items' files), or a full build in <code>cron/search_index.rs</code>; publishes entry file last</th></tr>
-    <tr><th>Index serving</th><th>Static files in <code>./static/pagefind/</code></th><th>Served by web server/CDN, not Trovato app code</th></tr>
-    <tr><th>Pagefind client JS</th><th>Frontend asset bundled with plugin</th><th>Loaded on search pages, optional preload on all pages</th></tr>
-    <tr><th>Query expansion endpoint</th><th><code>tap_menu</code> -&gt; <code>/api/v1/search/expand</code></th><th>Calls <code>ai_request(operation: Chat)</code>, returns expanded terms as JSON</th></tr>
-    <tr><th>Expansion cache</th><th>KV store or in-memory cache</th><th>Same query -&gt; same expansion. Configurable TTL.</th></tr>
-    <tr><th>Re-ranking config</th><th><code>SearchSettings</code> in <code>site_config</code> (see "Search Settings (as built)")</th><th>Admin UI at <code>/admin/config/search</code></th></tr>
-    <tr><th>AI summary endpoint</th><th><code>tap_menu</code> -&gt; <code>/api/v1/search/summarize</code></th><th>SSE streaming via <code>ai_request(operation: Chat)</code></th></tr>
-    <tr><th>Conversational follow-up</th><th>Session-scoped history on summary endpoint</th><th>Reuses chatbot SSE infrastructure (Story 31.7)</th></tr>
-    <tr><th>Sentiment classification</th><th>Async <code>ai_request()</code> post-response</th><th>Fast model, fire-and-forget to analytics</th></tr>
-    <tr><th>tsvector fallback</th><th>Existing Gather search</th><th>Activated when Pagefind unavailable or for server-side consumers</th></tr>
+    <tr><td>Change detection</td><td>Table triggers and kernel writers</td><td>Item, comment and alias writes are queued by triggers in their own transaction; the type screens and workspace publishing queue their items; plugins call <code>host::search_index_enqueue</code> for changes no trigger sees</td></tr>
+    <tr><td>Index generation</td><td>Kernel <code>cron/pagefind.rs</code></td><td>Drains the queue through <code>cron/search_update.rs</code> (only the queued items' files), or a full build in <code>cron/search_index.rs</code>; publishes entry file last</td></tr>
+    <tr><td>Index serving</td><td>Static files in <code>./static/pagefind/</code></td><td>Served by web server/CDN, not Trovato app code</td></tr>
+    <tr><td>Pagefind client JS</td><td>Frontend asset bundled with plugin</td><td>Loaded on search pages, optional preload on all pages</td></tr>
+    <tr><td>Query expansion endpoint</td><td><code>tap_menu</code> -&gt; <code>/api/v1/search/expand</code></td><td>Calls <code>ai_request(operation: Chat)</code>, returns expanded terms as JSON</td></tr>
+    <tr><td>Expansion cache</td><td>KV store or in-memory cache</td><td>Same query -&gt; same expansion. Configurable TTL.</td></tr>
+    <tr><td>Re-ranking config</td><td><code>SearchSettings</code> in <code>site_config</code> (see "Search Settings (as built)")</td><td>Admin UI at <code>/admin/config/search</code></td></tr>
+    <tr><td>AI summary endpoint</td><td><code>tap_menu</code> -&gt; <code>/api/v1/search/summarize</code></td><td>SSE streaming via <code>ai_request(operation: Chat)</code></td></tr>
+    <tr><td>Conversational follow-up</td><td>Session-scoped history on summary endpoint</td><td>Reuses chatbot SSE infrastructure (Story 31.7)</td></tr>
+    <tr><td>Sentiment classification</td><td>Async <code>ai_request()</code> post-response</td><td>Fast model, fire-and-forget to analytics</td></tr>
+    <tr><td>tsvector fallback</td><td>Existing Gather search</td><td>Activated when Pagefind unavailable or for server-side consumers</td></tr>
     </tbody></table>
     <h3>Configuration</h3>
     <p>The design sketch below predates the build. What exists is the settings model in

@@ -12,11 +12,11 @@ fields:
     Italian addresses like <code>/it/conferenze</code>. Then you translate one of your own
     conferences, give it an Italian address, load Ritrovo's Italian interface
     strings, and learn which words on the page stay English, and why.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 6 finished</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 20 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 6 finished</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 20 minutes</td></tr>
     </tbody></table>
     <h2>Step 1: The site's two languages</h2>
     <p>Sign in as <code>admin</code> and open <strong>Configuration &gt; Languages</strong>
@@ -26,9 +26,9 @@ fields:
     own address prefix.</p>
     </blockquote>
     <p><img src="/static/docs/images/part-07/languages.png" alt="" />The languages screen: English, the default, and Italiano under /it/</p>
-    <table><thead><tr><th>Name</th><th>Code</th><th>Address prefix</th><th>Direction</th><th>Weight</th></tr></thead><tbody>
-    <tr><th>English, marked Default</th><th><code>en</code></th><th>None</th><th>Left to right</th><th>0</th></tr>
-    <tr><th>Italiano</th><th><code>it</code></th><th><code>/it/</code></th><th>Left to right</th><th>1</th></tr>
+    <table><thead><tr><th style="text-align: left">Name</th><th style="text-align: left">Code</th><th style="text-align: left">Address prefix</th><th style="text-align: left">Direction</th><th style="text-align: left">Weight</th></tr></thead><tbody>
+    <tr><td style="text-align: left">English, marked Default</td><td style="text-align: left"><code>en</code></td><td style="text-align: left">None</td><td style="text-align: left">Left to right</td><td style="text-align: left">0</td></tr>
+    <tr><td style="text-align: left">Italiano</td><td style="text-align: left"><code>it</code></td><td style="text-align: left"><code>/it/</code></td><td style="text-align: left">Left to right</td><td style="text-align: left">1</td></tr>
     </tbody></table>
     <p>Ritrovo added Italian in Part 2, from <code>demo/config/language.it.yml</code>:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">id</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">it</span>
@@ -111,11 +111,11 @@ fields:
     (it): EuroRust 2027</strong> has one box per text field of the conference, each with
     its English under it as "Original: ..." (or "The original is empty."). Fill
     in four:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Title</th><th><code>EuroRust 2027 a Parigi</code></th></tr>
-    <tr><th>City</th><th><code>Parigi</code></th></tr>
-    <tr><th>Country</th><th><code>Francia</code></th></tr>
-    <tr><th>Summary</th><th><code>Rust in Europa, due giorni di talk.</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Title</td><td style="text-align: left"><code>EuroRust 2027 a Parigi</code></td></tr>
+    <tr><td style="text-align: left">City</td><td style="text-align: left"><code>Parigi</code></td></tr>
+    <tr><td style="text-align: left">Country</td><td style="text-align: left"><code>Francia</code></td></tr>
+    <tr><td style="text-align: left">Summary</td><td style="text-align: left"><code>Rust in Europa, due giorni di talk.</code></td></tr>
     </tbody></table>
     <p>The Summary's original shows as it is stored, with its text format:
     <code>{"format":"filtered_html","value":"Rust in Europe, two days of talks."}</code>. Type
@@ -145,10 +145,10 @@ fields:
     seeded conferences have Italian slugs, <code>/it/conferenze/...</code>. Give EuroRust one.</p>
     <p>Open <strong>Structure &gt; URL aliases</strong> (<code>/admin/structure/aliases</code>), click <strong>Add URL
     alias</strong>, and fill in:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Source path</th><th><code>/item/&lt;EuroRust's id&gt;</code></th></tr>
-    <tr><th>Alias path</th><th><code>/conferenze/eurorust-2027</code></th></tr>
-    <tr><th>Language</th><th><code>it</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Source path</td><td style="text-align: left"><code>/item/&lt;EuroRust's id&gt;</code></td></tr>
+    <tr><td style="text-align: left">Alias path</td><td style="text-align: left"><code>/conferenze/eurorust-2027</code></td></tr>
+    <tr><td style="text-align: left">Language</td><td style="text-align: left"><code>it</code></td></tr>
     </tbody></table>
     <p><strong>Language</strong> already holds <code>en</code>; replace it with <code>it</code>. Click <strong>Create alias</strong>.
     Now <a href="http://localhost:3000/it/conferenze/eurorust-2027">http://localhost:3000/it/conferenze/eurorust-2027</a> is the Italian page, and

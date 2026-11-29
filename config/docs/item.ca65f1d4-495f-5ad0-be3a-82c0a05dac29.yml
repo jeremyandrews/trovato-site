@@ -39,39 +39,39 @@ fields:
     RUST_LOG=info,tower_http=debug,sqlx=warn
     </code></pre></figure><h3>Optional Settings</h3>
     <table><thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>PORT</code></th><th><code>3000</code></th><th>HTTP server port</th></tr>
-    <tr><th><code>SITE_URL</code></th><th><code>http://localhost:&lt;PORT&gt;</code></th><th>The site's public base URL. Every absolute address the kernel emits is built from it: <code>sitemap.xml</code>, the <code>Sitemap:</code> line in <code>robots.txt</code>, the RSS feeds, <code>&lt;link rel="canonical"&gt;</code>, the Open Graph tags and the links in outgoing mail. Set it to the scheme and host visitors actually use, or a crawler is handed addresses that resolve to a developer's laptop. A trailing slash is ignored.</th></tr>
-    <tr><th><code>DATABASE_MAX_CONNECTIONS</code></th><th><code>10</code></th><th>PostgreSQL connection pool size</th></tr>
-    <tr><th><code>RUST_LOG</code></th><th><code>info</code></th><th>Log filter, in <code>RUST_LOG</code> format</th></tr>
-    <tr><th><code>PLUGINS_DIR</code></th><th><code>./plugins</code></th><th>Plugin search path. Several directories may be given, separated by <code>:</code>; later ones win a name collision.</th></tr>
-    <tr><th><code>UPLOADS_DIR</code></th><th><code>./uploads</code></th><th>Path for file uploads. The server checks at startup that it can write, read and delete a file there, and refuses to start if it cannot.</th></tr>
-    <tr><th><code>FILES_URL</code></th><th><code>/files</code></th><th>Base URL that uploaded files are served under</th></tr>
-    <tr><th><code>FILE_STORAGE</code></th><th><code>local</code></th><th>Where uploads are kept: <code>local</code> (the <code>UPLOADS_DIR</code> directory) or <code>s3</code> (an S3 compatible bucket, below). Any other value refuses to start.</th></tr>
-    <tr><th><code>S3_BUCKET</code></th><th>none</th><th>The bucket, required with <code>FILE_STORAGE=s3</code>. The server checks at startup that it can write, read and delete an object there: it refuses to start on a definite answer (no such bucket, access denied, wrong region), and logs the error and starts when the store does not answer, so a pod restarted during an outage does not crash loop.</th></tr>
-    <tr><th><code>S3_REGION</code></th><th><code>AWS_REGION</code> or <code>AWS_DEFAULT_REGION</code>, else <code>us-east-1</code></th><th>The bucket's region.</th></tr>
-    <tr><th><code>S3_ENDPOINT</code></th><th>AWS</th><th>A non-AWS S3 compatible store, for example <code>http://127.0.0.1:9000</code> for MinIO. The standard <code>AWS_ENDPOINT_URL_S3</code>, if set, overrides it; <code>AWS_ENDPOINT</code> is used when neither is set.</th></tr>
-    <tr><th><code>S3_PREFIX</code></th><th>none</th><th>A key prefix, for a bucket shared with other sites. Everything under it (or in the whole bucket, without one) is served as this site's files, and an object with no record is served to anyone, so store nothing else there: give each site sharing a bucket its own prefix, never one inside another's (<code>a</code> and <code>a/b</code>).</th></tr>
-    <tr><th><code>S3_ALLOW_HTTP</code></th><th><code>false</code></th><th>Allow a plain <code>http://</code> endpoint (a local MinIO only).</th></tr>
-    <tr><th><code>TEMPLATES_DIR</code></th><th><code>./templates</code></th><th>Tera template search path. Several directories may be given, separated by <code>:</code>; later ones override templates of the same name.</th></tr>
-    <tr><th><code>THEMES_DIR</code></th><th><code>./themes</code></th><th>Where themes are found, one directory per theme holding <code>theme.toml</code> (<code>name</code>, <code>description</code>, optional <code>screenshot</code>), <code>templates/</code> laid over the stock templates, and <code>static/</code> served at <code>/static/themes/&lt;name&gt;/</code>. Several directories may be given, separated by <code>:</code>; a later one's theme replaces an earlier one of the same name. Chosen at <code>/admin/appearance</code>.</th></tr>
-    <tr><th><code>STATIC_DIR</code></th><th><code>./static</code></th><th>Static asset search path, served under <code>/static</code>. Several directories may be given, separated by <code>:</code>; later ones override assets of the same path. The generated Pagefind index is written to the first directory unless <code>PAGEFIND_OUTPUT_DIR</code> says otherwise.</th></tr>
-    <tr><th><code>PAGEFIND_OUTPUT_DIR</code></th><th><code>pagefind</code> under the first <code>STATIC_DIR</code></th><th>Where the Pagefind index is built and served from; its URL stays <code>/static/pagefind/</code>. The kernel builds the index itself; no <code>pagefind</code> binary is needed. Each rebuild is made in a directory beside it and its files moved in, so its parent must be writable. On several servers, point it into the shared volume.</th></tr>
-    <tr><th><code>CORS_ALLOWED_ORIGINS</code></th><th><code>*</code></th><th>Comma-separated allowed origins</th></tr>
-    <tr><th><code>COOKIE_SAME_SITE</code></th><th><code>strict</code></th><th>Cookie SameSite policy (<code>strict</code>, <code>lax</code>, <code>none</code>)</th></tr>
-    <tr><th><code>COOKIE_SECURE</code></th><th><code>always</code></th><th>Whether the session cookie is <code>Secure</code>: <code>always</code> or <code>never</code>. Leave it at <code>always</code> for any site reached over HTTPS. <code>never</code> is for a plain HTTP LAN or development site only. See "Serving over plain HTTP" below.</th></tr>
-    <tr><th><code>TRUSTED_PROXIES</code></th><th><em>(empty: trust none)</em></th><th>Reverse proxies whose <code>X-Forwarded-For</code> and <code>X-Forwarded-Proto</code> are believed, as comma-separated addresses and CIDR ranges. See "Behind a reverse proxy" below.</th></tr>
-    <tr><th><code>CLIENT_IP_STORAGE</code></th><th><code>full</code></th><th>How much of a client address is stored: <code>full</code>, <code>truncated</code> or <code>none</code>. See "Client addresses and privacy" below.</th></tr>
-    <tr><th><code>CRON_KEY</code></th><th><em>(none)</em></th><th>Shared secret in the cron URL, <code>POST /cron/&lt;CRON_KEY&gt;</code>. Change it before exposing the server.</th></tr>
-    <tr><th><code>CRON_INTERVAL_SECS</code></th><th><em>(none)</em></th><th>Seconds between the built-in scheduler's cron runs, overriding the <code>cron_interval_secs</code> site setting (default 300). <code>0</code> turns the scheduler off. Unset leaves the site setting in charge; see <a href="#cron">Cron</a>.</th></tr>
-    <tr><th><code>TIMER_MAX_CONCURRENT</code></th><th><em>(none)</em></th><th>Most timers one server fires at once, overriding the timers throttle (default 4). See <a href="#timers">Timers</a>.</th></tr>
-    <tr><th><code>TIMER_MAX_PER_PLUGIN</code></th><th><em>(none)</em></th><th>Most timers one plugin may hold, overriding the throttle (default 10,000).</th></tr>
-    <tr><th><code>TIMER_MIN_REPEAT_SECS</code></th><th><em>(none)</em></th><th>Shortest repeat interval a timer may have, in seconds, overriding the throttle (default 60).</th></tr>
-    <tr><th><code>TIMER_MAX_PAYLOAD_BYTES</code></th><th><em>(none)</em></th><th>Largest JSON payload a timer may carry, overriding the throttle (default 4096, at most 65536).</th></tr>
-    <tr><th><code>JWT_SECRET</code></th><th><em>(none)</em></th><th>Required for OAuth2 plugin (min 32 bytes)</th></tr>
-    <tr><th><code>WEBHOOK_ENCRYPTION_KEY</code></th><th><em>(none)</em></th><th>Encrypts webhook secrets (min 32 bytes, recommended)</th></tr>
-    <tr><th><code>UPDATE_CHECK</code></th><th><code>1</code></th><th>Whether the kernel may check for Trovato releases. Set to <code>0</code> (or <code>false</code>/<code>off</code>/<code>no</code>) for a deployment that must make no outbound requests at all. See "Update checks" below.</th></tr>
-    <tr><th><code>UPDATE_CHECK_INTERVAL_SECS</code></th><th><code>86400</code></th><th>Minimum seconds between update checks</th></tr>
-    <tr><th><code>UPDATE_CHECK_ENDPOINT</code></th><th>GitHub's latest-release API</th><th>The endpoint the check asks. Configurable so a test can point it at a local server.</th></tr>
+    <tr><td><code>PORT</code></td><td><code>3000</code></td><td>HTTP server port</td></tr>
+    <tr><td><code>SITE_URL</code></td><td><code>http://localhost:&lt;PORT&gt;</code></td><td>The site's public base URL. Every absolute address the kernel emits is built from it: <code>sitemap.xml</code>, the <code>Sitemap:</code> line in <code>robots.txt</code>, the RSS feeds, <code>&lt;link rel="canonical"&gt;</code>, the Open Graph tags and the links in outgoing mail. Set it to the scheme and host visitors actually use, or a crawler is handed addresses that resolve to a developer's laptop. A trailing slash is ignored.</td></tr>
+    <tr><td><code>DATABASE_MAX_CONNECTIONS</code></td><td><code>10</code></td><td>PostgreSQL connection pool size</td></tr>
+    <tr><td><code>RUST_LOG</code></td><td><code>info</code></td><td>Log filter, in <code>RUST_LOG</code> format</td></tr>
+    <tr><td><code>PLUGINS_DIR</code></td><td><code>./plugins</code></td><td>Plugin search path. Several directories may be given, separated by <code>:</code>; later ones win a name collision.</td></tr>
+    <tr><td><code>UPLOADS_DIR</code></td><td><code>./uploads</code></td><td>Path for file uploads. The server checks at startup that it can write, read and delete a file there, and refuses to start if it cannot.</td></tr>
+    <tr><td><code>FILES_URL</code></td><td><code>/files</code></td><td>Base URL that uploaded files are served under</td></tr>
+    <tr><td><code>FILE_STORAGE</code></td><td><code>local</code></td><td>Where uploads are kept: <code>local</code> (the <code>UPLOADS_DIR</code> directory) or <code>s3</code> (an S3 compatible bucket, below). Any other value refuses to start.</td></tr>
+    <tr><td><code>S3_BUCKET</code></td><td>none</td><td>The bucket, required with <code>FILE_STORAGE=s3</code>. The server checks at startup that it can write, read and delete an object there: it refuses to start on a definite answer (no such bucket, access denied, wrong region), and logs the error and starts when the store does not answer, so a pod restarted during an outage does not crash loop.</td></tr>
+    <tr><td><code>S3_REGION</code></td><td><code>AWS_REGION</code> or <code>AWS_DEFAULT_REGION</code>, else <code>us-east-1</code></td><td>The bucket's region.</td></tr>
+    <tr><td><code>S3_ENDPOINT</code></td><td>AWS</td><td>A non-AWS S3 compatible store, for example <code>http://127.0.0.1:9000</code> for MinIO. The standard <code>AWS_ENDPOINT_URL_S3</code>, if set, overrides it; <code>AWS_ENDPOINT</code> is used when neither is set.</td></tr>
+    <tr><td><code>S3_PREFIX</code></td><td>none</td><td>A key prefix, for a bucket shared with other sites. Everything under it (or in the whole bucket, without one) is served as this site's files, and an object with no record is served to anyone, so store nothing else there: give each site sharing a bucket its own prefix, never one inside another's (<code>a</code> and <code>a/b</code>).</td></tr>
+    <tr><td><code>S3_ALLOW_HTTP</code></td><td><code>false</code></td><td>Allow a plain <code>http://</code> endpoint (a local MinIO only).</td></tr>
+    <tr><td><code>TEMPLATES_DIR</code></td><td><code>./templates</code></td><td>Tera template search path. Several directories may be given, separated by <code>:</code>; later ones override templates of the same name.</td></tr>
+    <tr><td><code>THEMES_DIR</code></td><td><code>./themes</code></td><td>Where themes are found, one directory per theme holding <code>theme.toml</code> (<code>name</code>, <code>description</code>, optional <code>screenshot</code>), <code>templates/</code> laid over the stock templates, and <code>static/</code> served at <code>/static/themes/&lt;name&gt;/</code>. Several directories may be given, separated by <code>:</code>; a later one's theme replaces an earlier one of the same name. Chosen at <code>/admin/appearance</code>.</td></tr>
+    <tr><td><code>STATIC_DIR</code></td><td><code>./static</code></td><td>Static asset search path, served under <code>/static</code>. Several directories may be given, separated by <code>:</code>; later ones override assets of the same path. The generated Pagefind index is written to the first directory unless <code>PAGEFIND_OUTPUT_DIR</code> says otherwise.</td></tr>
+    <tr><td><code>PAGEFIND_OUTPUT_DIR</code></td><td><code>pagefind</code> under the first <code>STATIC_DIR</code></td><td>Where the Pagefind index is built and served from; its URL stays <code>/static/pagefind/</code>. The kernel builds the index itself; no <code>pagefind</code> binary is needed. Each rebuild is made in a directory beside it and its files moved in, so its parent must be writable. On several servers, point it into the shared volume.</td></tr>
+    <tr><td><code>CORS_ALLOWED_ORIGINS</code></td><td><code>*</code></td><td>Comma-separated allowed origins</td></tr>
+    <tr><td><code>COOKIE_SAME_SITE</code></td><td><code>strict</code></td><td>Cookie SameSite policy (<code>strict</code>, <code>lax</code>, <code>none</code>)</td></tr>
+    <tr><td><code>COOKIE_SECURE</code></td><td><code>always</code></td><td>Whether the session cookie is <code>Secure</code>: <code>always</code> or <code>never</code>. Leave it at <code>always</code> for any site reached over HTTPS. <code>never</code> is for a plain HTTP LAN or development site only. See "Serving over plain HTTP" below.</td></tr>
+    <tr><td><code>TRUSTED_PROXIES</code></td><td><em>(empty: trust none)</em></td><td>Reverse proxies whose <code>X-Forwarded-For</code> and <code>X-Forwarded-Proto</code> are believed, as comma-separated addresses and CIDR ranges. See "Behind a reverse proxy" below.</td></tr>
+    <tr><td><code>CLIENT_IP_STORAGE</code></td><td><code>full</code></td><td>How much of a client address is stored: <code>full</code>, <code>truncated</code> or <code>none</code>. See "Client addresses and privacy" below.</td></tr>
+    <tr><td><code>CRON_KEY</code></td><td><em>(none)</em></td><td>Shared secret in the cron URL, <code>POST /cron/&lt;CRON_KEY&gt;</code>. Change it before exposing the server.</td></tr>
+    <tr><td><code>CRON_INTERVAL_SECS</code></td><td><em>(none)</em></td><td>Seconds between the built-in scheduler's cron runs, overriding the <code>cron_interval_secs</code> site setting (default 300). <code>0</code> turns the scheduler off. Unset leaves the site setting in charge; see <a href="#cron">Cron</a>.</td></tr>
+    <tr><td><code>TIMER_MAX_CONCURRENT</code></td><td><em>(none)</em></td><td>Most timers one server fires at once, overriding the timers throttle (default 4). See <a href="#timers">Timers</a>.</td></tr>
+    <tr><td><code>TIMER_MAX_PER_PLUGIN</code></td><td><em>(none)</em></td><td>Most timers one plugin may hold, overriding the throttle (default 10,000).</td></tr>
+    <tr><td><code>TIMER_MIN_REPEAT_SECS</code></td><td><em>(none)</em></td><td>Shortest repeat interval a timer may have, in seconds, overriding the throttle (default 60).</td></tr>
+    <tr><td><code>TIMER_MAX_PAYLOAD_BYTES</code></td><td><em>(none)</em></td><td>Largest JSON payload a timer may carry, overriding the throttle (default 4096, at most 65536).</td></tr>
+    <tr><td><code>JWT_SECRET</code></td><td><em>(none)</em></td><td>Required for OAuth2 plugin (min 32 bytes)</td></tr>
+    <tr><td><code>WEBHOOK_ENCRYPTION_KEY</code></td><td><em>(none)</em></td><td>Encrypts webhook secrets (min 32 bytes, recommended)</td></tr>
+    <tr><td><code>UPDATE_CHECK</code></td><td><code>1</code></td><td>Whether the kernel may check for Trovato releases. Set to <code>0</code> (or <code>false</code>/<code>off</code>/<code>no</code>) for a deployment that must make no outbound requests at all. See "Update checks" below.</td></tr>
+    <tr><td><code>UPDATE_CHECK_INTERVAL_SECS</code></td><td><code>86400</code></td><td>Minimum seconds between update checks</td></tr>
+    <tr><td><code>UPDATE_CHECK_ENDPOINT</code></td><td>GitHub's latest-release API</td><td>The endpoint the check asks. Configurable so a test can point it at a local server.</td></tr>
     </tbody></table>
     <p><code>.env.example</code> is the fuller reference, including the <code>POSTGRES_*</code> and
     <code>REDIS_PORT</code> settings that only <code>docker compose</code> reads.</p>
@@ -165,9 +165,9 @@ fields:
     <p><code>CLIENT_IP_STORAGE</code> decides how much of a client address Trovato keeps once the
     request is over:</p>
     <table><thead><tr><th>Value</th><th>What is stored</th></tr></thead><tbody>
-    <tr><th><code>full</code> (default)</th><th>The whole address, as before this setting existed.</th></tr>
-    <tr><th><code>truncated</code></th><th>The network only: IPv4 to its /24 (<code>203.0.113.77</code> is kept as <code>203.0.113.0</code>), IPv6 to its /48.</th></tr>
-    <tr><th><code>none</code></th><th>Nothing.</th></tr>
+    <tr><td><code>full</code> (default)</td><td>The whole address, as before this setting existed.</td></tr>
+    <tr><td><code>truncated</code></td><td>The network only: IPv4 to its /24 (<code>203.0.113.77</code> is kept as <code>203.0.113.0</code>), IPv6 to its /48.</td></tr>
+    <tr><td><code>none</code></td><td>Nothing.</td></tr>
     </tbody></table>
     <p>It applies everywhere an address outlives the request: the <code>ip_address</code> column
     of the security audit log (<code>security_audit_log</code>, NULL under <code>none</code>) and of the
@@ -199,25 +199,25 @@ fields:
     value that is not an integer of at least 1 is ignored with a warning and the
     compiled default stands.</p>
     <table><thead><tr><th>Bucket</th><th>Default</th><th>Applies to</th></tr></thead><tbody>
-    <tr><th><code>static</code></th><th>2000 / minute</th><th>Reads under <code>/static/</code> and <code>FILES_URL</code> (default <code>/files/</code>), and <code>/favicon.ico</code></th></tr>
-    <tr><th><code>page</code></th><th>600 / minute</th><th>Page views: a <code>GET</code> or <code>HEAD</code> outside <code>/api/</code> that no bucket above claims</th></tr>
-    <tr><th><code>api</code></th><th>100 / minute</th><th><code>/api/</code> endpoints, and any other request no bucket claims</th></tr>
-    <tr><th><code>forms</code></th><th>30 / minute</th><th>Any other POST</th></tr>
-    <tr><th><code>search</code></th><th>20 / minute</th><th><code>/search</code> and <code>/api/v1/search</code></th></tr>
-    <tr><th><code>search_expand</code></th><th>30 / minute</th><th><code>POST /api/v1/search/expand</code></th></tr>
-    <tr><th><code>search_summarize</code></th><th>10 / minute</th><th><code>POST /api/v1/search/summarize</code></th></tr>
-    <tr><th><code>search_followup</code></th><th>5 / minute</th><th><code>POST /api/v1/search/followup</code></th></tr>
-    <tr><th><code>ai_assist</code></th><th>10 / minute</th><th><code>POST /api/v1/ai/assist</code>, the writing assistant</th></tr>
-    <tr><th><code>login</code></th><th>5 / minute</th><th><code>POST /user/login</code></th></tr>
-    <tr><th><code>register</code></th><th>3 / hour</th><th><code>POST /user/register</code></th></tr>
-    <tr><th><code>uploads</code></th><th>10 / minute</th><th><code>/file/upload</code> and <code>POST /api/v1/block-editor/upload</code></th></tr>
-    <tr><th><code>verify_email</code></th><th>10 / minute</th><th>Email verification token attempts</th></tr>
-    <tr><th><code>profile</code></th><th>10 / minute</th><th>Profile update submissions</th></tr>
-    <tr><th><code>password</code></th><th>5 / minute</th><th>Password change submissions</th></tr>
-    <tr><th><code>recovery</code></th><th>5 / 15 minutes</th><th>Account recovery, per IP and per account</th></tr>
-    <tr><th><code>comment</code></th><th>4 / minute</th><th>Comment writes</th></tr>
-    <tr><th><code>data_export</code></th><th>1 / hour</th><th>Personal-data export downloads</th></tr>
-    <tr><th><code>mail</code></th><th>100 / hour</th><th>Mail a plugin sends through the <code>mail</code> host interface. Keyed <strong>per plugin</strong>, not per client, and checked on every path — a request, <code>tap_cron</code>, <code>tap_queue_worker</code>, <code>tap_install</code> — because the mailbox being protected is the site's own. Also bounds <code>POST /admin/config/site/test-email</code> per client, which mails the same address.</th></tr>
+    <tr><td><code>static</code></td><td>2000 / minute</td><td>Reads under <code>/static/</code> and <code>FILES_URL</code> (default <code>/files/</code>), and <code>/favicon.ico</code></td></tr>
+    <tr><td><code>page</code></td><td>600 / minute</td><td>Page views: a <code>GET</code> or <code>HEAD</code> outside <code>/api/</code> that no bucket above claims</td></tr>
+    <tr><td><code>api</code></td><td>100 / minute</td><td><code>/api/</code> endpoints, and any other request no bucket claims</td></tr>
+    <tr><td><code>forms</code></td><td>30 / minute</td><td>Any other POST</td></tr>
+    <tr><td><code>search</code></td><td>20 / minute</td><td><code>/search</code> and <code>/api/v1/search</code></td></tr>
+    <tr><td><code>search_expand</code></td><td>30 / minute</td><td><code>POST /api/v1/search/expand</code></td></tr>
+    <tr><td><code>search_summarize</code></td><td>10 / minute</td><td><code>POST /api/v1/search/summarize</code></td></tr>
+    <tr><td><code>search_followup</code></td><td>5 / minute</td><td><code>POST /api/v1/search/followup</code></td></tr>
+    <tr><td><code>ai_assist</code></td><td>10 / minute</td><td><code>POST /api/v1/ai/assist</code>, the writing assistant</td></tr>
+    <tr><td><code>login</code></td><td>5 / minute</td><td><code>POST /user/login</code></td></tr>
+    <tr><td><code>register</code></td><td>3 / hour</td><td><code>POST /user/register</code></td></tr>
+    <tr><td><code>uploads</code></td><td>10 / minute</td><td><code>/file/upload</code> and <code>POST /api/v1/block-editor/upload</code></td></tr>
+    <tr><td><code>verify_email</code></td><td>10 / minute</td><td>Email verification token attempts</td></tr>
+    <tr><td><code>profile</code></td><td>10 / minute</td><td>Profile update submissions</td></tr>
+    <tr><td><code>password</code></td><td>5 / minute</td><td>Password change submissions</td></tr>
+    <tr><td><code>recovery</code></td><td>5 / 15 minutes</td><td>Account recovery, per IP and per account</td></tr>
+    <tr><td><code>comment</code></td><td>4 / minute</td><td>Comment writes</td></tr>
+    <tr><td><code>data_export</code></td><td>1 / hour</td><td>Personal-data export downloads</td></tr>
+    <tr><td><code>mail</code></td><td>100 / hour</td><td>Mail a plugin sends through the <code>mail</code> host interface. Keyed <strong>per plugin</strong>, not per client, and checked on every path — a request, <code>tap_cron</code>, <code>tap_queue_worker</code>, <code>tap_install</code> — because the mailbox being protected is the site's own. Also bounds <code>POST /admin/config/site/test-email</code> per client, which mails the same address.</td></tr>
     </tbody></table>
     <p>Every kernel route that writes a file, sends mail or calls an AI provider has
     a named bucket, listed with it in the <code>SENSITIVE_ROUTES</code> test in
@@ -313,21 +313,21 @@ fields:
     has shipped update status on by default for two decades. The data flow is small
     enough to write down in full, which is what the paragraph above is.</p>
     <table><thead><tr><th>Plugin</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>trovato_blog</code></th><th>Blog content type with tags</th></tr>
-    <tr><th><code>trovato_categories</code></th><th>Hierarchical taxonomy with tags</th></tr>
-    <tr><th><code>trovato_comments</code></th><th>Threaded comments on content</th></tr>
-    <tr><th><code>trovato_media</code></th><th>Media library and file management</th></tr>
-    <tr><th><code>trovato_redirects</code></th><th>URL redirect management</th></tr>
-    <tr><th><code>trovato_audit_log</code></th><th>Administrative audit trail</th></tr>
-    <tr><th><code>trovato_scheduled_publishing</code></th><th>Publish/unpublish content on a schedule</th></tr>
-    <tr><th><code>trovato_content_locking</code></th><th>Pessimistic content editing locks</th></tr>
-    <tr><th><code>trovato_webhooks</code></th><th>Outgoing webhook notifications</th></tr>
-    <tr><th><code>trovato_image_styles</code></th><th>Server-side image derivative generation</th></tr>
-    <tr><th><code>trovato_oauth2</code></th><th>OAuth2 authorization server (requires <code>JWT_SECRET</code>)</th></tr>
-    <tr><th><code>trovato_locale</code></th><th>Interface translation</th></tr>
-    <tr><th><code>trovato_content_translation</code></th><th>Translatable content fields</th></tr>
-    <tr><th><code>trovato_config_translation</code></th><th>Translatable configuration</th></tr>
-    <tr><th><code>trovato_book</code></th><th>Ordered page trees with previous/next/up navigation</th></tr>
+    <tr><td><code>trovato_blog</code></td><td>Blog content type with tags</td></tr>
+    <tr><td><code>trovato_categories</code></td><td>Hierarchical taxonomy with tags</td></tr>
+    <tr><td><code>trovato_comments</code></td><td>Threaded comments on content</td></tr>
+    <tr><td><code>trovato_media</code></td><td>Media library and file management</td></tr>
+    <tr><td><code>trovato_redirects</code></td><td>URL redirect management</td></tr>
+    <tr><td><code>trovato_audit_log</code></td><td>Administrative audit trail</td></tr>
+    <tr><td><code>trovato_scheduled_publishing</code></td><td>Publish/unpublish content on a schedule</td></tr>
+    <tr><td><code>trovato_content_locking</code></td><td>Pessimistic content editing locks</td></tr>
+    <tr><td><code>trovato_webhooks</code></td><td>Outgoing webhook notifications</td></tr>
+    <tr><td><code>trovato_image_styles</code></td><td>Server-side image derivative generation</td></tr>
+    <tr><td><code>trovato_oauth2</code></td><td>OAuth2 authorization server (requires <code>JWT_SECRET</code>)</td></tr>
+    <tr><td><code>trovato_locale</code></td><td>Interface translation</td></tr>
+    <tr><td><code>trovato_content_translation</code></td><td>Translatable content fields</td></tr>
+    <tr><td><code>trovato_config_translation</code></td><td>Translatable configuration</td></tr>
+    <tr><td><code>trovato_book</code></td><td>Ordered page trees with previous/next/up navigation</td></tr>
     </tbody></table>
     <h3>Specialized Plugins (separate install)</h3>
     <p>The <code>plugins-disabled/</code> directory may contain plugins that require

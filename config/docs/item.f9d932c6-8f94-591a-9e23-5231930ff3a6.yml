@@ -9,9 +9,9 @@ fields:
     <p>Trovato supports three Docker workflows depending on your needs.</p>
     <h2>Quick Reference</h2>
     <table><thead><tr><th>I want to...</th><th>Command</th><th>Needs Rust?</th></tr></thead><tbody>
-    <tr><th>Develop Trovato natively</th><th><code>docker compose up -d</code></th><th>Yes</th></tr>
-    <tr><th>Develop without installing Rust</th><th><code>docker compose --profile dev up -d</code></th><th>No</th></tr>
-    <tr><th>Run a pre-built Trovato</th><th><code>docker compose --profile full up -d</code></th><th>No</th></tr>
+    <tr><td>Develop Trovato natively</td><td><code>docker compose up -d</code></td><td>Yes</td></tr>
+    <tr><td>Develop without installing Rust</td><td><code>docker compose --profile dev up -d</code></td><td>No</td></tr>
+    <tr><td>Run a pre-built Trovato</td><td><code>docker compose --profile full up -d</code></td><td>No</td></tr>
     </tbody></table>
     <hr />
     <h2>Option 1: Native Development (Recommended)</h2>
@@ -97,10 +97,10 @@ fields:
     </span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> compose<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>profile</span> full up<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>build</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span></span>
     </span></code></pre></figure><h3>Nightly vs Release Images</h3>
     <table><thead><tr><th>Tag</th><th>When Built</th><th>Use For</th></tr></thead><tbody>
-    <tr><th><code>nightly</code></th><th>Every push to <code>main</code></th><th>Preview latest features, testing</th></tr>
-    <tr><th><code>nightly-abc1234</code></th><th>Every push to <code>main</code></th><th>Pin to a specific commit</th></tr>
-    <tr><th><code>1.0.0</code>, <code>1.0</code>, <code>1</code></th><th>On version tags</th><th>Production deployments</th></tr>
-    <tr><th><code>latest</code></th><th>On version tags</th><th>Production (latest stable)</th></tr>
+    <tr><td><code>nightly</code></td><td>Every push to <code>main</code></td><td>Preview latest features, testing</td></tr>
+    <tr><td><code>nightly-abc1234</code></td><td>Every push to <code>main</code></td><td>Pin to a specific commit</td></tr>
+    <tr><td><code>1.0.0</code>, <code>1.0</code>, <code>1</code></td><td>On version tags</td><td>Production deployments</td></tr>
+    <tr><td><code>latest</code></td><td>On version tags</td><td>Production (latest stable)</td></tr>
     </tbody></table>
     <p>All images are published to <code>ghcr.io/jeremyandrews/trovato</code>.</p>
     <hr />

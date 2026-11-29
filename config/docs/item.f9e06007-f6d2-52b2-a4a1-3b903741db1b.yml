@@ -13,11 +13,11 @@ fields:
     upgrade and a move to more than one server go. At the end your configuration
     sits in its own git repository, you have restored a backup and checked it, and
     <code>/metrics</code> answers only to its token.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 7 finished, and <code>openssl</code> (any recent version)</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 45 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 7 finished, and <code>openssl</code> (any recent version)</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 45 minutes</td></tr>
     </tbody></table>
     <p>Run every command in this part from inside your <code>ritrovo/</code> checkout, as in
     Part 2. A few files go next to it, in its parent directory, so nothing secret
@@ -126,12 +126,12 @@ fields:
     <h3>Rate limits</h3>
     <p>The kernel counts requests per client address in Redis and answers <code>429 Too many requests</code> past the limit, with <code>Retry-After</code>. The counts are per minute
     unless noted:</p>
-    <table><thead><tr><th>Bucket</th><th>Limit</th><th>Bucket</th><th>Limit</th></tr></thead><tbody>
-    <tr><th><code>login</code></th><th>5</th><th><code>search</code></th><th>20</th></tr>
-    <tr><th><code>register</code></th><th>3 an hour</th><th><code>comment</code></th><th>4</th></tr>
-    <tr><th><code>forms</code></th><th>30</th><th><code>uploads</code></th><th>10</th></tr>
-    <tr><th><code>api</code></th><th>100</th><th><code>ai_assist</code></th><th>10</th></tr>
-    <tr><th><code>page</code></th><th>600</th><th><code>static</code></th><th>2000</th></tr>
+    <table><thead><tr><th style="text-align: left">Bucket</th><th style="text-align: left">Limit</th><th style="text-align: left">Bucket</th><th style="text-align: left">Limit</th></tr></thead><tbody>
+    <tr><td style="text-align: left"><code>login</code></td><td style="text-align: left">5</td><td style="text-align: left"><code>search</code></td><td style="text-align: left">20</td></tr>
+    <tr><td style="text-align: left"><code>register</code></td><td style="text-align: left">3 an hour</td><td style="text-align: left"><code>comment</code></td><td style="text-align: left">4</td></tr>
+    <tr><td style="text-align: left"><code>forms</code></td><td style="text-align: left">30</td><td style="text-align: left"><code>uploads</code></td><td style="text-align: left">10</td></tr>
+    <tr><td style="text-align: left"><code>api</code></td><td style="text-align: left">100</td><td style="text-align: left"><code>ai_assist</code></td><td style="text-align: left">10</td></tr>
+    <tr><td style="text-align: left"><code>page</code></td><td style="text-align: left">600</td><td style="text-align: left"><code>static</code></td><td style="text-align: left">2000</td></tr>
     </tbody></table>
     <p>There are more, for mail, password recovery and the search AI stages. You can
     change a count, not its window, with an environment variable named after the
@@ -168,10 +168,10 @@ fields:
     <p>A change made behind the kernel's back is the exception: a row changed with
     <code>psql</code> bumps no counter. The kernel serves the old copy until it expires.
     Environment variables set how long that takes:</p>
-    <table><thead><tr><th>Variable</th><th>Default</th></tr></thead><tbody>
-    <tr><th><code>CACHE_TTL</code></th><th>60 seconds</th></tr>
-    <tr><th><code>CACHE_TTL_CONTENT_TYPES</code>, <code>CACHE_TTL_GATHER_QUERIES</code>, <code>CACHE_TTL_PERMISSIONS</code></th><th><code>CACHE_TTL</code></th></tr>
-    <tr><th><code>CACHE_TTL_ITEMS</code>, <code>CACHE_TTL_USERS</code>, <code>CACHE_TTL_CATEGORIES</code></th><th>300 seconds</th></tr>
+    <table><thead><tr><th style="text-align: left">Variable</th><th style="text-align: left">Default</th></tr></thead><tbody>
+    <tr><td style="text-align: left"><code>CACHE_TTL</code></td><td style="text-align: left">60 seconds</td></tr>
+    <tr><td style="text-align: left"><code>CACHE_TTL_CONTENT_TYPES</code>, <code>CACHE_TTL_GATHER_QUERIES</code>, <code>CACHE_TTL_PERMISSIONS</code></td><td style="text-align: left"><code>CACHE_TTL</code></td></tr>
+    <tr><td style="text-align: left"><code>CACHE_TTL_ITEMS</code>, <code>CACHE_TTL_USERS</code>, <code>CACHE_TTL_CATEGORIES</code></td><td style="text-align: left">300 seconds</td></tr>
     </tbody></table>
     <p>When you change something behind the kernel's back, clear the caches instead
     of waiting:</p>
@@ -254,10 +254,10 @@ fields:
     <p>Take a backup now, and restore it into a second, fresh copy of the site that
     runs beside the first: you only know a backup works once you have restored it.</p>
     <p>The site keeps its state in three places:</p>
-    <table><thead><tr><th>What</th><th>Where</th><th>Backed up by</th></tr></thead><tbody>
-    <tr><th>Content, users, comments, configuration, logs</th><th>Postgres, volume <code>ritrovo-pg</code></th><th><code>pg_dump</code></th></tr>
-    <tr><th>Uploaded files</th><th>volume <code>ritrovo-uploads</code></th><th>an archive of the volume</th></tr>
-    <tr><th>The browser search index</th><th>volume <code>ritrovo-index</code></th><th>nothing: cron rebuilds it</th></tr>
+    <table><thead><tr><th style="text-align: left">What</th><th style="text-align: left">Where</th><th style="text-align: left">Backed up by</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Content, users, comments, configuration, logs</td><td style="text-align: left">Postgres, volume <code>ritrovo-pg</code></td><td style="text-align: left"><code>pg_dump</code></td></tr>
+    <tr><td style="text-align: left">Uploaded files</td><td style="text-align: left">volume <code>ritrovo-uploads</code></td><td style="text-align: left">an archive of the volume</td></tr>
+    <tr><td style="text-align: left">The browser search index</td><td style="text-align: left">volume <code>ritrovo-index</code></td><td style="text-align: left">nothing: cron rebuilds it</td></tr>
     </tbody></table>
     <p>Redis holds sessions, caches and counters. It needs no backup; losing it signs
     everyone out.</p>

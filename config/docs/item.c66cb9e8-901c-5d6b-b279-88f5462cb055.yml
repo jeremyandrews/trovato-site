@@ -128,17 +128,17 @@ fields:
     [capabilities]
     host_interfaces = [&quot;logging&quot;]  # Absent table: no host interface at all
     </code></pre></figure><table><thead><tr><th>Field</th><th>Required</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>name</code></th><th>Yes</th><th>Machine name (lowercase, matches directory)</th></tr>
-    <tr><th><code>description</code></th><th>Yes</th><th>Human-readable description</th></tr>
-    <tr><th><code>version</code></th><th>Yes</th><th>Semantic version (e.g., "1.0.0")</th></tr>
-    <tr><th><code>dependencies</code></th><th>No</th><th>Array of required plugin names</th></tr>
-    <tr><th><code>[taps].implements</code></th><th>Yes</th><th>Array of tap function names</th></tr>
-    <tr><th><code>[taps].weight</code></th><th>No</th><th>Execution order (default: 0)</th></tr>
-    <tr><th><code>[migrations].files</code></th><th>No</th><th>Array of SQL migration file paths</th></tr>
-    <tr><th><code>[migrations].depends_on</code></th><th>No</th><th>Plugin names whose migrations run first</th></tr>
-    <tr><th><code>[capabilities]</code></th><th>No</th><th>What the plugin may reach: host interfaces, tables, <code>raw_sql</code> and the background grants. Absent means nothing. See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-capabilities.md">plugin-capabilities.md</a></th></tr>
-    <tr><th><code>[config].tables</code></th><th>No</th><th>The plugin's own tables that hold site configuration, carried by <code>config export</code> and <code>config import</code> (API 0.105). See <a href="#configuration-tables">Configuration Tables</a></th></tr>
-    <tr><th><code>[config].secret_columns</code></th><th>No</th><th>Per config table, the columns that hold a secret, a password, a token, a key or a hash of one; never exported (API 0.105). See <a href="#secret-columns">Secret Columns</a></th></tr>
+    <tr><td><code>name</code></td><td>Yes</td><td>Machine name (lowercase, matches directory)</td></tr>
+    <tr><td><code>description</code></td><td>Yes</td><td>Human-readable description</td></tr>
+    <tr><td><code>version</code></td><td>Yes</td><td>Semantic version (e.g., "1.0.0")</td></tr>
+    <tr><td><code>dependencies</code></td><td>No</td><td>Array of required plugin names</td></tr>
+    <tr><td><code>[taps].implements</code></td><td>Yes</td><td>Array of tap function names</td></tr>
+    <tr><td><code>[taps].weight</code></td><td>No</td><td>Execution order (default: 0)</td></tr>
+    <tr><td><code>[migrations].files</code></td><td>No</td><td>Array of SQL migration file paths</td></tr>
+    <tr><td><code>[migrations].depends_on</code></td><td>No</td><td>Plugin names whose migrations run first</td></tr>
+    <tr><td><code>[capabilities]</code></td><td>No</td><td>What the plugin may reach: host interfaces, tables, <code>raw_sql</code> and the background grants. Absent means nothing. See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-capabilities.md">plugin-capabilities.md</a></td></tr>
+    <tr><td><code>[config].tables</code></td><td>No</td><td>The plugin's own tables that hold site configuration, carried by <code>config export</code> and <code>config import</code> (API 0.105). See <a href="#configuration-tables">Configuration Tables</a></td></tr>
+    <tr><td><code>[config].secret_columns</code></td><td>No</td><td>Per config table, the columns that hold a secret, a password, a token, a key or a hash of one; never exported (API 0.105). See <a href="#secret-columns">Secret Columns</a></td></tr>
     </tbody></table>
     <h3>Configuration Tables</h3>
     <p>A table your migrations create that holds site configuration (a list of
@@ -223,11 +223,11 @@ fields:
     <a href="#defining-permissions">Defining Permissions</a>) so an administrator can grant it.</p>
     <p>What the kernel then does for a viewer without it, before the query runs:</p>
     <table><thead><tr><th>Path</th><th>Anonymous visitor</th><th>Signed-in user without it</th></tr></thead><tbody>
-    <tr><th><code>/gather/{query_id}</code>, its <code>canonical_url</code> or a URL alias to it, each <code>display.routes</code> path</th><th>redirect to <code>/user/login</code></th><th>403</th></tr>
-    <tr><th><code>display.routes</code> path with <code>?format=json</code>, <code>/api/v1/query/{query_id}</code>, <code>/api/v1/query/{query_id}/execute</code></th><th>403, JSON <code>error</code></th><th>403, JSON <code>error</code></th></tr>
-    <tr><th><code>display.feed</code> path</th><th>403</th><th>403</th></tr>
-    <tr><th><code>/api/v1/queries</code></th><th>the gather is left out</th><th>the gather is left out</th></tr>
-    <tr><th><code>menu_link</code> rows pointing at any of the addresses above</th><th>not drawn</th><th>not drawn</th></tr>
+    <tr><td><code>/gather/{query_id}</code>, its <code>canonical_url</code> or a URL alias to it, each <code>display.routes</code> path</td><td>redirect to <code>/user/login</code></td><td>403</td></tr>
+    <tr><td><code>display.routes</code> path with <code>?format=json</code>, <code>/api/v1/query/{query_id}</code>, <code>/api/v1/query/{query_id}/execute</code></td><td>403, JSON <code>error</code></td><td>403, JSON <code>error</code></td></tr>
+    <tr><td><code>display.feed</code> path</td><td>403</td><td>403</td></tr>
+    <tr><td><code>/api/v1/queries</code></td><td>the gather is left out</td><td>the gather is left out</td></tr>
+    <tr><td><code>menu_link</code> rows pointing at any of the addresses above</td><td>not drawn</td><td>not drawn</td></tr>
     </tbody></table>
     <p>Administrators pass, as they do everywhere, and an anonymous visitor passes if
     the anonymous role holds the permission. Rows are still filtered by item access
@@ -253,12 +253,12 @@ fields:
         <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>full_content<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-language tok-json">false</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
     </span></code></pre></figure><table><thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
-    <tr><th><code>path</code></th><th>required</th><th>Where the RSS document is served. Absolute; may carry one argument (below).</th></tr>
-    <tr><th><code>paths</code></th><th>none</th><th>More addresses for the same feed, under the same rules.</th></tr>
-    <tr><th><code>title</code></th><th>the gather's <code>label</code></th><th>Channel and feed title.</th></tr>
-    <tr><th><code>description</code></th><th>the gather's <code>description</code></th><th>Channel description and Atom subtitle.</th></tr>
-    <tr><th><code>items</code></th><th>20</th><th>Entries carried, at most 200.</th></tr>
-    <tr><th><code>full_content</code></th><th><code>false</code></th><th>Also carry the body as HTML (RSS <code>content:encoded</code>, Atom <code>&lt;content type="html"&gt;</code>).</th></tr>
+    <tr><td><code>path</code></td><td>required</td><td>Where the RSS document is served. Absolute; may carry one argument (below).</td></tr>
+    <tr><td><code>paths</code></td><td>none</td><td>More addresses for the same feed, under the same rules.</td></tr>
+    <tr><td><code>title</code></td><td>the gather's <code>label</code></td><td>Channel and feed title.</td></tr>
+    <tr><td><code>description</code></td><td>the gather's <code>description</code></td><td>Channel description and Atom subtitle.</td></tr>
+    <tr><td><code>items</code></td><td>20</td><td>Entries carried, at most 200.</td></tr>
+    <tr><td><code>full_content</code></td><td><code>false</code></td><td>Also carry the body as HTML (RSS <code>content:encoded</code>, Atom <code>&lt;content type="html"&gt;</code>).</td></tr>
     </tbody></table>
     <p>The Atom document is at the path's <code>.atom</code> sibling: the last segment's extension
     replaced, or <code>.atom</code> appended when it has none, so <code>/blog/feed.xml</code> is also
@@ -402,25 +402,25 @@ fields:
     <h3>Available Taps</h3>
     <h4>Content Type Definition</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>tap_item_info</code></th><th>None</th><th><code>Vec&lt;ContentTypeDefinition&gt;</code></th><th>Register content types and fields</th></tr>
+    <tr><td><code>tap_item_info</code></td><td>None</td><td><code>Vec&lt;ContentTypeDefinition&gt;</code></td><td>Register content types and fields</td></tr>
     </tbody></table>
     <h4>Item Lifecycle</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>tap_item_view</code></th><th><code>Item</code></th><th><code>String</code> of HTML, or a <code>RenderElement</code></th><th>Add to an item's page; the kernel draws a returned render tree with the theme</th></tr>
-    <tr><th><code>tap_item_view_alter</code></th><th></th><th></th><th>Declared in the WIT, not called by the kernel yet</th></tr>
-    <tr><th><code>tap_item_presave</code></th><th><code>{item_type, title, fields, status}</code></th><th><code>{"fields": {...}}</code> or <code>{}</code></th><th>Before a create or update is written: the one tap that can change a write. Returned fields are merged into the item, last plugin wins per field</th></tr>
-    <tr><th><code>tap_item_insert</code></th><th>the created item</th><th>ignored</th><th>Notification after the row exists. It cannot refuse the write, and what it returns, an error included, is logged at most and never read</th></tr>
-    <tr><th><code>tap_item_update</code></th><th>the updated item</th><th>ignored</th><th>Notification after the update, as <code>tap_item_insert</code></th></tr>
-    <tr><th><code>tap_item_update_index</code></th><th>the saved item</th><th>ignored</th><th>Notification after a create or update, for a plugin that keeps its own index</th></tr>
-    <tr><th><code>tap_item_delete</code></th><th>the item being deleted</th><th>ignored</th><th>Notification before the row is removed. It cannot abort the delete</th></tr>
-    <tr><th><code>tap_item_access</code></th><th><code>ItemAccessInput</code></th><th><code>AccessResult</code></th><th>Control item visibility</th></tr>
+    <tr><td><code>tap_item_view</code></td><td><code>Item</code></td><td><code>String</code> of HTML, or a <code>RenderElement</code></td><td>Add to an item's page; the kernel draws a returned render tree with the theme</td></tr>
+    <tr><td><code>tap_item_view_alter</code></td><td></td><td></td><td>Declared in the WIT, not called by the kernel yet</td></tr>
+    <tr><td><code>tap_item_presave</code></td><td><code>{item_type, title, fields, status}</code></td><td><code>{"fields": {...}}</code> or <code>{}</code></td><td>Before a create or update is written: the one tap that can change a write. Returned fields are merged into the item, last plugin wins per field</td></tr>
+    <tr><td><code>tap_item_insert</code></td><td>the created item</td><td>ignored</td><td>Notification after the row exists. It cannot refuse the write, and what it returns, an error included, is logged at most and never read</td></tr>
+    <tr><td><code>tap_item_update</code></td><td>the updated item</td><td>ignored</td><td>Notification after the update, as <code>tap_item_insert</code></td></tr>
+    <tr><td><code>tap_item_update_index</code></td><td>the saved item</td><td>ignored</td><td>Notification after a create or update, for a plugin that keeps its own index</td></tr>
+    <tr><td><code>tap_item_delete</code></td><td>the item being deleted</td><td>ignored</td><td>Notification before the row is removed. It cannot abort the delete</td></tr>
+    <tr><td><code>tap_item_access</code></td><td><code>ItemAccessInput</code></td><td><code>AccessResult</code></td><td>Control item visibility</td></tr>
     </tbody></table>
     <h4>Forms</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>tap_form_alter</code></th><th>the form as JSON</th><th>the form as JSON</th><th>Change a form before it is rendered</th></tr>
-    <tr><th><code>tap_form_validate</code></th><th><code>{form_id, values}</code></th><th><code>{}</code> or <code>{"errors": [...]}</code></th><th>Refuse a submission, on a field or the whole form</th></tr>
-    <tr><th><code>tap_form_submit</code></th><th><code>{form_id, values, item_id}</code></th><th>ignored</th><th>Notification after a successful save, once</th></tr>
-    <tr><th><code>tap_form_ajax</code></th><th><code>{trigger, form_id, values}</code></th><th><code>{"commands": [...]}</code> or <code>{}</code></th><th>Answer an AJAX trigger the kernel does not handle itself</th></tr>
+    <tr><td><code>tap_form_alter</code></td><td>the form as JSON</td><td>the form as JSON</td><td>Change a form before it is rendered</td></tr>
+    <tr><td><code>tap_form_validate</code></td><td><code>{form_id, values}</code></td><td><code>{}</code> or <code>{"errors": [...]}</code></td><td>Refuse a submission, on a field or the whole form</td></tr>
+    <tr><td><code>tap_form_submit</code></td><td><code>{form_id, values, item_id}</code></td><td>ignored</td><td>Notification after a successful save, once</td></tr>
+    <tr><td><code>tap_form_ajax</code></td><td><code>{trigger, form_id, values}</code></td><td><code>{"commands": [...]}</code> or <code>{}</code></td><td>Answer an AJAX trigger the kernel does not handle itself</td></tr>
     </tbody></table>
     <p>Every content and profile form goes through these taps: <code>item_add_{type}</code> and
     <code>item_edit_{type}</code> (both on <code>/item/...</code> and on <code>/admin/content/...</code>), and
@@ -473,15 +473,15 @@ fields:
     use <code>tap_form_validate</code> for that.</p>
     <h4>System</h4>
     <table><thead><tr><th>Tap</th><th>Input</th><th>Output</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>tap_menu</code></th><th>None</th><th><code>Vec&lt;MenuDefinition&gt;</code></th><th>Register routes</th></tr>
-    <tr><th><code>tap_perm</code></th><th>None</th><th><code>Vec&lt;PermissionDefinition&gt;</code></th><th>Define permissions</th></tr>
-    <tr><th><code>tap_admin_nav</code></th><th>None</th><th><code>Vec&lt;AdminNavDefinition&gt;</code></th><th>Admin sidebar links and dashboard cards (<a href="#admin-sidebar-links-and-dashboard-cards">below</a>)</th></tr>
-    <tr><th><code>tap_cron</code></th><th><code>CronInput</code> (<code>timestamp</code>)</th><th><code>Result&lt;(), String&gt;</code></th><th>Background tasks</th></tr>
-    <tr><th><code>tap_timer</code></th><th><code>TimerInput</code></th><th><code>{}</code>, or <code>{"error": "..."}</code> (fail)</th><th>One of the plugin's timers is due (<a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-timers.md">timer docs</a>): <strong>should be idempotent</strong></th></tr>
-    <tr><th><code>tap_queue_info</code></th><th>None</th><th><code>[{name, concurrency}]</code></th><th>Declare owned queues + worker concurrency (<a href="/learn/plugin-queue">queue docs</a>)</th></tr>
-    <tr><th><code>tap_queue_worker</code></th><th>Job payload</th><th>Any (return) / trap (fail)</th><th>Process one queued job — <strong>must be idempotent</strong> (<a href="/learn/plugin-queue">queue docs</a>)</th></tr>
-    <tr><th><code>tap_install</code></th><th>None</th><th><code>Result&lt;(), String&gt;</code></th><th>First-time setup</th></tr>
-    <tr><th><code>tap_enable</code>, <code>tap_disable</code></th><th></th><th></th><th>Declared in the WIT, not called by the kernel yet</th></tr>
+    <tr><td><code>tap_menu</code></td><td>None</td><td><code>Vec&lt;MenuDefinition&gt;</code></td><td>Register routes</td></tr>
+    <tr><td><code>tap_perm</code></td><td>None</td><td><code>Vec&lt;PermissionDefinition&gt;</code></td><td>Define permissions</td></tr>
+    <tr><td><code>tap_admin_nav</code></td><td>None</td><td><code>Vec&lt;AdminNavDefinition&gt;</code></td><td>Admin sidebar links and dashboard cards (<a href="#admin-sidebar-links-and-dashboard-cards">below</a>)</td></tr>
+    <tr><td><code>tap_cron</code></td><td><code>CronInput</code> (<code>timestamp</code>)</td><td><code>Result&lt;(), String&gt;</code></td><td>Background tasks</td></tr>
+    <tr><td><code>tap_timer</code></td><td><code>TimerInput</code></td><td><code>{}</code>, or <code>{"error": "..."}</code> (fail)</td><td>One of the plugin's timers is due (<a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-timers.md">timer docs</a>): <strong>should be idempotent</strong></td></tr>
+    <tr><td><code>tap_queue_info</code></td><td>None</td><td><code>[{name, concurrency}]</code></td><td>Declare owned queues + worker concurrency (<a href="/learn/plugin-queue">queue docs</a>)</td></tr>
+    <tr><td><code>tap_queue_worker</code></td><td>Job payload</td><td>Any (return) / trap (fail)</td><td>Process one queued job — <strong>must be idempotent</strong> (<a href="/learn/plugin-queue">queue docs</a>)</td></tr>
+    <tr><td><code>tap_install</code></td><td>None</td><td><code>Result&lt;(), String&gt;</code></td><td>First-time setup</td></tr>
+    <tr><td><code>tap_enable</code>, <code>tap_disable</code></td><td></td><td></td><td>Declared in the WIT, not called by the kernel yet</td></tr>
     </tbody></table>
     <hr />
     <h2>Content Types and Fields</h2>
@@ -511,25 +511,25 @@ fields:
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span></code></pre></figure><h3>Field Types</h3>
     <table><thead><tr><th>Type</th><th>Rust Definition</th><th>Description</th></tr></thead><tbody>
-    <tr><th>Text</th><th><code>FieldType::Text { max_length: Option&lt;usize&gt; }</code></th><th>Single-line text</th></tr>
-    <tr><th>TextLong</th><th><code>FieldType::TextLong</code></th><th>Multi-line text with format</th></tr>
-    <tr><th>Integer</th><th><code>FieldType::Integer</code></th><th>Whole numbers</th></tr>
-    <tr><th>Float</th><th><code>FieldType::Float</code></th><th>Decimal numbers</th></tr>
-    <tr><th>Boolean</th><th><code>FieldType::Boolean</code></th><th>True/false</th></tr>
-    <tr><th>Date</th><th><code>FieldType::Date</code></th><th>Date value</th></tr>
-    <tr><th>Email</th><th><code>FieldType::Email</code></th><th>Email address</th></tr>
-    <tr><th>File</th><th><code>FieldType::File</code></th><th>File upload</th></tr>
-    <tr><th>Reference</th><th><code>FieldType::RecordReference(target_type)</code></th><th>Reference to another item, of one content type</th></tr>
-    <tr><th>Category reference</th><th><code>FieldType::CategoryReference(category_id)</code></th><th>Tags of one category: a JSON array of tag uuid strings, whatever the cardinality. Every write refuses a value that is not a tag of that category. Added in B72 (0.105.0). <code>FieldType</code> is <code>#[non_exhaustive]</code>, so a plugin that matches on it needs a <code>_</code> arm</th></tr>
+    <tr><td>Text</td><td><code>FieldType::Text { max_length: Option&lt;usize&gt; }</code></td><td>Single-line text</td></tr>
+    <tr><td>TextLong</td><td><code>FieldType::TextLong</code></td><td>Multi-line text with format</td></tr>
+    <tr><td>Integer</td><td><code>FieldType::Integer</code></td><td>Whole numbers</td></tr>
+    <tr><td>Float</td><td><code>FieldType::Float</code></td><td>Decimal numbers</td></tr>
+    <tr><td>Boolean</td><td><code>FieldType::Boolean</code></td><td>True/false</td></tr>
+    <tr><td>Date</td><td><code>FieldType::Date</code></td><td>Date value</td></tr>
+    <tr><td>Email</td><td><code>FieldType::Email</code></td><td>Email address</td></tr>
+    <tr><td>File</td><td><code>FieldType::File</code></td><td>File upload</td></tr>
+    <tr><td>Reference</td><td><code>FieldType::RecordReference(target_type)</code></td><td>Reference to another item, of one content type</td></tr>
+    <tr><td>Category reference</td><td><code>FieldType::CategoryReference(category_id)</code></td><td>Tags of one category: a JSON array of tag uuid strings, whatever the cardinality. Every write refuses a value that is not a tag of that category. Added in B72 (0.105.0). <code>FieldType</code> is <code>#[non_exhaustive]</code>, so a plugin that matches on it needs a <code>_</code> arm</td></tr>
     </tbody></table>
     <h3>Field Options</h3>
     <p>Every field definition, in Rust or in an <code>item_type.*.yml</code> config file, takes
     these options besides its name, type and label:</p>
     <table><thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
-    <tr><th><code>required</code></th><th><code>false</code></th><th>The form refuses a save without a value</th></tr>
-    <tr><th><code>cardinality</code></th><th><code>1</code></th><th>How many values: <code>1</code> single, <code>-1</code> unlimited, <code>n</code> at most <code>n</code>. The form shows each stored value plus one empty slot and an "Add another" button. Every write path refuses more than <code>n</code> (the item form, the item API, <code>save-item</code>, config import): a JSON array counts its elements, any other value counts as one</th></tr>
-    <tr><th><code>settings</code></th><th><code>{}</code></th><th>Type specific settings, and <code>visible_when</code> (below)</th></tr>
-    <tr><th><code>personal_data</code></th><th><code>false</code></th><th>Included in data exports and anonymised on account deletion</th></tr>
+    <tr><td><code>required</code></td><td><code>false</code></td><td>The form refuses a save without a value</td></tr>
+    <tr><td><code>cardinality</code></td><td><code>1</code></td><td>How many values: <code>1</code> single, <code>-1</code> unlimited, <code>n</code> at most <code>n</code>. The form shows each stored value plus one empty slot and an "Add another" button. Every write path refuses more than <code>n</code> (the item form, the item API, <code>save-item</code>, config import): a JSON array counts its elements, any other value counts as one</td></tr>
+    <tr><td><code>settings</code></td><td><code>{}</code></td><td>Type specific settings, and <code>visible_when</code> (below)</td></tr>
+    <tr><td><code>personal_data</code></td><td><code>false</code></td><td>Included in data exports and anonymised on account deletion</td></tr>
     </tbody></table>
     <p><code>settings.visible_when: {field, equals}</code> shows the field only while <code>field</code>
     (in the same type) has the value <code>equals</code>. It lives in <code>settings</code> so that a
@@ -597,8 +597,8 @@ fields:
     <p>Plugins return <code>RenderElement</code> trees that the kernel converts to HTML.</p>
     <h3>Element Types</h3>
     <table><thead><tr><th>Type</th><th>Description</th><th>Key Properties</th></tr></thead><tbody>
-    <tr><th><code>container</code></th><th>Wrapper element</th><th>Children</th></tr>
-    <tr><th><code>markup</code></th><th>HTML content</th><th><code>#value</code>, <code>#tag</code>, <code>#format</code></th></tr>
+    <tr><td><code>container</code></td><td>Wrapper element</td><td>Children</td></tr>
+    <tr><td><code>markup</code></td><td>HTML content</td><td><code>#value</code>, <code>#tag</code>, <code>#format</code></td></tr>
     </tbody></table>
     <p>The SDK builds only these two types: <code>render::link</code> is a <code>markup</code> element with
     tag <code>a</code> and an <code>href</code> attribute. The renderer has no <code>table</code> or <code>list</code> type;
@@ -944,9 +944,9 @@ fields:
     </span></code></pre></figure><p><strong>Note:</strong> The kernel already handles published-item access (checking <code>"access content"</code> permission) and has a permission fallback that checks <code>"{operation} {type} content"</code>. Most plugins should return <code>Neutral</code> and rely on this built-in behavior. Only implement <code>tap_item_access</code> if you need custom logic beyond standard permission checks.</p>
     <h3>AccessResult Values</h3>
     <table><thead><tr><th>Value</th><th>Meaning</th></tr></thead><tbody>
-    <tr><th><code>Grant</code></th><th>Explicitly allow access</th></tr>
-    <tr><th><code>Deny</code></th><th>Explicitly deny (wins over Grant)</th></tr>
-    <tr><th><code>Neutral</code></th><th>No opinion (let other plugins decide)</th></tr>
+    <tr><td><code>Grant</code></td><td>Explicitly allow access</td></tr>
+    <tr><td><code>Deny</code></td><td>Explicitly deny (wins over Grant)</td></tr>
+    <tr><td><code>Neutral</code></td><td>No opinion (let other plugins decide)</td></tr>
     </tbody></table>
     <p><strong>Aggregation rule:</strong> Deny &gt; Grant &gt; Neutral. If all plugins return Neutral, the kernel falls back to role permissions: <code>"{operation} any content"</code>, <code>"{operation} any {type}"</code> and <code>"{operation} {type} content"</code>, then for the item's author <code>"{operation} own content"</code> and <code>"{operation} own {type}"</code>, and for an author viewing their own unpublished item, <code>"view own unpublished content"</code>.</p>
     <hr />
@@ -1030,12 +1030,12 @@ fields:
     <p>One declaration feeds every place the administration lists pages, each
     filtered to viewers who hold <code>permission</code> while the plugin is enabled:</p>
     <table><thead><tr><th>Where</th><th>What the entry becomes</th></tr></thead><tbody>
-    <tr><th>Sidebar</th><th>a link under its group: the <code>section</code> names the group (<code>Structure</code>, <code>People</code>, …, or <code>System</code> for Configuration); any other name joins Extend</th></tr>
-    <tr><th>The group's landing page (<code>/admin/{group}/overview</code>)</th><th>a tile with the group's icon, the link, and <code>card_description</code> as its line when set</th></tr>
-    <tr><th>Dashboard</th><th>a card titled <code>label</code> linking to <code>href</code>, with the Extend icon and <code>card_description</code>, when <code>card_description</code> is set; without one, the link still gives its group a card for whoever may open it</th></tr>
-    <tr><th>Admin search and the command palette</th><th>a result under "Plugins", found by <code>label</code>, <code>section</code>, <code>card_description</code> and <code>keywords</code></th></tr>
-    <tr><th>Breadcrumb and <code>&lt;title&gt;</code> of your page and the pages below it</th><th>Administration › group › <code>label</code></th></tr>
-    <tr><th>"Who can do this?"</th><th><code>permission</code>, and the roles that hold it</th></tr>
+    <tr><td>Sidebar</td><td>a link under its group: the <code>section</code> names the group (<code>Structure</code>, <code>People</code>, …, or <code>System</code> for Configuration); any other name joins Extend</td></tr>
+    <tr><td>The group's landing page (<code>/admin/{group}/overview</code>)</td><td>a tile with the group's icon, the link, and <code>card_description</code> as its line when set</td></tr>
+    <tr><td>Dashboard</td><td>a card titled <code>label</code> linking to <code>href</code>, with the Extend icon and <code>card_description</code>, when <code>card_description</code> is set; without one, the link still gives its group a card for whoever may open it</td></tr>
+    <tr><td>Admin search and the command palette</td><td>a result under "Plugins", found by <code>label</code>, <code>section</code>, <code>card_description</code> and <code>keywords</code></td></tr>
+    <tr><td>Breadcrumb and <code>&lt;title&gt;</code> of your page and the pages below it</td><td>Administration › group › <code>label</code></td></tr>
+    <tr><td>"Who can do this?"</td><td><code>permission</code>, and the roles that hold it</td></tr>
     </tbody></table>
     <p>A plugin link shows its group's icon and a plugin card the Extend icon. A
     plugin cannot yet declare an icon of its own, a status line (the one
@@ -1530,11 +1530,11 @@ fields:
     Declare <code>permission</code> with <code>tap_perm</code> too if you name one.</p>
     <p>The kernel mounts, under <code>path</code>:</p>
     <table><thead><tr><th>Route</th><th></th></tr></thead><tbody>
-    <tr><th><code>GET /group/{owner}/categories</code></th><th>the owner's vocabularies</th></tr>
-    <tr><th><code>GET …/{vocabulary}</code></th><th>the term list</th></tr>
-    <tr><th><code>GET</code>, <code>POST …/{vocabulary}/add</code></th><th>the add-term form</th></tr>
-    <tr><th><code>GET</code>, <code>POST …/{vocabulary}/terms/{term}/edit</code></th><th>the edit-term form</th></tr>
-    <tr><th><code>POST …/{vocabulary}/terms/{term}/delete</code></th><th>delete a term</th></tr>
+    <tr><td><code>GET /group/{owner}/categories</code></td><td>the owner's vocabularies</td></tr>
+    <tr><td><code>GET …/{vocabulary}</code></td><td>the term list</td></tr>
+    <tr><td><code>GET</code>, <code>POST …/{vocabulary}/add</code></td><td>the add-term form</td></tr>
+    <tr><td><code>GET</code>, <code>POST …/{vocabulary}/terms/{term}/edit</code></td><td>the edit-term form</td></tr>
+    <tr><td><code>POST …/{vocabulary}/terms/{term}/delete</code></td><td>delete a term</td></tr>
     </tbody></table>
     <p>Link to them from your own pages; the kernel adds no menu entry.</p>
     <h3>2. Create the owner's vocabularies</h3>
@@ -1680,17 +1680,17 @@ fields:
     example <code>field_layout.content[2].cards[1].title: is required</code>; the item form
     shows it above the editor, and the JSON API returns it in a 422.</p>
     <table><thead><tr><th>Type</th><th>Stored as</th><th>Keys</th><th>Checked on save</th><th>The template receives</th></tr></thead><tbody>
-    <tr><th><code>text</code></th><th>string</th><th><code>max_length</code>, <code>min_length</code>, <code>multiline</code> (a textarea in the editor)</th><th>length in characters</th><th>the string, autoescaped by Tera</th></tr>
-    <tr><th><code>rich_text</code></th><th>Markdown string</th><th><code>max_length</code>, <code>min_heading</code> (default 2)</th><th>length of the Markdown</th><th>the string, and <code>&lt;name&gt;_html</code>: the kernel's sanitized rendering, headings shifted to start at <code>min_heading</code></th></tr>
-    <tr><th><code>number</code></th><th>number</th><th><code>min</code>, <code>max</code>, <code>integer</code></th><th>range, whole number</th><th>the number</th></tr>
-    <tr><th><code>heading_level</code></th><th>2 to 6</th><th>none</th><th>2 to 6 (the page title is the level 1 heading)</th><th>the number</th></tr>
-    <tr><th><code>url</code></th><th>string</th><th>none</th><th>relative, or <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code>; no whitespace</th><th>the URL, or nothing if unsafe</th></tr>
-    <tr><th><code>image</code></th><th><code>{ src, alt, decorative }</code></th><th><code>alt_max_length</code> (default 250)</th><th><code>src</code> is a safe URL; <code>alt</code> is required unless <code>decorative</code> is true (WCAG 1.1.1)</th><th><code>{ src, alt, decorative }</code>, with <code>alt</code> empty when decorative</th></tr>
-    <tr><th><code>link</code></th><th><code>{ url, label, new_tab }</code></th><th><code>label_max_length</code> (default 120)</th><th><code>url</code> is safe; a link has a label a screen reader can announce</th><th><code>{ url, label, new_tab }</code></th></tr>
-    <tr><th><code>select</code></th><th>string</th><th><code>options = [{ value, label, class }]</code></th><th>the value is one of the options</th><th>the value; its <code>class</code>, if any, goes into <code>variant_classes</code></th></tr>
-    <tr><th><code>boolean</code></th><th><code>true</code> / <code>false</code></th><th>none</th><th>is a boolean</th><th>the boolean</th></tr>
-    <tr><th><code>list</code></th><th>array of objects</th><th><code>fields</code> (the entry's own fields, any type but <code>list</code>), <code>min_items</code>, <code>max_items</code>, <code>default_item</code></th><th>count, and every entry's fields by their own rules</th><th>an array of entries, each normalized the same way</th></tr>
-    <tr><th><code>reference</code></th><th>string id</th><th><code>target = "item"</code> or <code>"gather"</code>; <code>item_type</code> (item); <code>limit</code> (gather, default 10, at most 50)</th><th>an item UUID, or a gather query id</th><th>item: <code>{ id, title, type, url }</code>; gather: <code>{ id, label, url, total, rows }</code></th></tr>
+    <tr><td><code>text</code></td><td>string</td><td><code>max_length</code>, <code>min_length</code>, <code>multiline</code> (a textarea in the editor)</td><td>length in characters</td><td>the string, autoescaped by Tera</td></tr>
+    <tr><td><code>rich_text</code></td><td>Markdown string</td><td><code>max_length</code>, <code>min_heading</code> (default 2)</td><td>length of the Markdown</td><td>the string, and <code>&lt;name&gt;_html</code>: the kernel's sanitized rendering, headings shifted to start at <code>min_heading</code></td></tr>
+    <tr><td><code>number</code></td><td>number</td><td><code>min</code>, <code>max</code>, <code>integer</code></td><td>range, whole number</td><td>the number</td></tr>
+    <tr><td><code>heading_level</code></td><td>2 to 6</td><td>none</td><td>2 to 6 (the page title is the level 1 heading)</td><td>the number</td></tr>
+    <tr><td><code>url</code></td><td>string</td><td>none</td><td>relative, or <code>http</code>, <code>https</code>, <code>mailto</code>, <code>tel</code>; no whitespace</td><td>the URL, or nothing if unsafe</td></tr>
+    <tr><td><code>image</code></td><td><code>{ src, alt, decorative }</code></td><td><code>alt_max_length</code> (default 250)</td><td><code>src</code> is a safe URL; <code>alt</code> is required unless <code>decorative</code> is true (WCAG 1.1.1)</td><td><code>{ src, alt, decorative }</code>, with <code>alt</code> empty when decorative</td></tr>
+    <tr><td><code>link</code></td><td><code>{ url, label, new_tab }</code></td><td><code>label_max_length</code> (default 120)</td><td><code>url</code> is safe; a link has a label a screen reader can announce</td><td><code>{ url, label, new_tab }</code></td></tr>
+    <tr><td><code>select</code></td><td>string</td><td><code>options = [{ value, label, class }]</code></td><td>the value is one of the options</td><td>the value; its <code>class</code>, if any, goes into <code>variant_classes</code></td></tr>
+    <tr><td><code>boolean</code></td><td><code>true</code> / <code>false</code></td><td>none</td><td>is a boolean</td><td>the boolean</td></tr>
+    <tr><td><code>list</code></td><td>array of objects</td><td><code>fields</code> (the entry's own fields, any type but <code>list</code>), <code>min_items</code>, <code>max_items</code>, <code>default_item</code></td><td>count, and every entry's fields by their own rules</td><td>an array of entries, each normalized the same way</td></tr>
+    <tr><td><code>reference</code></td><td>string id</td><td><code>target = "item"</code> or <code>"gather"</code>; <code>item_type</code> (item); <code>limit</code> (gather, default 10, at most 50)</td><td>an item UUID, or a gather query id</td><td>item: <code>{ id, title, type, url }</code>; gather: <code>{ id, label, url, total, rows }</code></td></tr>
     </tbody></table>
     <p>A reference is resolved when the page is viewed, as the viewer: an item the
     viewer may not see, an item of another type than <code>item_type</code>, a gather the
@@ -1703,10 +1703,10 @@ fields:
     plus four GitHub extensions, and nothing else (no smart punctuation, heading
     attributes, definition lists or math):</p>
     <table><thead><tr><th>Extension</th><th>Source</th><th>Renders as</th></tr></thead><tbody>
-    <tr><th>Tables</th><th>a pipe table with a delimiter row, <code>:--</code>, <code>:-:</code> and <code>--:</code> for alignment</th><th><code>&lt;table&gt;</code> with <code>&lt;thead&gt;</code> and <code>&lt;tbody&gt;</code>; an aligned column's <code>th</code> and <code>td</code> carry <code>class="align-left"</code>, <code>"align-center"</code> or <code>"align-right"</code>, never an inline <code>style</code></th></tr>
-    <tr><th>Footnotes</th><th><code>text[^note]</code> and a <code>[^note]: definition</code> block</th><th><code>&lt;sup class="footnote-reference"&gt;&lt;a href="#fn-1" id="fnref-1"&gt;1&lt;/a&gt;&lt;/sup&gt;</code>, and the definition as <code>&lt;div class="footnote-definition" id="fn-1"&gt;</code>, numbered in order of first appearance</th></tr>
-    <tr><th>Strikethrough</th><th><code>~~text~~</code></th><th><code>&lt;del&gt;text&lt;/del&gt;</code>; a single tilde stays a tilde, so <code>~1,200</code> is not struck out</th></tr>
-    <tr><th>Task lists</th><th><code>- [ ]</code> and <code>- [x]</code> list items</th><th><code>&lt;input type="checkbox" disabled=""&gt;</code> (<code>&lt;input type="checkbox" checked="" disabled=""&gt;</code> when ticked) at the start of the <code>li</code></th></tr>
+    <tr><td>Tables</td><td>a pipe table with a delimiter row, <code>:--</code>, <code>:-:</code> and <code>--:</code> for alignment</td><td><code>&lt;table&gt;</code> with <code>&lt;thead&gt;</code> and <code>&lt;tbody&gt;</code>; an aligned column's <code>th</code> and <code>td</code> carry <code>class="align-left"</code>, <code>"align-center"</code> or <code>"align-right"</code>, never an inline <code>style</code></td></tr>
+    <tr><td>Footnotes</td><td><code>text[^note]</code> and a <code>[^note]: definition</code> block</td><td><code>&lt;sup class="footnote-reference"&gt;&lt;a href="#fn-1" id="fnref-1"&gt;1&lt;/a&gt;&lt;/sup&gt;</code>, and the definition as <code>&lt;div class="footnote-definition" id="fn-1"&gt;</code>, numbered in order of first appearance</td></tr>
+    <tr><td>Strikethrough</td><td><code>~~text~~</code></td><td><code>&lt;del&gt;text&lt;/del&gt;</code>; a single tilde stays a tilde, so <code>~1,200</code> is not struck out</td></tr>
+    <tr><td>Task lists</td><td><code>- [ ]</code> and <code>- [x]</code> list items</td><td><code>&lt;input type="checkbox" disabled=""&gt;</code> (<code>&lt;input type="checkbox" checked="" disabled=""&gt;</code> when ticked) at the start of the <code>li</code></td></tr>
     </tbody></table>
     <p>The output is sanitized after rendering. Raw HTML in the source is cleaned to
     the same allowlist, which admits exactly what the table above lists: the

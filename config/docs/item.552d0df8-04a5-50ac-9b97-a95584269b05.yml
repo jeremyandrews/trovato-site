@@ -11,11 +11,11 @@ fields:
     on a conference and follows it. You choose who may register, approve the new
     account, set how comments work on each content type, moderate them, and see
     what the site does about mail when it has no mail server.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 5 finished, and a browser that can create a passkey</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 30 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 5 finished, and a browser that can create a passkey</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes</td></tr>
     </tbody></table>
     <p>You switch between accounts often in this part. Keep <code>admin</code> signed in in your
     normal window, and use a private window for the attendee and the others.</p>
@@ -52,11 +52,11 @@ fields:
     <p>In the private window, open <a href="http://localhost:3000/user/register">http://localhost:3000/user/register</a>. <strong>Create new
     account</strong> asks for a username, an email address and a password twice. Fill it
     in:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Username</th><th><code>attendee_dan</code></th></tr>
-    <tr><th>Email address</th><th><code>dan@attendee.example</code></th></tr>
-    <tr><th>Password</th><th><code>dan-attendee-pw-2026</code></th></tr>
-    <tr><th>Confirm password</th><th><code>dan-attendee-pw-2026</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Username</td><td style="text-align: left"><code>attendee_dan</code></td></tr>
+    <tr><td style="text-align: left">Email address</td><td style="text-align: left"><code>dan@attendee.example</code></td></tr>
+    <tr><td style="text-align: left">Password</td><td style="text-align: left"><code>dan-attendee-pw-2026</code></td></tr>
+    <tr><td style="text-align: left">Confirm password</td><td style="text-align: left"><code>dan-attendee-pw-2026</code></td></tr>
     </tbody></table>
     <p>The browser refuses a password shorter than 12 characters before anything is
     sent. Click <strong>Create new account</strong>:</p>
@@ -153,11 +153,11 @@ fields:
     default. Each content type has its own settings. As <code>admin</code>, open
     <strong>Structure &gt; Content types</strong>, edit <strong>Conference</strong>
     (<code>/admin/structure/types/conference/edit</code>), and find <strong>Comment settings</strong>:</p>
-    <table><thead><tr><th>Setting</th><th>Choices</th><th>Ritrovo's</th></tr></thead><tbody>
-    <tr><th>Comments</th><th>Open; Closed: shown, no new comments; Hidden: not shown, no new comments</th><th>Open</th></tr>
-    <tr><th>Display mode</th><th>Threaded: replies under the comment they answer; Flat: every comment in date order</th><th>Threaded</th></tr>
-    <tr><th>Display order</th><th>Oldest first; Newest first</th><th>Oldest first</th></tr>
-    <tr><th>Comments per page</th><th>a number</th><th>50</th></tr>
+    <table><thead><tr><th style="text-align: left">Setting</th><th style="text-align: left">Choices</th><th style="text-align: left">Ritrovo's</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Comments</td><td style="text-align: left">Open; Closed: shown, no new comments; Hidden: not shown, no new comments</td><td style="text-align: left">Open</td></tr>
+    <tr><td style="text-align: left">Display mode</td><td style="text-align: left">Threaded: replies under the comment they answer; Flat: every comment in date order</td><td style="text-align: left">Threaded</td></tr>
+    <tr><td style="text-align: left">Display order</td><td style="text-align: left">Oldest first; Newest first</td><td style="text-align: left">Oldest first</td></tr>
+    <tr><td style="text-align: left">Comments per page</td><td style="text-align: left">a number</td><td style="text-align: left">50</td></tr>
     </tbody></table>
     <p><img src="/static/docs/images/part-06/type-comment-settings.png" alt="" />The comment settings on the conference type</p>
     <p>Ritrovo's <code>item_type.conference.yml</code> sets none of these, so the kernel's

@@ -15,6 +15,8 @@ cd "$repo_root"
 plugins=(trovato_site)
 plugin_packages="${plugins[*]/#/-p }"
 target=wasm32-wasip1
+# Where cargo writes, which is ./target unless CARGO_TARGET_DIR moves it.
+target_dir="${CARGO_TARGET_DIR:-$repo_root/target}"
 
 # Only the plugins. The workspace also holds `checks` and `tools`, which are
 # native binaries — `tools` pulls in ureq, which pulls in ring, which is C and
@@ -29,7 +31,7 @@ for name in "${plugins[@]}"; do
     dest="overlay/plugins/${name}"
     mkdir -p "${dest}"
     cp "plugins/${name}/${name}.info.toml" "${dest}/"
-    cp "target/${target}/release/${name}.wasm" "${dest}/"
+    cp "${target_dir}/${target}/release/${name}.wasm" "${dest}/"
     if [ -d "plugins/${name}/migrations" ]; then
         cp -R "plugins/${name}/migrations" "${dest}/"
     fi

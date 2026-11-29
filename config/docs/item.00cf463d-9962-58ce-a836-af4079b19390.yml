@@ -153,10 +153,10 @@ fields:
     <code>variable</code> type, which is a key/value store rather than one thing, and so is
     partly covered:</p>
     <table><thead><tr><th>Setting</th><th>Screen</th></tr></thead><tbody>
-    <tr><th><code>site_name</code>, <code>site_slogan</code>, <code>site_mail</code>, <code>front_page</code>, <code>items_per_page</code>, registration mode, the SMTP settings, <code>notify_admin_on_register</code>, <code>update_check</code></th><th><code>/admin/config/site</code></th></tr>
-    <tr><th><code>pathauto_patterns</code></th><th><code>/admin/config/pathauto</code></th></tr>
-    <tr><th><code>robots_txt_custom</code></th><th><strong>none</strong></th></tr>
-    <tr><th>Anything a plugin defines</th><th><strong>none</strong></th></tr>
+    <tr><td><code>site_name</code>, <code>site_slogan</code>, <code>site_mail</code>, <code>front_page</code>, <code>items_per_page</code>, registration mode, the SMTP settings, <code>notify_admin_on_register</code>, <code>update_check</code></td><td><code>/admin/config/site</code></td></tr>
+    <tr><td><code>pathauto_patterns</code></td><td><code>/admin/config/pathauto</code></td></tr>
+    <tr><td><code>robots_txt_custom</code></td><td><strong>none</strong></td></tr>
+    <tr><td>Anything a plugin defines</td><td><strong>none</strong></td></tr>
     </tbody></table>
     <p>There is deliberately <strong>no generic variable editor</strong>, and there should not be one.
     A form that writes arbitrary JSON into arbitrary <code>site_config</code> keys is a form that

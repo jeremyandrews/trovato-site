@@ -13,11 +13,11 @@ fields:
     place a tile of your own, and see how the front page is chosen. By the end a
     visitor sees a conference site, and can find a conference near them or on a
     subject they care about.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 2 finished</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 30 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 2 finished</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes</td></tr>
     </tbody></table>
     <p>Open <code>http://localhost:3000/</code> in a private window, so you see what a visitor
     sees.</p>
@@ -56,11 +56,11 @@ fields:
     <p>For each thing it draws, the kernel builds a list of template names, most
     specific first, and uses the first one that exists. The kernel calls these
     lists suggestions.</p>
-    <table><thead><tr><th>What</th><th>Suggestions, in order</th></tr></thead><tbody>
-    <tr><th>An item</th><th><code>elements/item--{type}--{id}.html</code>, <code>elements/item--{type}.html</code>, <code>elements/item.html</code></th></tr>
-    <tr><th>A gather</th><th><code>gather/query--{query_id}.html</code>, <code>gather/query--{format}.html</code>, <code>gather/query.html</code></th></tr>
-    <tr><th>A page</th><th><code>page--{path, with / as --}.html</code>, <code>page--admin.html</code> (admin paths only), <code>page.html</code></th></tr>
-    <tr><th>A tile</th><th><code>elements/tile--{type}--{machine_name}.html</code>, <code>elements/tile--{type}.html</code></th></tr>
+    <table><thead><tr><th style="text-align: left">What</th><th style="text-align: left">Suggestions, in order</th></tr></thead><tbody>
+    <tr><td style="text-align: left">An item</td><td style="text-align: left"><code>elements/item--{type}--{id}.html</code>, <code>elements/item--{type}.html</code>, <code>elements/item.html</code></td></tr>
+    <tr><td style="text-align: left">A gather</td><td style="text-align: left"><code>gather/query--{query_id}.html</code>, <code>gather/query--{format}.html</code>, <code>gather/query.html</code></td></tr>
+    <tr><td style="text-align: left">A page</td><td style="text-align: left"><code>page--{path, with / as --}.html</code>, <code>page--admin.html</code> (admin paths only), <code>page.html</code></td></tr>
+    <tr><td style="text-align: left">A tile</td><td style="text-align: left"><code>elements/tile--{type}--{machine_name}.html</code>, <code>elements/tile--{type}.html</code></td></tr>
     </tbody></table>
     <p>So the kernel draws a conference with <code>elements/item--conference.html</code>, because
     no file names one conference by its id. The <code>/conferences</code> listing is the gather
@@ -226,11 +226,11 @@ fields:
     <p><img src="/static/docs/images/part-03/conferences-germany.png" alt="" />The conference list filtered to Germany</p>
     <p>Each filter is a query parameter named after its field, so a filtered listing is
     a link you can share. In the test run:</p>
-    <table><thead><tr><th>Address</th><th>Cards</th></tr></thead><tbody>
-    <tr><th><code>/conferences</code></th><th>23</th></tr>
-    <tr><th><code>/conferences?fields.field_country=Germany</code></th><th>5</th></tr>
-    <tr><th><code>/conferences?fields.field_country=Germany&amp;fields.field_language=de</code></th><th>2</th></tr>
-    <tr><th><code>/conferences?fields.field_online=true</code></th><th>8</th></tr>
+    <table><thead><tr><th style="text-align: left">Address</th><th style="text-align: left">Cards</th></tr></thead><tbody>
+    <tr><td style="text-align: left"><code>/conferences</code></td><td style="text-align: left">23</td></tr>
+    <tr><td style="text-align: left"><code>/conferences?fields.field_country=Germany</code></td><td style="text-align: left">5</td></tr>
+    <tr><td style="text-align: left"><code>/conferences?fields.field_country=Germany&amp;fields.field_language=de</code></td><td style="text-align: left">2</td></tr>
+    <tr><td style="text-align: left"><code>/conferences?fields.field_online=true</code></td><td style="text-align: left">8</td></tr>
     </tbody></table>
     <p>The Online Only choice "Yes" sends <code>true</code>. Your counts will differ: they depend
     on today's date and on what confs.tech holds.</p>
@@ -289,16 +289,16 @@ fields:
     (<code>/admin/structure/tiles</code>).</p>
     <p><img src="/static/docs/images/part-03/tiles-admin.png" alt="" />The tiles screen: the nine tiles grouped by region, and the Speakers tile you add later in this step</p>
     <p>The nine tiles come from <code>demo/config/tile.*.yml</code>:</p>
-    <table><thead><tr><th>Region</th><th>Tile</th><th>Type</th></tr></thead><tbody>
-    <tr><th>footer</th><th>About Ritrovo (<code>footer_info</code>)</th><th>custom_html</th></tr>
-    <tr><th>header</th><th>Search (<code>search_box</code>)</th><th>custom_html</th></tr>
-    <tr><th>navigation</th><th>Upcoming conferences (<code>front_upcoming</code>)</th><th>custom_html</th></tr>
-    <tr><th>sidebar</th><th>My Subscriptions (<code>my_subscriptions</code>)</th><th>custom_html</th></tr>
-    <tr><th>sidebar</th><th>Ask Ritrovo (<code>ask_ritrovo</code>)</th><th>chat</th></tr>
-    <tr><th>sidebar</th><th>Conferences This Month (<code>conferences_this_month</code>)</th><th>custom_html</th></tr>
-    <tr><th>sidebar</th><th>CFPs Closing Soon (<code>cfps_closing_soon</code>)</th><th>custom_html</th></tr>
-    <tr><th>sidebar</th><th>Topic Cloud (<code>topic_cloud</code>)</th><th>custom_html</th></tr>
-    <tr><th>sidebar</th><th>Recent Comments (<code>recent_comments</code>)</th><th>custom_html</th></tr>
+    <table><thead><tr><th style="text-align: left">Region</th><th style="text-align: left">Tile</th><th style="text-align: left">Type</th></tr></thead><tbody>
+    <tr><td style="text-align: left">footer</td><td style="text-align: left">About Ritrovo (<code>footer_info</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">header</td><td style="text-align: left">Search (<code>search_box</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">navigation</td><td style="text-align: left">Upcoming conferences (<code>front_upcoming</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">sidebar</td><td style="text-align: left">My Subscriptions (<code>my_subscriptions</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">sidebar</td><td style="text-align: left">Ask Ritrovo (<code>ask_ritrovo</code>)</td><td style="text-align: left">chat</td></tr>
+    <tr><td style="text-align: left">sidebar</td><td style="text-align: left">Conferences This Month (<code>conferences_this_month</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">sidebar</td><td style="text-align: left">CFPs Closing Soon (<code>cfps_closing_soon</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">sidebar</td><td style="text-align: left">Topic Cloud (<code>topic_cloud</code>)</td><td style="text-align: left">custom_html</td></tr>
+    <tr><td style="text-align: left">sidebar</td><td style="text-align: left">Recent Comments (<code>recent_comments</code>)</td><td style="text-align: left">custom_html</td></tr>
     </tbody></table>
     <p>The kernel draws four regions, <code>header</code>, <code>navigation</code>, <code>sidebar</code> and <code>footer</code>,
     and the page template decides where each goes. Ritrovo's <code>page--front.html</code>
@@ -382,12 +382,12 @@ fields:
     the entries plugins add through <code>tap_menu</code>, read-only.</p>
     <p>Click <strong>Edit links in main</strong>.</p>
     <p><img src="/static/docs/images/part-03/menu-main.png" alt="" />The main menu's five links</p>
-    <table><thead><tr><th>Title</th><th>Path</th><th>Weight</th></tr></thead><tbody>
-    <tr><th>Conferences</th><th><code>/conferences</code></th><th>0</th></tr>
-    <tr><th>Speakers</th><th><code>/speakers</code></th><th>5</th></tr>
-    <tr><th>Call for Papers</th><th><code>/cfps</code></th><th>10</th></tr>
-    <tr><th>Topics</th><th><code>/topics</code></th><th>15</th></tr>
-    <tr><th>Similar</th><th><code>/conferences/similar</code></th><th>20</th></tr>
+    <table><thead><tr><th style="text-align: left">Title</th><th style="text-align: left">Path</th><th style="text-align: left">Weight</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Conferences</td><td style="text-align: left"><code>/conferences</code></td><td style="text-align: left">0</td></tr>
+    <tr><td style="text-align: left">Speakers</td><td style="text-align: left"><code>/speakers</code></td><td style="text-align: left">5</td></tr>
+    <tr><td style="text-align: left">Call for Papers</td><td style="text-align: left"><code>/cfps</code></td><td style="text-align: left">10</td></tr>
+    <tr><td style="text-align: left">Topics</td><td style="text-align: left"><code>/topics</code></td><td style="text-align: left">15</td></tr>
+    <tr><td style="text-align: left">Similar</td><td style="text-align: left"><code>/conferences/similar</code></td><td style="text-align: left">20</td></tr>
     </tbody></table>
     <p>They come from <code>demo/config/menu_link.*.yml</code>. The footer holds About, Contact,
     API documentation, Data sources and Privacy. "API documentation" points at

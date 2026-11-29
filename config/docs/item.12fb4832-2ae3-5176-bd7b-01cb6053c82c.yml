@@ -74,27 +74,27 @@ fields:
     <hr />
     <h2>Available Taps</h2>
     <table><thead><tr><th>Category</th><th>Tap</th><th>Input</th><th>Output</th></tr></thead><tbody>
-    <tr><th><strong>Content Types</strong></th><th><code>tap_item_info</code></th><th>-</th><th><code>Vec&lt;ContentTypeDefinition&gt;</code></th></tr>
-    <tr><th><strong>View</strong></th><th><code>tap_item_view</code></th><th><code>Item</code></th><th><code>String</code> of HTML (a serialized <code>RenderElement</code> is drawn too)</th></tr>
-    <tr><th><strong>View</strong></th><th><code>tap_item_view_alter</code></th><th>declared in the WIT, not called by the kernel yet</th><th></th></tr>
-    <tr><th><strong>CRUD</strong></th><th><code>tap_item_presave</code></th><th><code>{item_type, title, fields, status}</code></th><th><code>{"fields": {...}}</code>, merged into the write</th></tr>
-    <tr><th><strong>CRUD</strong></th><th><code>tap_item_insert</code></th><th>the created item</th><th>ignored (notification)</th></tr>
-    <tr><th><strong>CRUD</strong></th><th><code>tap_item_update</code></th><th>the updated item</th><th>ignored (notification)</th></tr>
-    <tr><th><strong>CRUD</strong></th><th><code>tap_item_update_index</code></th><th>the saved item</th><th>ignored (notification)</th></tr>
-    <tr><th><strong>CRUD</strong></th><th><code>tap_item_delete</code></th><th>the item being deleted</th><th>ignored (notification; cannot abort)</th></tr>
-    <tr><th><strong>Access</strong></th><th><code>tap_item_access</code></th><th><code>ItemAccessInput</code></th><th><code>AccessResult</code></th></tr>
-    <tr><th><strong>Access</strong></th><th><code>tap_vocabulary_owner_access</code></th><th><code>VocabularyOwnerAccessRequest</code></th><th><code>VocabularyOwnerAccess</code> (grant, deny, neutral, not_found)</th></tr>
-    <tr><th><strong>Forms</strong></th><th><code>tap_form_alter</code></th><th>the form as JSON (<code>form_id</code>, <code>elements</code>, <code>libraries</code>)</th><th>the form, altered; plugins chain in weight order</th></tr>
-    <tr><th><strong>Forms</strong></th><th><code>tap_form_validate</code></th><th><code>{form_id, values}</code> (rendered inputs only, no passwords)</th><th><code>{}</code> or <code>{"errors": ["msg" or {"field", "message"}]}</code></th></tr>
-    <tr><th><strong>Forms</strong></th><th><code>tap_form_submit</code></th><th><code>{form_id, values, item_id}</code></th><th>ignored; fires once after a successful save</th></tr>
-    <tr><th><strong>Forms</strong></th><th><code>tap_form_ajax</code></th><th><code>{trigger, form_id, values}</code> (CSRF, form access checked; full host API)</th><th><code>{"commands": [...]}</code> or <code>{}</code></th></tr>
-    <tr><th><strong>System</strong></th><th><code>tap_menu</code></th><th>-</th><th><code>Vec&lt;MenuDefinition&gt;</code></th></tr>
-    <tr><th><strong>System</strong></th><th><code>tap_perm</code></th><th>-</th><th><code>Vec&lt;PermissionDefinition&gt;</code></th></tr>
-    <tr><th><strong>System</strong></th><th><code>tap_admin_nav</code></th><th>-</th><th><code>Vec&lt;AdminNavDefinition&gt;</code></th></tr>
-    <tr><th><strong>System</strong></th><th><code>tap_cron</code></th><th><code>CronInput {timestamp}</code></th><th><code>Result&lt;(), String&gt;</code></th></tr>
-    <tr><th><strong>System</strong></th><th><code>tap_timer</code></th><th><code>TimerInput {name, payload, run_at, fired_at, repeat_secs, attempt}</code></th><th><code>{}</code> or <code>{"error": "..."}</code></th></tr>
-    <tr><th><strong>Lifecycle</strong></th><th><code>tap_install</code></th><th>-</th><th><code>Result&lt;(), String&gt;</code></th></tr>
-    <tr><th><strong>Lifecycle</strong></th><th><code>tap_enable</code>, <code>tap_disable</code></th><th>declared in the WIT, not called by the kernel yet</th><th></th></tr>
+    <tr><td><strong>Content Types</strong></td><td><code>tap_item_info</code></td><td>-</td><td><code>Vec&lt;ContentTypeDefinition&gt;</code></td></tr>
+    <tr><td><strong>View</strong></td><td><code>tap_item_view</code></td><td><code>Item</code></td><td><code>String</code> of HTML (a serialized <code>RenderElement</code> is drawn too)</td></tr>
+    <tr><td><strong>View</strong></td><td><code>tap_item_view_alter</code></td><td>declared in the WIT, not called by the kernel yet</td><td></td></tr>
+    <tr><td><strong>CRUD</strong></td><td><code>tap_item_presave</code></td><td><code>{item_type, title, fields, status}</code></td><td><code>{"fields": {...}}</code>, merged into the write</td></tr>
+    <tr><td><strong>CRUD</strong></td><td><code>tap_item_insert</code></td><td>the created item</td><td>ignored (notification)</td></tr>
+    <tr><td><strong>CRUD</strong></td><td><code>tap_item_update</code></td><td>the updated item</td><td>ignored (notification)</td></tr>
+    <tr><td><strong>CRUD</strong></td><td><code>tap_item_update_index</code></td><td>the saved item</td><td>ignored (notification)</td></tr>
+    <tr><td><strong>CRUD</strong></td><td><code>tap_item_delete</code></td><td>the item being deleted</td><td>ignored (notification; cannot abort)</td></tr>
+    <tr><td><strong>Access</strong></td><td><code>tap_item_access</code></td><td><code>ItemAccessInput</code></td><td><code>AccessResult</code></td></tr>
+    <tr><td><strong>Access</strong></td><td><code>tap_vocabulary_owner_access</code></td><td><code>VocabularyOwnerAccessRequest</code></td><td><code>VocabularyOwnerAccess</code> (grant, deny, neutral, not_found)</td></tr>
+    <tr><td><strong>Forms</strong></td><td><code>tap_form_alter</code></td><td>the form as JSON (<code>form_id</code>, <code>elements</code>, <code>libraries</code>)</td><td>the form, altered; plugins chain in weight order</td></tr>
+    <tr><td><strong>Forms</strong></td><td><code>tap_form_validate</code></td><td><code>{form_id, values}</code> (rendered inputs only, no passwords)</td><td><code>{}</code> or <code>{"errors": ["msg" or {"field", "message"}]}</code></td></tr>
+    <tr><td><strong>Forms</strong></td><td><code>tap_form_submit</code></td><td><code>{form_id, values, item_id}</code></td><td>ignored; fires once after a successful save</td></tr>
+    <tr><td><strong>Forms</strong></td><td><code>tap_form_ajax</code></td><td><code>{trigger, form_id, values}</code> (CSRF, form access checked; full host API)</td><td><code>{"commands": [...]}</code> or <code>{}</code></td></tr>
+    <tr><td><strong>System</strong></td><td><code>tap_menu</code></td><td>-</td><td><code>Vec&lt;MenuDefinition&gt;</code></td></tr>
+    <tr><td><strong>System</strong></td><td><code>tap_perm</code></td><td>-</td><td><code>Vec&lt;PermissionDefinition&gt;</code></td></tr>
+    <tr><td><strong>System</strong></td><td><code>tap_admin_nav</code></td><td>-</td><td><code>Vec&lt;AdminNavDefinition&gt;</code></td></tr>
+    <tr><td><strong>System</strong></td><td><code>tap_cron</code></td><td><code>CronInput {timestamp}</code></td><td><code>Result&lt;(), String&gt;</code></td></tr>
+    <tr><td><strong>System</strong></td><td><code>tap_timer</code></td><td><code>TimerInput {name, payload, run_at, fired_at, repeat_secs, attempt}</code></td><td><code>{}</code> or <code>{"error": "..."}</code></td></tr>
+    <tr><td><strong>Lifecycle</strong></td><td><code>tap_install</code></td><td>-</td><td><code>Result&lt;(), String&gt;</code></td></tr>
+    <tr><td><strong>Lifecycle</strong></td><td><code>tap_enable</code>, <code>tap_disable</code></td><td>declared in the WIT, not called by the kernel yet</td><td></td></tr>
     </tbody></table>
     <hr />
     <h2>Field Types</h2>
@@ -280,9 +280,9 @@ fields:
     </span></code></pre></figure><hr />
     <h2><code>db</code> where operators</h2>
     <table><thead><tr><th>Op</th><th>Example</th></tr></thead><tbody>
-    <tr><th><code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></th><th><code>{"field": "x", "op": "=", "value": 1}</code></th></tr>
-    <tr><th><code>in</code>, <code>not_in</code></th><th><code>{"field": "x", "op": "in", "value": [1, 2, 3]}</code> (not empty)</th></tr>
-    <tr><th><code>is_null</code>, <code>is_not_null</code></th><th><code>{"field": "x", "op": "is_null"}</code></th></tr>
+    <tr><td><code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></td><td><code>{"field": "x", "op": "=", "value": 1}</code></td></tr>
+    <tr><td><code>in</code>, <code>not_in</code></td><td><code>{"field": "x", "op": "in", "value": [1, 2, 3]}</code> (not empty)</td></tr>
+    <tr><td><code>is_null</code>, <code>is_not_null</code></td><td><code>{"field": "x", "op": "is_null"}</code></td></tr>
     </tbody></table>
     <hr />
     <h2>Menu Definition</h2>

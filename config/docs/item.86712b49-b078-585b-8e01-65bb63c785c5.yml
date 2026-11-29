@@ -15,11 +15,11 @@ fields:
     <p>This tutorial builds <strong>Ritrovo</strong>, a site that lists technology conferences. In
     Part 2 you swap your hand-built pieces for Ritrovo's real ones, so building
     them by hand first is how you learn what they are.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Docker, a web browser, and (from Part 2) a Rust toolchain</th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code> (from Part 2)</th></tr>
-    <tr><th>Time</th><th>about 30 minutes</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Docker, a web browser, and (from Part 2) a Rust toolchain</td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code> (from Part 2)</td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes</td></tr>
     </tbody></table>
     <p>The kernel image is the nightly build of the kernel's <code>main</code> branch at commit
     <code>cad74d6</code>. The tutorial runs that image and nothing else, so what you see
@@ -101,12 +101,12 @@ fields:
     site</a> covers them.</p>
     <p>Go to <strong>Structure &gt; Content types</strong> (<code>/admin/structure/types</code>) and click
     <strong>Add content type</strong>. Fill in:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Name</th><th><code>Conference</code></th></tr>
-    <tr><th>Machine name</th><th><code>conference</code></th></tr>
-    <tr><th>Description</th><th><code>A tech conference or meetup event</code></th></tr>
-    <tr><th>Title field label</th><th><code>Conference Name</code></th></tr>
-    <tr><th>Published by default</th><th>checked</th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Name</td><td style="text-align: left"><code>Conference</code></td></tr>
+    <tr><td style="text-align: left">Machine name</td><td style="text-align: left"><code>conference</code></td></tr>
+    <tr><td style="text-align: left">Description</td><td style="text-align: left"><code>A tech conference or meetup event</code></td></tr>
+    <tr><td style="text-align: left">Title field label</td><td style="text-align: left"><code>Conference Name</code></td></tr>
+    <tr><td style="text-align: left">Published by default</td><td style="text-align: left">checked</td></tr>
     </tbody></table>
     <p>Leave the rest as it is and click <strong>Save content type</strong>.</p>
     <h3>Fields</h3>
@@ -114,16 +114,16 @@ fields:
     (<code>/admin/structure/types/conference/fields</code>). The table lists the built-in
     Title. Below it is <strong>Add a new field</strong>. Add these nine fields, one at a time:
     type the label, set the machine name, choose the type, click <strong>Add field</strong>.</p>
-    <table><thead><tr><th>Label</th><th>Machine name</th><th>Type</th></tr></thead><tbody>
-    <tr><th>Website URL</th><th><code>field_url</code></th><th>Text (plain)</th></tr>
-    <tr><th>Start Date</th><th><code>field_start_date</code></th><th>Date</th></tr>
-    <tr><th>End Date</th><th><code>field_end_date</code></th><th>Date</th></tr>
-    <tr><th>City</th><th><code>field_city</code></th><th>Text (plain)</th></tr>
-    <tr><th>Country</th><th><code>field_country</code></th><th>Text (plain)</th></tr>
-    <tr><th>Online</th><th><code>field_online</code></th><th>Boolean</th></tr>
-    <tr><th>CFP URL</th><th><code>field_cfp_url</code></th><th>Text (plain)</th></tr>
-    <tr><th>CFP End Date</th><th><code>field_cfp_end_date</code></th><th>Date</th></tr>
-    <tr><th>Summary</th><th><code>field_summary</code></th><th>Text (long)</th></tr>
+    <table><thead><tr><th style="text-align: left">Label</th><th style="text-align: left">Machine name</th><th style="text-align: left">Type</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Website URL</td><td style="text-align: left"><code>field_url</code></td><td style="text-align: left">Text (plain)</td></tr>
+    <tr><td style="text-align: left">Start Date</td><td style="text-align: left"><code>field_start_date</code></td><td style="text-align: left">Date</td></tr>
+    <tr><td style="text-align: left">End Date</td><td style="text-align: left"><code>field_end_date</code></td><td style="text-align: left">Date</td></tr>
+    <tr><td style="text-align: left">City</td><td style="text-align: left"><code>field_city</code></td><td style="text-align: left">Text (plain)</td></tr>
+    <tr><td style="text-align: left">Country</td><td style="text-align: left"><code>field_country</code></td><td style="text-align: left">Text (plain)</td></tr>
+    <tr><td style="text-align: left">Online</td><td style="text-align: left"><code>field_online</code></td><td style="text-align: left">Boolean</td></tr>
+    <tr><td style="text-align: left">CFP URL</td><td style="text-align: left"><code>field_cfp_url</code></td><td style="text-align: left">Text (plain)</td></tr>
+    <tr><td style="text-align: left">CFP End Date</td><td style="text-align: left"><code>field_cfp_end_date</code></td><td style="text-align: left">Date</td></tr>
+    <tr><td style="text-align: left">Summary</td><td style="text-align: left"><code>field_summary</code></td><td style="text-align: left">Text (long)</td></tr>
     </tbody></table>
     <p>The machine name fills itself in from the label. For Website URL it suggests
     <code>field_website_url</code>: change it to <code>field_url</code>. The other eight suggestions are
@@ -152,17 +152,17 @@ fields:
     <p><img src="/static/docs/images/part-01/content-add-form.png" alt="" />The form for a new conference</p>
     <p>Create three conferences. Leave a field empty when the table has no value for
     it, and keep <strong>Published</strong> checked.</p>
-    <table><thead><tr><th>Field</th><th>RustConf 2027</th><th>EuroRust 2027</th><th>WasmCon Online 2027</th></tr></thead><tbody>
-    <tr><th>Conference Name</th><th><code>RustConf 2027</code></th><th><code>EuroRust 2027</code></th><th><code>WasmCon Online 2027</code></th></tr>
-    <tr><th>Website URL</th><th><code>https://rustconf.com</code></th><th><code>https://eurorust.eu</code></th><th><code>https://wasmcon.dev</code></th></tr>
-    <tr><th>Start Date</th><th>2027-09-08</th><th>2027-10-14</th><th>2027-07-21</th></tr>
-    <tr><th>End Date</th><th>2027-09-10</th><th>2027-10-15</th><th>2027-07-22</th></tr>
-    <tr><th>City</th><th><code>Portland</code></th><th><code>Paris</code></th><th></th></tr>
-    <tr><th>Country</th><th><code>United States</code></th><th><code>France</code></th><th></th></tr>
-    <tr><th>Online</th><th></th><th></th><th>checked</th></tr>
-    <tr><th>CFP URL</th><th><code>https://rustconf.com/cfp</code></th><th></th><th></th></tr>
-    <tr><th>CFP End Date</th><th>2027-05-15</th><th></th><th></th></tr>
-    <tr><th>Summary</th><th><code>The official Rust conference.</code></th><th><code>Rust in Europe, two days of talks.</code></th><th><code>WebAssembly toolchains, runtimes and the component model.</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">RustConf 2027</th><th style="text-align: left">EuroRust 2027</th><th style="text-align: left">WasmCon Online 2027</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Conference Name</td><td style="text-align: left"><code>RustConf 2027</code></td><td style="text-align: left"><code>EuroRust 2027</code></td><td style="text-align: left"><code>WasmCon Online 2027</code></td></tr>
+    <tr><td style="text-align: left">Website URL</td><td style="text-align: left"><code>https://rustconf.com</code></td><td style="text-align: left"><code>https://eurorust.eu</code></td><td style="text-align: left"><code>https://wasmcon.dev</code></td></tr>
+    <tr><td style="text-align: left">Start Date</td><td style="text-align: left">2027-09-08</td><td style="text-align: left">2027-10-14</td><td style="text-align: left">2027-07-21</td></tr>
+    <tr><td style="text-align: left">End Date</td><td style="text-align: left">2027-09-10</td><td style="text-align: left">2027-10-15</td><td style="text-align: left">2027-07-22</td></tr>
+    <tr><td style="text-align: left">City</td><td style="text-align: left"><code>Portland</code></td><td style="text-align: left"><code>Paris</code></td><td style="text-align: left"></td></tr>
+    <tr><td style="text-align: left">Country</td><td style="text-align: left"><code>United States</code></td><td style="text-align: left"><code>France</code></td><td style="text-align: left"></td></tr>
+    <tr><td style="text-align: left">Online</td><td style="text-align: left"></td><td style="text-align: left"></td><td style="text-align: left">checked</td></tr>
+    <tr><td style="text-align: left">CFP URL</td><td style="text-align: left"><code>https://rustconf.com/cfp</code></td><td style="text-align: left"></td><td style="text-align: left"></td></tr>
+    <tr><td style="text-align: left">CFP End Date</td><td style="text-align: left">2027-05-15</td><td style="text-align: left"></td><td style="text-align: left"></td></tr>
+    <tr><td style="text-align: left">Summary</td><td style="text-align: left"><code>The official Rust conference.</code></td><td style="text-align: left"><code>Rust in Europe, two days of talks.</code></td><td style="text-align: left"><code>WebAssembly toolchains, runtimes and the component model.</code></td></tr>
     </tbody></table>
     <p>After each <strong>Save</strong> you land on the content list with a message like
     <code>Done: Conference RustConf 2027 has been created.</code></p>
@@ -179,17 +179,17 @@ fields:
     query: which items, filtered how, sorted how, shown how. The kernel turns it
     into SQL, adds a pager, and renders the result.</p>
     <p>Go to <strong>Structure &gt; Gathers</strong> (<code>/admin/gather</code>) and click <strong>Create query</strong>.</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Query ID</th><th><code>upcoming_conferences</code></th></tr>
-    <tr><th>Label</th><th><code>Upcoming Conferences</code></th></tr>
-    <tr><th>Description</th><th><code>Published conferences, soonest first</code></th></tr>
-    <tr><th>Base table</th><th>Content</th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Query ID</td><td style="text-align: left"><code>upcoming_conferences</code></td></tr>
+    <tr><td style="text-align: left">Label</td><td style="text-align: left"><code>Upcoming Conferences</code></td></tr>
+    <tr><td style="text-align: left">Description</td><td style="text-align: left"><code>Published conferences, soonest first</code></td></tr>
+    <tr><td style="text-align: left">Base table</td><td style="text-align: left">Content</td></tr>
     </tbody></table>
     <p>Click <strong>Add filter</strong> three times and fill in each row:</p>
-    <table><thead><tr><th>Field name</th><th>Operator</th><th>Value</th></tr></thead><tbody>
-    <tr><th><code>type</code></th><th>Equals</th><th><code>conference</code></th></tr>
-    <tr><th><code>status</code></th><th>Equals</th><th><code>1</code></th></tr>
-    <tr><th><code>fields.field_start_date</code></th><th>Greater than</th><th><code>current_date</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field name</th><th style="text-align: left">Operator</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left"><code>type</code></td><td style="text-align: left">Equals</td><td style="text-align: left"><code>conference</code></td></tr>
+    <tr><td style="text-align: left"><code>status</code></td><td style="text-align: left">Equals</td><td style="text-align: left"><code>1</code></td></tr>
+    <tr><td style="text-align: left"><code>fields.field_start_date</code></td><td style="text-align: left">Greater than</td><td style="text-align: left"><code>current_date</code></td></tr>
     </tbody></table>
     <p><code>fields.</code> reaches into an item's fields by machine name. <code>current_date</code> is not
     text: the kernel replaces it with today's date when the query runs. With
@@ -198,11 +198,11 @@ fields:
     it in configuration.</p>
     <p>Click <strong>Add sort</strong>: field <code>fields.field_start_date</code>, direction Ascending.</p>
     <p>Under <strong>Display configuration</strong> set:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Format</th><th>List of items</th></tr>
-    <tr><th>Items per page</th><th><code>25</code></th></tr>
-    <tr><th>Empty text</th><th><code>No conferences found.</code></th></tr>
-    <tr><th>Canonical URL</th><th><code>/conferences</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Format</td><td style="text-align: left">List of items</td></tr>
+    <tr><td style="text-align: left">Items per page</td><td style="text-align: left"><code>25</code></td></tr>
+    <tr><td style="text-align: left">Empty text</td><td style="text-align: left"><code>No conferences found.</code></td></tr>
+    <tr><td style="text-align: left">Canonical URL</td><td style="text-align: left"><code>/conferences</code></td></tr>
     </tbody></table>
     <p>Click <strong>Load preview</strong> to see the rows the query finds, then <strong>Create query</strong>.</p>
     <p><img src="/static/docs/images/part-01/gather-form.png" alt="" />The gather form with three filters and a sort</p>
@@ -216,9 +216,9 @@ fields:
     <h3>The alias</h3>
     <p>Go to <strong>Structure &gt; URL aliases</strong> (<code>/admin/structure/aliases</code>), click
     <strong>Add URL alias</strong>, and fill in:</p>
-    <table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
-    <tr><th>Source path</th><th><code>/gather/upcoming_conferences</code></th></tr>
-    <tr><th>Alias path</th><th><code>/conferences</code></th></tr>
+    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
+    <tr><td style="text-align: left">Source path</td><td style="text-align: left"><code>/gather/upcoming_conferences</code></td></tr>
+    <tr><td style="text-align: left">Alias path</td><td style="text-align: left"><code>/conferences</code></td></tr>
     </tbody></table>
     <p>Click <strong>Create alias</strong>, then open <a href="http://localhost:3000/conferences">http://localhost:3000/conferences</a>.</p>
     <p><img src="/static/docs/images/part-01/conferences-listing.png" alt="" />Three conferences listed at /conferences, soonest first</p>

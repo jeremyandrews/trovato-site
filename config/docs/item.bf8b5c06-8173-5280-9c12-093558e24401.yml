@@ -15,11 +15,11 @@ fields:
     A plugin is a WebAssembly file plus a manifest that says what it may touch. The
     kernel loads it at start, and the plugin adds pages, scheduled work and rules to
     the site without any change to the kernel.</p>
-    <table><thead><tr><th></th><th></th></tr></thead><tbody>
-    <tr><th>You need</th><th>Part 1 finished, and a Rust toolchain from <a href="https://rustup.rs">rustup</a></th></tr>
-    <tr><th>Kernel</th><th><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></th></tr>
-    <tr><th>Ritrovo</th><th><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></th></tr>
-    <tr><th>Time</th><th>about 20 minutes, two of them waiting for the import</th></tr>
+    <table><tbody>
+    <tr><td style="text-align: left">You need</td><td style="text-align: left">Part 1 finished, and a Rust toolchain from <a href="https://rustup.rs">rustup</a></td></tr>
+    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
+    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 20 minutes, two of them waiting for the import</td></tr>
     </tbody></table>
     <h2>Step 1: Get Ritrovo and build it</h2>
     <p>Clone Ritrovo at the commit this tutorial was written against, and build its six

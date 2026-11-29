@@ -72,9 +72,9 @@ fields:
     <h2>Common Patterns</h2>
     <h3>Pagination</h3>
     <p>List endpoints accept:</p>
-    <table><thead><tr><th>Parameter</th><th>Default</th><th>Range</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>page</code></th><th>1</th><th>1+</th><th>1-indexed page number</th></tr>
-    <tr><th><code>per_page</code></th><th>20</th><th>1–100</th><th>Results per page</th></tr>
+    <table><thead><tr><th>Parameter</th><th style="text-align: right">Default</th><th style="text-align: right">Range</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>page</code></td><td style="text-align: right">1</td><td style="text-align: right">1+</td><td>1-indexed page number</td></tr>
+    <tr><td><code>per_page</code></td><td style="text-align: right">20</td><td style="text-align: right">1–100</td><td>Results per page</td></tr>
     </tbody></table>
     <p><strong>Note:</strong> The Search API uses <code>limit</code> instead of <code>per_page</code> (see Search section).</p>
     <p>Response includes a <code>pagination</code> object (or top-level fields):</p>
@@ -120,12 +120,12 @@ fields:
     <h3>List Items</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/items?page=1&amp;per_page=20&amp;include=author
     </code></pre></figure><table><thead><tr><th>Query Param</th><th>Type</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>type</code></th><th>string</th><th>Filter by content type</th></tr>
-    <tr><th><code>status</code></th><th>i16</th><th>Filter by status</th></tr>
-    <tr><th><code>author_id</code></th><th>UUID</th><th>Filter by author</th></tr>
-    <tr><th><code>page</code></th><th>int</th><th>Page number (default 1)</th></tr>
-    <tr><th><code>per_page</code></th><th>int</th><th>Results per page (default 20)</th></tr>
-    <tr><th><code>include</code></th><th>string</th><th>Comma-separated: <code>author</code></th></tr>
+    <tr><td><code>type</code></td><td>string</td><td>Filter by content type</td></tr>
+    <tr><td><code>status</code></td><td>i16</td><td>Filter by status</td></tr>
+    <tr><td><code>author_id</code></td><td>UUID</td><td>Filter by author</td></tr>
+    <tr><td><code>page</code></td><td>int</td><td>Page number (default 1)</td></tr>
+    <tr><td><code>per_page</code></td><td>int</td><td>Results per page (default 20)</td></tr>
+    <tr><td><code>include</code></td><td>string</td><td>Comma-separated: <code>author</code></td></tr>
     </tbody></table>
     <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -210,10 +210,10 @@ fields:
     <hr />
     <h2>Search</h2>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/search?q=hello&amp;page=1&amp;per_page=10
-    </code></pre></figure><table><thead><tr><th>Query Param</th><th>Default</th><th>Range</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>q</code></th><th></th><th></th><th>Search query</th></tr>
-    <tr><th><code>page</code></th><th>1</th><th>1+</th><th>Page number</th></tr>
-    <tr><th><code>per_page</code></th><th>10</th><th>1–50</th><th>Results per page (<code>limit</code> is an alias)</th></tr>
+    </code></pre></figure><table><thead><tr><th>Query Param</th><th style="text-align: right">Default</th><th style="text-align: right">Range</th><th>Description</th></tr></thead><tbody>
+    <tr><td><code>q</code></td><td style="text-align: right"></td><td style="text-align: right"></td><td>Search query</td></tr>
+    <tr><td><code>page</code></td><td style="text-align: right">1</td><td style="text-align: right">1+</td><td>Page number</td></tr>
+    <tr><td><code>per_page</code></td><td style="text-align: right">10</td><td style="text-align: right">1–50</td><td>Results per page (<code>limit</code> is an alias)</td></tr>
     </tbody></table>
     <p>The one JSON search: <code>/api/search</code> is its deprecated alias. An empty <code>q</code>
     answers an empty page.</p>
@@ -310,11 +310,11 @@ fields:
     <h2>Categories &amp; Tags</h2>
     <h3>Categories</h3>
     <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>GET</code></th><th><code>/api/v1/categories</code></th><th>List all</th></tr>
-    <tr><th><code>POST</code></th><th><code>/api/v1/category</code></th><th>Create</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/category/{id}</code></th><th>Get one</th></tr>
-    <tr><th><code>PUT</code></th><th><code>/api/v1/category/{id}</code></th><th>Update</th></tr>
-    <tr><th><code>DELETE</code></th><th><code>/api/v1/category/{id}</code></th><th>Delete (204)</th></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/categories</code></td><td>List all</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/v1/category</code></td><td>Create</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/category/{id}</code></td><td>Get one</td></tr>
+    <tr><td><code>PUT</code></td><td><code>/api/v1/category/{id}</code></td><td>Update</td></tr>
+    <tr><td><code>DELETE</code></td><td><code>/api/v1/category/{id}</code></td><td>Delete (204)</td></tr>
     </tbody></table>
     <p>Category object:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -326,12 +326,12 @@ fields:
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
     </span></code></pre></figure><h3>Tags</h3>
     <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>GET</code></th><th><code>/api/v1/category/{cat_id}/tags</code></th><th>List tags in category</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/category/{cat_id}/roots</code></th><th>Root-level tags only</th></tr>
-    <tr><th><code>POST</code></th><th><code>/api/v1/tag</code></th><th>Create tag</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/tag/{id}</code></th><th>Get tag</th></tr>
-    <tr><th><code>PUT</code></th><th><code>/api/v1/tag/{id}</code></th><th>Update tag</th></tr>
-    <tr><th><code>DELETE</code></th><th><code>/api/v1/tag/{id}</code></th><th>Delete tag (204)</th></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/category/{cat_id}/tags</code></td><td>List tags in category</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/category/{cat_id}/roots</code></td><td>Root-level tags only</td></tr>
+    <tr><td><code>POST</code></td><td><code>/api/v1/tag</code></td><td>Create tag</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}</code></td><td>Get tag</td></tr>
+    <tr><td><code>PUT</code></td><td><code>/api/v1/tag/{id}</code></td><td>Update tag</td></tr>
+    <tr><td><code>DELETE</code></td><td><code>/api/v1/tag/{id}</code></td><td>Delete tag (204)</td></tr>
     </tbody></table>
     <p>Tag object:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -345,12 +345,12 @@ fields:
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
     </span></code></pre></figure><h3>Tag Hierarchy</h3>
     <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>GET</code></th><th><code>/api/v1/tag/{id}/parents</code></th><th>Parent tags</th></tr>
-    <tr><th><code>PUT</code></th><th><code>/api/v1/tag/{id}/parents</code></th><th>Set parents (<code>{parent_ids:[]}</code>)</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/tag/{id}/children</code></th><th>Direct children</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/tag/{id}/ancestors</code></th><th>All ancestors with depth</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/tag/{id}/descendants</code></th><th>All descendants with depth</th></tr>
-    <tr><th><code>GET</code></th><th><code>/api/v1/tag/{id}/breadcrumb</code></th><th>Root-to-current path</th></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}/parents</code></td><td>Parent tags</td></tr>
+    <tr><td><code>PUT</code></td><td><code>/api/v1/tag/{id}/parents</code></td><td>Set parents (<code>{parent_ids:[]}</code>)</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}/children</code></td><td>Direct children</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}/ancestors</code></td><td>All ancestors with depth</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}/descendants</code></td><td>All descendants with depth</td></tr>
+    <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}/breadcrumb</code></td><td>Root-to-current path</td></tr>
     </tbody></table>
     <p>Every <code>GET</code> above that answers more than one category or tag answers a page
     (<code>data</code>, <code>total</code>, <code>page</code>, <code>per_page</code>; default 100, max 500), the breadcrumb and
@@ -405,8 +405,8 @@ fields:
 
     {&quot;name&quot;: &quot;My Frontend&quot;, &quot;expires_in_days&quot;: 90}
     </code></pre></figure><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>name</code></th><th>string</th><th>yes</th><th>Display name (1–255 chars)</th></tr>
-    <tr><th><code>expires_in_days</code></th><th>int</th><th>no</th><th>Days until expiry. Omit for no expiration</th></tr>
+    <tr><td><code>name</code></td><td>string</td><td>yes</td><td>Display name (1–255 chars)</td></tr>
+    <tr><td><code>expires_in_days</code></td><td>int</td><td>no</td><td>Days until expiry. Omit for no expiration</td></tr>
     </tbody></table>
     <p><strong>Response (201):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>

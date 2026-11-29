@@ -56,8 +56,8 @@ fields:
     <h3>1.3 Data Access Modes</h3>
     <p>Declared per tap in <code>[taps.options]</code>. Default is <code>"handle"</code>.</p>
     <table><thead><tr><th>Mode</th><th>When to use</th><th>How it works</th></tr></thead><tbody>
-    <tr><th><code>handle</code></th><th>Most taps (default)</th><th>Kernel passes an opaque <code>ItemHandle</code>. Plugin reads/writes fields via host functions. No bulk serialization.</th></tr>
-    <tr><th><code>full</code></th><th>Complex mutations, bulk transforms</th><th>Kernel passes full Item JSON. Plugin returns modified JSON. Higher latency but full access.</th></tr>
+    <tr><td><code>handle</code></td><td>Most taps (default)</td><td>Kernel passes an opaque <code>ItemHandle</code>. Plugin reads/writes fields via host functions. No bulk serialization.</td></tr>
+    <tr><td><code>full</code></td><td>Complex mutations, bulk transforms</td><td>Kernel passes full Item JSON. Plugin returns modified JSON. Higher latency but full access.</td></tr>
     </tbody></table>
     <hr />
     <h2>2. The trovato_sdk Crate</h2>
@@ -93,27 +93,27 @@ fields:
     </ol>
     <p><strong>Function signature conventions by tap type:</strong></p>
     <table><thead><tr><th>Tap</th><th>Signature</th><th>Return</th></tr></thead><tbody>
-    <tr><th><code>item_info</code></th><th><code>fn() -&gt; Vec&lt;ContentTypeDefinition&gt;</code></th><th>Serialized to JSON</th></tr>
-    <tr><th><code>item_view</code></th><th><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; RenderElement</code></th><th>Serialized to JSON</th></tr>
-    <tr><th><code>item_view_alter</code></th><th><code>fn(render: &amp;mut RenderElement, item: &amp;ItemHandle, ctx: &amp;TapContext)</code></th><th>Mutates in place</th></tr>
-    <tr><th><code>item_insert</code></th><th><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Error string on failure</th></tr>
-    <tr><th><code>item_update</code></th><th><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Error string on failure</th></tr>
-    <tr><th><code>item_delete</code></th><th><code>fn(item_id: Uuid, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Error string on failure</th></tr>
-    <tr><th><code>item_access</code></th><th><code>fn(item: &amp;ItemHandle, op: &amp;str, ctx: &amp;TapContext) -&gt; AccessResult</code></th><th>Grant / Deny / Neutral</th></tr>
-    <tr><th><code>menu</code></th><th><code>fn() -&gt; Vec&lt;MenuDefinition&gt;</code></th><th>Serialized to JSON</th></tr>
-    <tr><th><code>perm</code></th><th><code>fn() -&gt; Vec&lt;PermissionDefinition&gt;</code></th><th>Serialized to JSON</th></tr>
-    <tr><th><code>form_alter</code></th><th><code>fn(form: &amp;mut Form, form_id: &amp;str, ctx: &amp;TapContext)</code></th><th>Mutates in place</th></tr>
-    <tr><th><code>form_validate</code></th><th><code>fn(form_id: &amp;str, values: &amp;FormValues, ctx: &amp;TapContext) -&gt; Vec&lt;FormError&gt;</code></th><th>Errors list</th></tr>
-    <tr><th><code>form_submit</code></th><th><code>fn(form_id: &amp;str, values: &amp;FormValues, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Error on failure</th></tr>
-    <tr><th><code>cron</code></th><th><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Error on failure</th></tr>
-    <tr><th><code>install</code></th><th><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Create tables, seed data</th></tr>
-    <tr><th><code>enable</code></th><th><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Activation logic</th></tr>
-    <tr><th><code>disable</code></th><th><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Deactivation logic</th></tr>
-    <tr><th><code>theme</code></th><th><code>fn() -&gt; Vec&lt;ThemeDefinition&gt;</code></th><th>Template registrations</th></tr>
-    <tr><th><code>preprocess_item</code></th><th><code>fn(variables: &amp;mut TemplateVars, item: &amp;ItemHandle, ctx: &amp;TapContext)</code></th><th>Adds template vars</th></tr>
-    <tr><th><code>item_update_index</code></th><th><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; String</code></th><th>Searchable text</th></tr>
-    <tr><th><code>queue_info</code></th><th><code>fn() -&gt; Vec&lt;QueueDefinition&gt;</code></th><th>Queue declarations</th></tr>
-    <tr><th><code>queue_worker</code></th><th><code>fn(payload: &amp;str, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></th><th>Process one queue item</th></tr>
+    <tr><td><code>item_info</code></td><td><code>fn() -&gt; Vec&lt;ContentTypeDefinition&gt;</code></td><td>Serialized to JSON</td></tr>
+    <tr><td><code>item_view</code></td><td><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; RenderElement</code></td><td>Serialized to JSON</td></tr>
+    <tr><td><code>item_view_alter</code></td><td><code>fn(render: &amp;mut RenderElement, item: &amp;ItemHandle, ctx: &amp;TapContext)</code></td><td>Mutates in place</td></tr>
+    <tr><td><code>item_insert</code></td><td><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Error string on failure</td></tr>
+    <tr><td><code>item_update</code></td><td><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Error string on failure</td></tr>
+    <tr><td><code>item_delete</code></td><td><code>fn(item_id: Uuid, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Error string on failure</td></tr>
+    <tr><td><code>item_access</code></td><td><code>fn(item: &amp;ItemHandle, op: &amp;str, ctx: &amp;TapContext) -&gt; AccessResult</code></td><td>Grant / Deny / Neutral</td></tr>
+    <tr><td><code>menu</code></td><td><code>fn() -&gt; Vec&lt;MenuDefinition&gt;</code></td><td>Serialized to JSON</td></tr>
+    <tr><td><code>perm</code></td><td><code>fn() -&gt; Vec&lt;PermissionDefinition&gt;</code></td><td>Serialized to JSON</td></tr>
+    <tr><td><code>form_alter</code></td><td><code>fn(form: &amp;mut Form, form_id: &amp;str, ctx: &amp;TapContext)</code></td><td>Mutates in place</td></tr>
+    <tr><td><code>form_validate</code></td><td><code>fn(form_id: &amp;str, values: &amp;FormValues, ctx: &amp;TapContext) -&gt; Vec&lt;FormError&gt;</code></td><td>Errors list</td></tr>
+    <tr><td><code>form_submit</code></td><td><code>fn(form_id: &amp;str, values: &amp;FormValues, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Error on failure</td></tr>
+    <tr><td><code>cron</code></td><td><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Error on failure</td></tr>
+    <tr><td><code>install</code></td><td><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Create tables, seed data</td></tr>
+    <tr><td><code>enable</code></td><td><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Activation logic</td></tr>
+    <tr><td><code>disable</code></td><td><code>fn(ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Deactivation logic</td></tr>
+    <tr><td><code>theme</code></td><td><code>fn() -&gt; Vec&lt;ThemeDefinition&gt;</code></td><td>Template registrations</td></tr>
+    <tr><td><code>preprocess_item</code></td><td><code>fn(variables: &amp;mut TemplateVars, item: &amp;ItemHandle, ctx: &amp;TapContext)</code></td><td>Adds template vars</td></tr>
+    <tr><td><code>item_update_index</code></td><td><code>fn(item: &amp;ItemHandle, ctx: &amp;TapContext) -&gt; String</code></td><td>Searchable text</td></tr>
+    <tr><td><code>queue_info</code></td><td><code>fn() -&gt; Vec&lt;QueueDefinition&gt;</code></td><td>Queue declarations</td></tr>
+    <tr><td><code>queue_worker</code></td><td><code>fn(payload: &amp;str, ctx: &amp;TapContext) -&gt; Result&lt;(), String&gt;</code></td><td>Process one queue item</td></tr>
     </tbody></table>
     <hr />
     <h2>3. Core Types</h2>
@@ -153,14 +153,14 @@ fields:
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span></code></pre></figure><p><strong>Implementations provided by the SDK:</strong></p>
     <table><thead><tr><th>Rust Type</th><th>WIT Function</th><th>JSONB Shape</th></tr></thead><tbody>
-    <tr><th><code>String</code></th><th><code>get-field-string</code> / <code>set-field-string</code></th><th><code>{"value": "..."}</code> → extracts <code>value</code></th></tr>
-    <tr><th><code>i64</code></th><th><code>get-field-int</code> / <code>set-field-int</code></th><th><code>{"value": N}</code> → extracts <code>value</code></th></tr>
-    <tr><th><code>f64</code></th><th><code>get-field-float</code> / <code>set-field-float</code></th><th><code>{"value": N.N}</code> → extracts <code>value</code></th></tr>
-    <tr><th><code>bool</code></th><th><code>get-field-int</code> / <code>set-field-int</code></th><th><code>{"value": 0|1}</code> → converts</th></tr>
-    <tr><th><code>TextValue</code></th><th><code>get-field-json</code></th><th><code>{"value": "...", "format": "filtered_html"}</code></th></tr>
-    <tr><th><code>Vec&lt;RecordRef&gt;</code></th><th><code>get-field-json</code></th><th><code>[{"target_id": N, "target_type": "..."}]</code></th></tr>
-    <tr><th><code>RecordRef</code></th><th><code>get-field-json</code></th><th><code>{"target_id": N, "target_type": "..."}</code></th></tr>
-    <tr><th><code>serde_json::Value</code></th><th><code>get-field-json</code> / <code>set-field-json</code></th><th>Any valid JSON</th></tr>
+    <tr><td><code>String</code></td><td><code>get-field-string</code> / <code>set-field-string</code></td><td><code>{"value": "..."}</code> → extracts <code>value</code></td></tr>
+    <tr><td><code>i64</code></td><td><code>get-field-int</code> / <code>set-field-int</code></td><td><code>{"value": N}</code> → extracts <code>value</code></td></tr>
+    <tr><td><code>f64</code></td><td><code>get-field-float</code> / <code>set-field-float</code></td><td><code>{"value": N.N}</code> → extracts <code>value</code></td></tr>
+    <tr><td><code>bool</code></td><td><code>get-field-int</code> / <code>set-field-int</code></td><td><code>{"value": 0|1}</code> → converts</td></tr>
+    <tr><td><code>TextValue</code></td><td><code>get-field-json</code></td><td><code>{"value": "...", "format": "filtered_html"}</code></td></tr>
+    <tr><td><code>Vec&lt;RecordRef&gt;</code></td><td><code>get-field-json</code></td><td><code>[{"target_id": N, "target_type": "..."}]</code></td></tr>
+    <tr><td><code>RecordRef</code></td><td><code>get-field-json</code></td><td><code>{"target_id": N, "target_type": "..."}</code></td></tr>
+    <tr><td><code>serde_json::Value</code></td><td><code>get-field-json</code> / <code>set-field-json</code></td><td>Any valid JSON</td></tr>
     </tbody></table>
     <h3>3.3 Field Value Types</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> Text with a format (filtered_html, plain_text, etc.)
@@ -313,21 +313,21 @@ fields:
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
     </span></code></pre></figure><p><strong>Properties:</strong></p>
     <table><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
-    <tr><th><code>#type</code></th><th>string</th><th>yes</th><th>Element type: <code>container</code>, <code>markup</code>, <code>table</code>, <code>list</code>, <code>link</code></th></tr>
-    <tr><th><code>#weight</code></th><th>integer</th><th>no (default 0)</th><th>Sort order among siblings. Lower = earlier.</th></tr>
-    <tr><th><code>#attributes</code></th><th>object</th><th>no</th><th>HTML attributes: <code>class</code> (array), <code>id</code>, <code>data-*</code>, etc.</th></tr>
-    <tr><th><code>#value</code></th><th>string</th><th>depends</th><th>The content. Required for <code>markup</code>.</th></tr>
-    <tr><th><code>#tag</code></th><th>string</th><th>no (default <code>div</code>)</th><th>HTML tag for <code>markup</code> type.</th></tr>
-    <tr><th><code>#format</code></th><th>string</th><th>no</th><th>Text format for sanitization. If present, value runs through the filter pipeline. If absent, value is HTML-escaped.</th></tr>
-    <tr><th>(children)</th><th>object</th><th>no</th><th>Named child RenderElements. Rendered in <code>#weight</code> order.</th></tr>
+    <tr><td><code>#type</code></td><td>string</td><td>yes</td><td>Element type: <code>container</code>, <code>markup</code>, <code>table</code>, <code>list</code>, <code>link</code></td></tr>
+    <tr><td><code>#weight</code></td><td>integer</td><td>no (default 0)</td><td>Sort order among siblings. Lower = earlier.</td></tr>
+    <tr><td><code>#attributes</code></td><td>object</td><td>no</td><td>HTML attributes: <code>class</code> (array), <code>id</code>, <code>data-*</code>, etc.</td></tr>
+    <tr><td><code>#value</code></td><td>string</td><td>depends</td><td>The content. Required for <code>markup</code>.</td></tr>
+    <tr><td><code>#tag</code></td><td>string</td><td>no (default <code>div</code>)</td><td>HTML tag for <code>markup</code> type.</td></tr>
+    <tr><td><code>#format</code></td><td>string</td><td>no</td><td>Text format for sanitization. If present, value runs through the filter pipeline. If absent, value is HTML-escaped.</td></tr>
+    <tr><td>(children)</td><td>object</td><td>no</td><td>Named child RenderElements. Rendered in <code>#weight</code> order.</td></tr>
     </tbody></table>
     <p><strong>Element types:</strong></p>
     <table><thead><tr><th>Type</th><th>Renders as</th><th>Notes</th></tr></thead><tbody>
-    <tr><th><code>container</code></th><th><code>&lt;div&gt;</code> (or tag from <code>#tag</code>) wrapping children</th><th>No <code>#value</code>. Only children + attributes.</th></tr>
-    <tr><th><code>markup</code></th><th><code>&lt;#tag&gt;#value&lt;/#tag&gt;</code></th><th>If <code>#format</code> present, value is filtered. If absent, escaped.</th></tr>
-    <tr><th><code>table</code></th><th><code>&lt;table&gt;</code></th><th>Children are rows. Special <code>#header</code> property for column headers.</th></tr>
-    <tr><th><code>list</code></th><th><code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code></th><th>Children are <code>&lt;li&gt;</code> items. <code>#list_type</code> = "ul" or "ol".</th></tr>
-    <tr><th><code>link</code></th><th><code>&lt;a href="#href"&gt;#value&lt;/a&gt;</code></th><th><code>#href</code> property required.</th></tr>
+    <tr><td><code>container</code></td><td><code>&lt;div&gt;</code> (or tag from <code>#tag</code>) wrapping children</td><td>No <code>#value</code>. Only children + attributes.</td></tr>
+    <tr><td><code>markup</code></td><td><code>&lt;#tag&gt;#value&lt;/#tag&gt;</code></td><td>If <code>#format</code> present, value is filtered. If absent, escaped.</td></tr>
+    <tr><td><code>table</code></td><td><code>&lt;table&gt;</code></td><td>Children are rows. Special <code>#header</code> property for column headers.</td></tr>
+    <tr><td><code>list</code></td><td><code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code></td><td>Children are <code>&lt;li&gt;</code> items. <code>#list_type</code> = "ul" or "ol".</td></tr>
+    <tr><td><code>link</code></td><td><code>&lt;a href="#href"&gt;#value&lt;/a&gt;</code></td><td><code>#href</code> property required.</td></tr>
     </tbody></table>
     <h3>4.2 Rust Builder API</h3>
     <p>The <code>render</code> module provides a builder that produces the JSON schema above.</p>
@@ -550,18 +550,18 @@ fields:
     </code></pre></figure><p>The Kernel translates this to SeaQuery, preventing SQL injection. Plugins cannot inject arbitrary SQL through this interface.</p>
     <p><strong>Supported operators in <code>conditions[].op</code>:</strong></p>
     <table><thead><tr><th>Operator</th><th>Meaning</th><th>Value type</th></tr></thead><tbody>
-    <tr><th><code>=</code></th><th>Equals</th><th>scalar</th></tr>
-    <tr><th><code>!=</code></th><th>Not equals</th><th>scalar</th></tr>
-    <tr><th><code>&gt;</code></th><th>Greater than</th><th>scalar (numeric for JSONB fields)</th></tr>
-    <tr><th><code>&lt;</code></th><th>Less than</th><th>scalar</th></tr>
-    <tr><th><code>&gt;=</code></th><th>Greater than or equal</th><th>scalar</th></tr>
-    <tr><th><code>&lt;=</code></th><th>Less than or equal</th><th>scalar</th></tr>
-    <tr><th><code>LIKE</code></th><th>SQL LIKE pattern</th><th>string (use <code>%</code> wildcards)</th></tr>
-    <tr><th><code>IN</code></th><th>Value in list</th><th>array</th></tr>
-    <tr><th><code>NOT IN</code></th><th>Value not in list</th><th>array</th></tr>
-    <tr><th><code>IS NULL</code></th><th>Field is null</th><th>(no value needed)</th></tr>
-    <tr><th><code>IS NOT NULL</code></th><th>Field is not null</th><th>(no value needed)</th></tr>
-    <tr><th><code>BETWEEN</code></th><th>Between two values</th><th>array of <code>[min, max]</code></th></tr>
+    <tr><td><code>=</code></td><td>Equals</td><td>scalar</td></tr>
+    <tr><td><code>!=</code></td><td>Not equals</td><td>scalar</td></tr>
+    <tr><td><code>&gt;</code></td><td>Greater than</td><td>scalar (numeric for JSONB fields)</td></tr>
+    <tr><td><code>&lt;</code></td><td>Less than</td><td>scalar</td></tr>
+    <tr><td><code>&gt;=</code></td><td>Greater than or equal</td><td>scalar</td></tr>
+    <tr><td><code>&lt;=</code></td><td>Less than or equal</td><td>scalar</td></tr>
+    <tr><td><code>LIKE</code></td><td>SQL LIKE pattern</td><td>string (use <code>%</code> wildcards)</td></tr>
+    <tr><td><code>IN</code></td><td>Value in list</td><td>array</td></tr>
+    <tr><td><code>NOT IN</code></td><td>Value not in list</td><td>array</td></tr>
+    <tr><td><code>IS NULL</code></td><td>Field is null</td><td>(no value needed)</td></tr>
+    <tr><td><code>IS NOT NULL</code></td><td>Field is not null</td><td>(no value needed)</td></tr>
+    <tr><td><code>BETWEEN</code></td><td>Between two values</td><td>array of <code>[min, max]</code></td></tr>
     </tbody></table>
     <p>For JSONB fields referenced via <code>fields-&gt;&gt;'field_name'</code>, the Kernel applies <code>::numeric</code> casts automatically when the operator is a numeric comparison and the value is a number.</p>
     <p><strong>For queries too complex for the structured API and the <code>query</code> interface</strong>, a plugin declares the <code>raw_sql</code> capability in <code>.info.toml</code> (B80 corrected this paragraph, which named a <code>[permissions]</code> key that never existed):</p>
@@ -571,20 +571,20 @@ fields:
     <h3>6.2 Host Functions Not Yet Specified (Deferred)</h3>
     <p>These are recognized gaps to be designed as phases progress:</p>
     <table><thead><tr><th>Function</th><th>Phase</th><th>Notes</th></tr></thead><tbody>
-    <tr><th>File read/write</th><th>Phase 6</th><th>Upload, download, generate URLs</th></tr>
-    <tr><th>Outbound HTTP</th><th>Post-MVP</th><th>Plugins calling external APIs</th></tr>
-    <tr><th>Time/Date</th><th>Phase 1</th><th><code>get_timestamp() -&gt; i64</code> (trivial, add early)</th></tr>
-    <tr><th>Crypto primitives</th><th>Post-MVP</th><th>HMAC, hash, encrypt</th></tr>
-    <tr><th>Queue enqueue</th><th>Phase 1</th><th><code>queue_enqueue(queue_name, payload)</code></th></tr>
+    <tr><td>File read/write</td><td>Phase 6</td><td>Upload, download, generate URLs</td></tr>
+    <tr><td>Outbound HTTP</td><td>Post-MVP</td><td>Plugins calling external APIs</td></tr>
+    <tr><td>Time/Date</td><td>Phase 1</td><td><code>get_timestamp() -&gt; i64</code> (trivial, add early)</td></tr>
+    <tr><td>Crypto primitives</td><td>Post-MVP</td><td>HMAC, hash, encrypt</td></tr>
+    <tr><td>Queue enqueue</td><td>Phase 1</td><td><code>queue_enqueue(queue_name, payload)</code></td></tr>
     </tbody></table>
     <hr />
     <h2>7. Error Handling</h2>
     <h3>7.1 Return Types</h3>
     <table><thead><tr><th>Tap type</th><th>Return</th><th>On error</th></tr></thead><tbody>
-    <tr><th>View taps</th><th><code>RenderElement</code></th><th>Return an error RenderElement (<code>render::markup("div", "Error: ...").class("error").build()</code>)</th></tr>
-    <tr><th>Mutation taps</th><th><code>Result&lt;(), String&gt;</code></th><th>Return <code>Err("description")</code>. Kernel logs and may abort the operation.</th></tr>
-    <tr><th>Info taps</th><th><code>Vec&lt;T&gt;</code> serialized to JSON</th><th>Return empty <code>"[]"</code>. Kernel logs the failure.</th></tr>
-    <tr><th>Alter taps</th><th>Mutate in place</th><th>If the plugin panics, Kernel catches and continues with unaltered data.</th></tr>
+    <tr><td>View taps</td><td><code>RenderElement</code></td><td>Return an error RenderElement (<code>render::markup("div", "Error: ...").class("error").build()</code>)</td></tr>
+    <tr><td>Mutation taps</td><td><code>Result&lt;(), String&gt;</code></td><td>Return <code>Err("description")</code>. Kernel logs and may abort the operation.</td></tr>
+    <tr><td>Info taps</td><td><code>Vec&lt;T&gt;</code> serialized to JSON</td><td>Return empty <code>"[]"</code>. Kernel logs the failure.</td></tr>
+    <tr><td>Alter taps</td><td>Mutate in place</td><td>If the plugin panics, Kernel catches and continues with unaltered data.</td></tr>
     </tbody></table>
     <h3>7.2 Guest Panics</h3>
     <p>If a plugin panics during a tap invocation:</p>

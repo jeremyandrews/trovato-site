@@ -95,12 +95,12 @@ fields:
     <p>The kernel resolves a language per request and hands the render context enough to
     keep a reader inside it. Six variables, and one rule about who owns two of them.</p>
     <table><thead><tr><th>Variable</th><th>What it holds</th></tr></thead><tbody>
-    <tr><th><code>active_language</code></th><th>The language this response was negotiated in.</th></tr>
-    <tr><th><code>text_direction</code></th><th><code>ltr</code> or <code>rtl</code>, for the same language.</th></tr>
-    <tr><th><code>default_language</code></th><th>The site's default language code.</th></tr>
-    <tr><th><code>available_languages</code></th><th>Every language the site is configured for.</th></tr>
-    <tr><th><code>available_translations</code></th><th>On an item page or the front page: <code>{language, path}</code> for every language this page exists in, default included. What a language switcher is built from.</th></tr>
-    <tr><th><code>hreflang_links</code></th><th>The same facts as <code>&lt;link rel="alternate"&gt;</code> data. Absent when the page exists in only one language.</th></tr>
+    <tr><td><code>active_language</code></td><td>The language this response was negotiated in.</td></tr>
+    <tr><td><code>text_direction</code></td><td><code>ltr</code> or <code>rtl</code>, for the same language.</td></tr>
+    <tr><td><code>default_language</code></td><td>The site's default language code.</td></tr>
+    <tr><td><code>available_languages</code></td><td>Every language the site is configured for.</td></tr>
+    <tr><td><code>available_translations</code></td><td>On an item page or the front page: <code>{language, path}</code> for every language this page exists in, default included. What a language switcher is built from.</td></tr>
+    <tr><td><code>hreflang_links</code></td><td>The same facts as <code>&lt;link rel="alternate"&gt;</code> data. Absent when the page exists in only one language.</td></tr>
     </tbody></table>
     <p><code>active_language</code> and <code>text_direction</code> belong to the <strong>route</strong>, which is the only
     thing that knows the language the response was actually negotiated in.
@@ -139,9 +139,9 @@ fields:
     <p>Every page template and every item template gets <code>viewer</code>, built by one function
     (<code>theme::Viewer::of</code>) from the request's <code>UserContext</code>:</p>
     <table><thead><tr><th>Key</th><th>What it holds</th></tr></thead><tbody>
-    <tr><th><code>viewer.id</code></th><th>The user's id as a string; <code>null</code> for an anonymous visitor.</th></tr>
-    <tr><th><code>viewer.authenticated</code></th><th>Whether the viewer is signed in.</th></tr>
-    <tr><th><code>viewer.roles</code></th><th>The names of the viewer's roles, sorted: <code>anonymous user</code> for a visitor; every assigned role plus <code>authenticated user</code> for a member.</th></tr>
+    <tr><td><code>viewer.id</code></td><td>The user's id as a string; <code>null</code> for an anonymous visitor.</td></tr>
+    <tr><td><code>viewer.authenticated</code></td><td>Whether the viewer is signed in.</td></tr>
+    <tr><td><code>viewer.roles</code></td><td>The names of the viewer's roles, sorted: <code>anonymous user</code> for a visitor; every assigned role plus <code>authenticated user</code> for a member.</td></tr>
     </tbody></table>
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if viewer.authenticated %}
       &lt;a href=&quot;/user/{{ viewer.id }}/subscriptions&quot;&gt;My subscriptions&lt;/a&gt;
@@ -157,10 +157,10 @@ fields:
     <p><code>user_authenticated</code>, <code>user_can_access_admin</code> and <code>csrf_token</code> are still there,
     unchanged, beside one more page template key:</p>
     <table><thead><tr><th>Key</th><th>What it holds</th></tr></thead><tbody>
-    <tr><th><code>user_authenticated</code></th><th>Whether the viewer is signed in.</th></tr>
-    <tr><th><code>user_name</code></th><th>The signed-in viewer's account name (<code>users.name</code>, the name <code>/user/profile</code> shows). Set only when the viewer is signed in; an anonymous visitor's context has no <code>user_name</code> key at all, so test it with <code>is defined</code>.</th></tr>
-    <tr><th><code>user_can_access_admin</code></th><th>Whether the viewer may open <code>/admin</code>.</th></tr>
-    <tr><th><code>csrf_token</code></th><th>The session's form token, for the logout form; signed-in only.</th></tr>
+    <tr><td><code>user_authenticated</code></td><td>Whether the viewer is signed in.</td></tr>
+    <tr><td><code>user_name</code></td><td>The signed-in viewer's account name (<code>users.name</code>, the name <code>/user/profile</code> shows). Set only when the viewer is signed in; an anonymous visitor's context has no <code>user_name</code> key at all, so test it with <code>is defined</code>.</td></tr>
+    <tr><td><code>user_can_access_admin</code></td><td>Whether the viewer may open <code>/admin</code>.</td></tr>
+    <tr><td><code>csrf_token</code></td><td>The session's form token, for the logout form; signed-in only.</td></tr>
     </tbody></table>
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if user_name is defined %}Logged in as {{ user_name }}{% endif %}
     </code></pre></figure><p><code>user_name</code> is a key of its own and stays one: it is not a field of <code>viewer</code>. It
@@ -176,8 +176,8 @@ fields:
     <code>item.author_id</code>. The shipped <code>elements/item.html</code> and <code>elements/item--blog.html</code>
     print it:</p>
     <table><thead><tr><th>Key</th><th>What it holds</th></tr></thead><tbody>
-    <tr><th><code>author.name</code></th><th>The author's display name (<code>users.name</code>). A deleted account's content is reattributed to the kernel's anonymous sentinel account, which has its own row and its own name; an id matching no user row at all gets the kernel's anonymous display name. Never empty.</th></tr>
-    <tr><th><code>author.url</code></th><th><code>/user/{id}</code>, present only when this viewer holds <code>access user profiles</code>. Absent — not an empty string — otherwise, and always absent for the anonymous sentinel: there is no profile to send a visitor to.</th></tr>
+    <tr><td><code>author.name</code></td><td>The author's display name (<code>users.name</code>). A deleted account's content is reattributed to the kernel's anonymous sentinel account, which has its own row and its own name; an id matching no user row at all gets the kernel's anonymous display name. Never empty.</td></tr>
+    <tr><td><code>author.url</code></td><td><code>/user/{id}</code>, present only when this viewer holds <code>access user profiles</code>. Absent — not an empty string — otherwise, and always absent for the anonymous sentinel: there is no profile to send a visitor to.</td></tr>
     </tbody></table>
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if author %}
       &lt;span class=&quot;item__author&quot;&gt;by
@@ -213,22 +213,22 @@ fields:
     comment through <code>comment_for_page</code>. Each comment in <code>comments</code> (and the single
     <code>comment</code> the other pages carry) is:</p>
     <table><thead><tr><th>Key</th><th>What it holds</th></tr></thead><tbody>
-    <tr><th><code>comment.id</code></th><th>The comment's id.</th></tr>
-    <tr><th><code>comment.depth</code></th><th>Thread depth, for indentation; absent on the single-comment pages.</th></tr>
-    <tr><th><code>comment.created</code></th><th>Unix timestamp.</th></tr>
-    <tr><th><code>comment.author_name</code></th><th>The author's account name, or absent for one the kernel could not look up.</th></tr>
-    <tr><th><code>comment.subject</code></th><th>The comment's optional plain text subject, or absent when it has none. It is user input and is never passed through a text format, so it is printed with autoescape on (<code>{{ comment.subject }}</code>), never `</th></tr>
-    <tr><th><code>comment.body_html</code></th><th>The body, already rendered and sanitized by its text format. Printed with `</th></tr>
-    <tr><th><code>comment.can_edit</code> / <code>comment.can_delete</code></th><th>Whether an Edit/Delete link should be shown; absent on the single-comment pages.</th></tr>
+    <tr><td><code>comment.id</code></td><td>The comment's id.</td></tr>
+    <tr><td><code>comment.depth</code></td><td>Thread depth, for indentation; absent on the single-comment pages.</td></tr>
+    <tr><td><code>comment.created</code></td><td>Unix timestamp.</td></tr>
+    <tr><td><code>comment.author_name</code></td><td>The author's account name, or absent for one the kernel could not look up.</td></tr>
+    <tr><td><code>comment.subject</code></td><td>The comment's optional plain text subject, or absent when it has none. It is user input and is never passed through a text format, so it is printed with autoescape on (<code>{{ comment.subject }}</code>), never `</td></tr>
+    <tr><td><code>comment.body_html</code></td><td>The body, already rendered and sanitized by its text format. Printed with `</td></tr>
+    <tr><td><code>comment.can_edit</code> / <code>comment.can_delete</code></td><td>Whether an Edit/Delete link should be shown; absent on the single-comment pages.</td></tr>
     </tbody></table>
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if comment.subject %}&lt;h3 class=&quot;comment__subject&quot;&gt;{{ comment.subject }}&lt;/h3&gt;{% endif %}
     </code></pre></figure><h3>Menus in the Render Context</h3>
     <p>Every config menu reaches templates, by name, as a tree:</p>
     <table><thead><tr><th>Variable</th><th>What it holds</th></tr></thead><tbody>
-    <tr><th><code>menus_by_name</code></th><th>Menu name to the menu's links as a tree. Each link is <code>{title, path, active, children}</code>, weight ordered, filtered for the viewer, localized. Every menu the stage has is present, empty when the viewer may follow none of its links.</th></tr>
-    <tr><th><code>menus_by_parent</code></th><th>Parent path to the plugin entries registered under it that this viewer may see, as trees of the same shape. <code>menus_by_parent["/user"]</code> is the account menu.</th></tr>
-    <tr><th><code>menus_tree</code></th><th>The plugin root entries as a tree of the same shape.</th></tr>
-    <tr><th><code>main_menu</code>, <code>footer_menu</code>, <code>main_menu_owned</code>, <code>menus</code></th><th>Unchanged: the <code>main</code> and <code>footer</code> menus flat, whether a <code>main</code> menu exists, and the plugin root entries flat.</th></tr>
+    <tr><td><code>menus_by_name</code></td><td>Menu name to the menu's links as a tree. Each link is <code>{title, path, active, children}</code>, weight ordered, filtered for the viewer, localized. Every menu the stage has is present, empty when the viewer may follow none of its links.</td></tr>
+    <tr><td><code>menus_by_parent</code></td><td>Parent path to the plugin entries registered under it that this viewer may see, as trees of the same shape. <code>menus_by_parent["/user"]</code> is the account menu.</td></tr>
+    <tr><td><code>menus_tree</code></td><td>The plugin root entries as a tree of the same shape.</td></tr>
+    <tr><td><code>main_menu</code>, <code>footer_menu</code>, <code>main_menu_owned</code>, <code>menus</code></td><td>Unchanged: the <code>main</code> and <code>footer</code> menus flat, whether a <code>main</code> menu exists, and the plugin root entries flat.</td></tr>
     </tbody></table>
     <p><strong>One active rule.</strong> <code>active</code> is computed in Rust (<code>menu::navigation::is_active</code>):
     the requested path is the link path, or starts with the link path followed by
@@ -306,12 +306,12 @@ fields:
     resolved. A template never needs a route of its own to turn a stored uuid into
     a link.</p>
     <table><thead><tr><th>Variable</th><th>Shape</th><th>Filled from</th></tr></thead><tbody>
-    <tr><th><code>item</code></th><th>the item: <code>id</code>, <code>title</code>, <code>type</code>, <code>fields</code>, <code>status</code>, <code>created</code>, …</th><th>the row</th></tr>
-    <tr><th><code>children</code></th><th>the rendered field HTML and plugin render output</th><th>the field pipeline</th></tr>
-    <tr><th><code>referenced_items</code></th><th><code>{field_name: [{id, title, type}]}</code></th><th><code>RecordReference</code> fields: the items the viewer may view</th></tr>
-    <tr><th><code>referenced_files</code></th><th><code>{field_name: [{id, url, filename, mime, alt}]}</code></th><th><code>File</code> fields: the files the viewer may be served. <code>url</code> is the file's <code>/files/{path}</code> address; there is no download route by id</th></tr>
-    <tr><th><code>referenced_tags</code></th><th><code>{field_name: [{id, label, slug, url, ancestors: [{id, label, slug, url}]}]}</code></th><th><code>CategoryReference</code> fields: the tags, each with its ancestors root first</th></tr>
-    <tr><th><code>reverse_references</code></th><th><code>{type_name: [{id, title}]}</code></th><th>items whose <code>RecordReference</code> fields point at this one</th></tr>
+    <tr><td><code>item</code></td><td>the item: <code>id</code>, <code>title</code>, <code>type</code>, <code>fields</code>, <code>status</code>, <code>created</code>, …</td><td>the row</td></tr>
+    <tr><td><code>children</code></td><td>the rendered field HTML and plugin render output</td><td>the field pipeline</td></tr>
+    <tr><td><code>referenced_items</code></td><td><code>{field_name: [{id, title, type}]}</code></td><td><code>RecordReference</code> fields: the items the viewer may view</td></tr>
+    <tr><td><code>referenced_files</code></td><td><code>{field_name: [{id, url, filename, mime, alt}]}</code></td><td><code>File</code> fields: the files the viewer may be served. <code>url</code> is the file's <code>/files/{path}</code> address; there is no download route by id</td></tr>
+    <tr><td><code>referenced_tags</code></td><td><code>{field_name: [{id, label, slug, url, ancestors: [{id, label, slug, url}]}]}</code></td><td><code>CategoryReference</code> fields: the tags, each with its ancestors root first</td></tr>
+    <tr><td><code>reverse_references</code></td><td><code>{type_name: [{id, title}]}</code></td><td>items whose <code>RecordReference</code> fields point at this one</td></tr>
     </tbody></table>
     <p>Each list keeps the field's order and leaves out a value that names nothing (a
     deleted file, a deleted tag) or that the viewer may not see. A field with

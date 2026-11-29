@@ -229,12 +229,12 @@ fields:
     <p><code>plugin_queue</code> v2 columns (added additively; existing v1 rows default to a ready,
     un-attempted state and survive the migration):</p>
     <table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>
-    <tr><th><code>attempts</code> / <code>max_attempts</code></th><th>attempts made (incremented at claim) / dead-letter bound</th></tr>
-    <tr><th><code>next_attempt_at</code></th><th>earliest Unix time the job may be claimed (backoff / delay)</th></tr>
-    <tr><th><code>priority</code></th><th>higher drains first</th></tr>
-    <tr><th><code>locked_until</code></th><th>claim lease expiry (reclaimable after it passes)</th></tr>
-    <tr><th><code>status</code></th><th><code>ready</code> | <code>claimed</code> | <code>done</code> (reserved) | <code>dead</code></th></tr>
-    <tr><th><code>last_error</code> / <code>dead_reason</code> / <code>dead_at</code></th><th>failure diagnostics for retries and the DLQ</th></tr>
+    <tr><td><code>attempts</code> / <code>max_attempts</code></td><td>attempts made (incremented at claim) / dead-letter bound</td></tr>
+    <tr><td><code>next_attempt_at</code></td><td>earliest Unix time the job may be claimed (backoff / delay)</td></tr>
+    <tr><td><code>priority</code></td><td>higher drains first</td></tr>
+    <tr><td><code>locked_until</code></td><td>claim lease expiry (reclaimable after it passes)</td></tr>
+    <tr><td><code>status</code></td><td><code>ready</code> | <code>claimed</code> | <code>done</code> (reserved) | <code>dead</code></td></tr>
+    <tr><td><code>last_error</code> / <code>dead_reason</code> / <code>dead_at</code></td><td>failure diagnostics for retries and the DLQ</td></tr>
     </tbody></table>
     <p>The schema is internal and not part of the frozen 1.0 contract; the <strong>semantics</strong>
     above (at-least-once delivery, honored-bounded concurrency, the <code>enqueue</code> surface)
