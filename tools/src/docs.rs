@@ -36,7 +36,9 @@ impl Section {
     pub fn blurb(self) -> &'static str {
         match self {
             Self::Start => "Getting a site running and putting content in it.",
-            Self::Tutorial => "Nine parts, building one real site from an empty database.",
+            Self::Tutorial => {
+                "Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it."
+            }
             Self::Plugins => "The plugin contract, the taps, and what a plugin may reach.",
             Self::Design => {
                 "The design documents: what each part does and why it is shaped that way."
@@ -60,7 +62,7 @@ impl Section {
 /// The corpus.
 ///
 /// Named one by one rather than globbed. A glob would mirror whatever happened
-/// to be in `docs/` at the pinned tag, including working notes and audits
+/// to be in `docs/` at the mirrored ref, including working notes and audits
 /// written for the person building the kernel rather than for someone reading
 /// about it, and it would silently change what the site publishes every time the
 /// kernel adds a file. This list is a decision about what the site is for.
@@ -100,13 +102,13 @@ pub const DOCS: &[Doc] = &[
     Doc {
         source: "docs/tutorial/part-02-ritrovo-importer.md",
         slug: "tutorial-02-importer",
-        title: "Part 2: The importer",
+        title: "Part 2: Ritrovo arrives",
         section: Section::Tutorial,
     },
     Doc {
         source: "docs/tutorial/part-03-look-and-feel.md",
         slug: "tutorial-03-look-and-feel",
-        title: "Part 3: Look and feel",
+        title: "Part 3: Look and feel, and finding a conference",
         section: Section::Tutorial,
     },
     Doc {
@@ -118,7 +120,7 @@ pub const DOCS: &[Doc] = &[
     Doc {
         source: "docs/tutorial/part-05-forms-and-input.md",
         slug: "tutorial-05-forms-and-input",
-        title: "Part 5: Forms and input",
+        title: "Part 5: Forms and user input",
         section: Section::Tutorial,
     },
     Doc {
@@ -142,7 +144,13 @@ pub const DOCS: &[Doc] = &[
     Doc {
         source: "docs/tutorial/part-09-ai-and-search.md",
         slug: "tutorial-09-ai-and-search",
-        title: "Part 9: AI and search",
+        title: "Part 9: Search and AI",
+        section: Section::Tutorial,
+    },
+    Doc {
+        source: "docs/tutorial/part-10-best-practices.md",
+        slug: "tutorial-10-best-practices",
+        title: "Part 10: Best practices",
         section: Section::Tutorial,
     },
     // ── Writing plugins ──

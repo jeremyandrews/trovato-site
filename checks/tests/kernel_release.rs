@@ -6,8 +6,9 @@
 //! cargo insists on as a literal; the plugin's `api_version`, which the kernel
 //! refuses at load if it exceeds its own; the image tag in the environment files
 //! and in the `${TROVATO_VERSION:-…}` fallbacks that make the documented commands
-//! work without an exported variable; the tag the docs importer mirrors from; and
-//! the generated blocks in `README.md` and `static/brand/PROVENANCE.md`.
+//! work without an exported variable; the ref the docs importer mirrors from,
+//! authored beside the pin as `docs_ref`; and the generated blocks in
+//! `README.md` and `static/brand/PROVENANCE.md`.
 //!
 //! A disagreement here is not cosmetic. The site would build its plugin against
 //! one kernel and run it on another, and the failure surfaces as a plugin refused
@@ -45,6 +46,11 @@ fn rev() -> String {
     field("rev")
 }
 
+/// The kernel ref the documentation is mirrored from.
+fn docs_ref() -> String {
+    field("docs_ref")
+}
+
 /// The plugin API version, which is the release's major and minor.
 fn api_version() -> String {
     let v = version();
@@ -72,7 +78,7 @@ fn expectations() -> Vec<(&'static str, String)> {
         ),
         (
             "tools/src/docs_import.rs",
-            format!("const TAG: &str = \"v{v}\";"),
+            format!("const REF: &str = \"{}\";", docs_ref()),
         ),
     ]
 }
@@ -143,5 +149,20 @@ fn the_pinned_rev_is_a_commit() {
     assert!(
         rev.chars().all(|c| c.is_ascii_hexdigit()),
         "rev {rev} is not hexadecimal"
+    );
+}
+
+/// The documentation mirror follows an exact ref: the pinned release's own tag,
+/// or a full forty character commit. Never a branch name, which would mirror a
+/// different text on different days, and never a short hash or another
+/// release's tag, which would let the mirror drift from the pin unnoticed.
+#[test]
+fn the_docs_ref_is_the_release_tag_or_a_commit() {
+    let docs_ref = docs_ref();
+    let tag = format!("v{}", version());
+    let commit = docs_ref.len() == 40 && docs_ref.chars().all(|c| c.is_ascii_hexdigit());
+    assert!(
+        docs_ref == tag || commit,
+        "docs_ref {docs_ref} is neither {tag} nor a full commit sha"
     );
 }

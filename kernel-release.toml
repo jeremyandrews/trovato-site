@@ -13,3 +13,11 @@
 # it, because a plugin is read at load.
 version = "0.105.0"
 rev = "61f72a130fe51d8e02f68b1aa81230d74c63f761"
+
+# The kernel revision the documentation under /learn is mirrored from. Not part
+# of the pin: the site's plugin and image still come from the release above.
+# Normally "v" plus version. It may instead name an exact forty character commit
+# on the kernel's main branch, when documentation that no release carries yet
+# is worth reviewing on the site. scripts/sync-kernel-release.sh writes it into
+# tools/src/docs_import.rs, and --set-version puts it back to the new tag.
+docs_ref = "25e12179f9dc9c13f39950ba36b520a6cfe488e3"

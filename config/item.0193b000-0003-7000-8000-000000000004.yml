@@ -41,7 +41,7 @@ fields:
 
       <h2>Then what</h2>
 
-      <p><a href="/learn/building-your-first-site">Building your first site</a> walks through pages, a blog and navigation on a fresh install. <a href="/learn/tutorial-01-hello-trovato">The tutorial</a> goes further, with nine parts that build one real site from an empty database. Its last three cover translations and a REST API, production hardening (caching, file storage, metrics and tests), and AI and search. Part 2 is out of date because Ritrovo, the site the tutorial builds, moved to its own repository; <a href="/learn/known-issues">Known issues</a> explains.</p>
+      <p><a href="/learn/building-your-first-site">Building your first site</a> walks through pages, a blog and navigation on a fresh install. <a href="/learn/tutorial-01-hello-trovato">The tutorial</a> goes further, in ten parts. Nine build one real site from an empty database, and the last gathers the practices behind it. Parts 7 to 9 cover translations, getting ready for production, and search and AI.</p>
 
       <h2>Before you rely on it</h2>
 

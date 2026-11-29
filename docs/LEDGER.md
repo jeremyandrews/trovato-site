@@ -20,7 +20,7 @@ that starts cold reads this file and continues from the first unmet gate.
 | Kernel image | `ghcr.io/jeremyandrews/trovato:0.105.0` (local image id `95c1c8e6b726`) |
 | Plugin `api_version` | `0.105` |
 | Previous release | `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
-| Documentation mirror | `v0.105.0`, `TAG` in `tools/src/docs_import.rs`, written by `scripts/sync-kernel-release.sh` |
+| Documentation mirror | kernel `main` at commit `25e12179f9dc9c13f39950ba36b520a6cfe488e3` since C15 (`v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
 | Compose project | `trovato-site` |
 | Site port (local) | `127.0.0.1:3080` |
 | Proxy port (local, Phase 8) | `127.0.0.1:8443` |
