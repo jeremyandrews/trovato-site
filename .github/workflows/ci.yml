@@ -92,6 +92,12 @@ jobs:
       - name: Documentation index
         run: npm run learn
 
+      # The site header stays at the top of the window while a reader scrolls,
+      # from 64rem up, on the front page, /learn, /news and a docs page; a docs
+      # heading anchor lands below it; on a phone it does not stick.
+      - name: Sticky header
+        run: npm run header
+
       # axe-core over one page per template family, in both colour schemes.
       # Nothing is allowlisted.
       - name: Accessibility

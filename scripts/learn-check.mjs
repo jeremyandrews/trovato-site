@@ -10,6 +10,8 @@
 //     filterVisible: true,
 //     noneVisible: false,
 //     wrongLanguage: ["Sezioni"],   // visible l10n strings in the other language
+//     heading: { text: "Learn", lang: "en" },          // as shown, and its language
+//     description: { text: "The Trovato …", lang: "en" },
 //   }
 
 // Runs in the page (passed to page.evaluate), so it uses nothing from here.
@@ -17,6 +19,13 @@ export function snapshot() {
   const shown = (el) => !!el && el.getClientRects().length > 0;
   const root = document.querySelector("[data-docs-index]");
   const lang = document.documentElement.lang;
+  // What a reader sees in `el` and the language it is marked as: the shown
+  // `.l10n` span's own `lang` when there is one, else the nearest `lang`.
+  const said = (el) => {
+    if (!el) return null;
+    const span = [...el.querySelectorAll(".l10n")].find(shown);
+    return { text: el.innerText.trim(), lang: (span ?? el).closest("[lang]")?.lang ?? "" };
+  };
   return {
     lang,
     jumps: [...document.querySelectorAll(".docs-index__jump a")].map((a) => ({
@@ -40,6 +49,8 @@ export function snapshot() {
     wrongLanguage: [...document.querySelectorAll(".l10n")]
       .filter((el) => el.lang !== (lang === "it" ? "it" : "en") && shown(el))
       .map((el) => el.textContent.trim()),
+    heading: said(root?.querySelector("h1")),
+    description: said(root?.querySelector(".listing__description")),
   };
 }
 
@@ -66,8 +77,12 @@ export function inventoryFrom(texts) {
 // window, `headerBottom` where the site header ends in the window (0 once
 // it has scrolled away), and `hit` whether the point at the heading's middle is the heading
 // itself rather than something drawn over it.
-export function landingProblems(id, { top, headerBottom, hit }) {
+// `headerExpected` is true where the header is meant to stick (64rem and
+// wider): there a header that has scrolled away is itself a problem, so a
+// sticky rule that does not stick cannot pass as one that is not needed.
+export function landingProblems(id, { top, headerBottom, hit }, { headerExpected = false } = {}) {
   const problems = [];
+  if (headerExpected && headerBottom <= 0) problems.push(`#${id}: the header is not in view where the heading lands`);
   if (!hit) problems.push(`#${id} is covered where it lands`);
   if (top < headerBottom - 1) problems.push(`#${id} lands at ${Math.round(top)}px, under the header ending at ${Math.round(headerBottom)}px`);
   if (top > headerBottom + 200) problems.push(`#${id} lands at ${Math.round(top)}px, too far below the header`);
@@ -158,4 +173,39 @@ export function filterProblems(snap, term) {
 // The titles left showing, for the report.
 export function visibleTitles(snap) {
   return snap.sections.flatMap((s) => s.cards.filter((c) => c.visible).map((c) => c.title));
+}
+
+// English words that have no place in the Italian heading or description.
+const ENGLISH = /\b(the|learn|documentation|copied|from|carries|yet)\b/i;
+
+// The page heading and the description under it: shown in the page's
+// language and marked as it. On /it/learn neither may be the English text.
+// `expected`, when given, is `{ heading, description }`, the exact words the
+// page must show, read from the configuration the import wrote.
+export function headingProblems(snap, expected = null) {
+  const problems = [];
+  const want = snap.lang === "it" ? "it" : "en";
+  for (const [name, part] of [["heading", snap.heading], ["description", snap.description]]) {
+    if (!part || !part.text) {
+      problems.push(`no ${name}`);
+      continue;
+    }
+    if (part.lang !== want) problems.push(`the ${name} "${part.text}" is marked lang="${part.lang}" on the ${want} page`);
+    if (want === "it" && ENGLISH.test(part.text)) problems.push(`the ${name} on the it page is English: "${part.text}"`);
+    if (expected?.[name] && part.text !== expected[name]) {
+      problems.push(`the ${name} reads "${part.text}", not "${expected[name]}"`);
+    }
+  }
+  return problems;
+}
+
+// The heading and description each language must show, from the text of
+// config/gather_query.trovato_site.docs_index.yml: the label and the
+// description in English; "Impara" and `display.header` in Italian.
+export function expectedHeadings(yaml) {
+  const field = (re) => yaml.match(re)?.[1]?.trim() ?? null;
+  return {
+    en: { heading: field(/^label: (.+)$/m), description: field(/^description: (.+)$/m) },
+    it: { heading: "Impara", description: field(/^ {2}header: (.+)$/m) },
+  };
 }

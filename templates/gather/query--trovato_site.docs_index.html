@@ -15,8 +15,9 @@
    page.html), so each interface string is printed in both languages, each in
    a `.l10n` span with its own `lang`, and site.css shows the one that matches
    `<html lang>`. The hidden one is `display: none`, so it is neither seen nor
-   announced. Document titles and summaries are English on both pages and say
-   so with `lang="en"`.
+   announced. The page heading and the description are bilingual the same
+   way. Document titles and summaries are English on both pages and say so
+   with `lang="en"`.
 
    A tutorial step shows its number in a circle and its title without the
    "Part N: " the document title starts with. Those words stay in the link,
@@ -34,9 +35,14 @@
 
    On the `row.url` links, see the news listing template. #}
 <div class="listing listing--docs docs-index" data-docs-index>
-    <h1>{{ query.label }}</h1>
+    <h1><span class="l10n" lang="en">{{ query.label }}</span><span class="l10n" lang="it">Impara</span></h1>
 
-    {% if query.description %}
+    {# The description in both languages. The importer writes the Italian one
+       into `display.header`, which the kernel never renders itself (see
+       docs_index_query in tools/src/docs_import.rs). #}
+    {% if query.description and query.display.header %}
+    <p class="listing__description"><span class="l10n" lang="en">{{ query.description }}</span><span class="l10n" lang="it">{{ query.display.header }}</span></p>
+    {% elif query.description %}
     <p class="listing__description" lang="en">{{ query.description }}</p>
     {% endif %}
 

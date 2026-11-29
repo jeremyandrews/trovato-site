@@ -10,6 +10,7 @@
     "front": "node scripts/front.mjs",
     "links": "node scripts/links.mjs",
     "learn": "node scripts/learn.mjs",
+    "header": "node scripts/header.mjs",
     "test": "node --test 'scripts/test/*.test.mjs'"
   },
   "devDependencies": {

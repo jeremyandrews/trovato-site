@@ -9,7 +9,7 @@ on the ks cluster, on the LAN only: <http://10.20.250.17.nip.io/> (or
 ```sh
 deploy/k3s/apply.sh                # build, push, diff, apply, populate
 deploy/k3s/apply.sh --no-populate  # stop after the rollout
-deploy/k3s/gate.sh                 # crawl, front, links, learn, a11y, shoot, roundtrip, moderation
+deploy/k3s/gate.sh                 # crawl, front, links, learn, header, a11y, shoot, roundtrip, moderation
 deploy/k3s/gate.sh crawl roundtrip # any subset
 ```
 

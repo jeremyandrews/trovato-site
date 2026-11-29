@@ -55,10 +55,17 @@
                        `requested_path` is new in 0.102.0; the fallback is for a
                        route that does not set it. #}
                     {% set here = requested_path | default(value=current_path | default(value='')) %}
+                    {# The kernel translates a menu label only for a link to an
+                       item, from the item's translated title. /learn is a
+                       gather, with no translation to read, so its Italian
+                       label is set here. Goes when the kernel can carry a
+                       translated label for any menu link. #}
+                    {% set label = link.title %}
+                    {% if active_language is defined and active_language == 'it' and link.path == '/it/learn' %}{% set label = 'Impara' %}{% endif %}
                     <li>
                         {# aria-current, not only the active class: the class is
                            styling, and assistive technology cannot see it. #}
-                        <a href="{{ link.path }}" class="site-nav__link{% if here == link.path %} site-nav__link--active{% endif %}"{% if here == link.path %} aria-current="page"{% endif %}>{{ link.title }}</a>
+                        <a href="{{ link.path }}" class="site-nav__link{% if here == link.path %} site-nav__link--active{% endif %}"{% if here == link.path %} aria-current="page"{% endif %}>{{ label }}</a>
                     </li>
                     {% endif %}
                     {% endfor %}
@@ -192,7 +199,8 @@
                 <div class="footer-nav">
                     {% for link in footer_menu %}
                     {% if not link.hidden %}
-                    <a href="{{ link.path }}">{{ link.title }}</a>
+                    {# Italian label for /learn: see the main menu above. #}
+                    <a href="{{ link.path }}">{% if active_language is defined and active_language == 'it' and link.path == '/it/learn' %}Impara{% else %}{{ link.title }}{% endif %}</a>
                     {% endif %}
                     {% endfor %}
                 </div>

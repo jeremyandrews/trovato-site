@@ -1768,6 +1768,7 @@ new font, one background (the tutorial), and nothing collapsed.
   `<header class="header">` exactly its own height, so it has no room to
   stick and scrolls away on every page. Found while checking where a jump
   link lands. Left as it is: the header is outside this change.
+  **Fixed in C19**, below.
 - **An icon and a tint per section.** Five icons drawn in `gen_art.py`, in the
   site's illustration style, written as one inline sprite. Five tints taken
   from the code highlighting hues, declared in `tokens.css` with contrast
@@ -1814,3 +1815,58 @@ deploy can land in it.
 
 Screenshots: `docs/screenshots/c18-*.png`, with the page before the change as
 `c18-before-learn-1440.png` and `c18-before-learn-390.png`.
+
+## C19: the header sticks, and /it/learn is Italian
+
+- **Why the header never stuck.** `static/css/site.css` put
+  `position: sticky` on `.site-header`, the bar. The bar is the only child of
+  `<header class="header">` in `templates/base.html`, and a sticky box only
+  moves inside its parent. The parent was exactly the bar's height, so there
+  was no room to move, and the bar scrolled away with the page.
+- **What changed.** The sticky rule is now on `<header class="header">`
+  itself, a child of `<body>`, with `top: 0` and `z-index: 20`. The bar's
+  background is solid. It was 88% opaque with a blur, and text scrolling
+  under it showed through. The look is otherwise the same.
+- **Where it sticks: 64rem and wider.** At 1440 the header is two rows,
+  139px, about 15% of a 900px window. From 768 to 1023 it wraps to three rows
+  (197px, 22%), and at 390 to four (239px, 28% of an 844px window). Both are
+  over the 15% a phone may give up, so below 64rem the header scrolls away as
+  before. C18's rule said 48rem, from a time when the bar was one row there.
+- **Where a link lands.** `html` has `scroll-padding-top` of the header's
+  height plus 1rem from 64rem (`--header-height`, 8.75rem), and 1rem below
+  that. It replaces `scroll-margin-top` on `h2[id]`, `h3[id]` and `:target`,
+  so every fragment target clears the header, whatever its element. A /learn
+  jump link lands its heading at 155px under a header ending at 139px.
+- **/it/learn.** The heading reads "Impara", printed in both languages with
+  `lang` as C18 does for the rest of the page, because a gather template is
+  not given the page language. The main and footer menus read "Impara" on
+  Italian pages: the kernel translates a menu label only for a link to an
+  item, so `templates/page.html` sets this one. The description under the
+  heading is written by the importer in both languages. The Italian one goes
+  in the gather query's `display.header`, which the kernel never renders
+  itself (a gather query has one `description` and no slot per language), and
+  the docs index template prints it with `lang="it"`. It reads: "La
+  documentazione di Trovato, copiata dal repository di Trovato al commit
+  25e12179 del suo ramo main. Nessuna release contiene ancora questo testo."
+- **Gates.** `npm run header` (`scripts/header.mjs`, rules in
+  `scripts/header-check.mjs`, tests in `scripts/test/header.test.mjs`) scrolls
+  `/`, `/learn`, `/news` and a docs page by 1500px at 1440 and 390, light and
+  dark. A page that stops short of 1500px fails, except `/news`, which is
+  shorter and must reach its own end. A console message that only reports a
+  rate limited request is not counted, since the gates retry those. At 1440 the header's top must be 0, nothing drawn over it, its
+  background solid. At 390 it may scroll away, and if it stays it may take no
+  more than 15% of the window. It also follows a heading anchor in the middle
+  of a docs page and checks it lands below the header, uncovered. On `main`
+  it fails 10 checks. `npm run learn` now measures `body > header`, the
+  element that sticks, fails a jump link at 1440 that lands with no header in
+  view, runs the jump links at 390 as well, and checks that the heading and
+  description are in the page's language, marked with it, and read exactly
+  what the docs index config gives for that language. Both run in CI,
+  `scripts/check-all.sh` and `deploy/k3s/gate.sh`.
+
+Left as they were: the rest of the Italian leftovers (the menu's "Why",
+"Blog" and "News", the `<title>` of /it/learn), and the gather 404 after a
+pod start.
+
+Screenshots: `docs/screenshots/c19-*.png`, with the page before the change as
+`c19-before-learn-scrolled-1440.png` and `c19-before-it-learn-1440.png`.
