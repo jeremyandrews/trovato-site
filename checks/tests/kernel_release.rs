@@ -156,13 +156,27 @@ fn the_pinned_rev_is_a_commit() {
 /// or a full forty character commit. Never a branch name, which would mirror a
 /// different text on different days, and never a short hash or another
 /// release's tag, which would let the mirror drift from the pin unnoticed.
+///
+/// A commit is allowed only while the pin stays at the version it was chosen
+/// under, `docs_ref_for`. Moving the pin without moving the mirror back to a
+/// tag fails here, as it did when the mirror's tag was derived from the pin.
 #[test]
-fn the_docs_ref_is_the_release_tag_or_a_commit() {
+fn the_docs_ref_is_the_release_tag_or_a_commit_for_this_pin() {
     let docs_ref = docs_ref();
-    let tag = format!("v{}", version());
-    let commit = docs_ref.len() == 40 && docs_ref.chars().all(|c| c.is_ascii_hexdigit());
+    let version = version();
+    let tag = format!("v{version}");
+    if docs_ref == tag {
+        return;
+    }
     assert!(
-        docs_ref == tag || commit,
+        docs_ref.len() == 40 && docs_ref.chars().all(|c| c.is_ascii_hexdigit()),
         "docs_ref {docs_ref} is neither {tag} nor a full commit sha"
+    );
+    let chosen_for = field("docs_ref_for");
+    assert_eq!(
+        chosen_for, version,
+        "docs_ref is the commit {docs_ref}, chosen while the pin was {chosen_for}, \
+         but the pin is now {version}; set docs_ref to {tag} or choose a commit again \
+         and update docs_ref_for"
     );
 }

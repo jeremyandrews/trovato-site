@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-01-hello-trovato.md
   html: |
-    <h1>Part 1: Hello, Trovato</h1>
+    <h1 id="part-1-hello-trovato">Part 1: Hello, Trovato</h1>
     <p>By the end of this part you have a Trovato site running on your machine, a
     <code>conference</code> content type you built yourself, three conferences, and a page at
     <code>/conferences</code> that lists them, soonest first, each at a readable address like
@@ -28,7 +28,7 @@ fields:
     parts use, and can import Ritrovo's Italian interface strings (Part 7).
     Ritrovo's plugins are built for kernel API 0.106, and this kernel serves 0.106,
     so they load on it unchanged.</p>
-    <h2>Step 1: Run the kernel</h2>
+    <h2 id="step-1-run-the-kernel">Step 1: Run the kernel</h2>
     <p>Trovato needs PostgreSQL and Redis. You run all three in Docker, on one network
     so they can find each other by name.</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> network create ritrovo</span>
@@ -39,7 +39,8 @@ fields:
     </span>  pgvector/pgvector:pg16</span>
 
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-redis<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo redis:7-alpine</span>
-    </span></code></pre></figure><p>The Postgres image is plain Postgres 16 with the <code>pgvector</code> extension. Ritrovo
+    </span></code></pre></figure>
+    <p>The Postgres image is plain Postgres 16 with the <code>pgvector</code> extension. Ritrovo
     uses it in Part 9 to find similar conferences, and it costs nothing until then.</p>
     <p>Give Postgres a few seconds to create its database, then start the kernel:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-kernel<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> 3000:3000 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
@@ -48,7 +49,8 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> CRON_KEY=tutorial-cron-key <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> COOKIE_SECURE=never <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  ghcr.io/jeremyandrews/trovato:nightly-cad74d6</span>
-    </span></code></pre></figure><p>Each setting is an environment variable:</p>
+    </span></code></pre></figure>
+    <p>Each setting is an environment variable:</p>
     <ul>
     <li><code>DATABASE_URL</code> and <code>REDIS_URL</code> point at the two containers you started.</li>
     <li><code>CRON_KEY</code> is the secret in the URL that lets something outside the site
@@ -62,14 +64,15 @@ fields:
     </ul>
     <p>On its first start the kernel creates its tables. Check that it is up:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/health</span>
-    </span></code></pre></figure><p>You should see <code>{"status":"healthy"}</code> within a few seconds. If <code>curl</code> says the
+    </span></code></pre></figure>
+    <p>You should see <code>{"status":"healthy"}</code> within a few seconds. If <code>curl</code> says the
     connection was reset or the server sent an empty reply, the kernel is still
     starting: try again. If it never
     answers, <code>docker logs ritrovo-kernel</code> shows why. The usual cause is starting
     the kernel before Postgres was ready; <code>docker restart ritrovo-kernel</code> fixes it.</p>
-    <h3>The installer</h3>
+    <h3 id="the-installer">The installer</h3>
     <p>Open <a href="http://localhost:3000">http://localhost:3000</a>. A new site sends every request to the installer.</p>
-    <p><img src="/static/docs/images/part-01/installer-welcome.png" alt="" />The installer's first screen, with PostgreSQL, Redis and the migrations checked</p>
+    <p><img src="/static/docs/images/part-01/installer-welcome.png" alt="The installer&#39;s first screen, with PostgreSQL, Redis and the migrations checked" /></p>
     <ol>
     <li><strong>Welcome</strong> checks the database, Redis and the migrations. Click
     <strong>Continue</strong>.</li>
@@ -93,7 +96,7 @@ fields:
     <code>JWT_SECRET is not configured; OAuth2 disabled</code>. The bundled OAuth2 plugin needs
     a signing secret and has none yet. Nothing in this tutorial uses OAuth2. Part 8
     sets the secret, and from then on the kernel stops logging it.</p>
-    <h2>Step 2: A content type</h2>
+    <h2 id="step-2-a-content-type">Step 2: A content type</h2>
     <p>Every piece of content in Trovato is an <strong>item</strong>. An item has a <strong>content
     type</strong>, and the type says which fields the item has. A fresh site has a few
     types already (Basic Page, Blog Post, Media). Ritrovo needs a <code>conference</code> type.
@@ -109,7 +112,7 @@ fields:
     <tr><td style="text-align: left">Published by default</td><td style="text-align: left">checked</td></tr>
     </tbody></table>
     <p>Leave the rest as it is and click <strong>Save content type</strong>.</p>
-    <h3>Fields</h3>
+    <h3 id="fields">Fields</h3>
     <p>Click <strong>Manage fields of Conference</strong>
     (<code>/admin/structure/types/conference/fields</code>). The table lists the built-in
     Title. Below it is <strong>Add a new field</strong>. Add these nine fields, one at a time:
@@ -141,15 +144,15 @@ fields:
     or sort on: every index costs a little on every save. A field you never mark
     is also indexed once a gather filters or sorts on it, and saving the field's
     form sets it on or off for good.</p>
-    <p><img src="/static/docs/images/part-01/field-management.png" alt="" />The conference type's fields, with Start Date required and indexed</p>
+    <p><img src="/static/docs/images/part-01/field-management.png" alt="The conference type&#39;s fields, with Start Date required and indexed" /></p>
     <p>The add-field list has no File or rich text kind. Those fields come from
     configuration, which Part 2 imports.</p>
-    <h2>Step 3: Three conferences</h2>
+    <h2 id="step-3-three-conferences">Step 3: Three conferences</h2>
     <p>Go to <strong>Content &gt; Add content</strong> (<code>/admin/content/add</code>) and choose
     <strong>Conference</strong>. The kernel builds the form from the fields you defined: date
     pickers for the dates, a checkbox for Online, a text area with a format
     selector for Summary.</p>
-    <p><img src="/static/docs/images/part-01/content-add-form.png" alt="" />The form for a new conference</p>
+    <p><img src="/static/docs/images/part-01/content-add-form.png" alt="The form for a new conference" /></p>
     <p>Create three conferences. Leave a field empty when the table has no value for
     it, and keep <strong>Published</strong> checked.</p>
     <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">RustConf 2027</th><th style="text-align: left">EuroRust 2027</th><th style="text-align: left">WasmCon Online 2027</th></tr></thead><tbody>
@@ -172,9 +175,10 @@ fields:
     label. Part 3 gives conferences a proper page.</p>
     <p>The same item is JSON at <code>/api/v1/item/{id}</code>. Copy the id from the address bar:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/api/v1/item/YOUR-ITEM-ID</span>
-    </span></code></pre></figure><p>The answer has the item's <code>title</code>, <code>status</code>, <code>created</code> and <code>changed</code> (Unix
+    </span></code></pre></figure>
+    <p>The answer has the item's <code>title</code>, <code>status</code>, <code>created</code> and <code>changed</code> (Unix
     timestamps), and its field values under <code>fields</code>, keyed by machine name.</p>
-    <h2>Step 4: A gather</h2>
+    <h2 id="step-4-a-gather">Step 4: A gather</h2>
     <p>You have conferences, but no page that lists them. A <strong>gather</strong> is a stored
     query: which items, filtered how, sorted how, shown how. The kernel turns it
     into SQL, adds a pager, and renders the result.</p>
@@ -205,15 +209,16 @@ fields:
     <tr><td style="text-align: left">Canonical URL</td><td style="text-align: left"><code>/conferences</code></td></tr>
     </tbody></table>
     <p>Click <strong>Load preview</strong> to see the rows the query finds, then <strong>Create query</strong>.</p>
-    <p><img src="/static/docs/images/part-01/gather-form.png" alt="" />The gather form with three filters and a sort</p>
+    <p><img src="/static/docs/images/part-01/gather-form.png" alt="The gather form with three filters and a sort" /></p>
     <p>Every gather is served at <code>/gather/{query_id}</code>. Saving one with a canonical URL
     also adds a permanent redirect from that address to the canonical one, and
     points the gather's pager links and filter form there too:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code} %{redirect_url}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/gather/upcoming_conferences</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">301 http://localhost:3000/conferences
-    </code></pre></figure><p>Nothing answers at <code>/conferences</code> yet, so the redirect lands on a 404 for the
+    </code></pre></figure>
+    <p>Nothing answers at <code>/conferences</code> yet, so the redirect lands on a 404 for the
     moment. A URL alias fixes it.</p>
-    <h3>The alias</h3>
+    <h3 id="the-alias">The alias</h3>
     <p>Go to <strong>Structure &gt; URL aliases</strong> (<code>/admin/structure/aliases</code>), click
     <strong>Add URL alias</strong>, and fill in:</p>
     <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
@@ -221,7 +226,7 @@ fields:
     <tr><td style="text-align: left">Alias path</td><td style="text-align: left"><code>/conferences</code></td></tr>
     </tbody></table>
     <p>Click <strong>Create alias</strong>, then open <a href="http://localhost:3000/conferences">http://localhost:3000/conferences</a>.</p>
-    <p><img src="/static/docs/images/part-01/conferences-listing.png" alt="" />Three conferences listed at /conferences, soonest first</p>
+    <p><img src="/static/docs/images/part-01/conferences-listing.png" alt="Three conferences listed at /conferences, soonest first" /></p>
     <p>WasmCon (July) comes first, then RustConf (September), then EuroRust (October).
     The date under each title is the day you created the item, not its start date.
     Each row links to its item. If the page is empty, check the three filters: a
@@ -232,26 +237,29 @@ fields:
     their readable addresses in the next step.</p>
     <p>The gather is also JSON:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/api/v1/query/upcoming_conferences/execute</span>
-    </span></code></pre></figure><h2>Step 5: Readable addresses</h2>
+    </span></code></pre></figure>
+    <h2 id="step-5-readable-addresses">Step 5: Readable addresses</h2>
     <p><code>/item/01a224a9-671d-…</code> is not an address anyone will share. <strong>Pathauto</strong>
     gives every new item an alias built from a pattern.</p>
     <p>Go to <strong>Structure &gt; URL alias patterns</strong> (<code>/admin/config/pathauto</code>). In the
     Conference row, enter:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">conferences/[title]
-    </code></pre></figure><p>Click <strong>Save configuration</strong>. The pattern applies to items saved from now on.
+    </code></pre></figure>
+    <p>Click <strong>Save configuration</strong>. The pattern applies to items saved from now on.
     Your three conferences already exist, so click <strong>Regenerate aliases for
     Conference</strong>, then confirm. The screen reports
     <code>Done: 3 aliases created or updated for 'conference'.</code></p>
-    <p><img src="/static/docs/images/part-01/pathauto.png" alt="" />The URL alias patterns screen with the conference pattern</p>
+    <p><img src="/static/docs/images/part-01/pathauto.png" alt="The URL alias patterns screen with the conference pattern" /></p>
     <p>Pathauto lowercases <code>[title]</code> and turns anything that is not a letter or digit
     into a hyphen:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/rustconf-2027</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/eurorust-2027</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/wasmcon-online-2027</span>
-    </span></code></pre></figure><p>Each prints <code>200</code>.</p>
+    </span></code></pre></figure>
+    <p>Each prints <code>200</code>.</p>
     <p>Open <code>/conferences</code> again: three conferences, soonest first, each linking to its
     readable address.</p>
-    <p><img src="/static/docs/images/part-01/conferences-final.png" alt="" />The same three conferences at /conferences, soonest first</p>
+    <p><img src="/static/docs/images/part-01/conferences-final.png" alt="The same three conferences at /conferences, soonest first" /></p>
     <blockquote>
     <p><strong>Do it this way.</strong> Pick machine names once and keep them: a field's name is
     its key in every item, every gather and every template

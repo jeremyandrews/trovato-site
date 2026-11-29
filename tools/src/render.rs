@@ -15,6 +15,12 @@ pub struct Rendered {
 ///
 /// `resolve` maps a link as written in the kernel repository to where it lives on
 /// this site, or returns `None` to leave it pointing at GitHub.
+///
+/// The whole document goes through one HTML writer. The writer keeps state
+/// across events: whether it is in a table's head or its body, and the text
+/// that becomes an image's `alt`. A writer started part way through either
+/// gets it wrong, which is how every table body cell came out as a `<th>` and
+/// every screenshot lost its alt text to a stray paragraph beside it.
 pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rendered {
     let mut options = Options::empty();
     options.insert(Options::ENABLE_TABLES);
@@ -23,7 +29,6 @@ pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rende
     options.insert(Options::ENABLE_TASKLISTS);
 
     let mut links = Vec::new();
-    let mut out = String::with_capacity(markdown.len() * 2);
 
     // Code fences are collected whole and handed to the highlighter, so the
     // events inside them never reach the HTML writer.
@@ -32,11 +37,9 @@ pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rende
     let parser = Parser::new_ext(markdown, options);
     let mut events: Vec<Event> = Vec::new();
 
-    // A table is written out whole, at its end. The HTML writer tracks whether
-    // it is in a table's head or its body, and a writer started part way
-    // through a table believes it is in the head: every body cell came out as
-    // a `<th>` and every column lost its alignment.
-    let mut in_table = false;
+    // Where the current table's events start, so the table can be written on
+    // its own once it ends: see `table`.
+    let mut table_start: Option<usize> = None;
     // Whether the table's header row holds any content, for `table`.
     let mut in_head = false;
     let mut head_has_content = false;
@@ -66,19 +69,21 @@ pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rende
             }
             Event::End(TagEnd::CodeBlock) => {
                 if let Some((lang, body)) = fence.take() {
-                    out.push_str(&highlight::block(&lang, &body));
+                    events.push(Event::Html(highlight::block(&lang, &body).into()));
                 }
             }
             Event::Start(Tag::Table(_)) => {
-                flush(&mut events, &mut out);
-                in_table = true;
+                table_start = Some(events.len());
                 head_has_content = false;
                 events.push(event);
             }
             Event::End(TagEnd::Table) => {
                 events.push(event);
-                in_table = false;
-                out.push_str(&table(&mut events, head_has_content));
+                if let Some(at) = table_start.take() {
+                    let mut rows: Vec<Event> = events.drain(at..).collect();
+                    let html = table(&mut rows, head_has_content);
+                    events.push(Event::Html(html.into()));
+                }
             }
             Event::Start(Tag::TableHead) => {
                 in_head = true;
@@ -99,22 +104,66 @@ pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rende
                     *dest_url = target.into();
                 }
                 events.push(rewritten);
-                if !in_table {
-                    flush(&mut events, &mut out);
-                }
             }
-            other => {
-                events.push(other);
-                if !in_table {
-                    flush(&mut events, &mut out);
-                }
-            }
+            other => events.push(other),
         }
     }
 
+    add_heading_ids(&mut events);
+
+    let mut out = String::with_capacity(markdown.len() * 2);
     flush(&mut events, &mut out);
 
     Rendered { html: out, links }
+}
+
+/// Give every heading the id GitHub gives it, so a link written as
+/// `part-10-best-practices.md#ai` lands on the section on this site too.
+///
+/// GitHub's rule: the heading's text, lower cased, with everything but
+/// letters, digits, spaces, hyphens and underscores removed, and each space
+/// turned into a hyphen. A repeated id gets `-1`, `-2` and so on.
+fn add_heading_ids(events: &mut [Event]) {
+    let mut used: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut i = 0;
+    while i < events.len() {
+        if !matches!(events[i], Event::Start(Tag::Heading { .. })) {
+            i += 1;
+            continue;
+        }
+        let mut text = String::new();
+        let mut j = i + 1;
+        while j < events.len() && !matches!(events[j], Event::End(TagEnd::Heading(_))) {
+            if let Event::Text(t) | Event::Code(t) = &events[j] {
+                text.push_str(t);
+            }
+            j += 1;
+        }
+        let base = slug(&text);
+        let count = used.entry(base.clone()).or_insert(0);
+        let id = if *count == 0 {
+            base
+        } else {
+            format!("{base}-{count}")
+        };
+        *count += 1;
+        if let Event::Start(Tag::Heading { id: slot, .. }) = &mut events[i]
+            && slot.is_none()
+        {
+            *slot = Some(id.into());
+        }
+        i = j;
+    }
+}
+
+/// A heading's text as GitHub's anchor for it.
+fn slug(text: &str) -> String {
+    text.trim()
+        .to_lowercase()
+        .chars()
+        .filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-' || *c == '_')
+        .map(|c| if c == ' ' { '-' } else { c })
+        .collect()
 }
 
 /// One whole table, as HTML.
@@ -188,6 +237,49 @@ mod tests {
         .html;
         assert!(out.contains("href=\"/learn/x.md\""), "{out}");
         assert!(out.contains("href=\"/learn/y.md\""), "{out}");
+    }
+
+    #[test]
+    fn an_image_keeps_its_alt_text() {
+        let out = html("Before.\n\n![The languages screen, under /it/](images/a.png)\n");
+        assert!(
+            out.contains("<img src=\"images/a.png\" alt=\"The languages screen, under /it/\" />"),
+            "{out}"
+        );
+        assert_eq!(out.matches("The languages screen").count(), 1, "{out}");
+    }
+
+    #[test]
+    fn an_image_in_a_link_keeps_its_alt_text() {
+        let out = html("[![Shot](images/a.png)](images/a.png)\n");
+        assert!(out.contains("alt=\"Shot\""), "{out}");
+        assert!(!out.contains("/>Shot"), "{out}");
+    }
+
+    #[test]
+    fn headings_get_github_ids() {
+        let out = html(
+            "## AI\n\n## Step 1: Run the kernel\n\n## Dead Letter Queue (DLQ) Observability\n\n\
+             ## Tiles, gathers and templates\n\n## The `docs` field\n\n## AI\n",
+        );
+        for id in [
+            "ai",
+            "step-1-run-the-kernel",
+            "dead-letter-queue-dlq-observability",
+            "tiles-gathers-and-templates",
+            "the-docs-field",
+            "ai-1",
+        ] {
+            assert!(out.contains(&format!("id=\"{id}\"")), "{id} in {out}");
+        }
+    }
+
+    #[test]
+    fn a_code_block_and_footnotes_still_render() {
+        let out = html("Text[^1].\n\n```rust\nfn main() {}\n```\n\n[^1]: A note.\n");
+        assert!(out.contains("language-rust"), "{out}");
+        assert!(out.contains("href=\"#1\""), "{out}");
+        assert!(out.contains("A note."), "{out}");
     }
 
     #[test]

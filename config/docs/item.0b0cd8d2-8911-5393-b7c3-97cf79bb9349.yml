@@ -5,8 +5,8 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/coding-standards.md
   html: |
-    <h1>Trovato Coding Standards</h1>
-    <h2>Quick Start</h2>
+    <h1 id="trovato-coding-standards">Trovato Coding Standards</h1>
+    <h2 id="quick-start">Quick Start</h2>
     <p>New to the codebase? Follow these five rules and you'll be fine:</p>
     <ol>
     <li><strong>Run the toolchain before committing:</strong> <code>cargo fmt --all &amp;&amp; cargo clippy --workspace --all-targets -- -D warnings &amp;&amp; cargo test --all</code></li>
@@ -16,14 +16,15 @@ fields:
     <li><strong>New admin routes go in <code>admin_*.rs</code> domain modules</strong>, not <code>admin.rs</code>.</li>
     </ol>
     <hr />
-    <h2>Formatting</h2>
-    <h3>Configuration</h3>
+    <h2 id="formatting">Formatting</h2>
+    <h3 id="configuration">Configuration</h3>
     <p>The workspace uses <code>.rustfmt.toml</code> at the repository root:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">edition = &quot;2024&quot;
     use_field_init_shorthand = true   # Foo { x: x } → Foo { x }
     use_try_shorthand = true          # try!(expr) → expr?
-    </code></pre></figure><p>Import grouping (<code>group_imports = "StdExternalCrate"</code>) and merging (<code>imports_granularity = "Crate"</code>) are configured but commented out — they require nightly rustfmt. When CI adopts nightly for formatting, these will be enabled.</p>
-    <h3>Import Ordering Convention</h3>
+    </code></pre></figure>
+    <p>Import grouping (<code>group_imports = "StdExternalCrate"</code>) and merging (<code>imports_granularity = "Crate"</code>) are configured but commented out — they require nightly rustfmt. When CI adopts nightly for formatting, these will be enabled.</p>
+    <h3 id="import-ordering-convention">Import Ordering Convention</h3>
     <p>Until automatic enforcement is available, follow this convention manually:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> 1. Standard library
     </span><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">std<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">collections<span class="tok-punctuation tok-accessor tok-rust">::</span></span>HashMap<span class="tok-punctuation tok-terminator tok-rust">;</span>
@@ -35,23 +36,27 @@ fields:
     <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> 3. Local crates / current crate
     </span><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-keyword tok-other tok-rust">crate</span><span class="tok-meta tok-path tok-rust"><span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">models<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Item<span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-keyword tok-other tok-rust">crate</span><span class="tok-meta tok-path tok-rust"><span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">routes<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">helpers<span class="tok-punctuation tok-accessor tok-rust">::</span></span>render_error<span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><h3>Running the Formatter</h3>
+    </span></code></pre></figure>
+    <h3 id="running-the-formatter">Running the Formatter</h3>
     <figure class="code"><figcaption class="code__lang">sh</figcaption><pre class="code__body" tabindex="0" aria-label="sh code"><code class="language-sh"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> fmt<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>all          <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> Format everything</span><span class="tok-comment tok-line tok-number-sign tok-shell">
     </span></span></span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> fmt<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>check        <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> CI check (no modifications)</span><span class="tok-comment tok-line tok-number-sign tok-shell">
-    </span></span></span></span></code></pre></figure><hr />
-    <h2>Linting</h2>
-    <h3>Configuration</h3>
+    </span></span></span></span></code></pre></figure>
+    <hr />
+    <h2 id="linting">Linting</h2>
+    <h3 id="configuration-1">Configuration</h3>
     <p>Workspace-level lint configuration lives in the root <code>Cargo.toml</code>:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[workspace.lints.clippy]
     all = &quot;warn&quot;
     manual_let_else = &quot;warn&quot;
     uninlined_format_args = &quot;warn&quot;
     semicolon_if_nothing_returned = &quot;warn&quot;
-    </code></pre></figure><p>Each member crate inherits these via <code>[lints] workspace = true</code>.</p>
+    </code></pre></figure>
+    <p>Each member crate inherits these via <code>[lints] workspace = true</code>.</p>
     <p>The <code>clippy.toml</code> file raises thresholds for complex kernel functions:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">too-many-arguments-threshold = 8
     type-complexity-threshold = 300
-    </code></pre></figure><h3><code>#[allow]</code> Annotation Rules</h3>
+    </code></pre></figure>
+    <h3 id="allow-annotation-rules"><code>#[allow]</code> Annotation Rules</h3>
     <ul>
     <li>Every <code>#[allow(clippy::...)]</code> annotation <strong>must</strong> have an explanatory comment on the preceding line.</li>
     <li>Crate-level <code>#![allow(...)]</code> attributes are reserved for legitimate cases where large sections of code trigger the warning by design (e.g., <code>dead_code</code> in lib.rs for items exposed to tests/plugins).</li>
@@ -61,15 +66,18 @@ fields:
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> False positive: the match arm binds to prevent accidental fallthrough.
     </span><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">allow</span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust">clippy::match_single_binding</span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">process</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">input</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-type tok-rust">str</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-keyword tok-operator tok-rust">...</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><p><strong>Bad:</strong></p>
+    </span></code></pre></figure>
+    <p><strong>Bad:</strong></p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">allow</span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust">clippy::all</span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>  <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Never do this
     </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">messy_function</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-keyword tok-operator tok-rust">...</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Running Clippy</h3>
+    </span></code></pre></figure>
+    <h3 id="running-clippy">Running Clippy</h3>
     <figure class="code"><figcaption class="code__lang">sh</figcaption><pre class="code__body" tabindex="0" aria-label="sh code"><code class="language-sh"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> clippy<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>workspace</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>all-targets                <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> Development (warnings)</span><span class="tok-comment tok-line tok-number-sign tok-shell">
     </span></span></span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> clippy<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>workspace</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>all-targets</span><span class="tok-keyword tok-operator tok-end-of-options tok-shell"> --</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> -D warnings <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> CI (deny all warnings)</span><span class="tok-comment tok-line tok-number-sign tok-shell">
-    </span></span></span></code></pre></figure><hr />
-    <h2>Naming Conventions</h2>
-    <h3>Trovato Terminology</h3>
+    </span></span></span></code></pre></figure>
+    <hr />
+    <h2 id="naming-conventions">Naming Conventions</h2>
+    <h3 id="trovato-terminology">Trovato Terminology</h3>
     <p>Trovato has its own domain language. Use these terms consistently in code, comments, documentation, UI strings, and URLs:</p>
     <table><thead><tr><th>Trovato Term</th><th>Do NOT Use</th><th>Notes</th></tr></thead><tbody>
     <tr><td><strong>category</strong></td><td>taxonomy, vocabulary</td><td>Hierarchical classification system</td></tr>
@@ -79,7 +87,7 @@ fields:
     <tr><td><strong>gather</strong></td><td>views, view</td><td>Saved query / listing configuration</td></tr>
     <tr><td><strong>tile</strong></td><td>block</td><td>Renderable UI region component</td></tr>
     </tbody></table>
-    <h3>Rust Naming</h3>
+    <h3 id="rust-naming">Rust Naming</h3>
     <p>Follow standard Rust conventions:</p>
     <ul>
     <li>Types: <code>PascalCase</code> (<code>ItemService</code>, <code>CategoryTree</code>)</li>
@@ -89,8 +97,8 @@ fields:
     <li>URL paths: lowercase with hyphens (<code>/admin/content/items</code>, <code>/admin/structure/categories</code>)</li>
     </ul>
     <hr />
-    <h2>Plugin Conventions</h2>
-    <h3>Directory Layout</h3>
+    <h2 id="plugin-conventions">Plugin Conventions</h2>
+    <h3 id="directory-layout">Directory Layout</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>plugins/
       my_plugin/
         Cargo.toml              # crate-type = [&quot;cdylib&quot;], [lints] workspace = true
@@ -99,7 +107,8 @@ fields:
           lib.rs                # All tap implementations + tests
         migrations/             # Optional SQL migration files
           001_create_table.sql
-    </code></pre></figure><h3><code>.info.toml</code> Format</h3>
+    </code></pre></figure>
+    <h3 id="infotoml-format"><code>.info.toml</code> Format</h3>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;my_plugin&quot;
     description = &quot;Short description of the plugin&quot;
     version = &quot;1.0.0&quot;
@@ -117,7 +126,8 @@ fields:
     files = [
         &quot;migrations/001_create_table.sql&quot;,
     ]
-    </code></pre></figure><h3>Tap Functions</h3>
+    </code></pre></figure>
+    <h3 id="tap-functions">Tap Functions</h3>
     <p>Use the proc macro attributes from the SDK:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">prelude<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-keyword tok-operator tok-rust">*</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
 
@@ -126,10 +136,12 @@ fields:
 
     <span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap_result</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>            <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> For taps that can fail
     </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_item_presave</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">item</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-modifier tok-rust">mut</span> Item</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span>, String<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-keyword tok-operator tok-rust">...</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Build Targets</h3>
+    </span></code></pre></figure>
+    <h3 id="build-targets">Build Targets</h3>
     <p>Plugins compile to WASM:</p>
     <figure class="code"><figcaption class="code__lang">sh</figcaption><pre class="code__body" tabindex="0" aria-label="sh code"><code class="language-sh"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> build<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>target</span> wasm32-wasip1<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> my_plugin</span>
-    </span></code></pre></figure><h3>Testing with <code>__inner_*</code></h3>
+    </span></code></pre></figure>
+    <h3 id="testing-with-__inner_">Testing with <code>__inner_*</code></h3>
     <p>The <code>#[plugin_tap]</code> macro generates a private <code>__inner_&lt;tap_name&gt;</code> function that can be tested without WASM export overhead:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">cfg</span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust">test</span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-module tok-rust"><span class="tok-storage tok-type tok-module tok-rust">mod</span> <span class="tok-entity tok-name tok-module tok-rust">tests</span> <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
@@ -142,9 +154,10 @@ fields:
             <span class="tok-support tok-macro tok-rust">assert_eq!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>types<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">0</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>.machine_name<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>blog<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><hr />
-    <h2>Error Handling</h2>
-    <h3>Response Helpers</h3>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="error-handling">Error Handling</h2>
+    <h3 id="response-helpers">Response Helpers</h3>
     <p>Three functions in <code>crate::routes::helpers</code> cover all error responses:</p>
     <table><thead><tr><th>Function</th><th>Status</th><th>When to Use</th></tr></thead><tbody>
     <tr><td><code>render_error(msg)</code></td><td>400</td><td>Client validation failures, CSRF errors, bad input</td></tr>
@@ -152,52 +165,54 @@ fields:
     <tr><td><code>render_not_found()</code></td><td>404</td><td>Missing resources, unknown routes</td></tr>
     </tbody></table>
     <p>All escape HTML internally to prevent XSS. Never build error HTML manually.</p>
-    <h3>CSRF Verification</h3>
+    <h3 id="csrf-verification">CSRF Verification</h3>
     <p>Always use the shared helper:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-keyword tok-other tok-rust">crate</span><span class="tok-meta tok-path tok-rust"><span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">routes<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">helpers<span class="tok-punctuation tok-accessor tok-rust">::</span></span>require_csrf<span class="tok-punctuation tok-terminator tok-rust">;</span>
 
     <span class="tok-keyword tok-control tok-rust">if</span> <span class="tok-storage tok-type tok-rust">let</span> <span class="tok-support tok-type tok-rust">Err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>resp</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span> <span class="tok-keyword tok-operator tok-rust">=</span> <span class="tok-support tok-function tok-rust">require_csrf</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>session<span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>form.token</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.await <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-keyword tok-control tok-rust">return</span> resp<span class="tok-punctuation tok-terminator tok-rust">;</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
-    </span></code></pre></figure><p>Never inline CSRF verification logic.</p>
-    <h3><code>.unwrap()</code> Policy</h3>
+    </span></code></pre></figure>
+    <p>Never inline CSRF verification logic.</p>
+    <h3 id="unwrap-policy"><code>.unwrap()</code> Policy</h3>
     <ul>
     <li><strong>Production code:</strong> Forbidden. Use <code>.expect("descriptive reason")</code> or propagate with <code>?</code>.</li>
     <li><strong>Tests:</strong> <code>.unwrap()</code> is acceptable — test failures already produce stack traces.</li>
     <li><strong>Static guarantees:</strong> <code>.unwrap()</code> is acceptable when the value is provably <code>Some</code>/<code>Ok</code> (e.g., a regex literal). Add a comment explaining why.</li>
     </ul>
-    <h3><code>.expect()</code> Policy</h3>
+    <h3 id="expect-policy"><code>.expect()</code> Policy</h3>
     <ul>
     <li>Permitted when the invariant is statically guaranteed (e.g., HKDF output size, built-in theme lookup, HashMap key inserted earlier).</li>
     <li>Must include a <code># Panics</code> doc section on the enclosing function (not struct/type).</li>
     <li>Prefer error propagation with <code>?</code> when the caller can handle the error.</li>
     </ul>
-    <h3><code>let _ =</code> Policy</h3>
+    <h3 id="let-_--policy"><code>let _ =</code> Policy</h3>
     <ul>
     <li>Acceptable for fire-and-forget operations where the caller cannot meaningfully handle the error.</li>
     <li><strong>Security operations</strong> (lockout recording, audit logging, token invalidation): log on failure with <code>tracing::warn!</code>.</li>
     <li>Use <code>if let Err(e) = ... { tracing::warn!(...) }</code> instead of <code>let _ =</code> for security-relevant calls.</li>
     </ul>
-    <h3><code>write!</code> to <code>String</code></h3>
+    <h3 id="write-to-string"><code>write!</code> to <code>String</code></h3>
     <ul>
     <li><code>write!(string, ...).unwrap()</code> is safe — the <code>fmt::Write</code> impl for <code>String</code> is infallible.</li>
     <li>Add an inline <code>// Infallible: write!() to String is infallible</code> comment.</li>
     <li>Does <strong>not</strong> require a <code># Panics</code> doc section — the infallibility is a universal language guarantee, not a design-specific invariant. Use <code># Panics</code> only for <code>.expect()</code> calls where the invariant depends on surrounding code or domain logic.</li>
     <li>Reserve <code>// SAFETY:</code> comments exclusively for <code>unsafe</code> blocks.</li>
     </ul>
-    <h3>WASM Host Function Error Codes</h3>
+    <h3 id="wasm-host-function-error-codes">WASM Host Function Error Codes</h3>
     <p>All WASM host functions follow a standard error code convention documented in
     <code>crates/plugin-sdk/src/host_errors.rs</code>. New host functions must use the constants
     (<code>ERR_MEMORY_MISSING</code>, <code>ERR_PARAM1_READ</code>, etc.) instead of raw integer literals.</p>
     <hr />
-    <h2>Documentation</h2>
-    <h3>Module-Level (<code>//!</code>)</h3>
+    <h2 id="documentation">Documentation</h2>
+    <h3 id="module-level-">Module-Level (<code>//!</code>)</h3>
     <p>Every <code>.rs</code> file should have a module-level doc comment explaining its purpose:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//!</span> Item model and CRUD operations.
     </span><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//!</span>
     </span><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//!</span> Items are the core content records in Trovato.
     </span><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//!</span> They support JSONB field storage and revision history.
-    </span></span></code></pre></figure><h3>Public Items (<code>///</code>)</h3>
+    </span></span></code></pre></figure>
+    <h3 id="public-items-">Public Items (<code>///</code>)</h3>
     <p>All public functions, structs, enums, and traits must have doc comments. Focus on <strong>why</strong> not <strong>what</strong> — the signature already tells readers what the function takes and returns.</p>
     <p><strong>Good:</strong></p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> Require an authenticated admin user, or redirect/reject.
@@ -206,10 +221,12 @@ fields:
     </span><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> session has no valid user id. Returns 403 if the user exists but is not
     </span><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> an admin.
     </span><span class="tok-storage tok-modifier tok-rust">pub</span> async <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">require_admin</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">state</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>AppState, <span class="tok-variable tok-parameter tok-rust">session</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>Session</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>User, Response<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
-    </span></span></span></code></pre></figure><p><strong>Bad:</strong></p>
+    </span></span></span></code></pre></figure>
+    <p><strong>Bad:</strong></p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> This function takes an AppState and Session and returns a Result.
     </span><span class="tok-storage tok-modifier tok-rust">pub</span> async <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">require_admin</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">state</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>AppState, <span class="tok-variable tok-parameter tok-rust">session</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span>Session</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-generic tok-rust">Result<span class="tok-punctuation tok-definition tok-generic tok-begin tok-rust">&lt;</span>User, Response<span class="tok-punctuation tok-definition tok-generic tok-end tok-rust">&gt;</span></span></span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
-    </span></span></span></code></pre></figure><h3>Struct Fields</h3>
+    </span></span></span></code></pre></figure>
+    <h3 id="struct-fields">Struct Fields</h3>
     <p>Document non-obvious fields:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-struct tok-rust"><span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-storage tok-type tok-struct tok-rust">struct</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-entity tok-name tok-struct tok-rust">Item</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> Unique identifier (UUIDv7).
@@ -217,9 +234,10 @@ fields:
         <span class="tok-comment tok-line tok-documentation tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">///</span> Publication status (0 = unpublished, 1 = published).
     </span>    <span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-variable tok-other tok-member tok-rust">status</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-storage tok-type tok-rust">i16</span>,
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><hr />
-    <h2>Code Organization</h2>
-    <h3>Admin Routes</h3>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="code-organization">Code Organization</h2>
+    <h3 id="admin-routes">Admin Routes</h3>
     <p>Admin route handlers live in domain-specific files:</p>
     <table><thead><tr><th>File</th><th>Responsibility</th></tr></thead><tbody>
     <tr><td><code>admin.rs</code></td><td>Dashboard, stage management, file ops, comment moderation</td></tr>
@@ -233,9 +251,9 @@ fields:
     <tr><td><code>plugin_admin.rs</code></td><td>Plugin enable/disable</td></tr>
     </tbody></table>
     <p>New admin functionality goes in the appropriate <code>admin_*.rs</code> file, or a new one if no existing file fits. Never add route handlers to <code>admin.rs</code> unless they are core dashboard functionality.</p>
-    <h3>Templates</h3>
+    <h3 id="templates">Templates</h3>
     <p>Admin templates use shared macros from <code>templates/admin/macros/</code> for consistency. Use these macros for admin list pages, forms, and common UI patterns rather than duplicating HTML.</p>
-    <h3>Shared Helpers</h3>
+    <h3 id="shared-helpers">Shared Helpers</h3>
     <p>Common utilities live in <code>crate::routes::helpers</code>:</p>
     <ul>
     <li><code>html_escape()</code> — HTML entity escaping (never create local copies)</li>
@@ -252,7 +270,7 @@ fields:
     <li><code>SESSION_USER_ID</code> — session key for the authenticated user ID</li>
     </ul>
     <hr />
-    <h2>Kernel Minimality</h2>
+    <h2 id="kernel-minimality">Kernel Minimality</h2>
     <p>New code in the kernel must justify its placement. See <code>docs/kernel-minimality-audit.md</code> for the full audit.</p>
     <p><strong>Decision framework:</strong></p>
     <ol>
@@ -268,7 +286,7 @@ fields:
     <li><code>if let Some(ref service) = self.service</code> guard in cron task implementations</li>
     </ul>
     <hr />
-    <h2>Manual Review Checklist</h2>
+    <h2 id="manual-review-checklist">Manual Review Checklist</h2>
     <p>Things CI can't catch — reviewers should verify:</p>
     <ol>
     <li><strong>Terminology compliance</strong> — no Drupal-isms in new code, comments, or UI strings</li>

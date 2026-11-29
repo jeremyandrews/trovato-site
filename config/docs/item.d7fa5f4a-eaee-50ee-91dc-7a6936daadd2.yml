@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Versioning.md
   html: |
-    <h1>Versioning</h1>
+    <h1 id="versioning">Versioning</h1>
     <p>Trovato has <strong>one version number</strong>. The kernel, the SDK crates, every plugin,
     every plugin manifest, the plugin API tuple and the Docker tags all carry it,
     and they all move together.</p>
@@ -20,7 +20,7 @@ fields:
     and a plugin version) and keeping them straight cost more than the flexibility
     was worth. A reader who knows which Trovato a site runs now knows exactly which
     plugin API it serves and which SDK its plugins were built against.</p>
-    <h2>Where the number lives</h2>
+    <h2 id="where-the-number-lives">Where the number lives</h2>
     <p>The single source is <code>[workspace.package]</code> in the root <code>Cargo.toml</code>:</p>
     <!-- version:begin -->
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[workspace.package]
@@ -28,8 +28,8 @@ fields:
     </code></pre></figure><!-- version:end -->
     <p>Every in-tree crate inherits it with <code>version.workspace = true</code>. No crate in the
     workspace declares its own version. Everything else derives from it, and the
-    full list of places that move together is in <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/version-map.md">version-map.md</a>.</p>
-    <h2>Semantics</h2>
+    full list of places that move together is in <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/version-map.md">version-map.md</a>.</p>
+    <h2 id="semantics">Semantics</h2>
     <p>The project version follows <a href="https://semver.org/">Semantic Versioning 2.0.0</a>:</p>
     <ul>
     <li><strong>MAJOR</strong>: breaking changes to the plugin contract, user-facing behaviour, the
@@ -53,7 +53,7 @@ fields:
     <p><code>0.106.0</code> gives <code>(0, 106)</code>.</p>
     <!-- version:end -->
     <p><code>crates/kernel/src/plugin/mod.rs</code>.</p>
-    <h2>Compatibility rule</h2>
+    <h2 id="compatibility-rule">Compatibility rule</h2>
     <p>At plugin install and enable time the kernel enforces:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>Plugin API MAJOR == Kernel API MAJOR
     Plugin API MINOR &lt;= Kernel API MINOR
@@ -70,7 +70,7 @@ fields:
     produces an error naming both versions.</p>
     <p>This is a compatibility gate, not a provenance check. It answers "does this
     kernel provide everything the plugin declared it needs", and nothing more.</p>
-    <h2>The contract is frozen; the number is pre-1.0</h2>
+    <h2 id="the-contract-is-frozen-the-number-is-pre-10">The contract is frozen; the number is pre-1.0</h2>
     <p>The plugin boundary (the WIT surface, the <code>trovato-sdk</code> crate, the manifest
     semantics, the error vocabularies) was frozen before the first public release
     and does not change before 1.0.</p>
@@ -94,7 +94,7 @@ fields:
     </tbody></table>
     <p>These ship in the version <code>[workspace.package]</code> already names (0.106.0), which
     is ahead of the newest tag, so no version was raised for them.</p>
-    <h2>Plugin manifests</h2>
+    <h2 id="plugin-manifests">Plugin manifests</h2>
     <p>Plugins declare both numbers in <code>.info.toml</code>:</p>
     <!-- version:begin -->
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;my_plugin&quot;
@@ -110,7 +110,7 @@ fields:
     declares the API it was built against.</li>
     </ul>
     <p>If <code>api_version</code> is omitted it defaults to the current kernel API.</p>
-    <h2>Host function lifecycle</h2>
+    <h2 id="host-function-lifecycle">Host function lifecycle</h2>
     <p>Host functions and taps follow four states:</p>
     <ol>
     <li><strong>experimental</strong> — available but may change without notice</li>
@@ -120,7 +120,7 @@ fields:
     <li><strong>removed</strong> — gone in the next MAJOR</li>
     </ol>
     <p>Deprecation lasts at least one MINOR before removal.</p>
-    <h2>Docker images</h2>
+    <h2 id="docker-images">Docker images</h2>
     <p>Every image is built for amd64 and arm64.</p>
     <ul>
     <li><strong>Release tags</strong> (<code>vX.Y.Z</code>): tagged with the full version, with major.minor,
@@ -132,16 +132,18 @@ fields:
     for a new minor or major, a nightly is a SemVer prerelease of <code>MAJOR.MINOR.0</code>,
     so it sorts below that release whichever is published first:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>version = MAJOR.MINOR.0-nightly.&lt;commits since the previous v* tag&gt;
-    </code></pre></figure><p>Once a <code>vMAJOR.MINOR.*</code> tag exists, a nightly is numbered from it:</p>
+    </code></pre></figure>
+    <p>Once a <code>vMAJOR.MINOR.*</code> tag exists, a nightly is numbered from it:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>version = MAJOR.MINOR.(PATCH + commits since that tag)
-    </code></pre></figure><p>That second form carries no such guarantee. After <code>v0.105.0</code>, the first commit
+    </code></pre></figure>
+    <p>That second form carries no such guarantee. After <code>v0.105.0</code>, the first commit
     on <code>main</code> publishes <code>0.105.1</code> and the second <code>0.105.2</code>, so while <code>main</code> heads
     for a patch release a nightly can take that release's number, or pass it,
     before the tag is pushed. Heading for a new minor avoids it.</p>
     <p><code>MAJOR.MINOR</code> is read from <code>[workspace.package] version</code> in <code>Cargo.toml</code> by
     <code>.github/workflows/docker-publish.yml</code>; the workflow carries no copy of it. See
-    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/version-map.md">version-map.md</a>.</p>
-    <h2>Support policy</h2>
+    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/version-map.md">version-map.md</a>.</p>
+    <h2 id="support-policy">Support policy</h2>
     <p>At most two active MAJOR versions:</p>
     <ul>
     <li><strong>Current major</strong>: bug fixes, security fixes, new features</li>

@@ -5,12 +5,12 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/search-architecture.md
   html: |
-    <h1>Trovato Search Architecture</h1>
+    <h1 id="trovato-search-architecture">Trovato Search Architecture</h1>
     <p><strong>Status:</strong> Design complete; Phase 1 index pipeline implemented
     <strong>Date:</strong> 2026-02-22
     <strong>Context:</strong> Progressive enhancement search architecture inspired by <a href="https://www.tag1.com/how-to/the-practical-path-to-ai-search/">The Practical Path to AI Search</a>. Adapted from Tag1's production implementation to Trovato's Rust/WASM plugin architecture.</p>
     <hr />
-    <h2>The Problem</h2>
+    <h2 id="the-problem">The Problem</h2>
     <p>Trovato already has tsvector-based full-text search (PostgreSQL, server-side). It works, but:</p>
     <ol>
     <li><strong>Every search is a round-trip.</strong> User types, browser hits the server, PostgreSQL runs the query, results come back. Fast, but never instant.</li>
@@ -19,7 +19,7 @@ fields:
     </ol>
     <p>The goal: instant client-side results with no server load for basic searches, AI-powered semantic understanding layered on top, and streaming AI summaries for a conversational search experience. All without requiring vector databases or embedding pipelines as a prerequisite.</p>
     <hr />
-    <h2>Architecture: Four-Stage Progressive Enhancement</h2>
+    <h2 id="architecture-four-stage-progressive-enhancement">Architecture: Four-Stage Progressive Enhancement</h2>
     <p>The core insight: show something instantly, then make it smarter. Each stage adds intelligence, and each stage is independently useful. A site can ship Stage 1 alone and add stages later.</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>User types query
         |
@@ -36,12 +36,13 @@ fields:
         |
         +-&gt; Stage 4: AI Summary (server-side, ~2s, streamed via SSE)
                  +-&gt; Synthesized answer streams above results
-    </code></pre></figure><h3>Stage 1: Pagefind (Client-Side Instant Search)</h3>
+    </code></pre></figure>
+    <h3 id="stage-1-pagefind-client-side-instant-search">Stage 1: Pagefind (Client-Side Instant Search)</h3>
     <p><a href="https://pagefind.app/">Pagefind</a> is a Rust/WASM-based static search library. The search index is pre-built, chunked, and served as static files. The browser downloads only the index fragments it needs (~300kB even for 50,000+ pages). Search runs entirely in the browser -- zero server load, zero latency beyond the local WASM execution.</p>
     <p><strong>How it works in Trovato:</strong></p>
     <ul>
     <li><strong>Change detection (kernel):</strong> Every write that changes what an item's search page holds queues that item in <code>search_index_queue</code>, with a reason. Writes to <code>item</code>, <code>comment</code> and <code>url_alias</code> rows are queued by triggers on those tables, in the write's own transaction, whoever makes them (the services, pathauto, a plugin's raw SQL). The other writers are the content type search switches and field weights (every item of the type), workspace publishing, and plugins changing something no trigger sees, such as data their <code>tap_field_access</code> reads, which call <code>host::search_index_enqueue</code> (<a href="/learn/plugin-development#the-static-search-index-queue-what-you-change">the rule</a>). Scheduled publishing writes through the item API. Nothing polls. The <code>pagefind_index_status</code> table remains the switch that says the site wants the index, and carries an operator's full rebuild request (<code>trovato search rebuild</code>).</li>
-    <li><strong>Index generation (kernel):</strong> Each cron run drains the queue in batches of 200, rewriting only the queued items' fragments, the word chunks their words are in, the meta file and <code>pagefind-entry.json</code> (<code>cron/search_update.rs</code>; see <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/incremental-search-index.md">incremental-search-index.md</a>). A full build, which exports live-stage published items as HTML fragments (title, every text field, published comments, metadata; see <a href="#what-goes-in-the-index">What Goes in the Index</a>), builds the Pagefind 1.3.0 index natively (crate <code>trovato-search-index</code>; no <code>pagefind</code> binary), and publishes it into <code>PAGEFIND_OUTPUT_DIR</code>, entry file last (<code>./static/pagefind/</code> by default, served at <code>/static/pagefind/</code>), runs only when there is no index yet, when an operator asks, when tombstones pass the compaction threshold, or when a precondition of the update fails (logged at <code>warn</code> with the reason).</li>
+    <li><strong>Index generation (kernel):</strong> Each cron run drains the queue in batches of 200, rewriting only the queued items' fragments, the word chunks their words are in, the meta file and <code>pagefind-entry.json</code> (<code>cron/search_update.rs</code>; see <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/incremental-search-index.md">incremental-search-index.md</a>). A full build, which exports live-stage published items as HTML fragments (title, every text field, published comments, metadata; see <a href="#what-goes-in-the-index">What Goes in the Index</a>), builds the Pagefind 1.3.0 index natively (crate <code>trovato-search-index</code>; no <code>pagefind</code> binary), and publishes it into <code>PAGEFIND_OUTPUT_DIR</code>, entry file last (<code>./static/pagefind/</code> by default, served at <code>/static/pagefind/</code>), runs only when there is no index yet, when an operator asks, when tombstones pass the compaction threshold, or when a precondition of the update fails (logged at <code>warn</code> with the reason).</li>
     <li><strong>Why the kernel:</strong> WASM plugins run in sandboxed instances with no access to the filesystem. The kernel writes the index files; the <code>trovato_search</code> plugin switches the index on and reports the queue length from <code>tap_cron</code>.</li>
     <li><strong>Client-side search:</strong> The Pagefind JS library loads in the browser. When the user types, Pagefind searches its local index and returns results. No HTTP request, no database query, no server involvement.</li>
     <li><strong>Fallback:</strong> If JavaScript is disabled or Pagefind fails to load, the search form submits to the server-side tsvector endpoint. Progressive enhancement means the server-side search is always available.</li>
@@ -54,13 +55,14 @@ fields:
     <li><strong>Faster cold start.</strong> Even the very first search is ~50ms. tsvector requires a round-trip regardless.</li>
     </ul>
     <p><strong>tsvector's role:</strong> tsvector remains the server-side search backbone for programmatic use -- Gather queries in plugin code, API consumers, admin search, cron jobs, anything without a browser. Pagefind is the user-facing default; tsvector is the server-side workhorse.</p>
-    <h3>Stage 2: AI Query Expansion</h3>
+    <h3 id="stage-2-ai-query-expansion">Stage 2: AI Query Expansion</h3>
     <p>When the user searches, the query also goes to the server (async, non-blocking -- Stage 1 results are already visible). The server calls <code>ai_request(operation: Chat)</code> with a prompt like:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>Given the search query &quot;{query}&quot;, generate 4-6 related search terms
     that cover synonyms, related concepts, and alternative phrasings.
     Return only the terms, comma-separated. Be specific to the domain;
     avoid generic terms like &quot;technology&quot; or &quot;solution.&quot;
-    </code></pre></figure><p>The LLM returns expanded terms. These go back to the client, which runs them through Pagefind again. New results merge into the existing display.</p>
+    </code></pre></figure>
+    <p>The LLM returns expanded terms. These go back to the client, which runs them through Pagefind again. New results merge into the existing display.</p>
     <p><strong>Key design decisions:</strong></p>
     <ul>
     <li><strong>Expansion runs server-side</strong> because it needs <code>ai_request()</code> and the LLM API. But the expanded terms feed back into Pagefind on the client -- the actual search is still client-side.</li>
@@ -68,7 +70,7 @@ fields:
     <li><strong>Filter aggressively.</strong> Early implementations found that generic expansions ("technology", "software") pollute results. The prompt constrains this, and a blocklist of overly-generic terms provides a safety net.</li>
     <li><strong>This is where tsvector could optionally supplement.</strong> If there are Items not in the Pagefind index (content on internal-visibility stages visible to editors, recently-created content before re-index), a parallel tsvector query with the expanded terms catches them. The results merge client-side.</li>
     </ul>
-    <h3>Stage 3: Result Merging &amp; Re-ranking</h3>
+    <h3 id="stage-3-result-merging--re-ranking">Stage 3: Result Merging &amp; Re-ranking</h3>
     <p>With results from both the original query and expanded terms, the client deduplicates by URL/Item ID and applies ranking signals:</p>
     <p><strong>Ranking signals:</strong></p>
     <ul>
@@ -78,7 +80,8 @@ fields:
     <li><strong>Content type boost:</strong> Configurable per content type. Documentation pages might rank higher than blog posts for technical queries.</li>
     </ul>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>final_score = base_relevance x exact_match_boost x recency_factor x priority_boost x type_boost
-    </code></pre></figure><p>These signals are multiplicative. The formula runs entirely client-side -- it's just arithmetic on the result metadata Pagefind already provides (or that we inject into the index at build time).</p>
+    </code></pre></figure>
+    <p>These signals are multiplicative. The formula runs entirely client-side -- it's just arithmetic on the result metadata Pagefind already provides (or that we inject into the index at build time).</p>
     <p><strong>UI elements (not AI, but part of the search UX):</strong></p>
     <ul>
     <li>Autocomplete with recent search history and title suggestions</li>
@@ -86,7 +89,7 @@ fields:
     <li>Date range filtering</li>
     <li>Result count announced for screen readers, proper ARIA labels on interactive elements</li>
     </ul>
-    <h3>Stage 4: AI Summary Generation</h3>
+    <h3 id="stage-4-ai-summary-generation">Stage 4: AI Summary Generation</h3>
     <p>The top N results (with excerpts) go to the server. An <code>ai_request(operation: Chat)</code> call synthesizes a summary answer. This streams back via SSE (Server-Sent Events) -- the same infrastructure the chatbot Tile uses (Story 31.7) -- appearing word-by-word above the result list.</p>
     <p><strong>Prompt engineering matters:</strong></p>
     <ul>
@@ -98,7 +101,7 @@ fields:
     <p><strong>Conversational follow-up:</strong> After the initial summary, the user can ask follow-up questions. The system extracts keywords from the follow-up, runs additional Pagefind searches for newly relevant content, merges with original context, and generates a response that builds on the previous answer. This uses the same SSE streaming and conversation history as the chatbot Tile from Story 31.7.</p>
     <p><strong>Sentiment analysis:</strong> Each interaction carries a signal. Follow-up phrasing reveals satisfaction, confusion, or unmet needs. A fast, cheap model classifies sentiment asynchronously. The classifications feed into analytics -- high "unsatisfied" rates on a topic flag content gaps, "confused" responses flag clarity problems. This runs async; users never wait for it.</p>
     <hr />
-    <h2>Search Settings (as built)</h2>
+    <h2 id="search-settings-as-built">Search Settings (as built)</h2>
     <p>The ranking signals, the AI stage switches and the analytics switches are one
     typed model, <code>SearchSettings</code> (<code>crates/kernel/src/search/settings.rs</code>), stored as
     one JSON value under the <code>site_config</code> key <code>search</code> and edited at
@@ -136,9 +139,9 @@ fields:
     <tr><td><code>analytics_enabled</code></td><td>on</td><td></td></tr>
     <tr><td><code>analytics_retention_days</code></td><td>90</td><td>1 to 365</td></tr>
     <tr><td><code>sentiment_enabled</code></td><td>off</td><td></td></tr>
-    <tr><td><code>index_compaction_percent</code></td><td>5.0</td><td>0.5 to 50: the share of a language's Pagefind page slots that may be tombstones (left by deleted or unpublished items and not yet reused) before cron compacts the index with one full build that renumbers densely; see <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/incremental-search-index.md">incremental-search-index.md</a></td></tr>
+    <tr><td><code>index_compaction_percent</code></td><td>5.0</td><td>0.5 to 50: the share of a language's Pagefind page slots that may be tombstones (left by deleted or unpublished items and not yet reused) before cron compacts the index with one full build that renumbers densely; see <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/incremental-search-index.md">incremental-search-index.md</a></td></tr>
     </tbody></table>
-    <h3>Which backend applies which signal</h3>
+    <h3 id="which-backend-applies-which-signal">Which backend applies which signal</h3>
     <table><thead><tr><th>Signal</th><th>Browser (Pagefind, <code>scolta.js</code> <code>scoreResults</code>)</th><th>Server (<code>SearchService::search</code>, tsvector)</th></tr></thead><tbody>
     <tr><td>Field weights (<code>search_field_config</code>, per type)</td><td>yes, as <code>data-pagefind-weight</code> in the index</td><td>yes, as <code>setweight</code> in the trigger</td></tr>
     <tr><td>Title as weight A</td><td>yes</td><td>yes</td></tr>
@@ -152,7 +155,7 @@ fields:
     title and excerpt they need, and server search is the fallback and the API, not
     the ranked experience. Type boosts are applied in both because a type boost is a
     statement about the content, not about the page it is shown on.</p>
-    <h3>Field weights in the Pagefind index</h3>
+    <h3 id="field-weights-in-the-pagefind-index">Field weights in the Pagefind index</h3>
     <p>Each text field is its own element inside <code>data-pagefind-body</code>, with a
     <code>data-pagefind-weight</code> from its letter, at the ratios of PostgreSQL's default
     <code>ts_rank</code> weights scaled so A is Pagefind's maximum:</p>
@@ -166,14 +169,14 @@ fields:
     <code>data-pagefind-meta="title"</code>, so a title alone is findable. Fields are ordered by
     weight, then by name. A text field with no configured weight is indexed at D. A changed weight reaches the browser at the
     next index build.</p>
-    <h3>AI stages are enforced on the server</h3>
+    <h3 id="ai-stages-are-enforced-on-the-server">AI stages are enforced on the server</h3>
     <p><code>/api/v1/search/expand</code>, <code>/summarize</code> and <code>/followup</code> read the settings first
     and answer 404 with a short JSON error when their stage is off, before any cache
     or provider work. <code>/followup</code> answers 400 to a conversation holding more user
     turns than <code>max_followups</code> plus one (the opening question), counted on <code>messages</code>
     or on <code>history</code> plus <code>query</code>, whichever it received.</p>
     <hr />
-    <h2>Search Analytics (as built)</h2>
+    <h2 id="search-analytics-as-built">Search Analytics (as built)</h2>
     <p>What visitors search for, counted per UTC day, without the kernel storing
     anything that identifies a person. On by default; switched off, and its
     retention set, on <code>/admin/config/search</code>. Read at <code>/admin/reports/search</code>.</p>
@@ -224,7 +227,7 @@ fields:
     25 queries that found nothing, the expansion cache hit rate, and the follow-up
     sentiment counts (zero until sentiment classification exists and is switched on). Each is one aggregate query over the period (<code>GROUP BY</code>,
     <code>ORDER BY</code>, <code>LIMIT</code>), run concurrently.</p>
-    <h3>Follow-up sentiment (as built)</h3>
+    <h3 id="follow-up-sentiment-as-built">Follow-up sentiment (as built)</h3>
     <p>The Ritrovo brief (30.6) asks that each follow-up be classified as satisfied,
     confused or unmet, asynchronously, so a high unmet rate can flag a content gap,
     without the visitor waiting. The follow-up endpoint and its client already
@@ -252,7 +255,7 @@ fields:
     switch. There is no separate "lightweight model" setting: the classifier uses the
     site's Chat provider and model, the same resolution the endpoints use.</p>
     <hr />
-    <h2>The Vector Database Question</h2>
+    <h2 id="the-vector-database-question">The Vector Database Question</h2>
     <p>The standard AI search architecture generates embeddings for all content, stores them in a vector database, converts each query to an embedding at search time, and finds nearest neighbors. This works, but for most content sites it's unnecessary complexity.</p>
     <p><strong>Query expansion gets you semantic understanding without embeddings.</strong> The AI knows that "performance issues" and "site speed" refer to the same concept, so it expands the query. Multiple fast keyword searches across related terms, then AI synthesizes. Intelligence at read time rather than index time.</p>
     <p><strong>When you DO need embeddings/vectors:</strong></p>
@@ -264,13 +267,13 @@ fields:
     </ul>
     <p><strong>Trovato's position:</strong> The <code>VectorStore</code> trait and <code>SemanticSimilarity</code> Gather operator exist in the AI Integration design (Story 31.11). They're the upgrade path. A site that outgrows query expansion can add pgvector + embeddings, and the summarization/conversation layers transfer over -- you're just swapping how results are found. But query expansion is the default, not embeddings.</p>
     <hr />
-    <h2>Plugin Architecture</h2>
+    <h2 id="plugin-architecture">Plugin Architecture</h2>
     <p>The architecture splits responsibility between the <code>trovato_search</code> WASM plugin and the kernel:</p>
     <ul>
     <li><strong>Plugin (WASM):</strong> Its <code>pagefind_index_status</code> table switches the index on and carries an operator's full rebuild request. Its <code>tap_cron</code> reports how many items are queued. Cannot access the filesystem due to WASM sandbox constraints.</li>
     <li><strong>Kernel (<code>cron/pagefind.rs</code>, <code>cron/search_update.rs</code>):</strong> Each cron run drains <code>search_index_queue</code> through the incremental updater, or takes a full build through the page ledger (<code>cron/search_index.rs</code>) when one is requested or needed, and publishes entry file last. Only runs when the <code>trovato_search</code> plugin is enabled (<code>pagefind_enabled</code> flag on <code>CronService</code>).</li>
     </ul>
-    <h3><code>trovato_search</code> Plugin</h3>
+    <h3 id="trovato_search-plugin"><code>trovato_search</code> Plugin</h3>
     <table><thead><tr><th>Component</th><th>Implementation</th><th>Notes</th></tr></thead><tbody>
     <tr><td>Change detection</td><td>Table triggers and kernel writers</td><td>Item, comment and alias writes are queued by triggers in their own transaction; the type screens and workspace publishing queue their items; plugins call <code>host::search_index_enqueue</code> for changes no trigger sees</td></tr>
     <tr><td>Index generation</td><td>Kernel <code>cron/pagefind.rs</code></td><td>Drains the queue through <code>cron/search_update.rs</code> (only the queued items' files), or a full build in <code>cron/search_index.rs</code>; publishes entry file last</td></tr>
@@ -284,7 +287,7 @@ fields:
     <tr><td>Sentiment classification</td><td>Async <code>ai_request()</code> post-response</td><td>Fast model, fire-and-forget to analytics</td></tr>
     <tr><td>tsvector fallback</td><td>Existing Gather search</td><td>Activated when Pagefind unavailable or for server-side consumers</td></tr>
     </tbody></table>
-    <h3>Configuration</h3>
+    <h3 id="configuration">Configuration</h3>
     <p>The design sketch below predates the build. What exists is the settings model in
     "Search Settings (as built)" above; there is no <code>engine</code> setting.</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[search]
@@ -326,9 +329,10 @@ fields:
     [[search.ranking.type_boosts]]
     item_type = &quot;blog&quot;
     boost = 1.0
-    </code></pre></figure><h3>Permissions</h3>
+    </code></pre></figure>
+    <h3 id="permissions">Permissions</h3>
     <p>No new permissions needed. Search itself is public (same as today) -- Pagefind indexes live-stage content with public visibility only. The AI-enhanced stages (2-4) require <code>use ai</code> permission for authenticated users. Anonymous users can be configured to receive AI features or not (site-wide toggle).</p>
-    <h3>Rate Limiting</h3>
+    <h3 id="rate-limiting">Rate Limiting</h3>
     <p>AI search endpoints use the existing Tower rate-limiting middleware. Recommended defaults:</p>
     <ul>
     <li>Query expansion: 30 requests/minute per IP (fast, cached)</li>
@@ -337,8 +341,8 @@ fields:
     </ul>
     <p>Token budgets from Story 31.3 apply to all search-related AI operations.</p>
     <hr />
-    <h2>Pagefind Integration Details</h2>
-    <h3>Index Build Pipeline</h3>
+    <h2 id="pagefind-integration-details">Pagefind Integration Details</h2>
+    <h3 id="index-build-pipeline">Index Build Pipeline</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>A write (item, comment or alias row, by any writer: a trigger, in the same
     transaction; type switches or weights; workspace publish; a plugin&#39;s
     search_index_enqueue)
@@ -369,13 +373,14 @@ fields:
                         queue rows applied; commit
               Tombstones above the compaction setting (5% of a language&#39;s
               slots by default) -&gt; one full build that renumbers densely
-    </code></pre></figure><p>An edit or a comment is searchable at the next cron run, and only the files it
+    </code></pre></figure>
+    <p>An edit or a comment is searchable at the next cron run, and only the files it
     touched are rewritten (see
-    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/incremental-search-index.md">incremental-search-index.md</a> for
+    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/incremental-search-index.md">incremental-search-index.md</a> for
     the measurements). A batch import of 50 items is one update of 50 pages at the
     next cron run. Past 1,000 queued items and a quarter of the index, a full build
     is cheaper and is taken instead.</p>
-    <h3>What Goes in the Index</h3>
+    <h3 id="what-goes-in-the-index">What Goes in the Index</h3>
     <p><strong>By default, everything an anonymous visitor can see is searchable</strong>, in both
     backends (the Pagefind index and the Postgres vector behind <code>/search</code>):</p>
     <ul>
@@ -398,7 +403,7 @@ fields:
     unpublished item, an item on an internal stage, a field <code>tap_field_access</code>
     denies to anonymous visitors, and an unpublished or held comment are never in
     it. Server side search applies the searching user's own access instead.</p>
-    <h4>The two switches</h4>
+    <h4 id="the-two-switches">The two switches</h4>
     <p>Each content type has two checkboxes at <code>/admin/structure/types/{type}/search</code>
     (permission <code>administer site</code>), both on by default, so a new install and every
     existing site search everything:</p>
@@ -413,7 +418,7 @@ fields:
     <code>config export</code> and <code>config import</code> carry them with the type. Saving recomputes
     the type's Postgres vectors at once and queues every item of the type for the
     Pagefind index, which the next cron run updates.</p>
-    <h4>When the index is updated</h4>
+    <h4 id="when-the-index-is-updated">When the index is updated</h4>
     <p>Every writer queues the items it changed (B218). Triggers on <code>item</code>, <code>comment</code>
     and <code>url_alias</code> queue the item a write changes, in the write's own
     transaction, whoever makes it. The type search switches and the field weights
@@ -427,11 +432,11 @@ fields:
     current inside the write's own transaction.</p>
     <p>Pagefind supports custom metadata per page, which is how we inject ranking signals into the client-side index.</p>
     <p>For editor search (items on internal-visibility stages + live stage), the tsvector fallback handles it server-side with stage-scoped queries -- same as the existing stage-aware kernel search. <strong>The Pagefind index is Live only:</strong> it is built from published Live items and served as static files to everyone, so it never contains a stage's content. Server-side search reads a stage only for a holder of <code>use stages</code> who switched to it (<code>routes::helpers::read_stages</code>; see <code>docs/design/stage-workflow.md</code> §8); everyone else, and every Pagefind query, reads Live.</p>
-    <h3>Rust/WASM Synergy</h3>
+    <h3 id="rustwasm-synergy">Rust/WASM Synergy</h3>
     <p>Trovato is Rust. Pagefind is Rust. The Pagefind indexer can potentially be called as a library rather than shelled out to a binary -- same language, same toolchain. This isn't required for the initial implementation (CLI invocation via cron is fine), but it's a future optimization: embed the Pagefind indexer directly in the Trovato binary for zero-overhead index rebuilds.</p>
     <hr />
-    <h2>What This Means for the Existing Design</h2>
-    <h3>AI Integration Updates</h3>
+    <h2 id="what-this-means-for-the-existing-design">What This Means for the Existing Design</h2>
+    <h3 id="ai-integration-updates">AI Integration Updates</h3>
     <p>The AI Integration design doc (<code>docs/design/ai-integration.md</code>) describes embeddings + <code>SemanticSimilarity</code> as an advanced search upgrade path. With this architecture:</p>
     <ul>
     <li><strong>Query expansion becomes the default AI search path.</strong> Simpler, no infrastructure, works with Pagefind.</li>
@@ -439,7 +444,7 @@ fields:
     <li><strong><code>SemanticSimilarity</code> Gather operator still exists</strong> -- it's the upgrade, not the default.</li>
     <li><strong>The <code>VectorStore</code> trait still exists</strong> -- it's the pluggable backend for sites that need it.</li>
     </ul>
-    <h3>AI Core Integration</h3>
+    <h3 id="ai-core-integration">AI Core Integration</h3>
     <p>The <a href="/learn/design-ai">AI Core</a> provides what Stages 2-4 depend on:</p>
     <ul>
     <li>Provider registry and the <code>ai_request()</code> host function, required for query expansion and summary generation</li>
@@ -449,7 +454,7 @@ fields:
     </ul>
     <p>The tutorial teaches query expansion first because it's simpler and demonstrates the AI subsystem without introducing pgvector. Embeddings become an optional "going further" section.</p>
     <hr />
-    <h2>Phasing</h2>
+    <h2 id="phasing">Phasing</h2>
     <p><strong>Phase 1: Pagefind integration</strong> (no AI, just client-side search)</p>
     <ul>
     <li>Pagefind index generation on content change (tap_cron + kernel cron builder)</li>
@@ -478,12 +483,12 @@ fields:
     <li>Recommendation-driven "related content" features</li>
     </ul>
     <hr />
-    <h2>Related</h2>
+    <h2 id="related">Related</h2>
     <ul>
     <li><a href="https://www.tag1.com/how-to/the-practical-path-to-ai-search/">The Practical Path to AI Search</a> -- Source article. Tag1's production implementation.</li>
     <li><a href="https://pagefind.app/">Pagefind</a> -- Rust/WASM static search library</li>
     <li><a href="/learn/design-ai">AI Integration Design</a> -- Full AI design document</li>
-    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/incremental-search-index.md">Incremental search index</a> -- Design for updating the Pagefind index per item instead of rebuilding it (B216)</li>
+    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/incremental-search-index.md">Incremental search index</a> -- Design for updating the Pagefind index per item instead of rebuilding it (B216)</li>
     </ul>
   markdown: |
     # Trovato Search Architecture

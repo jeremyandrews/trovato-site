@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-02-ritrovo-importer.md
   html: |
-    <h1>Part 2: Ritrovo arrives</h1>
+    <h1 id="part-2-ritrovo-arrives">Part 2: Ritrovo arrives</h1>
     <p>In Part 1 you typed in three conferences. Now about five and a half thousand
     more arrive on their own, from the public
     <a href="https://github.com/tech-conferences/conference-data">confs.tech</a> data set, and
@@ -21,14 +21,15 @@ fields:
     <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code></td></tr>
     <tr><td style="text-align: left">Time</td><td style="text-align: left">about 20 minutes, two of them waiting for the import</td></tr>
     </tbody></table>
-    <h2>Step 1: Get Ritrovo and build it</h2>
+    <h2 id="step-1-get-ritrovo-and-build-it">Step 1: Get Ritrovo and build it</h2>
     <p>Clone Ritrovo at the commit this tutorial was written against, and build its six
     plugins:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">git</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> clone https://github.com/jeremyandrews/ritrovo.git</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-support tok-function tok-cd tok-shell">cd</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> ritrovo</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">git</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> checkout f48b9a10ea42b81746d2665500c578d8345ec7a1</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">cargo</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> build<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>target</span> wasm32-wasip1<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>release</span></span>
-    </span></code></pre></figure><p>Run every later command in this part from inside <code>ritrovo/</code>.</p>
+    </span></code></pre></figure>
+    <p>Run every later command in this part from inside <code>ritrovo/</code>.</p>
     <p><code>rust-toolchain.toml</code> in the repository names the compiler and the
     <code>wasm32-wasip1</code> target, so rustup installs both the first time you build. On the
     machine this was tested on, a build with an empty cargo cache took 22 seconds
@@ -44,10 +45,11 @@ fields:
       ritrovo_notify
       ritrovo_translate
     assembled 6 plugins into /home/you/ritrovo/overlay/plugins
-    </code></pre></figure><p><code>overlay/plugins/ritrovo_importer/</code> now holds <code>ritrovo_importer.wasm</code>,
+    </code></pre></figure>
+    <p><code>overlay/plugins/ritrovo_importer/</code> now holds <code>ritrovo_importer.wasm</code>,
     <code>ritrovo_importer.info.toml</code> and a <code>migrations/</code> folder. The overlay is build
     output: git ignores it, and you rebuild it after every <code>cargo build</code>.</p>
-    <h2>Step 2: Read a plugin's manifest</h2>
+    <h2 id="step-2-read-a-plugins-manifest">Step 2: Read a plugin's manifest</h2>
     <p>Open <code>plugins/ritrovo_importer/ritrovo_importer.info.toml</code>. This is the file the
     kernel reads before it runs any of the plugin's code:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;ritrovo_importer&quot;
@@ -94,14 +96,16 @@ fields:
     # Uses the raw-SQL host functions (query-raw/execute-raw). WASM-2 field
     # (declared now, enforced later); inert under WASM-1.
     raw_sql = true
-    </code></pre></figure><ul>
+    </code></pre></figure>
+    <ul>
     <li><strong><code>api_version</code></strong> is the kernel API the plugin was built for. A kernel loads
     a plugin built for its own API or an older minor version of it, and refuses
     one built for a newer kernel.</li>
     <li><strong><code>default_enabled = false</code></strong> means the kernel finds the plugin but leaves it
     off until you turn it on.</li>
     <li><strong><code>[taps]</code></strong> lists the moments the plugin wants to be called. A tap is a
-    function the kernel calls by name. The importer's are:<ul>
+    function the kernel calls by name. The importer's are:
+    <ul>
     <li><code>tap_install</code> runs once, on the first start after you enable the plugin.
     The importer uses it to queue every conference since 2015.</li>
     <li><code>tap_cron</code> runs on the kernel's schedule. Once a day, the importer fetches
@@ -131,12 +135,12 @@ fields:
     <p>The comment above <code>raw_sql</code> is out of date: this kernel refuses raw SQL to a
     plugin that does not declare it, and <strong>Extend &gt; Plugins</strong> (<code>/admin/plugins</code>)
     marks every plugin that holds the grant, as you see in Step 6.
-    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/plugin-capabilities.md"><code>plugin-capabilities.md</code></a> explains every field of
+    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-capabilities.md"><code>plugin-capabilities.md</code></a> explains every field of
     the <code>[capabilities]</code> table.</p>
     <p>The code behind these taps is <code>plugins/ritrovo_importer/src/lib.rs</code>. You do not
     need to read it to follow the tutorial. When you want to write a plugin of your
     own, start with <a href="/learn/plugin-development"><code>plugin-development.md</code></a>.</p>
-    <h2>Step 3: Point the kernel at Ritrovo</h2>
+    <h2 id="step-3-point-the-kernel-at-ritrovo">Step 3: Point the kernel at Ritrovo</h2>
     <p>The kernel finds plugins, templates and static files through three search
     paths. Each is a list of directories separated by colons, and when two
     directories hold a file of the same name, the later one wins. You append
@@ -161,7 +165,8 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-index:/var/lib/ritrovo/index <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-uploads:/var/lib/ritrovo/uploads <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  ghcr.io/jeremyandrews/trovato:nightly-cad74d6</span>
-    </span></code></pre></figure><p>The new settings:</p>
+    </span></code></pre></figure>
+    <p>The new settings:</p>
     <ul>
     <li><code>-v "$PWD":/ritrovo:ro</code> mounts your Ritrovo checkout into the container,
     read-only, at <code>/ritrovo</code>.</li>
@@ -193,31 +198,36 @@ fields:
     ...
     ritrovo_notify       1.2.0        disabled       no            1
     ...
-    </code></pre></figure><p>All six Ritrovo plugins are there, among the kernel's own, and all six are
+    </code></pre></figure>
+    <p>All six Ritrovo plugins are there, among the kernel's own, and all six are
     disabled. The list is not sorted, so the order changes from run to run.
     <code>./trovato</code> is the kernel's command line. It lives in the image at
     <code>/app/trovato</code>, and <code>docker exec</code> runs it inside the container you started, with
     the same database settings.</p>
-    <h2>Step 4: Configuration as files</h2>
+    <h2 id="step-4-configuration-as-files">Step 4: Configuration as files</h2>
     <p>Ritrovo keeps its whole content model in <code>demo/config/</code>, one YAML file per
     thing: the <code>conference</code> and <code>speaker</code> types, the <code>topics</code> category and its
     terms, the gathers, roles, editorial stages, tiles, menu links, aliases and site
     settings. You import the directory as one set.</p>
     <p>Try it first with <code>--dry-run</code>, which checks every file and writes nothing:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato config import /ritrovo/demo/config<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>dry-run</span></span>
-    </span></code></pre></figure><p>It fails:</p>
+    </span></code></pre></figure>
+    <p>It fails:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Error: config import failed: 1 file(s) did not validate, nothing was written
       role.00000000-0000-0000-0000-000000000002.yml: unknown permission &#39;manage own subscriptions&#39;: it is not one the kernel defines and no role in this database holds it. The likely cause is a plugin that declares it not being enabled yet, since the kernel cannot enumerate a plugin&#39;s permissions; otherwise it is a typo.
-    </code></pre></figure><p>Ritrovo's role for signed-in users grants
+    </code></pre></figure>
+    <p>Ritrovo's role for signed-in users grants
     <code>manage own subscriptions</code>. That permission belongs to <code>ritrovo_notify</code>, which
     declares it in its <code>tap_perm</code>, and the kernel learns a plugin's permissions only
     when it starts with that plugin enabled. Enable it and restart:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato plugin enable ritrovo_notify</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> restart ritrovo-kernel</span>
-    </span></code></pre></figure><p>The command line confirms it and prints a reminder:</p>
+    </span></code></pre></figure>
+    <p>The command line confirms it and prints a reminder:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Plugin &#39;ritrovo_notify&#39; enabled.
     Note: if the server is running, restart it for CLI changes to take effect.
-    </code></pre></figure><p>A plugin you enable from the command line starts working on the server's next
+    </code></pre></figure>
+    <p>A plugin you enable from the command line starts working on the server's next
     start. Run the dry run again, then the real import. The dry run now prints
     <code>Would import 115 config entities</code> and the same twelve counts as below:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato config import /ritrovo/demo/config<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>dry-run</span></span>
@@ -236,14 +246,15 @@ fields:
       url_alias: 10
       variable: 12
     Running servers have dropped their cached copies; the next request reads the database.
-    </code></pre></figure><p>The import took two seconds. It replaced your <code>conference</code> type with Ritrovo's,
+    </code></pre></figure>
+    <p>The import took two seconds. It replaced your <code>conference</code> type with Ritrovo's,
     which has the nine fields you made plus more, and your three conferences kept
     every value, because you used the same machine names. Your <code>/conferences</code> alias
     now points at Ritrovo's gather, <code>ritrovo.upcoming_conferences</code>.</p>
     <p>The import reads only the files in the directory it is given, not the folders
     inside it. Ritrovo's sample content is in two such folders, which you import in
     the next step.</p>
-    <h2>Step 5: Turn on the rest</h2>
+    <h2 id="step-5-turn-on-the-rest">Step 5: Turn on the rest</h2>
     <p>Enable the other five Ritrovo plugins, and two of the kernel's own that are off
     by default: <code>trovato_search</code>, which builds the search index, and <code>trovato_ai</code>,
     which Part 9 uses. Then import the sample content: five pages (among them the
@@ -257,11 +268,12 @@ fields:
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato config import /ritrovo/demo/config/seed-content</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato config import /ritrovo/demo/config/seed-italian</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> restart ritrovo-kernel</span>
-    </span></code></pre></figure><p>The importer's <code>tap_install</code> runs on this restart and looks up the terms of the
+    </span></code></pre></figure>
+    <p>The importer's <code>tap_install</code> runs on this restart and looks up the terms of the
     <code>topics</code> category to tag each conference by topic. That is why the configuration
     came first: without the category, every imported conference would have no
     topics.</p>
-    <h2>Step 6: Watch it land</h2>
+    <h2 id="step-6-watch-it-land">Step 6: Watch it land</h2>
     <p>On the restart, <code>tap_install</code> starts queuing the history in batches of up to 50
     conferences: 265 batches over 12 years in the test run, in about a minute. The
     kernel's built-in scheduler works through the queue at the same time, 100 jobs
@@ -271,7 +283,8 @@ fields:
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select count(*) from item where type = &#39;conference&#39;<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select count(*) from plugin_queue<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
-    </span></code></pre></figure><p>Run them again every half minute. In the test run the queue peaked at 161 jobs
+    </span></code></pre></figure>
+    <p>Run them again every half minute. In the test run the queue peaked at 161 jobs
     and was empty 1 minute 43 seconds after the restart, with 5,689 conferences in
     the database. Your count will differ a little, because confs.tech changes every
     day.</p>
@@ -285,16 +298,16 @@ fields:
     <p>Set by the CRON_INTERVAL_SECS environment variable, which overrides the site
     setting. Change or unset it and restart to change this.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-02/cron-report.png" alt="" />The cron report's last run: every task it ran, the importer's among them</p>
+    <p><img src="/static/docs/images/part-02/cron-report.png" alt="The cron report&#39;s last run: every task it ran, the importer&#39;s among them" /></p>
     <p>Open <strong>Extend &gt; Plugins</strong> (<code>/admin/plugins</code>). All six Ritrovo plugins carry a
     <strong>raw SQL</strong> badge, as do five of the kernel's own: <code>trovato_ai</code>, <code>trovato_book</code>,
     <code>trovato_scheduled_publishing</code>, <code>trovato_search</code> and <code>trovato_series</code>. A note
     above the table says that 11 plugins hold <code>raw_sql</code>.</p>
-    <p><img src="/static/docs/images/part-02/plugin-list.png" alt="" />The plugin list, with the raw SQL badge on the plugins that hold the grant</p>
+    <p><img src="/static/docs/images/part-02/plugin-list.png" alt="The plugin list, with the raw SQL badge on the plugins that hold the grant" /></p>
     <p>The importer adds two screens of its own. <code>/admin/content/conferences</code> lists
     what it imported, newest start date first, with the source id it matches on.
     <code>/admin/config/importer</code> shows its state:</p>
-    <p><img src="/static/docs/images/part-02/importer-status.png" alt="" />The importer's status screen</p>
+    <p><img src="/static/docs/images/part-02/importer-status.png" alt="The importer&#39;s status screen" /></p>
     <ul>
     <li><strong>Last import run</strong> is a Unix timestamp. The importer fetches again once
     86,400 seconds (a day) have passed.</li>
@@ -312,9 +325,9 @@ fields:
     on its own.</p>
     <p>The topics the importer tags with are a category, at <strong>Structure &gt; Categories &gt;
     Conference Topics</strong>: 44 terms in a tree, such as <em>Languages &gt; Systems &gt; Rust</em>.</p>
-    <h2>Step 7: Where it all went</h2>
+    <h2 id="step-7-where-it-all-went">Step 7: Where it all went</h2>
     <p>Open <code>/admin/content</code> and filter by type <strong>Conference</strong>: thousands of rows.</p>
-    <p><img src="/static/docs/images/part-02/admin-content.png" alt="" />The content list full of imported conferences</p>
+    <p><img src="/static/docs/images/part-02/admin-content.png" alt="The content list full of imported conferences" /></p>
     <p>Now count them by editorial stage:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select sc.machine_name, count(i.id) from stage_config sc
@@ -324,23 +337,26 @@ fields:
     live|38
     legal_review|0
     incoming|5645
-    </code></pre></figure><p>The importer puts every conference on <strong>Incoming</strong>, a stage the public never
+    </code></pre></figure>
+    <p>The importer puts every conference on <strong>Incoming</strong>, a stage the public never
     sees. Ritrovo's configuration defines four stages, and only <strong>Live</strong> is public.
     So that the site has something to show, <code>ritrovo_access</code> moves a few once the
     import settles: the soonest upcoming conferences to Live and the next ones to
     <strong>Curated</strong>, about three to one, up to 60 and 20. In the test run, with 26
     upcoming, that was 20 and 6. It writes the move to the kernel's container log:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> logs ritrovo-kernel <span class="tok-constant tok-numeric tok-integer tok-decimal tok-file-descriptor tok-shell">2</span><span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&gt;&amp;</span><span class="tok-constant tok-numeric tok-integer tok-decimal tok-file-descriptor tok-shell">1</span> </span><span class="tok-keyword tok-operator tok-logical tok-pipe tok-shell">|</span> <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">grep</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>demo seed<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span></span>
-    </span></code></pre></figure><p>The line starts with a time and <code>INFO</code>, and its message reads:</p>
+    </span></code></pre></figure>
+    <p>The line starts with a time and <code>INFO</code>, and its message reads:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">demo seed: published 20, curated 6, of 26 upcoming
-    </code></pre></figure><p>The other Live conferences are your three from Part 1 and the fifteen Italian
+    </code></pre></figure>
+    <p>The other Live conferences are your three from Part 1 and the fifteen Italian
     ones from the sample content.</p>
     <p>Click <strong>Logout</strong> at the top of a public page, or open a private window, and
     visit <code>/conferences</code>. A visitor sees the
     upcoming Live conferences only, with a filter form at the top: <strong>Topic</strong> is the
     category tree, <strong>Country</strong> suggests every country in the data as you type, and
     <strong>Online Only</strong> and <strong>Language</strong> narrow the list further.</p>
-    <p><img src="/static/docs/images/part-02/conferences.png" alt="" />The public conference list with its topic and country filters</p>
+    <p><img src="/static/docs/images/part-02/conferences.png" alt="The public conference list with its topic and country filters" /></p>
     <p>Thousands of conferences sit unseen on Incoming. Moving them through Curated to
     Live, by people with the right role, is Part 4.</p>
     <blockquote>

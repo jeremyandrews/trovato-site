@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-03-look-and-feel.md
   html: |
-    <h1>Part 3: Look and feel, and finding a conference</h1>
+    <h1 id="part-3-look-and-feel-and-finding-a-conference">Part 3: Look and feel, and finding a conference</h1>
     <p>At the end of Part 2 the site had thousands of conferences and Ritrovo's
     templates already drawing them. You find out which file draws which page, so you
     can look at any screen of the site and know where it comes from. You give a
@@ -21,18 +21,19 @@ fields:
     </tbody></table>
     <p>Open <code>http://localhost:3000/</code> in a private window, so you see what a visitor
     sees.</p>
-    <p><img src="/static/docs/images/part-03/front-page.png" alt="" />The front page: the intro, an empty Comments section, the upcoming conferences and four tiles under them; Recent Comments already lists two comments from Part 6</p>
+    <p><img src="/static/docs/images/part-03/front-page.png" alt="The front page: the intro, an empty Comments section, the upcoming conferences and four tiles under them; Recent Comments already lists two comments from Part 6" /></p>
     <p>From the top: the header with the brand and the main menu (Conferences,
     Speakers, Call for Papers, Topics, Similar), the introduction "Find your next
     conference", an empty "Comments" section (Part 6 turns it off), three buttons,
     six "Upcoming conferences" cards, then four tiles: Conferences This Month, CFPs
     Closing Soon, Topic Cloud and Recent Comments.</p>
-    <h2>Step 1: Which file draws what</h2>
+    <h2 id="step-1-which-file-draws-what">Step 1: Which file draws what</h2>
     <p>The kernel draws every page it sends with templates: text files in the
     <a href="https://keats.github.io/tera/">Tera</a> language, which looks like Jinja. The
     kernel finds them through <code>TEMPLATES_DIR</code>, the search path you set in Part 2:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">TEMPLATES_DIR=/app/templates:/ritrovo/docs/tutorial/templates
-    </code></pre></figure><p>The kernel loads every directory on the list into one set. A template's name is
+    </code></pre></figure>
+    <p>The kernel loads every directory on the list into one set. A template's name is
     its path inside its directory, such as <code>elements/item--conference.html</code> or
     <code>gather/query--ritrovo.by_city.html</code>. When two directories hold a template of
     the same name, the later one wins. That is how Ritrovo's <code>page.html</code> replaces
@@ -40,7 +41,8 @@ fields:
     does not exist, without an error.</p>
     <p>List what Ritrovo brings:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel find /ritrovo/docs/tutorial/templates<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>name</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>*.html<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span></span>
-    </span></code></pre></figure><p>The ones this part reads:</p>
+    </span></code></pre></figure>
+    <p>The ones this part reads:</p>
     <ul>
     <li><code>page.html</code>, the layout around every public page: header, menus, regions,
     footer. It loads <code>/static/css/ritrovo.css</code>, which comes from the last entry on
@@ -52,7 +54,7 @@ fields:
     Ritrovo gather. The conference listings draw their rows with
     <code>gather/includes/conf-card.html</code>.</li>
     </ul>
-    <h3>Suggestions</h3>
+    <h3 id="suggestions">Suggestions</h3>
     <p>For each thing it draws, the kernel builds a list of template names, most
     specific first, and uses the first one that exists. The kernel calls these
     lists suggestions.</p>
@@ -73,8 +75,9 @@ fields:
     <code>page--item--{uuid}.html</code>. Ritrovo has a file of that name. Its first line is
     all the code; the rest is a comment:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">{% extends &quot;page--front.html&quot; %}
-    </code></pre></figure><p>That one line gives the welcome item the front page layout.</p>
-    <h3>What a template is given</h3>
+    </code></pre></figure>
+    <p>That one line gives the welcome item the front page layout.</p>
+    <h3 id="what-a-template-is-given">What a template is given</h3>
     <p>Each template gets values to draw from. The ones Ritrovo uses most:</p>
     <ul>
     <li>An item template gets <code>item</code> (its title and <code>item.fields</code>),
@@ -91,7 +94,7 @@ fields:
     <code>exposed_filters</code> and <code>filter_values</code>, and <code>pager</code> when there is more than one
     page.</li>
     </ul>
-    <h3>When a template is wrong</h3>
+    <h3 id="when-a-template-is-wrong">When a template is wrong</h3>
     <p>The kernel reads templates once, at start. After you change one, restart the
     kernel to see the change.</p>
     <p>A template that does not parse stops the kernel from starting, and the log names
@@ -102,12 +105,12 @@ fields:
     the kernel prints the item's title as a heading and an unstyled list of its
     fields instead. If a page of yours turns into a plain field list, look for an
     error in its item template.</p>
-    <h2>Step 2: The conference page</h2>
+    <h2 id="step-2-the-conference-page">Step 2: The conference page</h2>
     <p>Visit a seed conference. Codemotion Roma 2026 is at
     <code>/item/031e0e55-59d2-4f4c-a2e2-81c50bce5b62</code> on every Ritrovo site. You can also
     click any card on <code>/conferences</code>, but the seed's Italian conferences are the
     ones with speakers.</p>
-    <p><img src="/static/docs/images/part-03/conference-page.png" alt="" />A conference page: topic breadcrumb, dates and place, topic pill, speakers</p>
+    <p><img src="/static/docs/images/part-03/conference-page.png" alt="A conference page: topic breadcrumb, dates and place, topic pill, speakers" /></p>
     <p>Open <code>docs/tutorial/templates/elements/item--conference.html</code> beside it and read
     down the page:</p>
     <ul>
@@ -143,13 +146,14 @@ fields:
             &lt;img src=&quot;{{ logos[0].url }}&quot; alt=&quot;{{ logos[0].alt | default(value=item.title ~ &#39; logo&#39;) }}&quot; loading=&quot;lazy&quot;&gt;
         &lt;/div&gt;
         {% endif %}
-    </code></pre></figure><p>When the file has no alternative text, the template falls back to the
+    </code></pre></figure>
+    <p>When the file has no alternative text, the template falls back to the
     conference title followed by "logo". You see both cases in Step 6.</p>
     <p>The template does not print <code>children</code>, the string the kernel builds from every
     field plus the output of every plugin. Its opening comment explains why: the
     string would repeat every field, internal ones included, under the ones the
     template already laid out.</p>
-    <h2>Step 3: Speakers</h2>
+    <h2 id="step-3-speakers">Step 3: Speakers</h2>
     <p>A speaker is its own content type, <code>speaker</code>, with a bio, a headshot and a
     website. A conference points at its speakers through one field, from
     <code>demo/config/item_type.conference.yml</code>:</p>
@@ -158,7 +162,8 @@ fields:
             <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">RecordReference</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">speaker</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">label</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">Speakers</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">cardinality</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-numeric tok-integer tok-yaml">-1</span>
-    </span></code></pre></figure><p><code>RecordReference: speaker</code> means each value is the id of a speaker item.
+    </span></code></pre></figure>
+    <p><code>RecordReference: speaker</code> means each value is the id of a speaker item.
     <code>cardinality: -1</code> means a conference may name any number of them.</p>
     <p>The speaker page reads the same field backwards. A speaker has no list of
     conferences of its own. The kernel finds every item whose reference fields point
@@ -171,7 +176,8 @@ fields:
             &lt;ul class=&quot;speaker-detail__conference-list&quot;&gt;
                 {% for conf in reverse_references.conference %}
                 &lt;li&gt;&lt;a href=&quot;/item/{{ conf.id }}&quot;&gt;{{ conf.title }}&lt;/a&gt;&lt;/li&gt;
-    </code></pre></figure><p>The comment at the top of that file gives the reason: "One place says who spoke
+    </code></pre></figure>
+    <p>The comment at the top of that file gives the reason: "One place says who spoke
     where, so the two cannot disagree."</p>
     <p>Give your own conference a speaker. Sign in as <code>admin</code> in your normal window,
     open <strong>Content &gt; Content</strong> (<code>/admin/content</code>), type <code>RustConf 2027</code> in <strong>Title
@@ -185,18 +191,19 @@ fields:
     <li>Click <strong>Save</strong>.</li>
     </ol>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Done: Conference RustConf 2027 has been updated.
-    </code></pre></figure><p><strong>Add another</strong> under the field opens a second box, for a second speaker.</p>
+    </code></pre></figure>
+    <p><strong>Add another</strong> under the field opens a second box, for a second speaker.</p>
     <p>Visit <code>/conferences/rustconf-2027</code>. The page now ends with "Speakers" and a link
     to Ada Okonkwo. Follow it, or visit <code>/speakers/ada-okonkwo</code>: under
     "Conferences", RustConf 2027 is listed with the four seed conferences she
     already spoke at. You changed only the conference.</p>
-    <p><img src="/static/docs/images/part-03/speaker-page.png" alt="" />A speaker page listing the conferences that name her</p>
+    <p><img src="/static/docs/images/part-03/speaker-page.png" alt="A speaker page listing the conferences that name her" /></p>
     <p><code>/speakers</code> lists every speaker, A to Z, 24 to a page. It is the gather
     <code>ritrovo.all_speakers</code> behind an alias. Each card shows the speaker's initial
     instead of a photo, because a gather row carries no URL for a File field, as the
     comment in <code>gather/query--ritrovo.all_speakers.html</code> says.</p>
-    <h2>Step 4: Finding a conference</h2>
-    <h3>Filters on the listing</h3>
+    <h2 id="step-4-finding-a-conference">Step 4: Finding a conference</h2>
+    <h3 id="filters-on-the-listing">Filters on the listing</h3>
     <p>Visit <code>/conferences</code>. It is the gather <code>ritrovo.upcoming_conferences</code>, from
     <code>demo/config/gather_query.ritrovo.upcoming_conferences.yml</code>. Its first filter is
     fixed, and keeps the listing to conferences that have not started yet:</p>
@@ -205,7 +212,8 @@ fields:
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">field</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">fields.field_start_date</span>
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">operator</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">greater_or_equal</span>
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">value</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">current_date</span>
-    </span></code></pre></figure><p>The next four are exposed, which means the visitor sets them in the form at the
+    </span></code></pre></figure>
+    <p>The next four are exposed, which means the visitor sets them in the form at the
     top of the page: <strong>Topic</strong>, <strong>Country</strong>, <strong>Online Only</strong> and <strong>Language</strong>. The
     Topic filter is:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml">  <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">exposed</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-constant tok-language tok-boolean tok-yaml">true</span>
@@ -216,14 +224,16 @@ fields:
         <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">widget</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">type</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">category_select</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">category</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">topics</span>
-    </span></code></pre></figure><p><code>category_select</code> draws the whole topic tree as a select, indented. Country and
+    </span></code></pre></figure>
+    <p><code>category_select</code> draws the whole topic tree as a select, indented. Country and
     Language use <code>dynamic_options</code>: the choices are the values that occur in the
     data, so Country suggests every country as you type.</p>
     <p>Type <code>Germany</code> in <strong>Country</strong> and click <strong>Apply</strong>. The address becomes:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">/conferences?fields.field_topics=&amp;fields.field_country=Germany&amp;fields.field_online=&amp;fields.field_language=&amp;op=
-    </code></pre></figure><p>The form sends every filter, empty or not. Leave out the empty ones and
+    </code></pre></figure>
+    <p>The form sends every filter, empty or not. Leave out the empty ones and
     <code>/conferences?fields.field_country=Germany</code> gives the same listing.</p>
-    <p><img src="/static/docs/images/part-03/conferences-germany.png" alt="" />The conference list filtered to Germany</p>
+    <p><img src="/static/docs/images/part-03/conferences-germany.png" alt="The conference list filtered to Germany" /></p>
     <p>Each filter is a query parameter named after its field, so a filtered listing is
     a link you can share. In the test run:</p>
     <table><thead><tr><th style="text-align: left">Address</th><th style="text-align: left">Cards</th></tr></thead><tbody>
@@ -234,7 +244,7 @@ fields:
     </tbody></table>
     <p>The Online Only choice "Yes" sends <code>true</code>. Your counts will differ: they depend
     on today's date and on what confs.tech holds.</p>
-    <h3>Topic pages</h3>
+    <h3 id="topic-pages">Topic pages</h3>
     <p><code>has_tag_or_descendants</code> matches a topic and every topic under it. Pick
     <strong>Infrastructure</strong> in the Topic select and the listing includes the DevOps
     conferences too, because DevOps sits under Infrastructure in the tree.</p>
@@ -246,18 +256,19 @@ fields:
         <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">segment</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">slug</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">param</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">topic</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">tag_category</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">topics</span>
-    </span></code></pre></figure><p><code>tag_category: topics</code> tells the kernel to turn the slug in the address into the
+    </span></code></pre></figure>
+    <p><code>tag_category: topics</code> tells the kernel to turn the slug in the address into the
     id of that term in the <code>topics</code> category. Visit <code>/topics/infrastructure</code>: the
     breadcrumb is "Home › Topics › Infrastructure", and in the test run there were 6
     cards.</p>
-    <p><img src="/static/docs/images/part-03/topic-infrastructure.png" alt="" />The Infrastructure topic page, DevOps conferences included</p>
+    <p><img src="/static/docs/images/part-03/topic-infrastructure.png" alt="The Infrastructure topic page, DevOps conferences included" /></p>
     <p>Now visit <code>/topics/rust</code>: "No upcoming conferences found for this topic." Your
     three conferences from Part 1 have no topics, and the conference form has no
     Topics field to give them one. Only the importer tags conferences.</p>
     <p><code>/topics</code> itself, the grid of every topic, is a page the kernel draws for the
     category named <code>topics</code>. It is a flat list with no counts, and no Ritrovo
     template draws it.</p>
-    <h3>Country and city</h3>
+    <h3 id="country-and-city">Country and city</h3>
     <p>Two more gathers take the place from the address. From
     <code>demo/config/gather_query.ritrovo.by_city.yml</code>:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml">  <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">routes</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
@@ -267,11 +278,12 @@ fields:
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">param</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">country</span>
         <span class="tok-punctuation tok-definition tok-block tok-sequence tok-item tok-yaml">-</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">segment</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">city</span>
           <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">param</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">city</span>
-    </span></code></pre></figure><p>Each segment fills a filter whose value is <code>url_arg: country</code> or
+    </span></code></pre></figure>
+    <p>Each segment fills a filter whose value is <code>url_arg: country</code> or
     <code>url_arg: city</code>, with the operator <code>equals</code>. <code>ritrovo.by_country</code> does the same
     with one segment.</p>
     <p>Visit <code>/location/Germany/Munich</code>.</p>
-    <p><img src="/static/docs/images/part-03/city-munich.png" alt="" />Upcoming conferences in Munich</p>
+    <p><img src="/static/docs/images/part-03/city-munich.png" alt="Upcoming conferences in Munich" /></p>
     <p>In the test run, <code>/location/Germany</code> showed 5 cards and
     <code>/location/Germany/Munich</code> showed 2. These pages have rough edges:</p>
     <ul>
@@ -283,11 +295,11 @@ fields:
     <li>The line under the heading is the gather's <code>description</code>, written for
     developers and shown to visitors. The topic pages show theirs too.</li>
     </ul>
-    <h2>Step 5: Regions, tiles and menus</h2>
-    <h3>Tiles</h3>
+    <h2 id="step-5-regions-tiles-and-menus">Step 5: Regions, tiles and menus</h2>
+    <h3 id="tiles">Tiles</h3>
     <p>A tile is a box placed in a region of the page. Open <strong>Structure &gt; Tiles</strong>
     (<code>/admin/structure/tiles</code>).</p>
-    <p><img src="/static/docs/images/part-03/tiles-admin.png" alt="" />The tiles screen: the nine tiles grouped by region, and the Speakers tile you add later in this step</p>
+    <p><img src="/static/docs/images/part-03/tiles-admin.png" alt="The tiles screen: the nine tiles grouped by region, and the Speakers tile you add later in this step" /></p>
     <p>The nine tiles come from <code>demo/config/tile.*.yml</code>:</p>
     <table><thead><tr><th style="text-align: left">Region</th><th style="text-align: left">Tile</th><th style="text-align: left">Type</th></tr></thead><tbody>
     <tr><td style="text-align: left">footer</td><td style="text-align: left">About Ritrovo (<code>footer_info</code>)</td><td style="text-align: left">custom_html</td></tr>
@@ -328,7 +340,7 @@ fields:
     Content bottom. It has no Navigation, and the kernel draws no content top or
     bottom region. Do not save the Upcoming conferences tile from this form: it
     would move to Sidebar.</p>
-    <h3>The Search tile and the five data tiles</h3>
+    <h3 id="the-search-tile-and-the-five-data-tiles">The Search tile and the five data tiles</h3>
     <p><strong>Search.</strong> The header shows the word "Search" and no box to type in. The tile's
     body in <code>tile.0193a5a0-0003-7000-8000-000000000004.yml</code> is a form:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">config</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span>
@@ -338,7 +350,8 @@ fields:
           &lt;button type=&quot;submit&quot; class=&quot;search-form__button&quot;&gt;Search&lt;/button&gt;
         &lt;/form&gt;
     </span>  <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">format</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">full_html</span>
-    </span></code></pre></figure><p>The kernel cleans every <code>custom_html</code> body through its text format before it
+    </span></code></pre></figure>
+    <p>The kernel cleans every <code>custom_html</code> body through its text format before it
     prints it, <code>full_html</code> included, and that cleaning removes <code>form</code>, <code>input</code> and
     <code>button</code>. What is left is the button's word. The front page's <strong>Search</strong> button
     goes to <code>/search</code>, which Part 9 explains.</p>
@@ -349,7 +362,8 @@ fields:
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust">        <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>UPDATE tile <span class="tok-punctuation tok-separator tok-continuation tok-line tok-rust">\</span>
                 SET config = jsonb_build_object(&#39;body&#39;, $1::text, &#39;format&#39;, &#39;full_html&#39;), <span class="tok-punctuation tok-separator tok-continuation tok-line tok-rust">\</span>
                     tile_type = &#39;custom_html&#39;, <span class="tok-punctuation tok-separator tok-continuation tok-line tok-rust">\</span>
-    </span></span></code></pre></figure><p>If you edit the Body of one of these five on the tiles screen, the importer
+    </span></span></code></pre></figure>
+    <p>If you edit the Body of one of these five on the tiles screen, the importer
     replaces it within one cron run, 30 seconds on your site. If you change its
     Type, the same run puts it back to <code>custom_html</code>.</p>
     <p>The comment at the top of <code>tiles.rs</code> says this is needed because the kernel's
@@ -371,17 +385,17 @@ fields:
     own <code>elements/tile--gather_query.html</code>, the template its suggestion falls back
     to. The tile has no path rule, so it shows beside every public page, conference
     pages included.</p>
-    <p><img src="/static/docs/images/part-03/tile-speakers.png" alt="" />A gather tile of your own, listing three speakers</p>
+    <p><img src="/static/docs/images/part-03/tile-speakers.png" alt="A gather tile of your own, listing three speakers" /></p>
     <p>This tile changed your database, not a file. Step 7's note on keeping such a
     change applies to it too.</p>
-    <h3>Menus</h3>
+    <h3 id="menus">Menus</h3>
     <p>Open <strong>Structure &gt; Menus</strong> (<code>/admin/structure/menus</code>). Two menus have links:
     <code>main</code> with 5 and <code>footer</code> with 5. The page says that main and footer are the
     two this theme renders; a menu under any other name is stored but shown nowhere
     until a template asks for it. Under them, "Plugin-registered navigation" lists
     the entries plugins add through <code>tap_menu</code>, read-only.</p>
     <p>Click <strong>Edit links in main</strong>.</p>
-    <p><img src="/static/docs/images/part-03/menu-main.png" alt="" />The main menu's five links</p>
+    <p><img src="/static/docs/images/part-03/menu-main.png" alt="The main menu&#39;s five links" /></p>
     <table><thead><tr><th style="text-align: left">Title</th><th style="text-align: left">Path</th><th style="text-align: left">Weight</th></tr></thead><tbody>
     <tr><td style="text-align: left">Conferences</td><td style="text-align: left"><code>/conferences</code></td><td style="text-align: left">0</td></tr>
     <tr><td style="text-align: left">Speakers</td><td style="text-align: left"><code>/speakers</code></td><td style="text-align: left">5</td></tr>
@@ -392,7 +406,7 @@ fields:
     <p>They come from <code>demo/config/menu_link.*.yml</code>. The footer holds About, Contact,
     API documentation, Data sources and Privacy. "API documentation" points at
     <code>/api-docs</code>, which answers "Page not found"; the other four work.</p>
-    <h2>Step 6: Files and images</h2>
+    <h2 id="step-6-files-and-images">Step 6: Files and images</h2>
     <p>Give RustConf 2027 a logo. You need an image file on your machine, a PNG or JPEG
     under 10 MB.</p>
     <ol>
@@ -409,32 +423,35 @@ fields:
     badges, above the links. Your file has no alternative text yet, so the template
     wrote its fallback. Inspect the logo in the browser's developer tools:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">&lt;img src=&quot;/files/2026/11/…_logo.png&quot; alt=&quot;RustConf 2027 logo&quot; loading=&quot;lazy&quot;&gt;
-    </code></pre></figure><p>Your path differs: the kernel files uploads by year and month and gives each a
+    </code></pre></figure>
+    <p>Your path differs: the kernel files uploads by year and month and gives each a
     unique name. View Source writes each <code>/</code> in the address as <code>&amp;#x2F;</code>, the
     template's escaping.</p>
     <p>Open <strong>Content &gt; Files</strong> (<code>/admin/content/files</code>): "Every uploaded file, with
     its details and alternative text." Your file is listed with its type, size,
     owner and the Status Permanent. Click <strong>View</strong> followed by your file's name, on
     its row.</p>
-    <p><img src="/static/docs/images/part-03/file-detail.png" alt="" />A file's page, with its alternative text and details</p>
+    <p><img src="/static/docs/images/part-03/file-detail.png" alt="A file&#39;s page, with its alternative text and details" /></p>
     <p>The page shows an empty <strong>Alternative text</strong> box whose hint starts "Not set.",
     and the file's details: Filename, MIME Type, Size, URI, Public URL and more. Now
     open <strong>Reports &gt; Accessibility</strong>
     (<code>/admin/reports/accessibility</code>):</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">1 image has no text alternative. A screen reader says nothing useful for it, and nothing shows if it fails to load.
-    </code></pre></figure><p>Under it, a link that reads "Add a text alternative to" followed by your file's
+    </code></pre></figure>
+    <p>Under it, a link that reads "Add a text alternative to" followed by your file's
     name leads back to the file's page. Type a description of the image
     in <strong>Alternative text</strong>, such as <code>RustConf logo</code>, and click <strong>Save</strong>. Reload the
     conference page. The <code>alt</code> is now your text, because the template
     prefers the file's alternative text to its fallback. The accessibility report
     says "Every image has a text alternative."</p>
-    <h3>Image styles</h3>
+    <h3 id="image-styles">Image styles</h3>
     <p>The kernel can serve a resized copy of any uploaded image. The plugin
     <code>trovato_image_styles</code> is enabled on your site and defines three styles:
     <code>thumbnail</code> (cropped to 100x100), <code>medium</code> (500 wide) and <code>large</code> (1000 wide). A
     style's copy is at:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">/files/styles/{style}/{path}
-    </code></pre></figure><p>where <code>{path}</code> is the part of the file's public URL after <code>/files/</code>. <code>w</code> and a
+    </code></pre></figure>
+    <p>where <code>{path}</code> is the part of the file's public URL after <code>/files/</code>. <code>w</code> and a
     width, such as <code>w400</code>, gives a copy that wide without defining a style. Open
     your logo's public URL with <code>/files/</code> changed to <code>/files/styles/thumbnail/</code> to
     see it. The copies are JPEG, whatever the original was.</p>
@@ -445,12 +462,13 @@ fields:
     your own, the kernel's <code>responsive_image</code> filter writes a <code>&lt;picture&gt;</code> whose
     <code>&lt;img&gt;</code> lists <code>w400</code>, <code>w800</code> and <code>w1200</code> copies in its <code>srcset</code>, with AVIF and
     WebP sources beside it.</p>
-    <h2>Step 7: The front page</h2>
+    <h2 id="step-7-the-front-page">Step 7: The front page</h2>
     <p>The site's front page is a setting, <code>site_front_page</code>. Ritrovo sets it in
     <code>demo/config/variable.site_front_page.yml</code>:</p>
     <figure class="code"><figcaption class="code__lang">yaml</figcaption><pre class="code__body" tabindex="0" aria-label="yaml code"><code class="language-yaml"><span class="tok-source tok-yaml"><span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">key</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">site_front_page</span>
     <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml"><span class="tok-entity tok-name tok-tag tok-yaml">value</span></span><span class="tok-punctuation tok-separator tok-key-value tok-mapping tok-yaml">:</span> <span class="tok-string tok-unquoted tok-plain tok-out tok-yaml">/item/7c1d4c55-2d39-4b4a-9a3e-0b1f6a2c9e06</span>
-    </span></code></pre></figure><p>That item is the seed page "Find your next conference". Its body is the
+    </span></code></pre></figure>
+    <p>That item is the seed page "Find your next conference". Its body is the
     introduction you saw at the top of <code>/</code>. Because it is an item,
     <code>page--item--7c1d….html</code> draws it with <code>page--front.html</code> (Step 1), which puts
     the intro first, then the navigation region's Upcoming conferences, then the
@@ -463,17 +481,19 @@ fields:
     with no redirect. The path must resolve when you save. Leave empty for the
     promoted items listing.</p>
     </blockquote>
-    <p><img src="/static/docs/images/part-03/site-settings.png" alt="" />The front page setting</p>
+    <p><img src="/static/docs/images/part-03/site-settings.png" alt="The front page setting" /></p>
     <p>Try it. Set it to <code>/conferences</code> and click <strong>Save settings</strong>:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Done: Settings saved successfully.
-    </code></pre></figure><p>The page also warns that the session cookie is not Secure. That is
+    </code></pre></figure>
+    <p>The page also warns that the session cookie is not Secure. That is
     <code>COOKIE_SECURE=never</code> from Part 1, and Part 8 explains it.</p>
     <p>Reload <code>/</code> in the private window. It shows "Upcoming Conferences", the full
     listing with its filters, at the address <code>/</code>. The front page layout is gone,
     because the path is no longer the welcome item. Set it to <code>/no/such/path</code> and
     the form refuses:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Front page /no/such/path does not resolve: this site answers 404 Not Found there.
-    </code></pre></figure><p>Put it back to <code>/item/7c1d4c55-2d39-4b4a-9a3e-0b1f6a2c9e06</code> and save. The
+    </code></pre></figure>
+    <p>Put it back to <code>/item/7c1d4c55-2d39-4b4a-9a3e-0b1f6a2c9e06</code> and save. The
     comments in <code>variable.site_front_page.yml</code> and <code>page--front.html</code> say that a
     front page other than an item is answered with a redirect. This kernel serves
     it in place, as you saw.</p>
@@ -483,7 +503,7 @@ fields:
     that.</p>
     <p>For pages, the bundled blog, a front page and menus on a site with no plugins,
     see <a href="/learn/building-your-first-site">Building your first site</a>.</p>
-    <p><img src="/static/docs/images/part-03/front-page-final.png" alt="" />The front page with the Speakers tile, taken at the end of the tutorial: no Comments section, and Part 6's comments under Recent Comments</p>
+    <p><img src="/static/docs/images/part-03/front-page-final.png" alt="The front page with the Speakers tile, taken at the end of the tutorial: no Comments section, and Part 6&#39;s comments under Recent Comments" /></p>
     <blockquote>
     <p><strong>Do it this way.</strong> Make every list a gather, and show it in a region with a
     <code>gather_query</code> tile, not a body rewritten by cron. Give each thing a template

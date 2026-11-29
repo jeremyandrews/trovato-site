@@ -99,9 +99,9 @@ fn main() -> std::process::ExitCode {
             continue;
         };
 
-        let rendered = render::render(markdown, &|link| resolve_link(link));
+        let rendered = render::render(markdown, &|link| resolve_link(doc.source, link));
         for link in &rendered.links {
-            match resolve_link(link) {
+            match resolve_link(doc.source, link) {
                 Some(target) if target.starts_with("/learn/") || target.starts_with("/static/") => {
                     internal_links += 1;
                 }
@@ -281,7 +281,7 @@ fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
 /// anything else in the repository becomes an absolute GitHub URL, because a
 /// relative path that made sense in `docs/` means nothing under `/learn`. An
 /// anchor or an external URL is left alone.
-fn resolve_link(link: &str) -> Option<String> {
+fn resolve_link(from: &str, link: &str) -> Option<String> {
     if link.starts_with('#') || link.contains("://") || link.starts_with("mailto:") {
         return None;
     }
@@ -299,7 +299,14 @@ fn resolve_link(link: &str) -> Option<String> {
         return Some(format!("/static/docs/images/{rest}"));
     }
 
-    let normalized = normalize(path);
+    // The path the link names, resolved against the directory of the document
+    // it is written in, which is what GitHub does with it.
+    let joined = join(from, path);
+    let normalized = if docs::all().iter().any(|d| d.source == joined) {
+        joined.clone()
+    } else {
+        normalize(path)
+    };
 
     if let Some(doc) = docs::all().iter().find(|d| d.source == normalized) {
         return Some(match fragment {
@@ -308,7 +315,32 @@ fn resolve_link(link: &str) -> Option<String> {
         });
     }
 
-    Some(format!("https://github.com/{REPO}/blob/{REF}/{normalized}"))
+    Some(format!("https://github.com/{REPO}/blob/{REF}/{joined}"))
+}
+
+/// A relative path, resolved against the directory of the repository file
+/// `from`, with `.` and `..` folded away. A path starting with `/` is from the
+/// repository root, and a link that climbs out of the repository stops there.
+fn join(from: &str, path: &str) -> String {
+    let mut parts: Vec<&str> = match from.rsplit_once('/') {
+        Some((dir, _)) if !path.starts_with('/') => dir.split('/').collect(),
+        _ => Vec::new(),
+    };
+    let trailing = path.ends_with('/');
+    for part in path.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            p => parts.push(p),
+        }
+    }
+    let mut joined = parts.join("/");
+    if trailing && !joined.is_empty() {
+        joined.push('/');
+    }
+    joined
 }
 
 /// Resolve a repository-relative link against the `docs/` directory most of them
@@ -621,4 +653,67 @@ fn relative(root: &Path, path: &Path) -> String {
         .unwrap_or(path)
         .display()
         .to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{REF, REPO, join, resolve_link};
+
+    fn github(path: &str) -> String {
+        format!("https://github.com/{REPO}/blob/{REF}/{path}")
+    }
+
+    #[test]
+    fn join_resolves_against_the_documents_directory() {
+        let from = "docs/tutorial/part-02-ritrovo-importer.md";
+        assert_eq!(
+            join(from, "../plugin-capabilities.md"),
+            "docs/plugin-capabilities.md"
+        );
+        assert_eq!(join(from, "./recipes/a.md"), "docs/tutorial/recipes/a.md");
+        assert_eq!(join(from, "../../../../x.md"), "x.md");
+        assert_eq!(join(from, "/LICENSE-MIT"), "LICENSE-MIT");
+        assert_eq!(join("README.md", "docs/design/"), "docs/design/");
+    }
+
+    #[test]
+    fn an_unmirrored_link_goes_to_its_real_path_on_github() {
+        assert_eq!(
+            resolve_link(
+                "docs/tutorial/part-02-ritrovo-importer.md",
+                "../plugin-capabilities.md"
+            ),
+            Some(github("docs/plugin-capabilities.md"))
+        );
+        assert_eq!(
+            resolve_link("docs/design/Overview.md", "Design-Overview.md"),
+            Some(github("docs/design/Design-Overview.md"))
+        );
+        assert_eq!(
+            resolve_link("docs/tutorial/part-01-hello-trovato.md", "OUTLINE.md"),
+            Some(github("docs/tutorial/OUTLINE.md"))
+        );
+    }
+
+    #[test]
+    fn a_mirrored_link_stays_on_the_site_with_its_fragment() {
+        assert_eq!(
+            resolve_link(
+                "docs/tutorial/part-09-ai-and-search.md",
+                "part-10-best-practices.md#ai"
+            ),
+            Some("/learn/tutorial-10-best-practices#ai".to_string())
+        );
+        assert_eq!(
+            resolve_link(
+                "docs/tutorial/part-06-community.md",
+                "../plugin-development.md#mailing-a-member"
+            ),
+            Some("/learn/plugin-development#mailing-a-member".to_string())
+        );
+        assert_eq!(
+            resolve_link("README.md", "INSTALL.md"),
+            Some("/learn/install".to_string())
+        );
+    }
 }

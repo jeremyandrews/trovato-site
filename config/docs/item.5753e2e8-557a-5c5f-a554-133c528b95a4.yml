@@ -5,12 +5,12 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Plugin-System.md
   html: |
-    <h1>Trovato Design: Plugin &amp; Tap System</h1>
+    <h1 id="trovato-design-plugin--tap-system">Trovato Design: Plugin &amp; Tap System</h1>
     <p><em>Sections 3-4 of the v2.1 Design Document</em></p>
     <hr />
-    <h2>3. The Plugin System (WASM)</h2>
+    <h2 id="3-the-plugin-system-wasm">3. The Plugin System (WASM)</h2>
     <p>This is the hardest part of the whole project and the core of the architecture.</p>
-    <h3>Why WASM</h3>
+    <h3 id="why-wasm">Why WASM</h3>
     <p>The requirement is that you can enable/disable plugins without recompiling the Kernel. In Rust, the options are:</p>
     <ol>
     <li><strong>Dynamic linking (dylib)</strong> — Rust has no stable ABI. A plugin compiled with one Rust version may not work with another. Not viable.</li>
@@ -18,10 +18,10 @@ fields:
     <li><strong>WebAssembly</strong> — Plugins are compiled to <code>.wasm</code>, loaded at runtime, executed in a sandbox. Can be written in Rust or any language that compiles to WASM. Interface is well-defined via WIT.</li>
     </ol>
     <p>WASM is the only option that gives us runtime loading, language flexibility, a security sandbox, and near-native performance.</p>
-    <h3>The Concurrency Problem &amp; Solution</h3>
+    <h3 id="the-concurrency-problem--solution">The Concurrency Problem &amp; Solution</h3>
     <p>Wasmtime's <code>Store</code> is <code>!Send</code> and <code>!Sync</code>. We cannot share a Store across threads. A naive design that holds mutable <code>Store&lt;PluginState&gt;</code> per plugin in the <code>PluginRegistry</code> means only one request can invoke taps at a time. For a web server handling concurrent requests, this is a showstopper.</p>
     <p><strong>The Solution: Pooled Instantiation Model.</strong> We compile plugins once (the <code>Plugin</code> struct is <code>Send+Sync</code>). For <em>each HTTP request</em>, we grab a fresh <code>Store</code> from a pool, instantiate the plugin, run the taps, and drop the Store at the end of the request. The pooling allocator makes instantiation cheap (~5µs).</p>
-    <h3>The Request State</h3>
+    <h3 id="the-request-state">The Request State</h3>
     <p>This struct is passed to every tap invocation, ensuring isolation. It lazily instantiates only the plugins needed for that request.</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-struct tok-rust"><span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-storage tok-type tok-struct tok-rust">struct</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-entity tok-name tok-struct tok-rust">RequestState</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-variable tok-other tok-member tok-rust">db</span><span class="tok-punctuation tok-separator tok-rust">:</span> PgPool,
@@ -56,20 +56,24 @@ fields:
             <span class="tok-support tok-type tok-rust">Ok</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>stores.<span class="tok-support tok-function tok-rust">get_mut</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>compiled.name</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">unwrap</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>The WASM Proof-of-Concept (Phase 0)</h3>
+    </span></code></pre></figure>
+    <h3 id="the-wasm-proof-of-concept-phase-0">The WASM Proof-of-Concept (Phase 0)</h3>
     <p>The entire architecture depends on WASM working at acceptable latency. This is the single highest-risk component. Before writing any other code, spend the first two weeks proving or disproving this.</p>
     <p>Phase 0 has three critical objectives:</p>
     <ol>
-    <li><p><strong>Benchmark handle-based vs. full-serialization data access.</strong> Under identical conditions (500 calls, 3 fields read + 1 field written per call), measure wall-clock time and p50/p95/p99 latency for both modes. If handle-based achieves &gt;5x speedup (expected), it becomes the default WIT pattern. If full-serialization is acceptable (&lt;1ms p95 for a 4KB payload), the simpler API may be preferred.</p>
+    <li>
+    <p><strong>Benchmark handle-based vs. full-serialization data access.</strong> Under identical conditions (500 calls, 3 fields read + 1 field written per call), measure wall-clock time and p50/p95/p99 latency for both modes. If handle-based achieves &gt;5x speedup (expected), it becomes the default WIT pattern. If full-serialization is acceptable (&lt;1ms p95 for a 4KB payload), the simpler API may be preferred.</p>
     </li>
-    <li><p><strong>Benchmark Store pooling under concurrency.</strong> 100 parallel requests, each instantiating a plugin, calling a tap, and returning. Measure p50/p95/p99 instantiation and execution latency per request. This validates that the pooled Store model scales.</p>
+    <li>
+    <p><strong>Benchmark Store pooling under concurrency.</strong> 100 parallel requests, each instantiating a plugin, calling a tap, and returning. Measure p50/p95/p99 instantiation and execution latency per request. This validates that the pooled Store model scales.</p>
     </li>
-    <li><p><strong>Validate async host functions.</strong> WASM → host function → SQLx query → return. Confirm no deadlocks under the Tokio runtime and measure latency.</p>
+    <li>
+    <p><strong>Validate async host functions.</strong> WASM → host function → SQLx query → return. Confirm no deadlocks under the Tokio runtime and measure latency.</p>
     </li>
     </ol>
-    <h4>What to Build</h4>
+    <h4 id="what-to-build">What to Build</h4>
     <p>A standalone Rust binary (not the full Kernel) that loads WASM plugins and exercises both data access modes under identical conditions. No database, no HTTP, no Redis. Just the WASM runtime, the RequestState, and the pooling allocator.</p>
-    <h4>The Host Binary</h4>
+    <h4 id="the-host-binary">The Host Binary</h4>
     <ol>
     <li>Initialize Wasmtime with the pooling allocator enabled. Use the same <code>Engine</code> configuration planned for production.</li>
     <li>Load a test plugin compiled from a separate Rust crate targeting <code>wasm32-wasip1</code>.</li>
@@ -81,11 +85,11 @@ fields:
     <li><strong>Validate async host functions</strong> (WASM → Rust → SQLx bridge).</li>
     <li><strong>Measure serialization overhead</strong> (passing 50KB JSON objects back and forth).</li>
     </ol>
-    <h4>The Test Plugins</h4>
+    <h4 id="the-test-plugins">The Test Plugins</h4>
     <p>Two test plugins (or one plugin with two modes):</p>
     <p><strong>Handle-based test:</strong> Receives an item handle, calls <code>get-title</code> and <code>get-field-string("field_body")</code>, calls <code>user_has_permission</code> with a hardcoded permission string, if granted calls <code>set-field-string</code> to add a computed display title, and returns a JSON Render Element.</p>
     <p><strong>Full-serialization test:</strong> Receives the full Item JSON payload (same 4KB item, 15 fields), parses it with <code>serde_json</code>, calls <code>user_has_permission</code>, if granted adds a computed field, and returns the modified JSON.</p>
-    <h4>Success Criteria</h4>
+    <h4 id="success-criteria">Success Criteria</h4>
     <p>The spike produces a written recommendation on data access mode with benchmark numbers:</p>
     <ul>
     <li><strong>Handle-based:</strong> 500 calls measuring read (3 fields) + write (1 field) + return render element latency.</li>
@@ -95,22 +99,23 @@ fields:
     <p>If handle-based achieves &gt;5x speedup or full-serialization remains &lt;1ms p95, the spike passes. This recommendation rewrites the data access section of the design if needed.</p>
     <p>Store pooling and async host functions should complete their 100-parallel and SQLx bridge benchmarks without deadlock and with latency &lt;10ms p95 per request.</p>
     <p>If all three objectives pass, no code is written yet. If any fails, evaluate Extism's higher-level abstractions. If that fails, fall back to an embedded scripting language (Rhai or Lua via mlua).</p>
-    <h3>The Boundary Problem and Solution</h3>
+    <h3 id="the-boundary-problem-and-solution">The Boundary Problem and Solution</h3>
     <p>Every call across the WASM boundary requires serialization. When the Kernel naively passes an Item to a plugin's <code>tap_item_view</code>, it must serialize the Item to bytes, write those bytes into the WASM plugin's linear memory, call the plugin's exported function with a pointer and length, read the response back out, and deserialize it.</p>
     <p>For a single call, this is fast (microseconds). For <code>tap_item_view</code> called on 50 items by 10 plugins, that's 500 serialize/deserialize cycles. At 0.5ms per cycle, that's 250ms of latency per page load.</p>
     <p><strong>The Solution: Handle-Based Access (Primary).</strong> Instead of serializing the entire Item, the Kernel passes an opaque handle (an integer). The plugin calls host functions like <code>get-field-string(handle, "title")</code> to read fields on demand. The Kernel looks up the handle in the per-request <code>RequestState</code>, fetches the field value from memory (no serialization), and returns it. Only the specific field value crosses the boundary, and only if the plugin asks for it.</p>
     <p>This is the default pattern, declared in <code>.info.toml</code> as <code>data_mode = "handle"</code>. For the common case — read a few fields, maybe modify one, return a render element — this eliminates serialization entirely.</p>
     <p><strong>Full Serialization (Fallback).</strong> For plugins that genuinely need bulk mutation or restructuring, the old pattern remains: pass the full JSON, get the full JSON back. These plugins declare <code>data_mode = "full"</code> and accept the cost.</p>
     <p><strong>Other Mitigation Strategies.</strong> Batch taps (<code>tap_item_view_multiple</code> with the full list) are also possible but less fine-grained. Selective host functions (e.g., <code>user_has_permission(uid, permission) -&gt; bool</code>) remain useful for any repeated operation that would otherwise cross the boundary multiple times.</p>
-    <h3>Host Functions: Async/Sync Bridge</h3>
+    <h3 id="host-functions-asyncsync-bridge">Host Functions: Async/Sync Bridge</h3>
     <p>WASM is synchronous; <code>sqlx</code> is async. Calling <code>tile_on</code> inside a Tokio runtime to bridge sync WASM calls to async DB calls will deadlock unless you use <code>spawn_blocking</code> or a separate thread pool. We bridge this using Wasmtime's async support: the WASM guest sees a blocking call; the host suspends the WASM stack and awaits the Future.</p>
-    <h3>Plugin Structure</h3>
+    <h3 id="plugin-structure">Plugin Structure</h3>
     <p>A plugin is a separate Rust crate compiled to <code>wasm32-wasip1</code>:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>plugins/
       blog/
         blog.info.toml      # metadata
         blog.wasm            # compiled plugin
-    </code></pre></figure><p>The <code>info.toml</code> file (replaces Drupal's <code>.info</code> files):</p>
+    </code></pre></figure>
+    <p>The <code>info.toml</code> file (replaces Drupal's <code>.info</code> files):</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">name = &quot;blog&quot;
     description = &quot;Provides a blog content type&quot;
     version = &quot;1.0.0&quot;
@@ -127,12 +132,13 @@ fields:
     # Optional: Declare data access mode per tap (default is &quot;handle&quot;)
     [taps.options]
     tap_item_view = { data_mode = &quot;handle&quot; }  # or &quot;full&quot; for bulk mutation
-    </code></pre></figure><p>The <code>data_mode</code> option controls how the plugin receives data:</p>
+    </code></pre></figure>
+    <p>The <code>data_mode</code> option controls how the plugin receives data:</p>
     <ul>
     <li><code>"handle"</code> (default): Plugin receives an integer handle, calls host functions to read/write fields.</li>
     <li><code>"full"</code>: Plugin receives the complete JSON payload, returns modified JSON.</li>
     </ul>
-    <h3>The WIT Interface (v2): Handle-Based Data Access</h3>
+    <h3 id="the-wit-interface-v2-handle-based-data-access">The WIT Interface (v2): Handle-Based Data Access</h3>
     <p>WIT (WebAssembly Interface Types) defines the contract between the Kernel and plugins. The primary pattern is handle-based data access: the Kernel passes opaque handles (integer IDs) to the plugin, and the plugin calls host functions to read or write individual fields. This eliminates bulk serialization overhead for the common case.</p>
     <p><strong>Handle-Based Mode (default).</strong> When a plugin declares <code>data_mode = "handle"</code> in its <code>.info.toml</code>, the Kernel passes an item handle instead of full JSON:</p>
     <figure class="code"><figcaption class="code__lang">wit</figcaption><pre class="code__body" tabindex="0" aria-label="wit code"><code class="language-wit">interface item-api {
@@ -149,40 +155,43 @@ fields:
         set-field-int: func(item-handle: s32, field-name: string, value: s64);
         set-field-json: func(item-handle: s32, field-name: string, value-json: string);
     }
-    </code></pre></figure><p>The Kernel holds the actual Item in the <code>RequestState</code>. The handle is an index into a per-request <code>Vec&lt;Item&gt;</code>. No serialization unless the plugin asks for a specific field value.</p>
+    </code></pre></figure>
+    <p>The Kernel holds the actual Item in the <code>RequestState</code>. The handle is an index into a per-request <code>Vec&lt;Item&gt;</code>. No serialization unless the plugin asks for a specific field value.</p>
     <p><strong>Full Serialization Mode (opt-in).</strong> For plugins that need to restructure the entire item (e.g., migration, bulk transform), the full JSON pattern remains available. Plugins declare this via:</p>
     <figure class="code"><figcaption class="code__lang">toml</figcaption><pre class="code__body" tabindex="0" aria-label="toml code"><code class="language-toml">[taps]
     implements = [&quot;tap_item_view&quot;]
 
     [taps.options]
     tap_item_view = { data_mode = &quot;full&quot; }
-    </code></pre></figure><p><strong>Rationale.</strong> A Gather query rendering 50 items with 10 plugins implementing <code>tap_item_view</code> produces 500 calls. Under full serialization at 0.5ms per round-trip (optimistic for a 4KB item), that's 250ms of pure serialization latency per page load. Handle-based access eliminates this for the common case (read a few fields, possibly modify one, return render output). Plugins that genuinely need bulk mutations opt into full serialization and accept the cost.</p>
+    </code></pre></figure>
+    <p><strong>Rationale.</strong> A Gather query rendering 50 items with 10 plugins implementing <code>tap_item_view</code> produces 500 calls. Under full serialization at 0.5ms per round-trip (optimistic for a 4KB item), that's 250ms of pure serialization latency per page load. Handle-based access eliminates this for the common case (read a few fields, possibly modify one, return render output). Plugins that genuinely need bulk mutations opt into full serialization and accept the cost.</p>
     <p>The authoritative WIT interface (with all host functions and both handle-based/full-serialization exports) is in the <a href="/learn/design-plugin-sdk">Plugin SDK Spec</a>, Section 6.</p>
-    <h3>Export Routing: Handle-Based vs Full-Serialization</h3>
+    <h3 id="export-routing-handle-based-vs-full-serialization">Export Routing: Handle-Based vs Full-Serialization</h3>
     <p>The WIT world defines separate exports for each mode:</p>
     <figure class="code"><figcaption class="code__lang">wit</figcaption><pre class="code__body" tabindex="0" aria-label="wit code"><code class="language-wit">// Handle-based (default)
     export tap-item-view: func(item-handle: s32) -&gt; string;
 
     // Full-serialization (opt-in)
     export tap-item-view-full: func(item-json: string) -&gt; string;
-    </code></pre></figure><p>A plugin only exports ONE variant — whichever its code uses. The routing works as follows:</p>
+    </code></pre></figure>
+    <p>A plugin only exports ONE variant — whichever its code uses. The routing works as follows:</p>
     <ol>
     <li><strong>At load time:</strong> The Kernel reads <code>data_mode</code> from <code>.info.toml</code>'s <code>[taps.options]</code> section and records it per plugin per tap.</li>
     <li><strong>At compile time (plugin side):</strong> The <code>#[plugin_tap]</code> macro determines which export to generate based on the function's parameter type: <code>&amp;ItemHandle</code> → generates <code>tap-item-view</code> (handle-based); <code>&amp;Item</code> → generates <code>tap-item-view-full</code> (full-serialization).</li>
     <li><strong>At dispatch time:</strong> The Kernel checks the recorded <code>data_mode</code> and calls the corresponding export name.</li>
     <li><strong>On mismatch:</strong> If <code>.info.toml</code> says <code>"handle"</code> but the plugin doesn't export <code>tap-item-view</code>, wasmtime returns a <code>MissingExport</code> error at first invocation. This is caught as a <code>PluginError</code> and logged. The fix is to align <code>.info.toml</code> with the function signature.</li>
     </ol>
-    <h3>Store Reuse Within a Request</h3>
+    <h3 id="store-reuse-within-a-request">Store Reuse Within a Request</h3>
     <p>The <code>RequestState</code> keys stores by plugin name (see <code>get_or_create_store</code> above). This means:</p>
     <ul>
     <li><strong>Within a single request</strong>, if the same plugin handles two different taps (e.g., <code>tap_item_view</code> and <code>tap_menu</code>), the same <code>Store</code> and <code>Instance</code> are reused. The plugin's WASM linear memory persists across tap calls within that request. Plugins can use global variables for per-request state — similar to Drupal's <code>static</code> function variables.</li>
     <li><strong>Between requests</strong>, Stores are dropped and returned to the pool. No state carries over. Every request starts clean.</li>
     <li><strong>Between plugins</strong>, Stores are separate. Plugin A cannot access Plugin B's WASM memory. Communication between plugins uses host functions (<code>invoke_plugin</code>) or shared database state.</li>
     </ul>
-    <h3>Stage Context in Tap Invocations</h3>
+    <h3 id="stage-context-in-tap-invocations">Stage Context in Tap Invocations</h3>
     <p>Every tap invocation runs within a stage context. The <code>stage_id</code> in <code>RequestState</code> determines which version of content the tap sees. When a tap calls <code>item_load</code> via a host function, the Kernel automatically applies stage overrides — the plugin doesn't need to know about stages.</p>
     <p>This means plugins are stage-transparent by default. A <code>tap_item_view</code> implementation that reads fields from an <code>ItemHandle</code> sees the stage version of those fields automatically. Plugins only need explicit stage awareness if they bypass the standard loading functions (e.g., using raw SQL queries).</p>
-    <h3>The Plugin Loader</h3>
+    <h3 id="the-plugin-loader">The Plugin Loader</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">std<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">collections<span class="tok-punctuation tok-accessor tok-rust">::</span></span>HashMap<span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">std<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">path<span class="tok-punctuation tok-accessor tok-rust">::</span></span>PathBuf<span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">wasmtime<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-keyword tok-operator tok-rust">*</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
@@ -270,7 +279,8 @@ fields:
             <span class="tok-variable tok-language tok-rust">self</span>.load_order.<span class="tok-support tok-function tok-rust">retain</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">|</span></span></span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-variable tok-parameter tok-rust">n</span><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">|</span></span> </span><span class="tok-meta tok-function tok-closure tok-rust">n <span class="tok-keyword tok-operator tok-rust">!</span><span class="tok-keyword tok-operator tok-rust">=</span> plugin_name</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>WASM Toolchain</h3>
+    </span></code></pre></figure>
+    <h3 id="wasm-toolchain">WASM Toolchain</h3>
     <p><strong>Decision: Core modules + wit-bindgen.</strong> Plugins compile to <code>wasm32-wasip1</code> (core modules, WASI Preview 1). The WIT file defines the interface contract. <code>wit-bindgen</code> generates Rust bindings on both sides:</p>
     <ul>
     <li><strong>Plugin side:</strong> <code>wit-bindgen</code> generates import stubs for host functions (item-api, db, cache, etc.) and export stubs that the <code>#[plugin_tap]</code> macro wraps around the developer's code.</li>
@@ -279,7 +289,7 @@ fields:
     <p>Memory management (alloc/dealloc, pointer/length passing) is handled by <code>wit-bindgen</code>'s generated code. Plugin authors never touch raw pointers. Kernel authors don't write <code>write_to_wasm</code>/<code>read_from_wasm</code> manually — <code>wit-bindgen</code> generates type-safe wrappers.</p>
     <p><strong>Why not the full Component Model?</strong> WASI Preview 2 and the component model canonical ABI are newer, and wasmtime's async support (critical for our SQLx bridge) is better tested with core modules. We use WIT as the interface definition regardless — migration to the component model in year two only changes the compilation target and runtime config, not the WIT file or plugin source code.</p>
     <p><strong>Fallback:</strong> If Phase 0 reveals that raw wasmtime + wit-bindgen is too much plumbing, Extism (a higher-level WASM host SDK) can be adopted mid-Phase-2 without changing the WIT file or plugin source code. Extism wraps wasmtime and handles memory/pooling automatically.</p>
-    <h3>WASM Memory Management (Reference)</h3>
+    <h3 id="wasm-memory-management-reference">WASM Memory Management (Reference)</h3>
     <p>This section shows what <code>wit-bindgen</code> generates under the hood, for debugging and understanding. You don't write this code yourself.</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> Generated by wit-bindgen for the Kernel side.
     </span><span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> The plugin exports alloc/dealloc; wit-bindgen calls them automatically.
@@ -310,7 +320,8 @@ fields:
         memory.<span class="tok-support tok-function tok-rust">read</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-keyword tok-operator tok-rust">&amp;</span>store<span class="tok-punctuation tok-separator tok-rust">,</span> ptr <span class="tok-keyword tok-operator tok-rust">as</span> <span class="tok-storage tok-type tok-rust">usize</span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-storage tok-modifier tok-rust">mut</span> buf</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         <span class="tok-support tok-type tok-rust">String</span><span class="tok-meta tok-path tok-rust"><span class="tok-punctuation tok-accessor tok-rust">::</span></span>from_utf8<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>buf</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>.<span class="tok-support tok-function tok-rust">map_err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">|</span></span></span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust">_<span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">|</span></span> </span><span class="tok-meta tok-function tok-closure tok-rust"><span class="tok-meta tok-path tok-rust">PluginError<span class="tok-punctuation tok-accessor tok-rust">::</span></span>InvalidUtf8</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Plugin Dependencies: Topological Sort</h3>
+    </span></code></pre></figure>
+    <h3 id="plugin-dependencies-topological-sort">Plugin Dependencies: Topological Sort</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">std<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">collections<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>HashMap<span class="tok-punctuation tok-separator tok-rust">,</span> HashSet</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
 
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">topological_sort</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span>
@@ -353,12 +364,13 @@ fields:
         result.<span class="tok-support tok-function tok-rust">push</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span>name.<span class="tok-support tok-function tok-rust">to_string</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-terminator tok-rust">;</span>
         <span class="tok-support tok-type tok-rust">Ok</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><hr />
-    <h2>4. The Tap System</h2>
-    <h3>How Drupal 6 Taps Worked</h3>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="4-the-tap-system">4. The Tap System</h2>
+    <h3 id="how-drupal-6-taps-worked">How Drupal 6 Taps Worked</h3>
     <p>In Drupal 6, taps were "magic functions." If you named a function <code>blog_node_view()</code> in your <code>blog.plugin</code> file, Drupal would call it when any item was viewed. The discovery mechanism was literally <code>function_exists()</code> at runtime.</p>
     <p>We can't do that in Rust/WASM. Instead, plugins declare their taps in <code>.info.toml</code>, and the Kernel builds a registry at startup.</p>
-    <h3>The Tap Registry</h3>
+    <h3 id="the-tap-registry">The Tap Registry</h3>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">std<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">collections<span class="tok-punctuation tok-accessor tok-rust">::</span></span>HashMap<span class="tok-punctuation tok-terminator tok-rust">;</span>
 
     <span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">derive</span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust">Debug<span class="tok-punctuation tok-separator tok-rust">,</span> Clone</span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
@@ -406,34 +418,36 @@ fields:
             </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><hr />
-    <h2>5. Inter-Plugin Communication</h2>
-    <h3>The Mechanism</h3>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="5-inter-plugin-communication">5. Inter-Plugin Communication</h2>
+    <h3 id="the-mechanism">The Mechanism</h3>
     <p>Plugins can invoke functions in other plugins directly via the <code>invoke_plugin</code> host function. This enables edge cases where synchronous plugin-to-plugin calls are necessary.</p>
-    <h3>WIT Interface</h3>
+    <h3 id="wit-interface">WIT Interface</h3>
     <figure class="code"><figcaption class="code__lang">wit</figcaption><pre class="code__body" tabindex="0" aria-label="wit code"><code class="language-wit">interface plugin-api {
         invoke: func(plugin-name: string, function-name: string, payload: string)
             -&gt; result&lt;string, string&gt;;
         plugin-exists: func(plugin-name: string) -&gt; bool;
     }
-    </code></pre></figure><p><strong><code>invoke(plugin_name, function_name, payload) -&gt; Result&lt;String, String&gt;</code></strong></p>
+    </code></pre></figure>
+    <p><strong><code>invoke(plugin_name, function_name, payload) -&gt; Result&lt;String, String&gt;</code></strong></p>
     <p>Invokes an exported function in another plugin within the same request context. The payload is an arbitrary JSON string passed to the called plugin's function. Returns the function result as a JSON string, or an error.</p>
     <p><strong><code>plugin_exists(plugin_name) -&gt; bool</code></strong></p>
     <p>Checks if a plugin is installed and enabled. Useful for graceful degradation when an optional plugin is not available.</p>
-    <h3>Implementation Details</h3>
+    <h3 id="implementation-details">Implementation Details</h3>
     <ul>
     <li><strong>Routing:</strong> The Kernel's <code>invoke_plugin</code> host function retrieves the target plugin from the plugin registry. If a Store for that plugin is not yet instantiated in the per-request pool, it instantiates one. The target function is then called with the provided payload.</li>
     <li><strong>Context Sharing:</strong> Both caller and callee execute within the same <code>RequestState</code>, ensuring shared access to the database, Redis, user context, and request-scoped storage.</li>
     <li><strong>Error Handling:</strong> If the plugin does not exist or does not export the requested function, an error is returned. Plugin errors are also propagated back to the caller.</li>
     </ul>
-    <h3>Guidelines for Use</h3>
+    <h3 id="guidelines-for-use">Guidelines for Use</h3>
     <p>Most inter-plugin communication happens through taps and shared database state, both of which are already supported:</p>
     <ul>
     <li>Use <strong>taps</strong> for event-driven hooks (item creation, rendering, menu customization).</li>
     <li>Use <strong>shared database state</strong> for inter-plugin data exchange and coordination.</li>
     <li>Use <strong>invoke_plugin</strong> only for exceptional cases where direct synchronous calls are necessary and cannot be expressed via existing mechanisms.</li>
     </ul>
-    <h3>Phase Implementation</h3>
+    <h3 id="phase-implementation">Phase Implementation</h3>
     <p><code>invoke_plugin</code> is implemented in Phase 4 alongside the Gather Query Engine and Categories module.</p>
     <hr />
   markdown: |+

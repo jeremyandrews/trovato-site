@@ -349,7 +349,10 @@ both of which drift if forgotten:
   `scripts/sync-kernel-release.sh` to write it into `REF` in
   `tools/src/docs_import.rs`, run `cargo run -p tools --bin docs-import`, commit
   the result, deploy, and re-import `/site/config/docs`. CI fails if the mirror
-  and the ref disagree. `--set-version` puts `docs_ref` back to the new tag.
+  and the ref disagree. `--set-version` puts `docs_ref` back to the new tag. A
+  commit is allowed only while the pin stays at `docs_ref_for`, the version it
+  was chosen under, so a pin moved by hand with the commit left behind fails
+  the test suite.
 
 ## Changing the site
 

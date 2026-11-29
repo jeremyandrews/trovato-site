@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-08-production-ready.md
   html: |
-    <h1>Part 8: Production ready</h1>
+    <h1 id="part-8-production-ready">Part 8: Production ready</h1>
     <p>Ritrovo works on your machine. Now you get it ready to run in public. You give
     the kernel the secrets and settings a public site needs, learn what it caches
     and how to clear it, watch it through its probes, metrics and logs, take a
@@ -22,7 +22,7 @@ fields:
     <p>Run every command in this part from inside your <code>ritrovo/</code> checkout, as in
     Part 2. A few files go next to it, in its parent directory, so nothing secret
     ends up in the checkout.</p>
-    <h2>Step 1: Settings that change for production</h2>
+    <h2 id="step-1-settings-that-change-for-production">Step 1: Settings that change for production</h2>
     <p>The kernel reads its settings from the environment once, at start. Some of them
     are secrets, and a secret should not sit in your shell history or in a command
     you paste into a ticket. Put them in a file beside the checkout that only you
@@ -34,7 +34,8 @@ fields:
     HEALTH_TOKEN=<span class="tok-meta tok-group tok-expansion tok-command tok-parens tok-shell"><span class="tok-punctuation tok-definition tok-variable tok-shell">$</span><span class="tok-punctuation tok-section tok-parens tok-begin tok-shell">(</span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">openssl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> rand<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>hex</span> 32</span><span class="tok-punctuation tok-section tok-parens tok-end tok-shell">)</span></span>
     CRON_KEY=<span class="tok-meta tok-group tok-expansion tok-command tok-parens tok-shell"><span class="tok-punctuation tok-definition tok-variable tok-shell">$</span><span class="tok-punctuation tok-section tok-parens tok-begin tok-shell">(</span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">openssl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> rand<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>hex</span> 32</span><span class="tok-punctuation tok-section tok-parens tok-end tok-shell">)</span></span>
     <span class="tok-keyword tok-control tok-heredoc-token tok-shell">EOF</span></span></span>
-    </span></code></pre></figure><p><code>openssl rand -hex 32</code> prints 64 random hexadecimal characters. Each secret:</p>
+    </span></code></pre></figure>
+    <p><code>openssl rand -hex 32</code> prints 64 random hexadecimal characters. Each secret:</p>
     <ul>
     <li><strong><code>JWT_SECRET</code></strong> signs the tokens of the bundled OAuth2 plugin,
     <code>trovato_oauth2</code>, which is enabled by default. Without it the plugin is loaded
@@ -55,7 +56,8 @@ fields:
 
     Caused by:
         HEALTH_TOKEN must be at least 32 characters (for example `openssl rand -hex 32`)
-    </code></pre></figure><p>If you set the <code>SMTP_*</code> variables in Part 6, add them to <code>../ritrovo.env</code> too,
+    </code></pre></figure>
+    <p>If you set the <code>SMTP_*</code> variables in Part 6, add them to <code>../ritrovo.env</code> too,
     one <code>NAME=value</code> line each, so the new container keeps sending mail.
     <code>SMTP_PASSWORD</code> is a secret and belongs in that file, not on the command line.</p>
     <p>Now create the kernel container again, with the file and the new settings. Your
@@ -77,7 +79,8 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-index:/var/lib/ritrovo/index <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-uploads:/var/lib/ritrovo/uploads <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  ghcr.io/jeremyandrews/trovato:nightly-cad74d6</span>
-    </span></code></pre></figure><p>What changed since Part 2:</p>
+    </span></code></pre></figure>
+    <p>What changed since Part 2:</p>
     <ul>
     <li><strong><code>--env-file ../ritrovo.env</code></strong> passes the four secrets in. <code>CRON_KEY</code> is no
     longer on the command line.</li>
@@ -98,32 +101,35 @@ fields:
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-support tok-function tok-dot tok-shell">.</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> ../ritrovo.env</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span> http://localhost:3000/health</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>H</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>Authorization: Bearer <span class="tok-meta tok-group tok-expansion tok-parameter tok-shell"><span class="tok-punctuation tok-definition tok-variable tok-shell">$</span><span class="tok-variable tok-other tok-readwrite tok-shell">HEALTH_TOKEN</span></span><span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span> http://localhost:3000/health</span>
-    </span></code></pre></figure><p>The first answer is <code>{"status":"healthy"}</code>, all a stranger gets. The second is
+    </span></code></pre></figure>
+    <p>The first answer is <code>{"status":"healthy"}</code>, all a stranger gets. The second is
     the detailed report, and in its <code>services</code> part the <code>optional</code> list now has
     <code>["oauth",{"status":"Healthy"}]</code>. Before the change it read
     <code>["oauth",{"detail":"not configured","status":"Unavailable"}]</code>, as the <code>email</code>
     entry still does, because no SMTP server is set. The dashboard's <strong>Recent
     errors</strong> panel still lists the old <code>JWT_SECRET</code> entries: it shows the site
     log's last 24 hours, and they drop out of it once they are a day old.</p>
-    <h3>The session cookie</h3>
+    <h3 id="the-session-cookie">The session cookie</h3>
     <p><code>COOKIE_SECURE=never</code> is still there, and on your machine it has to be. The
     kernel's default is <code>always</code>: the session cookie is marked <code>Secure</code>, so a browser
     sends it back only over HTTPS. The only other value is <code>never</code>, and the kernel
     refuses anything else. <code>never</code> sends the sign-in cookie over plain HTTP, and the
     kernel says so at start:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">COOKIE_SECURE=never: the session cookie is not Secure and is sent over plain HTTP. Use this only for a plain HTTP LAN or development site, never on the internet.
-    </code></pre></figure><p>The status report (Step 3) and the site settings page say the same.</p>
+    </code></pre></figure>
+    <p>The status report (Step 3) and the site settings page say the same.</p>
     <p>The kernel will not let you take <code>never</code> to a public site by mistake. With an
     <code>https://</code> <code>SITE_URL</code> it refuses to start:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">COOKIE_SECURE=never is refused because SITE_URL (https://ritrovo.example) is https://: a site served over HTTPS must keep its session cookie Secure. Unset COOKIE_SECURE, or set it to always.
-    </code></pre></figure><p>The day the site goes to HTTPS, set <code>SITE_URL</code> to its <code>https://</code> address and
+    </code></pre></figure>
+    <p>The day the site goes to HTTPS, set <code>SITE_URL</code> to its <code>https://</code> address and
     remove the <code>COOKIE_SECURE</code> line. Step 6 shows that setup.</p>
     <p>Chrome and Firefox keep a <code>Secure</code> cookie on <code>http://localhost</code>, so sign-in
     with the default works there; Safari does not, as Part 1 says. On a plain
     HTTP address other than localhost, such as one on your local network, sign-in
     with the default fails with <code>Invalid or expired form token. Please try again.</code>
     (a 400), because the browser never sends the cookie back.</p>
-    <h3>Rate limits</h3>
+    <h3 id="rate-limits">Rate limits</h3>
     <p>The kernel counts requests per client address in Redis and answers <code>429 Too many requests</code> past the limit, with <code>Retry-After</code>. The counts are per minute
     unless noted:</p>
     <table><thead><tr><th style="text-align: left">Bucket</th><th style="text-align: left">Limit</th><th style="text-align: left">Bucket</th><th style="text-align: left">Limit</th></tr></thead><tbody>
@@ -140,7 +146,7 @@ fields:
     positive whole number and logs a warning.</p>
     <p>The address a limit counts is only right when the kernel knows the client's real
     address. Behind a proxy that needs <code>TRUSTED_PROXIES</code>, in Step 6.</p>
-    <h2>Step 2: Caching</h2>
+    <h2 id="step-2-caching">Step 2: Caching</h2>
     <p>The kernel keeps copies of what it reads often, in two places.</p>
     <ol>
     <li><strong>In each server's memory</strong>, one cache per kind of thing: permissions, users,
@@ -178,7 +184,8 @@ fields:
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato cache clear</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Cleared: permissions, users, items, field_access, content_types, categories, gather, redirects, locale, menus, text_formats, themes, site_config, languages.
     Running servers have dropped their cached copies; the next request reads the database.
-    </code></pre></figure><p>It takes about a second: it waits until every server has seen the change.
+    </code></pre></figure>
+    <p>It takes about a second: it waits until every server has seen the change.
     <code>--kind items</code> clears one kind. <code>trovato config import</code> clears the caches on its
     own.</p>
     <p>The admin pages have a button for the same thing. Go to <strong>Configuration &gt;
@@ -186,28 +193,30 @@ fields:
     page lists what it clears and says <code>Done: Caches cleared.</code> The click waits for
     every server too, so the site log records it as an error,
     <code>very slow request (&gt;5x threshold)</code>; that entry is expected.</p>
-    <p><img src="/static/docs/images/part-08/performance-cleared.png" alt="" />The Performance page after Clear all caches, with the kinds it cleared</p>
+    <p><img src="/static/docs/images/part-08/performance-cleared.png" alt="The Performance page after Clear all caches, with the kinds it cleared" /></p>
     <p>Clearing is safe at any time. The next requests are a little slower while the
     copies fill again.</p>
-    <h2>Step 3: Watching it</h2>
-    <h3>Probes</h3>
+    <h2 id="step-3-watching-it">Step 3: Watching it</h2>
+    <h3 id="probes">Probes</h3>
     <p>The kernel answers three health addresses, to anyone, never cached:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span> http://localhost:3000/health         <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> {&quot;status&quot;:&quot;healthy&quot;}</span><span class="tok-comment tok-line tok-number-sign tok-shell">
     </span></span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span> http://localhost:3000/health/live    <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> {&quot;status&quot;:&quot;alive&quot;}</span><span class="tok-comment tok-line tok-number-sign tok-shell">
     </span></span><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span> http://localhost:3000/health/ready   <span class="tok-comment tok-line tok-number-sign tok-shell"><span class="tok-punctuation tok-definition tok-comment tok-begin tok-shell">#</span></span><span class="tok-comment tok-line tok-number-sign tok-shell"> {&quot;status&quot;:&quot;ready&quot;}</span><span class="tok-comment tok-line tok-number-sign tok-shell">
-    </span></span></span></code></pre></figure><p><code>/health/live</code> says the process is up; the image's own Docker health check
+    </span></span></span></code></pre></figure>
+    <p><code>/health/live</code> says the process is up; the image's own Docker health check
     calls it every 10 seconds. <code>/health/ready</code> says the server can take traffic: a
     load balancer sends requests only to a server that answers it. The details
     (the database pool, Redis, each optional service) go only to a caller with the
     <code>HEALTH_TOKEN</code>, or to one inside the container on the loopback address. Being
     signed in as the administrator does not count.</p>
-    <h3>Metrics</h3>
+    <h3 id="metrics">Metrics</h3>
     <p>In a new terminal, run <code>. ../ritrovo.env</code> first, so <code>$METRICS_TOKEN</code> is set.</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/metrics</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>H</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>Authorization: Bearer <span class="tok-meta tok-group tok-expansion tok-parameter tok-shell"><span class="tok-punctuation tok-definition tok-variable tok-shell">$</span><span class="tok-variable tok-other tok-readwrite tok-shell">METRICS_TOKEN</span></span><span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span> http://localhost:3000/metrics</span> <span class="tok-keyword tok-operator tok-logical tok-pipe tok-shell">|</span> <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">tail</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>n</span> 1</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">404
     # EOF
-    </code></pre></figure><p>Without the token, <code>/metrics</code> answers 404, the same as an address that does not
+    </code></pre></figure>
+    <p>Without the token, <code>/metrics</code> answers 404, the same as an address that does not
     exist, and the same for the signed-in administrator. With it, you get Prometheus
     text: request counts and durations by path, database query time, cache hits and
     misses by cache, the database pool (<code>trovato_db_pool_size</code>, <code>_idle</code>, <code>_active</code>,
@@ -217,40 +226,42 @@ fields:
     total; signed in as the administrator, your browser's developer tools show the
     breakdown: database time and queries, cache gets and misses, plugin calls and
     rendering. The kernel logs a request slower than 100 milliseconds as <code>slow request</code>. <code>SERVER_TIMING=all</code> gives everyone the full line, <code>off</code> nobody.</p>
-    <h3>The site log</h3>
+    <h3 id="the-site-log">The site log</h3>
     <p>Go to <strong>Reports &gt; Recent log messages</strong> (<code>/admin/reports/log</code>). The <strong>Site log</strong>
     keeps every warning and error, whatever <code>RUST_LOG</code> says, newest first. Filter by
     <strong>Message contains</strong>, <strong>Level</strong> and <strong>Type</strong>.</p>
-    <p><img src="/static/docs/images/part-08/site-log.png" alt="" />The site log filtered on "AI provider call failed": one row per failed embedding call</p>
+    <p><img src="/static/docs/images/part-08/site-log.png" alt="The site log filtered on &quot;AI provider call failed&quot;: one row per failed embedding call" /></p>
     <p>Yours has rows like these:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">services::ai_provider | AI provider call failed | http_status=401 model=text-embedding-3-small operation=embedding provider=0193a5a0-0005-7000-8000-000000000002
     circuit_breaker | circuit breaker opening after reaching failure threshold | breaker=ai_provider:embedding failures=3 threshold=3
-    </code></pre></figure><p>Every item you saved since Part 2 queued a request for an embedding, and cron
+    </code></pre></figure>
+    <p>Every item you saved since Part 2 queued a request for an embedding, and cron
     sent it to the AI provider with no key. The provider said no. Part 9 explains
     it and stops it. On the test site, further back, from the Part 2 import, were
     many <code>plugin execute-raw failed</code> rows naming <code>duplicate key value violates unique constraint "uniq_item_conference_source_id"</code>: two import jobs met the
     same conference, and the database refused the second copy. They stop once the
     import is done. <code>SYSTEM_LOG_RETENTION_DAYS</code> and <code>SYSTEM_LOG_MAX_ROWS</code> set how
     long the kernel keeps the log.</p>
-    <h3>The status report</h3>
+    <h3 id="the-status-report">The status report</h3>
     <p>Go to <strong>Reports &gt; Status report</strong> (<code>/admin/reports/status</code>). It checks the
     kernel version and whether a newer one is out, the database and its schema,
     Redis, cron, the uploads directory, the field indexes, the session cookie and
     maintenance mode.</p>
-    <p><img src="/static/docs/images/part-08/status-report.png" alt="" />The status report: every check OK but the session cookie</p>
+    <p><img src="/static/docs/images/part-08/status-report.png" alt="The status report: every check OK but the session cookie" /></p>
     <p>On your machine one row is a warning:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Session cookies | Warning | Sent over plain HTTP
-    </code></pre></figure><p>That is <code>COOKIE_SECURE=never</code>. Behind TLS, with the line removed, it is OK.</p>
-    <h3>The cron report</h3>
+    </code></pre></figure>
+    <p>That is <code>COOKIE_SECURE=never</code>. Behind TLS, with the line removed, it is OK.</p>
+    <h3 id="the-cron-report">The cron report</h3>
     <p><strong>Reports &gt; Cron</strong> (<code>/admin/reports/cron</code>) shows the last run: when, on which
     server (the container id), the result, how long it took, and what each task did.</p>
-    <p><img src="/static/docs/images/part-08/cron-report.png" alt="" />The cron report: the last run, and the built-in scheduler at 300 seconds</p>
+    <p><img src="/static/docs/images/part-08/cron-report.png" alt="The cron report: the last run, and the built-in scheduler at 300 seconds" /></p>
     <p>The <strong>Built-in scheduler</strong> panel now says
     <code>On: this server calls cron on its own every 300 seconds, with no external caller needed.</code>
     With <code>CRON_INTERVAL_SECS</code> gone, the panel has a form, <strong>Scheduled interval
     (seconds)</strong>, which stores the interval as a site setting. The variable, when
     set, wins over it.</p>
-    <h2>Step 4: Backups and restore</h2>
+    <h2 id="step-4-backups-and-restore">Step 4: Backups and restore</h2>
     <p>Take a backup now, and restore it into a second, fresh copy of the site that
     runs beside the first: you only know a backup works once you have restored it.</p>
     <p>The site keeps its state in three places:</p>
@@ -261,14 +272,15 @@ fields:
     </tbody></table>
     <p>Redis holds sessions, caches and counters. It needs no backup; losing it signs
     everyone out.</p>
-    <h3>Take the backup</h3>
+    <h3 id="take-the-backup">Take the backup</h3>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres pg_dump<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Fc</span> ritrovo <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&gt;</span> ../ritrovo.dump</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>rm</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>v</span> ritrovo-uploads:/src:ro alpine <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  tar<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>C</span> /src<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>czf</span> - . <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&gt;</span> ../ritrovo-uploads.tgz</span>
-    </span></code></pre></figure><p><code>-Fc</code> is Postgres's own compressed format, which <code>pg_restore</code> reads. On the test
+    </span></code></pre></figure>
+    <p><code>-Fc</code> is Postgres's own compressed format, which <code>pg_restore</code> reads. On the test
     machine, with 47 MB of database and 5,700 items, the dump took 0.2 seconds and
     wrote 1.5 MB. The uploads archive took a third of a second.</p>
-    <h3>Restore it into a fresh database</h3>
+    <h3 id="restore-it-into-a-fresh-database">Restore it into a fresh database</h3>
     <p>Start a second Postgres and Redis, with volumes of their own. The dump creates
     the <code>vector</code> extension, so the new Postgres must be the pgvector image too:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-restore-postgres<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
@@ -277,18 +289,21 @@ fields:
     </span>  pgvector/pgvector:pg16</span>
 
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-restore-redis<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo redis:7-alpine</span>
-    </span></code></pre></figure><p>The Postgres image restarts its server once while it creates the database, so
+    </span></code></pre></figure>
+    <p>The Postgres image restarts its server once while it creates the database, so
     one good answer can come too early. Check until it says
     <code>accepting connections</code>, wait two seconds, and check again:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-restore-postgres pg_isready<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato</span>
-    </span></code></pre></figure><p>Then restore the database and the files:</p>
+    </span></code></pre></figure>
+    <p>Then restore the database and the files:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>i</span> ritrovo-restore-postgres <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  pg_restore<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span> ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>no-owner</span> <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&lt;</span> ../ritrovo.dump</span>
 
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>rm</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>i</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>v</span> ritrovo-restore-uploads:/dst alpine <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  tar<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>C</span> /dst<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>xzf</span> - <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&lt;</span> ../ritrovo-uploads.tgz</span>
-    </span></code></pre></figure><p>On the test machine the restore took 1.8 seconds.</p>
-    <h3>Start a second kernel on it</h3>
+    </span></code></pre></figure>
+    <p>On the test machine the restore took 1.8 seconds.</p>
+    <h3 id="start-a-second-kernel-on-it">Start a second kernel on it</h3>
     <p>The same command as your kernel, with the restored database, the new Redis, new
     volumes and port 3001:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-restore-kernel<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> 3001:3000 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
@@ -306,48 +321,52 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-restore-index:/var/lib/ritrovo/index <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-restore-uploads:/var/lib/ritrovo/uploads <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  ghcr.io/jeremyandrews/trovato:nightly-cad74d6</span>
-    </span></code></pre></figure><p>It was ready two seconds after start on the test machine, with every plugin
+    </span></code></pre></figure>
+    <p>It was ready two seconds after start on the test machine, with every plugin
     loaded and no migration to run. Check it, and compare the item count with the
     original:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span> http://localhost:3001/health/ready</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select count(*) from item<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-restore-postgres psql<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>U</span> trovato ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>Atc</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>select count(*) from item<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
-    </span></code></pre></figure><p>The two counts match. Open <a href="http://localhost:3001/conferences">http://localhost:3001/conferences</a>: the same
+    </span></code></pre></figure>
+    <p>The two counts match. Open <a href="http://localhost:3001/conferences">http://localhost:3001/conferences</a>: the same
     conferences. Sign in there as <code>admin</code>. You have to, because the sessions were
     in the old Redis, and a restore onto a new Redis signs everyone
     out. Your browser keeps one set of cookies for <code>localhost</code> whatever the port, so
     signing in on 3001 signs you out of 3000, and back.</p>
     <p>One thing is missing at first: the browser search index.</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3001/static/pagefind/pagefind-entry.json</span>
-    </span></code></pre></figure><p>That prints <code>404</code>. The index is not in the database, and you did not copy its
+    </span></code></pre></figure>
+    <p>That prints <code>404</code>. The index is not in the database, and you did not copy its
     volume. The kernel notices at its first cron run and builds it from the
     database; its log says
     <code>search index: full build reason=the live directory /var/lib/ritrovo/index/pagefind has no pagefind-entry.json</code>.
     To have it now, open <strong>Reports &gt; Cron</strong> on 3001 and click <strong>Run cron now</strong>. The
     same <code>curl</code> then prints <code>200</code>. Until then the search page still answers from the
     database, without the browser layer.</p>
-    <h3>Maintenance mode</h3>
+    <h3 id="maintenance-mode">Maintenance mode</h3>
     <p>The restored copy is a safe place to try maintenance mode, which you need for an
     upgrade that cannot run while the site serves. On 3001, go to
     <strong>Configuration &gt; Site settings</strong> (<code>/admin/config/site</code>), check <strong>Put the site
     into maintenance mode</strong> in the <strong>Maintenance mode</strong> section, and click <strong>Save
     maintenance mode</strong>. The page warns
     <code>The site is in maintenance mode. Visitors get a 503 and the message below.</code></p>
-    <p><img src="/static/docs/images/part-08/maintenance-on.png" alt="" />Site settings with maintenance mode on</p>
+    <p><img src="/static/docs/images/part-08/maintenance-on.png" alt="Site settings with maintenance mode on" /></p>
     <p>In a private window, <a href="http://localhost:3001/conferences">http://localhost:3001/conferences</a> now answers 503 with
     <code>Retry-After: 300</code> and the message. You, as the administrator, still see the
     whole site. Sign-in, static files, the health check and cron keep working, so a
     load balancer does not take the server out.</p>
-    <p><img src="/static/docs/images/part-08/maintenance-visitor.png" alt="" />A visitor's view during maintenance</p>
+    <p><img src="/static/docs/images/part-08/maintenance-visitor.png" alt="A visitor&#39;s view during maintenance" /></p>
     <p>Uncheck the box and save to turn it off.</p>
-    <h3>Clean up</h3>
+    <h3 id="clean-up">Clean up</h3>
     <p>When you are done with the copy, remove it:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> rm<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>f</span> ritrovo-restore-kernel ritrovo-restore-postgres ritrovo-restore-redis</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> volume rm ritrovo-restore-pg ritrovo-restore-index ritrovo-restore-uploads</span>
-    </span></code></pre></figure><p>Sign in on <a href="http://localhost:3000">http://localhost:3000</a> again. Run the backup on a schedule, keep the
+    </span></code></pre></figure>
+    <p>Sign in on <a href="http://localhost:3000">http://localhost:3000</a> again. Run the backup on a schedule, keep the
     files somewhere other than the machine they came from, and restore one now and
     then.</p>
-    <h3>A config export is not a backup</h3>
+    <h3 id="a-config-export-is-not-a-backup">A config export is not a backup</h3>
     <p><code>trovato config export</code> writes your structure as files: content types, gathers,
     roles, stages, tiles, menus, aliases, redirects, interface strings, site
     settings and every item. It has no users, no comments and no logs, so a site
@@ -362,7 +381,8 @@ fields:
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">git</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> add .</span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">git</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> commit<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>m</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>Ritrovo site configuration<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span></span>
     <span class="tok-meta tok-function-call tok-shell"><span class="tok-support tok-function tok-cd tok-shell">cd</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> ../ritrovo</span>
-    </span></code></pre></figure><p>On the test site the export took a third of a second:</p>
+    </span></code></pre></figure>
+    <p>On the test site the export took a third of a second:</p>
     <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Exported 5962 config entities (/tmp/site-config)
       category: 3
       gather_query: 24
@@ -374,15 +394,16 @@ fields:
     3 warning(s):
       warning: not exported: gather query &#39;oauth_client_admin_list&#39; is invalid, so no import would accept it: Base table &#39;oauth_client&#39; may not be read by a gather
       ...
-    </code></pre></figure><p>Your counts differ. The three warnings name gathers that ship with the kernel's
+    </code></pre></figure>
+    <p>Your counts differ. The three warnings name gathers that ship with the kernel's
     own OAuth2, scheduled publishing and webhook plugins; they come back with those
     plugins and nothing of yours is missing. The export writes no secret in the
     clear: an AI provider file names its key's environment variable, and plugin
     secrets become <code>env:TROVATO_SECRET_...</code> references. When you export again into a
     directory that already holds a set, add <code>--clean</code> to remove the files of things
     that no longer exist.</p>
-    <h2>Step 5: Upgrades</h2>
-    <h3>Pin the image</h3>
+    <h2 id="step-5-upgrades">Step 5: Upgrades</h2>
+    <h3 id="pin-the-image">Pin the image</h3>
     <p>You have run one image the whole tutorial, <code>nightly-cad74d6</code>, named by the
     kernel commit it was built from. Keep naming the exact image you run, and move
     to a new one on purpose. Ritrovo does this in <code>kernel-release.toml</code>, and its
@@ -392,7 +413,7 @@ fields:
     plugins against the new SDK. A kernel loads a plugin built for its own major
     version and the same or an older minor, so Ritrovo's plugins, built for 0.106,
     keep loading on a newer 0.10x kernel until you rebuild them.</p>
-    <h3>See what an upgrade will do</h3>
+    <h3 id="see-what-an-upgrade-will-do">See what an upgrade will do</h3>
     <p>The kernel tracks its schema migrations, and each plugin's, in the database:</p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> exec ritrovo-kernel ./trovato migrate<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>status</span></span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">Kernel: 101 applied, 0 pending, 0 unknown (applied by a newer release)
@@ -400,7 +421,8 @@ fields:
     ...
     Plugin trovato_webhooks: 3 applied, 0 pending, 0 unknown
     Pending: 0
-    </code></pre></figure><p>On <code>nightly-cad74d6</code> with Ritrovo's plugins, the test site showed exactly
+    </code></pre></figure>
+    <p>On <code>nightly-cad74d6</code> with Ritrovo's plugins, the test site showed exactly
     these numbers. Before you move to a new image, ask the new image what
     it would apply, against your database, without changing anything. Replace
     <code>NEWSHA</code> with the new image's tag:</p>
@@ -410,9 +432,10 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> PLUGINS_DIR=/app/plugins:/ritrovo/overlay/plugins <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span><span class="tok-meta tok-group tok-expansion tok-parameter tok-shell"><span class="tok-punctuation tok-definition tok-variable tok-shell">$</span><span class="tok-variable tok-other tok-readwrite tok-shell">PWD</span></span><span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span>:/ritrovo:ro <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  ghcr.io/jeremyandrews/trovato:nightly-NEWSHA ./trovato migrate<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>dry-run</span></span>
-    </span></code></pre></figure><p>It prints <code>Would apply N migration(s):</code> and their names. <code>--status</code> and
+    </span></code></pre></figure>
+    <p>It prints <code>Would apply N migration(s):</code> and their names. <code>--status</code> and
     <code>--dry-run</code> change nothing.</p>
-    <h3>Move to it</h3>
+    <h3 id="move-to-it">Move to it</h3>
     <p>On one server, an upgrade is the <code>docker rm -f</code> and <code>docker run</code> from Step 1,
     with the new tag. Take a backup first. By default
     (<code>MIGRATE_ON_START</code> true) the new kernel applies the pending migrations, the
@@ -429,8 +452,8 @@ fields:
     <code>MIGRATE_ON_START=false: checking the schema; answering probes only until it is ready</code>.
     The kernel repository's <code>docs/deployment/upgrades.md</code> has the Kubernetes
     version, with a migration job and readiness on <code>/health/ready</code>.</p>
-    <h2>Step 6: Deploying</h2>
-    <h3>One server behind a TLS proxy</h3>
+    <h2 id="step-6-deploying">Step 6: Deploying</h2>
+    <h3 id="one-server-behind-a-tls-proxy">One server behind a TLS proxy</h3>
     <p>The kernel speaks plain HTTP. On the internet, put a proxy that holds the TLS
     certificate in front of it: Caddy, nginx, a cloud load balancer. The proxy
     forwards to the kernel's port and adds <code>X-Forwarded-For</code> (the visitor's address)
@@ -457,7 +480,7 @@ fields:
     <p>The kernel sends a strict Content Security Policy on every page, with no inline
     scripts. Leave it as it is. <code>CSP_REPORT_ONLY</code> and <code>CSP_REPORT_URI</code> let you watch
     a change before it blocks anything.</p>
-    <h3>More than one server</h3>
+    <h3 id="more-than-one-server">More than one server</h3>
     <p>Two kernels pointed at the same Postgres, the same Redis and the same shared
     directory are one site. Put a load balancer in front. You need no sticky
     sessions, because sessions are in Redis. What else they share:</p>
@@ -479,7 +502,7 @@ fields:
     <p>Before you trust a cluster with traffic, load it: <code>trovato generate</code> writes a
     synthetic site into an empty database, and the kernel repository's
     <code>benchmarks/load-test</code> drives requests at it.</p>
-    <h3>When an address changes</h3>
+    <h3 id="when-an-address-changes">When an address changes</h3>
     <p>When an item's address changes, the old one is still in search engines, in
     mail and in other people's pages. On this kernel, changing an alias does not
     leave a redirect behind: the old address answers 404. (Part 7's 308 was a
@@ -498,11 +521,12 @@ fields:
     <code>301 Moved Permanently</code> and <strong>Language</strong> blank, which matches every language.
     Click <strong>Create redirect</strong>.</li>
     </ol>
-    <p><img src="/static/docs/images/part-08/redirect-add.png" alt="" />The add redirect form for the old WasmCon address</p>
+    <p><img src="/static/docs/images/part-08/redirect-add.png" alt="The add redirect form for the old WasmCon address" /></p>
     <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code} %{redirect_url}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span>  http://localhost:3000/conferences/wasmcon-online-2027</span>
     </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">301 http://localhost:3000/conferences/wasmcon-2027
-    </code></pre></figure><p>The redirect works at once, on every server. Do the same whenever you change an
+    </code></pre></figure>
+    <p>The redirect works at once, on every server. Do the same whenever you change an
     alias, on the aliases screen or in an item's <strong>URL Alias</strong> field. The
     <strong>Redirects</strong> list also holds the redirects the kernel made for the gathers
     Ritrovo gave an alias in Part 2.</p>

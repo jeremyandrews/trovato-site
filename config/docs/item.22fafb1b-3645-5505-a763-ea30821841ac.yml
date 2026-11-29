@@ -5,46 +5,53 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/api-reference.md
   html: |
-    <h1>Trovato CMS — API Reference</h1>
+    <h1 id="trovato-cms--api-reference">Trovato CMS — API Reference</h1>
     <p>Trovato exposes a JSON API suitable for headless CMS usage. All endpoints
     accept and return <code>application/json</code> unless otherwise noted.</p>
-    <h2>Conventions</h2>
+    <h2 id="conventions">Conventions</h2>
     <ul>
-    <li><p><strong>One prefix.</strong> Every kernel JSON endpoint is under <code>/api/v1</code> and answers
+    <li>
+    <p><strong>One prefix.</strong> Every kernel JSON endpoint is under <code>/api/v1</code> and answers
     with the <code>x-api-version: 1</code> header. The paths served before 1.x without the
     version (<code>/api/items</code>, <code>/api/search</code>, <code>/api/tokens</code>, ...) still answer, as
     deprecated aliases of the same handlers: each carries a <code>Deprecation: true</code>
     header, is marked <code>deprecated</code> in the OpenAPI document, and is removed at
     2.0. Plugin routes keep the paths their plugins declare.</p>
     </li>
-    <li><p><strong>One list shape.</strong> Every list is a page:</p>
+    <li>
+    <p><strong>One list shape.</strong> Every list is a page:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>data<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span><span class="tok-invalid tok-illegal tok-expected-array-separator tok-json">.</span><span class="tok-invalid tok-illegal tok-expected-array-separator tok-json">.</span><span class="tok-invalid tok-illegal tok-expected-array-separator tok-json">.</span><span class="tok-punctuation tok-section tok-array tok-end tok-json">]</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>total<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">42</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">20</span></span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>and takes <code>page</code> (from 1) and <code>per_page</code>; <code>limit</code> and <code>offset</code> are accepted
+    </span></code></pre></figure>
+    <p>and takes <code>page</code> (from 1) and <code>per_page</code>; <code>limit</code> and <code>offset</code> are accepted
     as their aliases. <code>per_page</code> is clamped to each list's maximum. <code>total</code> is
     the size of the matching set; on a list an access check thins after the
     query, a page may hold fewer entries than <code>per_page</code>.</p>
     </li>
-    <li><p><strong>One error shape.</strong> Every error is an <code>AppError</code> body (<code>message</code>, and
+    <li>
+    <p><strong>One error shape.</strong> Every error is an <code>AppError</code> body (<code>message</code>, and
     <code>errors</code> for a validation failure).</p>
     </li>
-    <li><p><strong>One document.</strong> <code>GET /api/v1/openapi.json</code> is the OpenAPI 3.0 document,
+    <li>
+    <p><strong>One document.</strong> <code>GET /api/v1/openapi.json</code> is the OpenAPI 3.0 document,
     generated from the router: every kernel route, every alias (deprecated) and
     every enabled plugin's <code>api</code> routes.</p>
     </li>
     </ul>
     <hr />
-    <h2>Authentication</h2>
-    <h3>Session Cookies</h3>
+    <h2 id="authentication">Authentication</h2>
+    <h3 id="session-cookies">Session Cookies</h3>
     <p>Login with username/password to receive a session cookie:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /user/login/json
     Content-Type: application/json
 
     {&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;secret&quot;}
-    </code></pre></figure><p><strong>Response (200):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>success<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-language tok-json">true</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>message<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>Login successful<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>The <code>Set-Cookie</code> header contains the session ID. Include <code>credentials: "include"</code>
+    </span></code></pre></figure>
+    <p>The <code>Set-Cookie</code> header contains the session ID. Include <code>credentials: "include"</code>
     in fetch requests to send it cross-origin (requires specific CORS origins).</p>
-    <h3>CSRF Tokens</h3>
+    <h3 id="csrf-tokens">CSRF Tokens</h3>
     <p>A request signed in by session cookie that changes something (any method but
     <code>GET</code> and <code>HEAD</code>) carries a CSRF token in an <code>X-CSRF-Token</code> header. A page gives
     its scripts one in <code>&lt;meta name="csrf-token"&gt;</code>. Tokens are single use, so every
@@ -52,7 +59,7 @@ fields:
     carries the next one in its own <code>X-CSRF-Token</code> header; send that one next.
     <code>Trovato.fetch</code> in <code>static/js/trovato.js</code> does both. A request authenticated by
     a bearer token needs no CSRF token.</p>
-    <h3>Bearer Tokens</h3>
+    <h3 id="bearer-tokens">Bearer Tokens</h3>
     <p>For external frontends, Bearer tokens avoid cookie/CORS complexity.</p>
     <p><strong>Create a token</strong> (requires session auth):</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/tokens
@@ -60,17 +67,21 @@ fields:
     Cookie: &lt;session&gt;
 
     {&quot;name&quot;: &quot;My Frontend&quot;}
-    </code></pre></figure><p><strong>Response (201):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response (201):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>id<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>&lt;uuid&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>name<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>My Frontend<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>token<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>&lt;raw-token&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>Save the <code>token</code> value — it is shown only once.</p>
+    </span></code></pre></figure>
+    <p>Save the <code>token</code> value — it is shown only once.</p>
     <p><strong>Use the token</strong> on any request:</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/items
     Authorization: Bearer &lt;raw-token&gt;
-    </code></pre></figure><h3>Logout</h3>
+    </code></pre></figure>
+    <h3 id="logout">Logout</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /user/logout
-    </code></pre></figure><hr />
-    <h2>Common Patterns</h2>
-    <h3>Pagination</h3>
+    </code></pre></figure>
+    <hr />
+    <h2 id="common-patterns">Common Patterns</h2>
+    <h3 id="pagination">Pagination</h3>
     <p>List endpoints accept:</p>
     <table><thead><tr><th>Parameter</th><th style="text-align: right">Default</th><th style="text-align: right">Range</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>page</code></td><td style="text-align: right">1</td><td style="text-align: right">1+</td><td>1-indexed page number</td></tr>
@@ -84,17 +95,19 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">20</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>total_pages<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">3</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Including Related Data</h3>
+    </span></code></pre></figure>
+    <h3 id="including-related-data">Including Related Data</h3>
     <p>Some endpoints support <code>?include=author</code> (comma-separated). When included,
     the response embeds related objects instead of just IDs.</p>
-    <h3>Error Responses</h3>
+    <h3 id="error-responses">Error Responses</h3>
     <p>Every error from a kernel route is one JSON shape:</p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>code<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>not_found<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>message<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>Comment not found<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>request_id<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>01a1fe41-419c-7007-8397-218151015cdd<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p><code>code</code> is machine-readable (<code>bad_request</code>, <code>unauthorized</code>, <code>forbidden</code>,
+    </span></code></pre></figure>
+    <p><code>code</code> is machine-readable (<code>bad_request</code>, <code>unauthorized</code>, <code>forbidden</code>,
     <code>not_found</code>, <code>conflict</code>, <code>validation_failed</code>, <code>rate_limited</code>,
     <code>internal_error</code>, ...), <code>message</code> is safe to show a person, and <code>request_id</code>
     appears in the server log beside the failure. A validation failure adds
@@ -106,18 +119,18 @@ fields:
     <code>message</code>, for clients written before the shapes were unified; it goes away in
     2.0. The block editor's image upload keeps the Editor.js protocol's
     <code>{"success": 0}</code>, which the editor reads.</p>
-    <h3>Timestamps</h3>
+    <h3 id="timestamps">Timestamps</h3>
     <p>All timestamps are <strong>Unix epoch seconds</strong> (i64).</p>
-    <h3>IDs</h3>
+    <h3 id="ids">IDs</h3>
     <p>Most resource IDs are UUIDv7. Categories and queries use string identifiers.</p>
     <hr />
-    <h2>Items</h2>
+    <h2 id="items">Items</h2>
     <p>The item reads require <code>access content</code> (401 anonymous, 403 signed in), as
     the MCP tools do. A caller who is not the site administrator lists published
     items only, whatever <code>status</code> they ask for; an unpublished item they may see is
     reached by its id. A title longer than 1000 bytes is refused on every write
     path, and so is a search or autocomplete <code>q</code> longer than 1000 bytes.</p>
-    <h3>List Items</h3>
+    <h3 id="list-items">List Items</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/items?page=1&amp;per_page=20&amp;include=author
     </code></pre></figure><table><thead><tr><th>Query Param</th><th>Type</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>type</code></td><td>string</td><td>Filter by content type</td></tr>
@@ -149,21 +162,26 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">20</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Get Item</h3>
+    </span></code></pre></figure>
+    <h3 id="get-item">Get Item</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/item/{id}?include=author
-    </code></pre></figure><p>Returns a single item object (same shape as list items).</p>
-    <h3>List Content Types</h3>
+    </code></pre></figure>
+    <p>Returns a single item object (same shape as list items).</p>
+    <h3 id="list-content-types">List Content Types</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/content-types
-    </code></pre></figure><p>Returns a page of content type machine names.</p>
-    <h3>List Items by Type</h3>
+    </code></pre></figure>
+    <p>Returns a page of content type machine names.</p>
+    <h3 id="list-items-by-type">List Items by Type</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/items/{type}
-    </code></pre></figure><p>Returns a page of the items of the given content type (<code>id</code>, <code>title</code>,
+    </code></pre></figure>
+    <p>Returns a page of the items of the given content type (<code>id</code>, <code>title</code>,
     <code>item_type</code>, <code>status</code>).</p>
     <hr />
-    <h2>Comments</h2>
-    <h3>List Comments</h3>
+    <h2 id="comments">Comments</h2>
+    <h3 id="list-comments">List Comments</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/item/{item_id}/comments?page=1&amp;per_page=20&amp;include=author
-    </code></pre></figure><p><strong>Response (200):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>data<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span>
         <span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -185,17 +203,20 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">20</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Create Comment</h3>
+    </span></code></pre></figure>
+    <h3 id="create-comment">Create Comment</h3>
     <p>Requires authentication. <code>subject</code> is optional plain text (never a text
     format), trimmed, capped at 255 characters, and absent when empty.</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/item/{item_id}/comments
     Content-Type: application/json
 
     {&quot;subject&quot;: &quot;Re: the article&quot;, &quot;body&quot;: &quot;Nice article!&quot;, &quot;parent_id&quot;: null}
-    </code></pre></figure><p><strong>Response (201):</strong> Comment object.</p>
-    <h3>Get Comment</h3>
+    </code></pre></figure>
+    <p><strong>Response (201):</strong> Comment object.</p>
+    <h3 id="get-comment">Get Comment</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/comment/{id}?include=author
-    </code></pre></figure><h3>Update Comment</h3>
+    </code></pre></figure>
+    <h3 id="update-comment">Update Comment</h3>
     <p>Requires authentication. Must be comment author or admin. <code>subject</code> absent
     leaves it unchanged; present (including <code>""</code>) replaces it, independently of
     <code>body</code> — a request can change one without the other.</p>
@@ -203,12 +224,14 @@ fields:
     Content-Type: application/json
 
     {&quot;body&quot;: &quot;Updated text&quot;}
-    </code></pre></figure><h3>Delete Comment</h3>
+    </code></pre></figure>
+    <h3 id="delete-comment">Delete Comment</h3>
     <p>Requires authentication. Must be comment author or admin.</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>DELETE /api/v1/comment/{id}
-    </code></pre></figure><p><strong>Response:</strong> <code>{"deleted": true}</code></p>
+    </code></pre></figure>
+    <p><strong>Response:</strong> <code>{"deleted": true}</code></p>
     <hr />
-    <h2>Search</h2>
+    <h2 id="search">Search</h2>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/search?q=hello&amp;page=1&amp;per_page=10
     </code></pre></figure><table><thead><tr><th>Query Param</th><th style="text-align: right">Default</th><th style="text-align: right">Range</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>q</code></td><td style="text-align: right"></td><td style="text-align: right"></td><td>Search query</td></tr>
@@ -233,8 +256,9 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">10</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><hr />
-    <h2>Gather (Queries)</h2>
+    </span></code></pre></figure>
+    <hr />
+    <h2 id="gather-queries">Gather (Queries)</h2>
     <p>A gather may declare the permission a viewer needs to run it, in its definition:
     <code>"access": { "permission": "..." }</code>. Every endpoint below checks it before the
     query runs: <code>/api/v1/queries</code> leaves out a gather the caller may not run, and the
@@ -243,9 +267,10 @@ fields:
     none requires <code>access content</code>. <a href="/learn/plugin-development#gathers-that-require-a-permission">Gathers that require a
     permission</a> covers the
     HTML pages, route aliases, feeds and menu links.</p>
-    <h3>List Queries</h3>
+    <h3 id="list-queries">List Queries</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/queries
-    </code></pre></figure><p>Lists the gathers the caller may run.</p>
+    </code></pre></figure>
+    <p>Lists the gathers the caller may run.</p>
     <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>data<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span>
@@ -260,13 +285,16 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">100</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Get Query Definition</h3>
+    </span></code></pre></figure>
+    <h3 id="get-query-definition">Get Query Definition</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/query/{query_id}
-    </code></pre></figure><p>Returns full query configuration including definition, display settings, filters,
+    </code></pre></figure>
+    <p>Returns full query configuration including definition, display settings, filters,
     and sorts.</p>
-    <h3>Execute Query</h3>
+    <h3 id="execute-query">Execute Query</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/query/{query_id}/execute?page=1&amp;stage=live
-    </code></pre></figure><p>Exposed filters can be passed as query parameters. The gather sets the page
+    </code></pre></figure>
+    <p>Exposed filters can be passed as query parameters. The gather sets the page
     size; <code>page</code> picks the page.</p>
     <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -275,7 +303,8 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">10</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Ad-Hoc Query</h3>
+    </span></code></pre></figure>
+    <h3 id="ad-hoc-query">Ad-Hoc Query</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/gather/query
     Content-Type: application/json
 
@@ -286,7 +315,8 @@ fields:
       &quot;stage&quot;: &quot;live&quot;,
       &quot;filters&quot;: {}
     }
-    </code></pre></figure><p>Returns the same response shape as Execute Query.</p>
+    </code></pre></figure>
+    <p>Returns the same response shape as Execute Query.</p>
     <p>Requires <code>administer site</code>. Any other caller, including an anonymous one, gets a
     403 with a JSON <code>error</code> body. The endpoint runs a definition the caller wrote, so
     it takes the permission that guards the gather builder screens whose preview
@@ -307,8 +337,8 @@ fields:
     <code>secret</code> or <code>token</code>, or one ending in <code>_hash</code>, <code>_secret</code> or <code>_token</code>.</li>
     </ul>
     <hr />
-    <h2>Categories &amp; Tags</h2>
-    <h3>Categories</h3>
+    <h2 id="categories--tags">Categories &amp; Tags</h2>
+    <h3 id="categories">Categories</h3>
     <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>GET</code></td><td><code>/api/v1/categories</code></td><td>List all</td></tr>
     <tr><td><code>POST</code></td><td><code>/api/v1/category</code></td><td>Create</td></tr>
@@ -324,7 +354,8 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>hierarchy<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>weight<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">0</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Tags</h3>
+    </span></code></pre></figure>
+    <h3 id="tags">Tags</h3>
     <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>GET</code></td><td><code>/api/v1/category/{cat_id}/tags</code></td><td>List tags in category</td></tr>
     <tr><td><code>GET</code></td><td><code>/api/v1/category/{cat_id}/roots</code></td><td>Root-level tags only</td></tr>
@@ -343,7 +374,8 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>created<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1708000000</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>changed<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1708000000</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Tag Hierarchy</h3>
+    </span></code></pre></figure>
+    <h3 id="tag-hierarchy">Tag Hierarchy</h3>
     <table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody>
     <tr><td><code>GET</code></td><td><code>/api/v1/tag/{id}/parents</code></td><td>Parent tags</td></tr>
     <tr><td><code>PUT</code></td><td><code>/api/v1/tag/{id}/parents</code></td><td>Set parents (<code>{parent_ids:[]}</code>)</td></tr>
@@ -356,17 +388,20 @@ fields:
     (<code>data</code>, <code>total</code>, <code>page</code>, <code>per_page</code>; default 100, max 500), the breadcrumb and
     the ancestors in their order.</p>
     <hr />
-    <h2>Batch Operations</h2>
-    <h3>Create Batch</h3>
+    <h2 id="batch-operations">Batch Operations</h2>
+    <h3 id="create-batch">Create Batch</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/batch
     Content-Type: application/json
 
     {&quot;operation_type&quot;: &quot;export&quot;, &quot;params&quot;: { ... }}
-    </code></pre></figure><p><strong>Response (201):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response (201):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span><span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>id<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>&lt;uuid&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span> <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>status<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>Pending<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Get Status</h3>
+    </span></code></pre></figure>
+    <h3 id="get-status">Get Status</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/batch/{id}
-    </code></pre></figure><p><strong>Response (200):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>id<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>&lt;uuid&gt;<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>operation_type<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>export<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
@@ -382,15 +417,18 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>created<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1708000000</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>updated<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1708000100</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>Status values: <code>Pending</code>, <code>Running</code>, <code>Completed</code>, <code>Failed</code>, <code>Cancelled</code>.</p>
-    <h3>Cancel Batch</h3>
+    </span></code></pre></figure>
+    <p>Status values: <code>Pending</code>, <code>Running</code>, <code>Completed</code>, <code>Failed</code>, <code>Cancelled</code>.</p>
+    <h3 id="cancel-batch">Cancel Batch</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/batch/{id}/cancel
-    </code></pre></figure><p>Returns 409 if the operation already finished.</p>
-    <h3>Delete Batch</h3>
+    </code></pre></figure>
+    <p>Returns 409 if the operation already finished.</p>
+    <h3 id="delete-batch">Delete Batch</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>DELETE /api/v1/batch/{id}
-    </code></pre></figure><p><strong>Response:</strong> 204 No Content.</p>
+    </code></pre></figure>
+    <p><strong>Response:</strong> 204 No Content.</p>
     <hr />
-    <h2>API Tokens</h2>
+    <h2 id="api-tokens">API Tokens</h2>
     <p>All token management endpoints require an authenticated session.</p>
     <p>A person manages their own tokens at <code>/user/tokens</code>, linked from their account
     page (<code>/user/profile</code>). The page lists each token's name, when it was created,
@@ -399,7 +437,7 @@ fields:
     page's CSRF token, so it does nothing an API client cannot.</p>
     <p>A token request is counted against its user's rate limit, at the count of the
     user's role (see "Rate Limits" in <code>INSTALL.md</code>).</p>
-    <h3>Create Token</h3>
+    <h3 id="create-token">Create Token</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/tokens
     Content-Type: application/json
 
@@ -415,11 +453,13 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>token<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>abcdef0123456789...<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>expires_at<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1715000000</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><p>The <code>token</code> field is the raw Bearer token — store it securely, it cannot be
+    </span></code></pre></figure>
+    <p>The <code>token</code> field is the raw Bearer token — store it securely, it cannot be
     retrieved again. A maximum of 25 tokens per user is enforced.</p>
-    <h3>List Tokens</h3>
+    <h3 id="list-tokens">List Tokens</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/tokens
-    </code></pre></figure><p><strong>Response (200):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>data<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span>
         <span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
@@ -434,53 +474,61 @@ fields:
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">1</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>per_page<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">100</span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>Revoke Token</h3>
+    </span></code></pre></figure>
+    <h3 id="revoke-token">Revoke Token</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>DELETE /api/v1/tokens/{id}
-    </code></pre></figure><p><strong>Response:</strong> 204 No Content.</p>
+    </code></pre></figure>
+    <p><strong>Response:</strong> 204 No Content.</p>
     <hr />
-    <h2>AI Assistant</h2>
+    <h2 id="ai-assistant">AI Assistant</h2>
     <p>Configuring one thing by conversation. Every route belongs to the conversation's
     owner and answers 404 to anybody else, administrators included. All four require
     authentication and the assistant to be enabled at
     <code>/admin/system/ai-assistant</code>.</p>
-    <h3>Get a conversation</h3>
+    <h3 id="get-a-conversation">Get a conversation</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/assistant/{conversation_id}
-    </code></pre></figure><p>Returns the transcript, the proposals, the conversation's limits, and whether it
+    </code></pre></figure>
+    <p>Returns the transcript, the proposals, the conversation's limits, and whether it
     is read-only. 404 unless the caller owns it.</p>
-    <h3>Send a message</h3>
+    <h3 id="send-a-message">Send a message</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/assistant/{conversation_id}/message
     X-CSRF-Token: &lt;token&gt;
     Content-Type: application/json
 
     {&quot;message&quot;: &quot;which devices have no owner?&quot;}
-    </code></pre></figure><p>Returns <code>text/event-stream</code>. Each event is a JSON object with a <code>type</code>:
+    </code></pre></figure>
+    <p>Returns <code>text/event-stream</code>. Each event is a JSON object with a <code>type</code>:
     <code>turn_start</code>, <code>tool_call</code>, <code>tool_result</code>, <code>proposal</code>, <code>assistant</code>, <code>note</code>,
     <code>done</code>, <code>error</code>. The message is 1 to 4096 characters; the body is capped at
     16 KiB. 409 when the conversation is read-only, 429 for the per-person rate
     limit or an exhausted token budget (<code>"category": "token_budget"</code>).</p>
-    <h3>Apply or discard a proposal</h3>
+    <h3 id="apply-or-discard-a-proposal">Apply or discard a proposal</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/assistant/{conversation_id}/proposals/{proposal_id}/apply
     POST /api/v1/assistant/{conversation_id}/proposals/{proposal_id}/discard
-    </code></pre></figure><p>Takes either an <code>X-CSRF-Token</code> header with an empty body, or a
+    </code></pre></figure>
+    <p>Takes either an <code>X-CSRF-Token</code> header with an empty body, or a
     <code>application/x-www-form-urlencoded</code> body with a <code>_token</code> field — the second is
     the no-JavaScript path, and it answers 303 back to the conversation page rather
     than JSON. Applying is the only thing anywhere that executes a write tool.
     409 if the proposal was already resolved, 404 if it is somebody else's.</p>
-    <h3>Start over</h3>
+    <h3 id="start-over">Start over</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>POST /api/v1/assistant/{conversation_id}/reset
-    </code></pre></figure><p>Closes the conversation, discards its outstanding proposals, and opens a fresh
+    </code></pre></figure>
+    <p>Closes the conversation, discards its outstanding proposals, and opens a fresh
     one with a new snapshot. Same two token paths, same two response shapes.</p>
     <hr />
-    <h2>Autocomplete and media</h2>
+    <h2 id="autocomplete-and-media">Autocomplete and media</h2>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/items/autocomplete?type=article&amp;q=ru&amp;per_page=10
-    </code></pre></figure><p>Suggestions for a reference field: a page (the first only; at most 50) of
+    </code></pre></figure>
+    <p>Suggestions for a reference field: a page (the first only; at most 50) of
     <code>{"id", "title"}</code>. <code>type=category_term</code> answers category terms for a term
     reference field and takes <code>item_type</code>, <code>field</code>, <code>item</code> and <code>owner</code>.</p>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /api/v1/media/browse?page=1&amp;per_page=24&amp;type=image&amp;q=logo&amp;sort=newest
-    </code></pre></figure><p>A page of the media library: <code>id</code>, <code>filename</code>, <code>mime_type</code>, <code>size</code>, <code>url</code>,
+    </code></pre></figure>
+    <p>A page of the media library: <code>id</code>, <code>filename</code>, <code>mime_type</code>, <code>size</code>, <code>url</code>,
     <code>thumbnail_url</code>, <code>created</code>. Requires a signed-in caller.</p>
     <hr />
-    <h2>Content locking</h2>
+    <h2 id="content-locking">Content locking</h2>
     <p>Served while <code>trovato_content_locking</code> is enabled (it is by default). The item
     edit forms take the lock when they open, show another editor's lock, refuse a
     save under it (409), and release it after a save; these three endpoints are
@@ -492,7 +540,8 @@ fields:
     Content-Type: application/json
 
     {&quot;entity_type&quot;: &quot;item&quot;, &quot;entity_id&quot;: &quot;&lt;uuid&gt;&quot;}
-    </code></pre></figure><p>Heartbeat extends the caller's own lock by 3 minutes (409 if they do not hold
+    </code></pre></figure>
+    <p>Heartbeat extends the caller's own lock by 3 minutes (409 if they do not hold
     it); break needs <code>break content lock</code>; release frees the caller's own lock at
     once and is a no-op, not an error, if they do not hold it (it is what the form
     beacons on <code>pagehide</code>, so it fires whether or not a save already released the
@@ -502,22 +551,25 @@ fields:
     instead of the header, because <code>navigator.sendBeacon</code> — which is how the form
     sends this one, on <code>pagehide</code> — cannot set a custom header.</p>
     <hr />
-    <h2>Dead-letter queue</h2>
+    <h2 id="dead-letter-queue">Dead-letter queue</h2>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET  /api/v1/queue/dlq?page=1&amp;per_page=50
     POST /api/v1/queue/dlq/{id}/requeue
     POST /api/v1/queue/dlq/{id}/delete
-    </code></pre></figure><p>Requires <code>administer site</code>; the two writes also <code>X-CSRF-Token</code>. See
+    </code></pre></figure>
+    <p>Requires <code>administer site</code>; the two writes also <code>X-CSRF-Token</code>. See
     <a href="/learn/plugin-queue#dead-letter-queue-dlq-observability">plugin-queue.md</a>.</p>
     <hr />
-    <h2>Health</h2>
+    <h2 id="health">Health</h2>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>GET /health
     GET /health/live
     GET /health/ready
-    </code></pre></figure><p><strong>Response to an anonymous caller (200 or 503):</strong></p>
+    </code></pre></figure>
+    <p><strong>Response to an anonymous caller (200 or 503):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>status<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>healthy<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><ul>
+    </span></code></pre></figure>
+    <ul>
     <li><code>/health</code> answers 200 (<code>healthy</code>) when Postgres and Redis are reachable, 503
     (<code>unhealthy</code>) otherwise.</li>
     <li><code>/health/live</code> answers 200 (<code>alive</code>) whenever the process answers, and
@@ -530,9 +582,9 @@ fields:
     <code>Authorization: Bearer $HEALTH_TOKEN</code>, gets more: <code>/health</code> adds <code>postgres</code>,
     <code>redis</code>, the pool statistics and the services report; <code>/health/ready</code> adds
     <code>postgres</code>, <code>redis</code> and <code>draining</code>; <code>/health/live</code> adds nothing. See
-    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/deployment/upgrades.md">deployment/upgrades.md</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/deployment/upgrades.md">deployment/upgrades.md</a>.</p>
     <hr />
-    <h2>CORS</h2>
+    <h2 id="cors">CORS</h2>
     <p>Cross-origin requests are supported. Configure allowed origins via the
     <code>CORS_ALLOWED_ORIGINS</code> environment variable (comma-separated). Default: <code>*</code>
     (any origin, no credentials).</p>

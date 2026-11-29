@@ -5,11 +5,11 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Overview.md
   html: |
-    <h1>Trovato</h1>
+    <h1 id="trovato">Trovato</h1>
     <p>A content management system built in Rust, reimagining Drupal 6's mental model with modern foundations: WASM-sandboxed plugins, JSONB field storage, a JSON Render Tree for security, and Stages from day one.</p>
     <p><strong>Codebase:</strong> https://github.com/jeremyandrews/trovato
     <strong>Design docs:</strong> v2.1 (Feb 2026)</p>
-    <h2>What It Is</h2>
+    <h2 id="what-it-is">What It Is</h2>
     <p>Drupal 6's strengths (everything is an item, bolt-on fields via CCK, Gather for querying, taps for extensibility) rebuilt in Rust with:</p>
     <ul>
     <li><strong>Axum + Tokio</strong> for async HTTP</li>
@@ -21,7 +21,7 @@ fields:
     <li><strong>SeaQuery</strong> for type-safe Gather query building</li>
     <li><strong>Gander-style observability</strong> middleware</li>
     </ul>
-    <h2>Key Design Decisions</h2>
+    <h2 id="key-design-decisions">Key Design Decisions</h2>
     <ul>
     <li>Plugins are untrusted (WASM boundary enforces this)</li>
     <li>No persistent state in the binary (all state in Postgres/Redis; horizontal scaling without session affinity)</li>
@@ -29,7 +29,7 @@ fields:
     <li>SDK-first plugin design (write the code you want devs to write, then build the host)</li>
     <li>Structured DB API in WIT prevents SQL injection from plugins</li>
     </ul>
-    <h2>Inclusivity-First Design Principles</h2>
+    <h2 id="inclusivity-first-design-principles">Inclusivity-First Design Principles</h2>
     <p>Baked into the kernel from day one — not bolted on after:</p>
     <ul>
     <li><strong>Accessibility by default</strong> — semantic HTML, skip links, ARIA attributes, required alt text on images, form error association</li>
@@ -40,14 +40,14 @@ fields:
     <li><strong>API-first</strong> — route metadata annotations, API versioning headers, content-negotiated JSON responses</li>
     <li><strong>AI as a governed resource</strong> — metadata audit trail, request interception tap, per-feature configuration toggles</li>
     </ul>
-    <h2>Architecture</h2>
+    <h2 id="architecture">Architecture</h2>
     <p>See <a href="/learn/design-architecture">Architecture</a> for component breakdown.</p>
-    <h2>Phases</h2>
-    <p>See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/Phases.md">Phases</a> for the development roadmap.</p>
-    <h2>Design Documents</h2>
+    <h2 id="phases">Phases</h2>
+    <p>See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Phases.md">Phases</a> for the development roadmap.</p>
+    <h2 id="design-documents">Design Documents</h2>
     <p><strong>Overview &amp; architecture:</strong></p>
     <ul>
-    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/Design-Overview.md">Design-Overview</a> — What, why, architecture diagram, and index to detail docs</li>
+    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Overview.md">Design-Overview</a> — What, why, architecture diagram, and index to detail docs</li>
     </ul>
     <p><strong>Detailed design (split from v2.1):</strong></p>
     <ul>
@@ -57,7 +57,7 @@ fields:
     <li><a href="/learn/design-content-model">Content Model</a> — Items/CCK, stages, revisions, categories</li>
     <li><a href="/learn/design-query-engine">Gather Query Engine</a> — Dynamic query builder</li>
     <li><a href="/learn/design-infrastructure">Infrastructure</a> — Files, cron, search, caching, error handling</li>
-    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/Design-Project-Meta.md">Project Meta</a> — Benchmarks, migration, structure, deps, roadmap, decisions, gaps</li>
+    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Project-Meta.md">Project Meta</a> — Benchmarks, migration, structure, deps, roadmap, decisions, gaps</li>
     </ul>
     <p><strong>Plugin SDK:</strong></p>
     <ul>
@@ -65,18 +65,18 @@ fields:
     </ul>
     <p><strong>Search:</strong></p>
     <ul>
-    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/scolta-in-core.md">Scolta in Core</a> — Whether and how Tag1's Scolta AI search fits Trovato core</li>
+    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/scolta-in-core.md">Scolta in Core</a> — Whether and how Tag1's Scolta AI search fits Trovato core</li>
     </ul>
     <p><strong>Assessments:</strong></p>
     <ul>
-    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/bottega-needs.md">Bottega needs</a> — A multi-author, multi-blog host checked against <code>main</code>: what is present, what is missing, what blocks launch</li>
+    <li><a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/bottega-needs.md">Bottega needs</a> — A multi-author, multi-blog host checked against <code>main</code>: what is present, what is missing, what blocks launch</li>
     </ul>
     <p><strong>Reference:</strong></p>
     <ul>
     <li><a href="/learn/design-terminology">Terminology</a> — Drupal → Trovato naming map</li>
     </ul>
-    <h2>Open Questions / Gaps (from Section 22)</h2>
-    <p>See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/Design-Project-Meta.md">Section 22</a> for full details and decision criteria.</p>
+    <h2 id="open-questions--gaps-from-section-22">Open Questions / Gaps (from Section 22)</h2>
+    <p>See <a href="https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Project-Meta.md">Section 22</a> for full details and decision criteria.</p>
     <p><strong>Resolved:</strong></p>
     <ul>
     <li>Serialization cost → Phase 0 benchmarks dual-mode access</li>

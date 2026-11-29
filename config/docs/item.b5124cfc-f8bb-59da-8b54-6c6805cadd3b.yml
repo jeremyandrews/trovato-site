@@ -5,13 +5,13 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-10-best-practices.md
   html: |
-    <h1>Part 10: Best practices</h1>
+    <h1 id="part-10-best-practices">Part 10: Best practices</h1>
     <p>Parts 1 to 9 built Ritrovo one step at a time. This part is the rules to take
     to your next site. Each rule says what to do and why, and names the kernel code
     that makes it true, as a path in the <code>jeremyandrews/trovato</code> repository and a
     function or constant in it. Where Ritrovo gets a rule right or wrong, the
     Ritrovo file is named too. Read the code when a rule surprises you.</p>
-    <h2>Configuration</h2>
+    <h2 id="configuration">Configuration</h2>
     <p><strong>Keep every structural change in a config set under version control.</strong> Content
     types, gathers, roles, stages, tiles, menus, aliases and site variables are all
     config entities, one YAML file each, named <code>{entity_type}.{id}.yml</code>.
@@ -44,7 +44,7 @@ fields:
     <code>env:TROVATO_SECRET_...</code> references, and import refuses a file that holds a
     secret in the clear (<code>import_config_with_env</code>, same file). AI keys follow the
     same rule; see <a href="#ai">AI</a>.</p>
-    <h2>Config or plugin</h2>
+    <h2 id="config-or-plugin">Config or plugin</h2>
     <p><strong>Model structure in config; write a plugin only for behaviour.</strong> Content types,
     gathers, roles, stages, tiles, the workflow and the URL alias patterns are all
     in <code>ENTITY_TYPE_ORDER</code> (<code>crates/kernel/src/config_storage/yaml.rs</code>), so none of
@@ -58,7 +58,7 @@ fields:
     with the rest of the set (<code>PluginConfigDecl</code> in
     <code>crates/kernel/src/plugin/info_parser.rs</code>, <code>plugin_tables</code> in
     <code>crates/kernel/src/config_storage/yaml.rs</code>).</p>
-    <h2>Content types</h2>
+    <h2 id="content-types">Content types</h2>
     <p><strong>Pick each field's machine name once and keep it.</strong> A field's name is its key
     in every item's stored fields, every gather filter and sort, every template and
     every search weight. The kernel has no rename: editing a field changes its
@@ -80,7 +80,7 @@ fields:
     you will filter on, and set it to false only for a field a gather uses on a type
     too small to need an index. Ritrovo's <code>item_type.conference.yml</code> sets it on no
     field and lets its gathers decide.</p>
-    <h2>Roles</h2>
+    <h2 id="roles">Roles</h2>
     <p><strong>Grant the least that does the job.</strong> Give each role the permissions its
     people need and nothing else. <code>access administration pages</code> opens <code>/admin</code>
     and confers nothing inside it; every screen there asks for its own permission
@@ -97,7 +97,7 @@ fields:
     permission" (<code>known_permissions</code> and <code>validate_role_permissions</code> in
     <code>crates/kernel/src/config_storage/yaml.rs</code>).
     <a href="/learn/tutorial-02-importer">Part 2</a> hits this on <code>manage own subscriptions</code>.</p>
-    <h2>Stages</h2>
+    <h2 id="stages">Stages</h2>
     <p><strong>Have one public stage.</strong> The database refuses a second: the unique partial
     index <code>uq_stage_visibility_public</code> on <code>stage_config (visibility) WHERE visibility = 'public'</code> allows one row with <code>public</code>
     (<code>crates/kernel/migrations/20260225000002_create_stage_config.sql</code>). Every other
@@ -129,7 +129,7 @@ fields:
     which version visitors see. Under moderation, a move of a published item by
     someone who cannot publish is saved as a draft and does not move it, so moves
     of published items belong to the publisher (<a href="/learn/tutorial-04-editorial-engine">Part 4</a>).</p>
-    <h2>Tiles, gathers and templates</h2>
+    <h2 id="tiles-gathers-and-templates">Tiles, gathers and templates</h2>
     <p><strong>Make every list a gather.</strong> A gather runs as the viewer, with the same stage
     and item access as every other read, and a <code>gather_query</code> tile shows its first
     rows in a region (<code>render_gather_tile</code> in <code>crates/kernel/src/services/tile.rs</code>).
@@ -154,7 +154,7 @@ fields:
     (<code>render_custom_html_tile</code> in <code>crates/kernel/src/services/tile.rs</code>). Whatever
     the body holds goes through its text format's sanitizer, <code>full_html</code> included
     (<code>custom_html_body</code>, same file).</p>
-    <h2>Caching</h2>
+    <h2 id="caching">Caching</h2>
     <p><strong>Write through the kernel and the caches look after themselves.</strong> When the
     item service saves an item, it drops the item from that server's item cache and
     bumps the <code>Items</code> generation in Redis; every server polls the counters every
@@ -182,7 +182,7 @@ fields:
     interface (get, set, invalidate by tag; <code>crates/kernel/src/host/cache.rs</code>), but
     the plugin SDK has no binding for it, so a plugin cannot call it
     (<a href="/learn/plugin-development#caching">Caching</a>).</p>
-    <h2>Search</h2>
+    <h2 id="search">Search</h2>
     <p><strong>Weight the fields people search.</strong> Each field gets a weight from A (highest)
     to D. The title is always A; every text field of the type is indexed, at D
     unless you configure it; and a configured field gets its weight
@@ -203,7 +203,7 @@ fields:
     Live, or, for a holder of <code>use stages</code>, from the stage their session works in
     with Live beneath it (<code>read_stages</code> in <code>crates/kernel/src/routes/helpers.rs</code>).
     Ritrovo grants it to the anonymous role, so visitors search.</p>
-    <h2>Translation</h2>
+    <h2 id="translation">Translation</h2>
     <p><strong>Store a translated alias without the language prefix.</strong> The language
     middleware strips <code>/it/</code> from the address and records the language before alias
     lookup runs, so the lookup is for <code>/conferenze</code> in Italian, and an alias stored
@@ -235,7 +235,7 @@ fields:
     stored on an item by its exact words, not by their stems. The browser index
     files an item under its own language and stems it as that language
     (<code>crates/kernel/src/cron/pagefind.rs</code>).</p>
-    <h2>AI</h2>
+    <h2 id="ai">AI</h2>
     <p><strong>Keep keys in the environment only.</strong> A provider stores <code>api_key_env</code>, the
     name of an environment variable, and the kernel reads the key from it on each
     call (<code>AiProviderService::resolve_api_key</code> in
@@ -262,7 +262,7 @@ fields:
     (<code>crates/kernel/src/routes/api_chat.rs</code>). Ritrovo's
     <code>variable.ai_token_budgets.yml</code> does this, daily, in deny mode
     (<a href="/learn/tutorial-09-ai-and-search">Part 9</a>).</p>
-    <h2>Plugins</h2>
+    <h2 id="plugins">Plugins</h2>
     <p><strong>Declare the fewest capabilities.</strong> A manifest with no <code>[capabilities]</code> gets no
     host interface, no tables and no raw SQL; one with <code>[capabilities]</code> gets exactly
     what it names (<code>PluginCapabilities</code> in
@@ -305,7 +305,7 @@ fields:
     importer is the counter-example: <code>insert_conference</code> in
     <code>plugins/ritrovo_importer/src/lib.rs</code> uses a raw INSERT because, its comment
     says, the queue worker had no item service. This kernel has one.</p>
-    <h2>Security</h2>
+    <h2 id="security">Security</h2>
     <p><strong>Set <code>SITE_URL</code> to the address people use.</strong> Passkeys are bound to it, and
     every absolute link (mail, feeds, the sitemap, canonical links) is built from
     it. Unset, it is <code>http://localhost:{PORT}</code> (<code>Config::from_settings</code> in
@@ -336,7 +336,7 @@ fields:
     <code>crates/kernel/src/middleware/security_headers.rs</code>). The policy refuses inline
     scripts and <code>on*=</code> handlers, so put JavaScript in files under <code>static/js/</code> and
     pass data in <code>&lt;script type="application/json"&gt;</code> elements.</p>
-    <h2>Performance</h2>
+    <h2 id="performance">Performance</h2>
     <p><strong>Index the fields your gathers filter and sort on.</strong> See
     <a href="#content-types">Content types</a>. Until a field's index is built, a gather reads
     it from <code>item.fields</code>, which gives the same answer without the index
@@ -356,7 +356,7 @@ fields:
     once the 1,000-candidate cap ran out. Raise the cap
     only when you have measured a short page, since each candidate is an access
     check.</p>
-    <h2>Operations</h2>
+    <h2 id="operations">Operations</h2>
     <p><strong>Let the built-in cron run, at one interval.</strong> The kernel runs cron itself
     every 300 seconds by default (<code>DEFAULT_CRON_INTERVAL_SECS</code> in
     <code>crates/kernel/src/cron/mod.rs</code>). Change it on the cron report, where it is the

@@ -5,21 +5,23 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-queue.md
   html: |
-    <h1>Plugin Queue (v2)</h1>
+    <h1 id="plugin-queue-v2">Plugin Queue (v2)</h1>
     <p>The plugin queue lets a plugin enqueue work — typically from <code>tap_cron</code> — for
     the kernel to process later by calling <code>tap_queue_worker</code> on the owning plugin.
     Version 2 (P11d / decisions D-45..D-48) makes it a real work queue: attempts,
     exponential backoff, priority, claim-locking, and a dead-letter tier.</p>
     <p>This document is the contract for plugin authors and operators.</p>
-    <h2>Enqueuing work</h2>
+    <h2 id="enqueuing-work">Enqueuing work</h2>
     <p>Two host functions enqueue jobs. Both inject the calling plugin's name (a plugin
     cannot enqueue under another plugin's identity) and feed the same server-side v2
     semantics.</p>
     <ul>
-    <li><p><strong><code>queue_push(queue_name, payload)</code></strong> — the minimal, byte-identical form.
+    <li>
+    <p><strong><code>queue_push(queue_name, payload)</code></strong> — the minimal, byte-identical form.
     Priority 0, no delay. Its ABI is frozen; existing callers are unaffected.</p>
     </li>
-    <li><p><strong><code>queue_enqueue(queue_name, payload, opts)</code></strong> — the additive form (D-48). <code>opts</code>
+    <li>
+    <p><strong><code>queue_enqueue(queue_name, payload, opts)</code></strong> — the additive form (D-48). <code>opts</code>
     is a <code>QueueOptions</code>:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">host<span class="tok-punctuation tok-accessor tok-rust">::</span></span>queue_enqueue<span class="tok-punctuation tok-terminator tok-rust">;</span>
     <span class="tok-keyword tok-other tok-rust">use</span> <span class="tok-meta tok-path tok-rust">trovato_sdk<span class="tok-punctuation tok-accessor tok-rust">::</span></span><span class="tok-meta tok-path tok-rust">types<span class="tok-punctuation tok-accessor tok-rust">::</span></span>QueueOptions<span class="tok-punctuation tok-terminator tok-rust">;</span>
@@ -29,7 +31,8 @@ fields:
         <span class="tok-keyword tok-operator tok-rust">&amp;</span><span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>json<span class="tok-keyword tok-operator tok-rust">!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>batch<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">7</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         <span class="tok-keyword tok-operator tok-rust">&amp;</span>QueueOptions <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> priority<span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">10</span><span class="tok-punctuation tok-separator tok-rust">,</span> delay<span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">0</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>  <span class="tok-comment tok-line tok-double-slash tok-rust"><span class="tok-punctuation tok-definition tok-comment tok-rust">//</span> higher priority drains first
     </span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span><span class="tok-keyword tok-operator tok-rust">?</span><span class="tok-punctuation tok-terminator tok-rust">;</span>
-    </span></code></pre></figure><ul>
+    </span></code></pre></figure>
+    <ul>
     <li><code>priority</code> (i32, default 0): higher values are claimed first; ties break by
     insertion order (FIFO).</li>
     <li><code>delay</code> (seconds, default 0): defer the first attempt by this many seconds.</li>
@@ -38,16 +41,18 @@ fields:
     </ul>
     <p><code>payload</code> must be well-formed JSON. Error codes are documented in
     <a href="/learn/plugin-error-codes#queue-api-errors"><code>plugin-error-codes.md</code></a>.</p>
-    <h2>Declaring your worker and its concurrency</h2>
+    <h2 id="declaring-your-worker-and-its-concurrency">Declaring your worker and its concurrency</h2>
     <p>Implement two taps:</p>
     <ul>
-    <li><p><code>tap_queue_info</code> — declare the queue(s) you own and their worker concurrency:</p>
+    <li>
+    <p><code>tap_queue_info</code> — declare the queue(s) you own and their worker concurrency:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_queue_info</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Value</span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>json<span class="tok-keyword tok-operator tok-rust">!</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>name<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>my_import<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">,</span> <span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>concurrency<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-constant tok-numeric tok-integer tok-decimal tok-rust">4</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span></code></pre></figure></li>
-    <li><p><code>tap_queue_worker</code> — process one job. The kernel passes the job payload
+    <li>
+    <p><code>tap_queue_worker</code> — process one job. The kernel passes the job payload
     <strong>directly</strong> as the worker input (not wrapped):</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">plugin_tap</span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-rust"><span class="tok-storage tok-type tok-function tok-rust">fn</span> </span><span class="tok-entity tok-name tok-function tok-rust">tap_queue_worker</span></span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-begin tok-rust">(</span><span class="tok-variable tok-parameter tok-rust">input</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Value</span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-function tok-parameters tok-rust"><span class="tok-punctuation tok-section tok-parameters tok-end tok-rust">)</span></span></span></span><span class="tok-meta tok-function tok-rust"> <span class="tok-meta tok-function tok-return-type tok-rust"><span class="tok-punctuation tok-separator tok-rust">-&gt;</span> <span class="tok-meta tok-path tok-rust">serde_json<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Value</span> </span><span class="tok-meta tok-function tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
@@ -61,7 +66,7 @@ fields:
     that many jobs <strong>in parallel</strong> per plugin, <strong>clamped to a kernel cap of 4</strong>. A
     plugin that declares nothing (or exports no <code>tap_queue_info</code>) drains at
     concurrency 1.</p>
-    <h2>Delivery guarantee: at-least-once — workers MUST be idempotent</h2>
+    <h2 id="delivery-guarantee-at-least-once--workers-must-be-idempotent">Delivery guarantee: at-least-once — workers MUST be idempotent</h2>
     <blockquote>
     <p><strong>The queue delivers each job <em>at least once</em>.</strong> A job whose worker is
     mid-flight when its claimer crashes keeps its incremented attempt count and is
@@ -72,7 +77,7 @@ fields:
     which deduplicates conferences by <code>field_source_id</code> precisely because a job may
     be delivered more than once. Use upserts / natural keys / dedup guards; never
     assume a job body runs exactly once.</p>
-    <h3>What counts as success vs. failure</h3>
+    <h3 id="what-counts-as-success-vs-failure">What counts as success vs. failure</h3>
     <ul>
     <li><strong>Success</strong>: <code>tap_queue_worker</code> returns (any value). The job is deleted.
     Returning an error-shaped body such as <code>{"status":"error"}</code> is still a
@@ -82,7 +87,7 @@ fields:
     returns an error-length result). The kernel records a failed attempt.</li>
     </ul>
     <p>To make a job retry, fail loudly (trap); to consume it, return.</p>
-    <h2>Retry, backoff, and dead-lettering</h2>
+    <h2 id="retry-backoff-and-dead-lettering">Retry, backoff, and dead-lettering</h2>
     <p>On a failed attempt the job is rescheduled with <strong>exponential backoff</strong>
     (<code>60s * 2^(attempts-1)</code>, capped at 1 hour). Once <code>attempts</code> reaches
     <code>max_attempts</code> (default 5) the job is moved to the <strong>dead-letter</strong> tier
@@ -93,30 +98,33 @@ fields:
     <li><strong>Fairness.</strong> At most 100 jobs per plugin are processed per drain cycle, so one
     plugin flooding its queue cannot starve another.</li>
     </ul>
-    <h2>Cadence: when does the queue drain?</h2>
+    <h2 id="cadence-when-does-the-queue-drain">Cadence: when does the queue drain?</h2>
     <p>Two execution modes (the ratified hybrid, D-46). The default is unchanged from
     v1.</p>
     <ul>
-    <li><p><strong>Cron (default).</strong> The queue is drained inside each cron run: the built-in
+    <li>
+    <p><strong>Cron (default).</strong> The queue is drained inside each cron run: the built-in
     scheduler's (every <code>cron_interval_secs</code>, default 300 seconds, B178), or one
     triggered by <code>POST /cron/{key}</code>. <strong>The latency floor is the cron cadence.</strong>
     No resident runner drains between runs. This is the default and the minimal
     deployment's contract.</p>
     </li>
-    <li><p><strong>Resident queue-runner (opt-in).</strong> For sub-cron latency, enable a
+    <li>
+    <p><strong>Resident queue-runner (opt-in).</strong> For sub-cron latency, enable a
     kernel-owned background task that drains on its own cadence. When enabled, the
     cron-request drain <strong>steps aside</strong> (no double-draining); the runner owns
     draining. Claims use <code>FOR UPDATE SKIP LOCKED</code>, so even overlapping drainers
     never double-deliver beyond the at-least-once contract.</p>
     </li>
     </ul>
-    <h3>Enabling the resident runner (operators)</h3>
+    <h3 id="enabling-the-resident-runner-operators">Enabling the resident runner (operators)</h3>
     <p>Set the <code>queue_runner</code> key in <code>site_config</code> (default tenant):</p>
     <figure class="code"><figcaption class="code__lang">sql</figcaption><pre class="code__body" tabindex="0" aria-label="sql code"><code class="language-sql"><span class="tok-source tok-sql"><span class="tok-comment tok-line tok-double-dash tok-sql"><span class="tok-punctuation tok-definition tok-comment tok-sql">--</span> Enable with a 5-second poll interval:
     </span><span class="tok-keyword tok-other tok-DML tok-sql">INSERT INTO</span> site_config (key, value, updated)
     <span class="tok-keyword tok-other tok-DML tok-II tok-sql">VALUES</span> (<span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>queue_runner<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>, <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>{&quot;enabled&quot;: true, &quot;poll_interval_secs&quot;: 5}<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>::jsonb, NOW<span class="tok-meta tok-block tok-sql"><span class="tok-punctuation tok-section tok-scope tok-begin tok-sql">(</span><span class="tok-punctuation tok-section tok-scope tok-end tok-sql">)</span></span>)
     <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">ON</span> CONFLICT (key) DO <span class="tok-keyword tok-other tok-DML tok-sql">UPDATE</span> <span class="tok-keyword tok-other tok-DML tok-sql">SET</span> value <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-other tok-database-name tok-sql">EXCLUDED</span>.<span class="tok-constant tok-other tok-table-name tok-sql">value</span>, updated <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> NOW<span class="tok-meta tok-block tok-sql"><span class="tok-punctuation tok-section tok-scope tok-begin tok-sql">(</span><span class="tok-punctuation tok-section tok-scope tok-end tok-sql">)</span></span>;
-    </span></code></pre></figure><ul>
+    </span></code></pre></figure>
+    <ul>
     <li><code>enabled</code> (bool, default <code>false</code>)</li>
     <li><code>poll_interval_secs</code> (u64, default 5; floored at 1)</li>
     </ul>
@@ -136,7 +144,7 @@ fields:
     <li><strong>docker/compose:</strong> the app container is the runner host; ensure <code>stop_grace_period</code>
     is at least <code>SHUTDOWN_TIMEOUT_SECS</code> so in-flight jobs finish on shutdown.</li>
     </ul>
-    <h2>Kernel-internal embed queue (P11f / D-51, D-52)</h2>
+    <h2 id="kernel-internal-embed-queue-p11f--d-51-d-52">Kernel-internal embed queue (P11f / D-51, D-52)</h2>
     <p>The kernel is itself a queue producer/consumer. Item save enqueues a <strong>kernel
     embed job</strong> — under the reserved <code>plugin_name</code> <code>__kernel_embed</code> (a leading
     underscore can never be a plugin machine name, so it never collides), queue name
@@ -157,7 +165,7 @@ fields:
     embedding provider <em>without</em> pgvector is a misconfiguration — the job will call
     the provider and then discard the vector for lack of a store; install pgvector
     or leave the embedding provider unset.)</p>
-    <h3>Embedding freshness contract (D-51)</h3>
+    <h3 id="embedding-freshness-contract-d-51">Embedding freshness contract (D-51)</h3>
     <p>Async embedding (D-51) deliberately reverses the old synchronous best-effort
     embed. The contract:</p>
     <ul>
@@ -178,7 +186,7 @@ fields:
     model-keyed <code>(item_id, field_name, model)</code> upsert makes a duplicate run
     idempotent.</li>
     </ul>
-    <h3>Observable per-item embedding state</h3>
+    <h3 id="observable-per-item-embedding-state">Observable per-item embedding state</h3>
     <p><code>item_embed_status</code> records each item's embedding lifecycle — <code>pending</code>
     (enqueued, not yet landed), <code>indexed</code> (embedding present for the current model),
     or <code>failed</code> (the embed job dead-lettered, with the error preserved). This
@@ -192,7 +200,7 @@ fields:
     vectors are harmlessly retained (the similarity read path filters by the active
     model). Requires an admin session and <code>X-CSRF-Token</code>.</li>
     </ul>
-    <h3>Policy: async-by-default with per-type opt-out (D-51)</h3>
+    <h3 id="policy-async-by-default-with-per-type-opt-out-d-51">Policy: async-by-default with per-type opt-out (D-51)</h3>
     <p>Async is the default for every content type. A type listed in the <code>embed_policy</code>
     <code>site_config</code> key opts out and keeps the synchronous best-effort embed on the
     save path:</p>
@@ -200,8 +208,9 @@ fields:
     </span><span class="tok-keyword tok-other tok-DML tok-sql">INSERT INTO</span> site_config (key, value, updated)
     <span class="tok-keyword tok-other tok-DML tok-II tok-sql">VALUES</span> (<span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>embed_policy<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>, <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>{&quot;sync_types&quot;: [&quot;page&quot;]}<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>::jsonb, NOW<span class="tok-meta tok-block tok-sql"><span class="tok-punctuation tok-section tok-scope tok-begin tok-sql">(</span><span class="tok-punctuation tok-section tok-scope tok-end tok-sql">)</span></span>)
     <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">ON</span> CONFLICT (key) DO <span class="tok-keyword tok-other tok-DML tok-sql">UPDATE</span> <span class="tok-keyword tok-other tok-DML tok-sql">SET</span> value <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-other tok-database-name tok-sql">EXCLUDED</span>.<span class="tok-constant tok-other tok-table-name tok-sql">value</span>, updated <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> NOW<span class="tok-meta tok-block tok-sql"><span class="tok-punctuation tok-section tok-scope tok-begin tok-sql">(</span><span class="tok-punctuation tok-section tok-scope tok-end tok-sql">)</span></span>;
-    </span></code></pre></figure><p>An absent or empty <code>embed_policy</code> means every type embeds asynchronously.</p>
-    <h2>Dead-letter queue (DLQ) observability</h2>
+    </span></code></pre></figure>
+    <p>An absent or empty <code>embed_policy</code> means every type embeds asynchronously.</p>
+    <h2 id="dead-letter-queue-dlq-observability">Dead-letter queue (DLQ) observability</h2>
     <p>Dead-lettered jobs are inspectable and recoverable two ways.</p>
     <p><strong>JSON API (<code>administer site</code>, and the <code>X-CSRF-Token</code> header on mutations):</strong></p>
     <ul>
@@ -225,7 +234,8 @@ fields:
     <span class="tok-keyword tok-other tok-DML tok-sql">SET</span> status <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>ready<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>, attempts <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-numeric tok-sql">0</span>, next_attempt_at <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-numeric tok-sql">0</span>, locked_until <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-constant tok-numeric tok-sql">0</span>,
         dead_reason <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NULL</span>, dead_at <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NULL</span>, last_error <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NULL</span>
     <span class="tok-keyword tok-other tok-DML tok-sql">WHERE</span> id <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-keyword tok-operator tok-comparison tok-sql">&lt;</span>id<span class="tok-keyword tok-operator tok-comparison tok-sql">&gt;</span> <span class="tok-keyword tok-other tok-DML tok-sql">AND</span> status <span class="tok-keyword tok-operator tok-comparison tok-sql">=</span> <span class="tok-string tok-quoted tok-single tok-sql"><span class="tok-punctuation tok-definition tok-string tok-begin tok-sql">&#39;</span>dead<span class="tok-punctuation tok-definition tok-string tok-end tok-sql">&#39;</span></span>;
-    </span></code></pre></figure><h2>Schema (kernel-internal)</h2>
+    </span></code></pre></figure>
+    <h2 id="schema-kernel-internal">Schema (kernel-internal)</h2>
     <p><code>plugin_queue</code> v2 columns (added additively; existing v1 rows default to a ready,
     un-attempted state and survive the migration):</p>
     <table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody>

@@ -5,14 +5,14 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Render-Theme.md
   html: |
-    <h1>Trovato Design: Render Tree &amp; Forms</h1>
+    <h1 id="trovato-design-render-tree--forms">Trovato Design: Render Tree &amp; Forms</h1>
     <p><em>Sections 5, 10 of the v2.1 Design Document</em></p>
     <hr />
-    <h2>5. The Render Tree (Theming Layer)</h2>
-    <h3>Why No Opaque Strings</h3>
+    <h2 id="5-the-render-tree-theming-layer">5. The Render Tree (Theming Layer)</h2>
+    <h3 id="why-no-opaque-strings">Why No Opaque Strings</h3>
     <p>Drupal 6 had a long history of XSS vulnerabilities because plugins could return arbitrary HTML. Storing <code>field_body</code> with a <code>"format"</code> key but never filtering it means every item body is a stored XSS vector.</p>
     <p>The solution: plugins <strong>must</strong> return Render Elements (JSON), not HTML strings. The Kernel assembles these into a tree, runs <code>alter</code> taps, sanitizes based on text format, and then renders to HTML.</p>
-    <h3>The Render Element</h3>
+    <h3 id="the-render-element">The Render Element</h3>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
         <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>#type<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>container<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
         <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>#weight<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-constant tok-numeric tok-json">0</span><span class="tok-punctuation tok-separator tok-dictionary tok-pair tok-json">,</span></span>
@@ -28,14 +28,15 @@ fields:
             <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>#format<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>filtered_html<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span>
         </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
     </span><span class="tok-punctuation tok-section tok-dictionary tok-end tok-json">}</span></span>
-    </span></code></pre></figure><h3>The Render Pipeline</h3>
+    </span></code></pre></figure>
+    <h3 id="the-render-pipeline">The Render Pipeline</h3>
     <ol>
     <li><strong>Build:</strong> <code>tap_item_view</code> returns the JSON Render Element structure.</li>
     <li><strong>Alter:</strong> <code>tap_item_view_alter</code> allows other plugins to modify the JSON (e.g., add a class, remove a field, inject new elements). Plugins return additions/modifications, not a replacement of the entire tree — this prevents clobber bugs where one plugin overwrites another's changes.</li>
     <li><strong>Sanitize:</strong> The Kernel checks <code>#format</code>. If present (e.g., <code>filtered_html</code>), it runs the text through the security pipeline. The <code>TextFormat</code> system supports configurable filter chains: strip <code>&lt;script&gt;</code> tags, whitelist allowed HTML elements, convert URLs to links, etc. Text without a <code>#format</code> key is treated as plain text and HTML-escaped.</li>
     <li><strong>Render:</strong> The Kernel maps <code>#type</code> to a Tera template (e.g., <code>container</code> → <code>container.html</code>, <code>markup</code> → inline rendering) and produces final HTML.</li>
     </ol>
-    <h3>Template Resolution</h3>
+    <h3 id="template-resolution">Template Resolution</h3>
     <p>We use Tera (a Jinja2-style Rust template engine) with a layered resolution strategy:</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-struct tok-rust"><span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-storage tok-type tok-struct tok-rust">struct</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-entity tok-name tok-struct tok-rust">ThemeEngine</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
         <span class="tok-variable tok-other tok-member tok-rust">tera</span><span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-meta tok-path tok-rust">tera<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Tera,
@@ -70,11 +71,12 @@ fields:
                 .<span class="tok-support tok-function tok-rust">map_err</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-path tok-rust">ThemeError<span class="tok-punctuation tok-accessor tok-rust">::</span></span>from</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
         </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Preprocess Taps</h3>
+    </span></code></pre></figure>
+    <h3 id="preprocess-taps">Preprocess Taps</h3>
     <p>Plugins can implement <code>tap_preprocess_item</code>. This tap receives the context variables (title, content, etc.) and returns a JSON object of additional template variables. It cannot mutate the HTML directly, only the variables passed to the template.</p>
-    <h3>Render Elements for Small Fragments</h3>
+    <h3 id="render-elements-for-small-fragments">Render Elements for Small Fragments</h3>
     <p>For small reusable output fragments (pagers, tables, status messages), we use Tera macros and a render element system. Each type has a default Tera macro. Themes override by providing their own macro with the same name.</p>
-    <h3>Template Directory Structure</h3>
+    <h3 id="template-directory-structure">Template Directory Structure</h3>
     <figure class="code"><pre class="code__body" tabindex="0" aria-label="Example code"><code>templates/
       base.html
       page.html
@@ -91,7 +93,8 @@ fields:
           page.html
           macros/
             elements.html
-    </code></pre></figure><h3>Language in the Render Context</h3>
+    </code></pre></figure>
+    <h3 id="language-in-the-render-context">Language in the Render Context</h3>
     <p>The kernel resolves a language per request and hands the render context enough to
     keep a reader inside it. Six variables, and one rule about who owns two of them.</p>
     <table><thead><tr><th>Variable</th><th>What it holds</th></tr></thead><tbody>
@@ -121,7 +124,7 @@ fields:
     <p>On the front page the addresses are the front page's own, <code>/</code> and <code>/{lang}/</code>, not
     the configured item's alias. The reader asked for the front page; a switcher that
     lands them on <code>/it/whatever-the-item-is-called</code> has moved them somewhere else.</p>
-    <h3>Paths in the Render Context</h3>
+    <h3 id="paths-in-the-render-context">Paths in the Render Context</h3>
     <p>Two paths, and they are not the same path.</p>
     <ul>
     <li><code>current_path</code> is what the request was rewritten <em>to</em>. On an item reached
@@ -135,7 +138,7 @@ fields:
     equal and the active trail is dead on every aliased page. <code>requested_path</code> falls
     back to <code>current_path</code> where a route does not know better, so a template can read
     it unconditionally.</p>
-    <h3>The Viewer in the Render Context</h3>
+    <h3 id="the-viewer-in-the-render-context">The Viewer in the Render Context</h3>
     <p>Every page template and every item template gets <code>viewer</code>, built by one function
     (<code>theme::Viewer::of</code>) from the request's <code>UserContext</code>:</p>
     <table><thead><tr><th>Key</th><th>What it holds</th></tr></thead><tbody>
@@ -146,7 +149,8 @@ fields:
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if viewer.authenticated %}
       &lt;a href=&quot;/user/{{ viewer.id }}/subscriptions&quot;&gt;My subscriptions&lt;/a&gt;
     {% endif %}
-    </code></pre></figure><p>It is the only viewer data a template gets through <code>viewer</code>, on purpose. No email,
+    </code></pre></figure>
+    <p>It is the only viewer data a template gets through <code>viewer</code>, on purpose. No email,
     no display name, no permission list, no session or token: what a template never
     receives it cannot print, and a theme is not where access is decided. A per-viewer
     control drawn from <code>viewer.roles</code> is a convenience; the page it leads to still
@@ -163,13 +167,14 @@ fields:
     <tr><td><code>csrf_token</code></td><td>The session's form token, for the logout form; signed-in only.</td></tr>
     </tbody></table>
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if user_name is defined %}Logged in as {{ user_name }}{% endif %}
-    </code></pre></figure><p><code>user_name</code> is a key of its own and stays one: it is not a field of <code>viewer</code>. It
+    </code></pre></figure>
+    <p><code>user_name</code> is a key of its own and stays one: it is not a field of <code>viewer</code>. It
     comes from the user record the viewer was built from, so it costs no query, and it
     is the account name and nothing else; no other account field reaches a template
     this way. It is user input, so print it with autoescape on, never with <code>| safe</code>.
     It is set wherever <code>user_authenticated</code> is, which is every page template rendered
     through <code>inject_site_context</code>; an item template gets neither.</p>
-    <h3>The Author on the Item Template, and on a Gather Row</h3>
+    <h3 id="the-author-on-the-item-template-and-on-a-gather-row">The Author on the Item Template, and on a Gather Row</h3>
     <p>An item template gets <code>author</code>, resolved through <code>UserService::author_views</code>,
     which reads the same user cache <code>/api/item</code>'s <code>include=author</code> uses, so a theme
     prints who wrote the page without hardcoding a name or printing
@@ -185,7 +190,8 @@ fields:
         {% else %}{{ author.name }}{% endif %}
       &lt;/span&gt;
     {% endif %}
-    </code></pre></figure><p>A gather row carries the same shape under <code>row.author</code>. Authors the user cache
+    </code></pre></figure>
+    <p>A gather row carries the same shape under <code>row.author</code>. Authors the user cache
     holds cost no query; the rest of the page's authors load in one query together
     (never one per row), the way <code>resolve_row_urls</code> already resolves <code>row.url</code>. See
     <code>gather/row.html</code> and <code>gather/query--blog_listing.html</code>. A gather that defines its own include named
@@ -193,7 +199,7 @@ fields:
     access-checked URL ever reach either template: no mail address, no other
     <code>User</code> field, and no distinction between a login name and a display name (the
     kernel has one name, not two).</p>
-    <h3>Plugin Output on the Item Template</h3>
+    <h3 id="plugin-output-on-the-item-template">Plugin Output on the Item Template</h3>
     <p>An item template gets two strings of rendered HTML:</p>
     <ul>
     <li><code>children</code>: the generic field dump, followed by every plugin's <code>tap_item_view</code>
@@ -207,7 +213,7 @@ fields:
     sanitized, so both are printed with <code>| safe</code> and a <code>{# SAFE: ... #}</code> comment.</p>
     <p>A text field's format, stored beside it as <code>&lt;name&gt;_format</code>, is part of that field
     and is not printed as a field of its own when the type declares <code>&lt;name&gt;</code> as text.</p>
-    <h3>The Comment Thread in the Render Context</h3>
+    <h3 id="the-comment-thread-in-the-render-context">The Comment Thread in the Render Context</h3>
     <p><code>routes::comment::render_thread</code> builds <code>elements/comments.html</code>'s context; the
     reply, edit and delete pages (<code>comment-page.html</code>) build the same shape for one
     comment through <code>comment_for_page</code>. Each comment in <code>comments</code> (and the single
@@ -222,7 +228,8 @@ fields:
     <tr><td><code>comment.can_edit</code> / <code>comment.can_delete</code></td><td>Whether an Edit/Delete link should be shown; absent on the single-comment pages.</td></tr>
     </tbody></table>
     <figure class="code"><figcaption class="code__lang">jinja</figcaption><pre class="code__body" tabindex="0" aria-label="jinja code"><code class="language-jinja">{% if comment.subject %}&lt;h3 class=&quot;comment__subject&quot;&gt;{{ comment.subject }}&lt;/h3&gt;{% endif %}
-    </code></pre></figure><h3>Menus in the Render Context</h3>
+    </code></pre></figure>
+    <h3 id="menus-in-the-render-context">Menus in the Render Context</h3>
     <p>Every config menu reaches templates, by name, as a tree:</p>
     <table><thead><tr><th>Variable</th><th>What it holds</th></tr></thead><tbody>
     <tr><td><code>menus_by_name</code></td><td>Menu name to the menu's links as a tree. Each link is <code>{title, path, active, children}</code>, weight ordered, filtered for the viewer, localized. Every menu the stage has is present, empty when the viewer may follow none of its links.</td></tr>
@@ -260,7 +267,7 @@ fields:
     item of one of those types (B186). A page showing no item never matches, and an empty list is no rule. The
     tile form exposes it as "Content types", a comma-separated list of machine
     names.</p>
-    <h3>Gather Tiles</h3>
+    <h3 id="gather-tiles">Gather Tiles</h3>
     <p><strong>A gather tile</strong> (<code>tile_type: gather_query</code>) lists the first rows of the
     gather its config names, rendered on the server through
     <code>elements/tile--gather_query.html</code> and overridable per tile as
@@ -300,7 +307,7 @@ fields:
     <p>A tile with nothing it may show is left off the page, not drawn empty: when
     the viewer may not run the gather, silently; when the gather does not exist,
     the config is invalid or the query fails, with a warning naming the tile.</p>
-    <h3>Item Template Variables</h3>
+    <h3 id="item-template-variables">Item Template Variables</h3>
     <p>An item page (<code>/item/{id}</code>, and every alias of one) renders its <code>item--{type}</code>
     template with the item and, beside it, the things its fields point at, already
     resolved. A template never needs a route of its own to turn a stored uuid into
@@ -347,7 +354,8 @@ fields:
     {% for file in referenced_files.field_programme | default(value=[]) %}
     <span class="tok-meta tok-tag tok-inline tok-a tok-html"><span class="tok-punctuation tok-definition tok-tag tok-begin tok-html">&lt;</span><span class="tok-entity tok-name tok-tag tok-inline tok-a tok-html">a</span> <span class="tok-meta tok-attribute-with-value tok-html"><span class="tok-entity tok-other tok-attribute-name tok-html">href</span><span class="tok-punctuation tok-separator tok-key-value tok-html">=</span></span><span class="tok-meta tok-attribute-with-value tok-html"><span class="tok-string tok-quoted tok-double tok-html"><span class="tok-punctuation tok-definition tok-string tok-begin tok-html">&quot;</span>{{ file.url }}<span class="tok-punctuation tok-definition tok-string tok-end tok-html">&quot;</span></span></span> <span class="tok-meta tok-attribute-with-value tok-html"><span class="tok-entity tok-other tok-attribute-name tok-html">type</span><span class="tok-punctuation tok-separator tok-key-value tok-html">=</span></span><span class="tok-meta tok-attribute-with-value tok-html"><span class="tok-string tok-quoted tok-double tok-html"><span class="tok-punctuation tok-definition tok-string tok-begin tok-html">&quot;</span>{{ file.mime }}<span class="tok-punctuation tok-definition tok-string tok-end tok-html">&quot;</span></span></span><span class="tok-punctuation tok-definition tok-tag tok-end tok-html">&gt;</span></span>{{ file.filename }}<span class="tok-meta tok-tag tok-inline tok-a tok-html"><span class="tok-punctuation tok-definition tok-tag tok-begin tok-html">&lt;/</span><span class="tok-entity tok-name tok-tag tok-inline tok-a tok-html">a</span><span class="tok-punctuation tok-definition tok-tag tok-end tok-html">&gt;</span></span>
     {% endfor %}
-    </span></code></pre></figure><h3>Language-Aware Menus</h3>
+    </span></code></pre></figure>
+    <h3 id="language-aware-menus">Language-Aware Menus</h3>
     <p>When the active language is not the default, every config menu is rewritten
     before it reaches the template. A link whose target has a translation in that
     language gets:</p>
@@ -361,7 +369,7 @@ fields:
     translated label on an untranslated page is a promise the click breaks, and a
     prefixed address for a page that does not exist in that language is a 404 offered
     as navigation.</p>
-    <h3>The Menu Cache (B62)</h3>
+    <h3 id="the-menu-cache-b62">The Menu Cache (B62)</h3>
     <p>Menus render on every page, so they are cached. On a miss, one query reads every
     <code>menu_link</code> row of the stage, one resolves every link path's alias source, and
     for a non-default language one more reads the translated and default titles. The
@@ -375,10 +383,10 @@ fields:
     save and delete, item update and delete (a label mirrors its target's title),
     and stage publish. <code>trovato config import</code> runs as its own process, so a running
     server sees an import when the TTL runs out.</p>
-    <h3>What This Doesn't Cover</h3>
+    <h3 id="what-this-doesnt-cover">What This Doesn't Cover</h3>
     <p>Deliberately simpler than Drupal 6's theme layer. Omitted: render arrays with <code>#weight</code> ordering (elements are sorted by <code>#weight</code> in the Render Tree, but the ordering algorithm is not specified), theme registry caching (Tera compiles at load time), theme inheritance chains (use Tera's <code>extends</code> directly), CSS/JS aggregation.</p>
     <hr />
-    <h2>10. The Form API</h2>
+    <h2 id="10-the-form-api">10. The Form API</h2>
     <p>In Drupal 6, you never write raw HTML forms. You define a form as a nested array, and the Form API handles rendering, validation, submission, CSRF protection, and multi-step state.</p>
     <figure class="code"><figcaption class="code__lang">rust</figcaption><pre class="code__body" tabindex="0" aria-label="rust code"><code class="language-rust"><span class="tok-source tok-rust"><span class="tok-meta tok-annotation tok-rust"><span class="tok-punctuation tok-definition tok-annotation tok-rust">#</span><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">[</span><span class="tok-variable tok-annotation tok-rust">derive</span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust">Debug<span class="tok-punctuation tok-separator tok-rust">,</span> Clone<span class="tok-punctuation tok-separator tok-rust">,</span> Serialize<span class="tok-punctuation tok-separator tok-rust">,</span> Deserialize</span></span><span class="tok-meta tok-annotation tok-parameters tok-rust"><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-punctuation tok-section tok-group tok-end tok-rust">]</span></span>
     <span class="tok-meta tok-struct tok-rust"><span class="tok-storage tok-modifier tok-rust">pub</span> <span class="tok-storage tok-type tok-struct tok-rust">struct</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-entity tok-name tok-struct tok-rust">Form</span> </span><span class="tok-meta tok-struct tok-rust"><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span>
@@ -413,14 +421,16 @@ fields:
         Fieldset <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> collapsible<span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-storage tok-type tok-rust">bool</span><span class="tok-punctuation tok-separator tok-rust">,</span> collapsed<span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-storage tok-type tok-rust">bool</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
         Markup <span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-begin tok-rust">{</span> value<span class="tok-punctuation tok-separator tok-rust">:</span> <span class="tok-support tok-type tok-rust">String</span> </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span><span class="tok-punctuation tok-separator tok-rust">,</span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>Form State Cache</h3>
+    </span></code></pre></figure>
+    <h3 id="form-state-cache">Form State Cache</h3>
     <p>To support multi-step forms and AJAX (e.g., "Add another item") without keeping state in the stateless WASM plugin, we store form state in Postgres.</p>
     <figure class="code"><figcaption class="code__lang">sql</figcaption><pre class="code__body" tabindex="0" aria-label="sql code"><code class="language-sql"><span class="tok-source tok-sql"><span class="tok-meta tok-create tok-sql"><span class="tok-keyword tok-other tok-create tok-sql">CREATE</span> <span class="tok-keyword tok-other tok-sql">TABLE</span> <span class="tok-entity tok-name tok-function tok-sql">form_state_cache</span></span> (
         form_build_id <span class="tok-storage tok-type tok-sql">VARCHAR</span>(<span class="tok-constant tok-numeric tok-sql">64</span>) <span class="tok-storage tok-modifier tok-sql">PRIMARY KEY</span>,
         state JSONB <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NOT NULL</span>,
         updated <span class="tok-storage tok-type tok-sql">BIGINT</span> <span class="tok-keyword tok-other tok-DDL tok-create tok-II tok-sql">NOT NULL</span>
     );
-    </span></code></pre></figure><h3>Form Processing Pipeline</h3>
+    </span></code></pre></figure>
+    <h3 id="form-processing-pipeline">Form Processing Pipeline</h3>
     <blockquote>
     <p><strong>Note:</strong> The form processing pipeline passes forms as full JSON to plugins (<code>tap_form_alter</code>, <code>tap_form_validate</code>, <code>tap_form_submit</code>). This is an intentional use of <strong>Mode 2 (Full Serialization)</strong> — form structures are complex nested objects that plugins routinely need to restructure (add fields, reorder elements, inject validation). Handle-based access is not practical for form alter taps. This is acceptable because form builds are infrequent compared to item views.</p>
     </blockquote>
@@ -500,7 +510,8 @@ fields:
 
         <span class="tok-support tok-type tok-rust">Ok</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-meta tok-path tok-rust">FormResult<span class="tok-punctuation tok-accessor tok-rust">::</span></span>Redirect<span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span><span class="tok-string tok-quoted tok-double tok-rust"><span class="tok-punctuation tok-definition tok-string tok-begin tok-rust">&quot;</span>/<span class="tok-punctuation tok-definition tok-string tok-end tok-rust">&quot;</span></span>.<span class="tok-support tok-function tok-rust">to_string</span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-begin tok-rust">(</span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span></span><span class="tok-meta tok-group tok-rust"><span class="tok-punctuation tok-section tok-group tok-end tok-rust">)</span></span>
     </span><span class="tok-meta tok-block tok-rust"><span class="tok-punctuation tok-section tok-block tok-end tok-rust">}</span></span></span>
-    </span></code></pre></figure><h3>The AJAX Flow</h3>
+    </span></code></pre></figure>
+    <h3 id="the-ajax-flow">The AJAX Flow</h3>
     <ol>
     <li>User clicks "Add Item".</li>
     <li>JS sends POST to <code>/system/ajax</code>.</li>
