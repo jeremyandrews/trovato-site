@@ -104,7 +104,7 @@ fields:
   section_key: start
   section_title_it: Per iniziare
   source_path: README.md
-  summary: 'I have worked with Drupal since 2002. Drupal 6 got the mental model right: everything is a node, you add fields to any content type…'
+  summary: I have worked with Drupal since 2002.
   weight: 100
 id: f31a0f5e-a47f-59b1-99d6-7beef4ca5c59
 language: en

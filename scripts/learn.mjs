@@ -3,13 +3,17 @@
 //   npm run learn
 //
 // For each language:
-//   1. Structure: one anchored heading per section and one jump link to each,
-//      a summary on every card, the tutorial as ten numbered steps in order,
-//      and no interface string showing in the other language.
-//   2. Each jump link lands its section's heading at the top of the window.
+//   1. Structure: the sections and card counts the mirrored items in
+//      config/docs say there are, one anchored heading per section and one
+//      jump link to each, a summary on every card, the tutorial as ten
+//      numbered steps in order, `<html lang>` matching the address, and no
+//      interface string showing in the other language.
+//   2. Each jump link lands its section's heading near the top of the
+//      window, below wherever the site header ends, and uncovered.
 //   3. The filter: "plugin" leaves only cards that say plugin and hides the
-//      sections with none; nonsense leaves nothing and shows the message;
-//      clearing it brings every card back.
+//      sections with none; "Part 4" keeps the fourth tutorial step; nonsense
+//      leaves nothing and shows the message; clearing it brings every card
+//      back.
 //   4. With JavaScript off, every card is on the page and the filter box is not.
 //   5. axe-core at 1440 and 390, light and dark, nothing allowlisted.
 //   6. No console errors on any of it.
@@ -20,7 +24,20 @@ import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
-import { snapshot, structureProblems, filterProblems, visibleTitles } from "./learn-check.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import {
+  snapshot, structureProblems, filterProblems, visibleTitles, inventoryFrom, landingProblems,
+} from "./learn-check.mjs";
+
+// What the page must list, from the items the import wrote, not from the page.
+const DOCS_DIR = new URL("../config/docs/", import.meta.url);
+const EXPECTED = inventoryFrom(
+  readdirSync(DOCS_DIR).filter((f) => f.startsWith("item.")).map((f) => readFileSync(new URL(f, DOCS_DIR), "utf8")),
+);
+if (EXPECTED.length === 0) {
+  console.log("FAIL  no mirrored documents in config/docs");
+  process.exit(1);
+}
 
 const PATHS = ["/learn", "/it/learn"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -71,6 +88,7 @@ async function typeInto(page, text) {
 
 for (const path of PATHS) {
   const url = BASE + path;
+  const lang = path.startsWith("/it/") ? "it" : "en";
 
   // ── With JavaScript ──
   {
@@ -82,7 +100,7 @@ for (const path of PATHS) {
       continue;
     }
     const first = await page.evaluate(snapshot);
-    const problems = structureProblems(first);
+    const problems = structureProblems(first, { lang, expected: EXPECTED });
     if (!first.filterVisible) problems.push("the filter box is not shown with JavaScript on");
     const cards = first.sections.reduce((n, s) => n + s.cards.length, 0);
     report(`${path}  structure: ${first.sections.length} sections, ${cards} cards`, problems);
@@ -95,8 +113,18 @@ for (const path of PATHS) {
       await page.click(`.docs-index__jump a[href="#${s.id}"]`);
       await page.waitForFunction((id) => location.hash === `#${id}`, s.id);
       await page.waitForTimeout(150);
-      const top = await page.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, s.id);
-      if (top < 0 || top > 200) jumpProblems.push(`#${s.id} lands at ${Math.round(top)}px`);
+      const landing = await page.evaluate((id) => {
+        const h = document.getElementById(id);
+        const r = h.getBoundingClientRect();
+        // Where the header ends in the window now, 0 when it has scrolled
+        // away: measured, not read off its `position`, so a sticky rule that
+        // has no room to stick is not mistaken for one that does.
+        const header = document.querySelector(".site-header");
+        const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+        const at = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2);
+        return { top: r.top, headerBottom, hit: !!at && h.contains(at) };
+      }, s.id);
+      jumpProblems.push(...landingProblems(s.id, landing));
     }
     report(`${path}  jump links: ${first.sections.map((s) => s.id).join(", ")}`, jumpProblems);
 
@@ -106,6 +134,14 @@ for (const path of PATHS) {
     const left = visibleTitles(plugin);
     if (left.length === 0) pluginProblems.push("nothing matches \"plugin\"");
     report(`${path}  filter "plugin": ${left.length} cards: ${left.join("; ")}`, pluginProblems);
+
+    // A tutorial part by its number: "Part 4" is in the step's title, though
+    // the card shows only the number in a circle.
+    const part = await typeInto(page, "Part 4");
+    const partProblems = filterProblems(part, "Part 4");
+    const partLeft = visibleTitles(part);
+    if (!partLeft.includes("Part 4: The editorial engine")) partProblems.push("Part 4 is not among the matches");
+    report(`${path}  filter "Part 4": ${partLeft.join("; ")}`, partProblems);
 
     const nonsense = await typeInto(page, NONSENSE);
     const nonsenseProblems = filterProblems(nonsense, NONSENSE);
@@ -125,7 +161,7 @@ for (const path of PATHS) {
     // page.evaluate still runs with the page's scripts off: it is the page's
     // own script that does not.
     const plain = await off.page.evaluate(snapshot).catch(() => null);
-    const plainProblems = plain ? structureProblems(plain) : ["could not read the page"];
+    const plainProblems = plain ? structureProblems(plain, { lang, expected: EXPECTED }) : ["could not read the page"];
     if (plain) {
       const plainCards = plain.sections.reduce((n, s) => n + s.cards.filter((c) => c.visible).length, 0);
       if (plainCards !== cards) plainProblems.push(`${plainCards} of ${cards} cards show`);

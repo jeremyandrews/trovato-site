@@ -214,7 +214,13 @@ fn the_tutorial_is_an_ordered_list_of_numbered_steps_and_the_rest_are_cards() {
     let two = path.find(r#"data-step="2""#).expect("step 2");
     assert!(one < two, "steps in order");
     assert!(path.contains(r#"<span class="docs-index__number" aria-hidden="true">2</span>"#));
-    assert!(path.contains("<span class=\"visually-hidden\">Part 2: </span>"));
+    // The words "Part 2" are part of what the filter reads as the title.
+    assert!(
+        path.contains(
+            "<span data-docs-title><span class=\"visually-hidden\">Part 2: </span>Arrives</span>"
+        ),
+        "{path}"
+    );
     assert_eq!(html.matches(r#"<ul class="docs-index__items">"#).count(), 2);
     assert_eq!(
         html.matches("</ul>").count(),

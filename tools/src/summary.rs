@@ -189,7 +189,9 @@ fn sentence_ends(text: &str) -> Vec<usize> {
     ends
 }
 
-/// Whole sentences up to `MAX`, or the first sentence cut at a clause.
+/// Whole sentences up to `MAX`: the first, and the next too when the first
+/// is under `MIN` and both fit. Only a first sentence longer than `MAX` is cut
+/// part way, at a clause, and marked with "…".
 fn cut(text: &str) -> String {
     let ends = sentence_ends(text);
     let mut taken = 0usize;
@@ -203,7 +205,10 @@ fn cut(text: &str) -> String {
             break;
         }
     }
-    if taken > 0 && (text[..taken].chars().count() >= MIN || taken == text.len()) {
+    // Whole sentences whenever any fit, even a short one: a summary that
+    // runs on into a second sentence and stops part way through it is cut
+    // in the middle of a thought.
+    if taken > 0 {
         return finish(text[..taken].trim());
     }
 
@@ -271,6 +276,14 @@ mod tests {
             summary(md),
             "I have used Drupal since 2002. Drupal 6 got the model right."
         );
+    }
+
+    #[test]
+    fn a_short_first_sentence_stays_whole_when_the_next_would_not_fit() {
+        let md = "I have worked with Drupal since 2002. Drupal 6 got the mental model right: \
+                  everything is a node, you add fields to any content type, you query it \
+                  through Views without writing SQL, and you extend it with named functions.\n";
+        assert_eq!(summary(md), "I have worked with Drupal since 2002.");
     }
 
     #[test]

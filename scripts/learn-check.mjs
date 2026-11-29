@@ -43,10 +43,48 @@ export function snapshot() {
   };
 }
 
+// What the index must list, read from the mirrored items in config/docs:
+// each section's key and how many documents it holds, in reading order.
+// Independent of the page, so a section or card that is missing from every
+// render of it is still missed. `texts` is the content of each item file.
+export function inventoryFrom(texts) {
+  const sections = new Map();
+  for (const text of texts) {
+    if (!/^type: docs$/m.test(text)) continue;
+    const key = text.match(/^ {2}section_key: (\S+)$/m)?.[1];
+    const weight = Number(text.match(/^ {2}weight: (\d+)$/m)?.[1]);
+    if (!key) continue;
+    const s = sections.get(key) ?? { key, count: 0, first: Infinity };
+    s.count += 1;
+    s.first = Math.min(s.first, weight);
+    sections.set(key, s);
+  }
+  return [...sections.values()].sort((a, b) => a.first - b.first).map(({ key, count }) => ({ key, count }));
+}
+
+// Where a jump link left its heading. `top` is the heading's top in the
+// window, `headerBottom` where the site header ends in the window (0 once
+// it has scrolled away), and `hit` whether the point at the heading's middle is the heading
+// itself rather than something drawn over it.
+export function landingProblems(id, { top, headerBottom, hit }) {
+  const problems = [];
+  if (!hit) problems.push(`#${id} is covered where it lands`);
+  if (top < headerBottom - 1) problems.push(`#${id} lands at ${Math.round(top)}px, under the header ending at ${Math.round(headerBottom)}px`);
+  if (top > headerBottom + 200) problems.push(`#${id} lands at ${Math.round(top)}px, too far below the header`);
+  return problems;
+}
+
 // What is wrong with the page as first rendered, with every card showing.
-export function structureProblems(snap, { tutorialSteps = 10 } = {}) {
+// `lang` is the language the address asks for; `expected` is the inventory.
+export function structureProblems(snap, { tutorialSteps = 10, lang = null, expected = null } = {}) {
   const problems = [];
   if (snap.sections.length === 0) problems.push("no sections");
+  if (lang && snap.lang !== lang) problems.push(`the page is in "${snap.lang}", not "${lang}"`);
+  if (expected) {
+    const got = snap.sections.map((s) => `${s.key} ${s.cards.length}`).join(", ");
+    const want = expected.map((s) => `${s.key} ${s.count}`).join(", ");
+    if (got !== want) problems.push(`sections are [${got}], not [${want}]`);
+  }
 
   const ids = snap.sections.map((s) => s.id);
   for (const s of snap.sections) {

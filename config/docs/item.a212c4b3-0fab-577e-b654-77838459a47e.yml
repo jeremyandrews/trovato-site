@@ -940,7 +940,7 @@ fields:
   source_path: docs/tutorial/part-09-ai-and-search.md
   step: 9
   step_title: Search and AI
-  summary: 'Visitors have searched Ritrovo since Part 2. Now you see how that search works and tune it, then turn to AI: editors get help writing on the edit form…'
+  summary: Visitors have searched Ritrovo since Part 2.
   weight: 220
 id: a212c4b3-0fab-577e-b654-77838459a47e
 language: en

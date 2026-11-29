@@ -18,6 +18,11 @@
    announced. Document titles and summaries are English on both pages and say
    so with `lang="en"`.
 
+   A tutorial step shows its number in a circle and its title without the
+   "Part N: " the document title starts with. Those words stay in the link,
+   visually hidden, and inside `data-docs-title`, so a screen reader hears
+   them and the filter finds "Part 4" on the fourth step.
+
    The filter is progressive enhancement: its box is `hidden` here, and
    /static/js/learn-filter.js shows it. With no script every card is on the
    page and the box never appears.
@@ -98,7 +103,7 @@
             <li class="docs-index__item docs-index__step" data-docs-card data-step="{{ row.fields.step }}">
                 <span class="docs-index__number" aria-hidden="true">{{ row.fields.step }}</span>
                 <div class="docs-index__body">
-                    <a href="{{ href | escape_xml | safe }}" lang="en"><span class="visually-hidden">Part {{ row.fields.step }}: </span><span data-docs-title>{{ row.fields.step_title }}</span></a>
+                    <a href="{{ href | escape_xml | safe }}" lang="en"><span data-docs-title><span class="visually-hidden">Part {{ row.fields.step }}: </span>{{ row.fields.step_title }}</span></a>
         {% else %}
             <li class="docs-index__item" data-docs-card>
                 <div class="docs-index__body">

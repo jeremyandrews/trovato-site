@@ -86,9 +86,10 @@ work well show the whole map. Nothing on this page is collapsed.
 
 - **Bypass blocks and headings (2.4.1, 1.3.1):** each section is an `h2` with an
   id; the jump bar is a `nav` with its own name.
-- **Focus not obscured (2.4.11):** the site header is already sticky from
-  48rem up, and every `h2` with an id already clears it with
-  `scroll-margin-top`, so a heading the jump bar lands on is never under it.
+- **Focus not obscured (2.4.11):** nothing on this page stays in view while
+  scrolling, so nothing can cover a focused card. Every `h2` with an id
+  keeps the site's `scroll-margin-top`, and the gate checks that each
+  heading a jump link lands on is the thing drawn at that point.
 - **Status messages (4.1.3):** the filter announces how many pages match
   through a polite live region, and the empty message is in the page, not an
   alert.
@@ -103,12 +104,15 @@ work well show the whole map. Nothing on this page is collapsed.
 
 1. **Jump bar** under the description: one link per section, with its icon and
    page count, to an anchor on the section heading. It wraps on a phone and
-   is never behind a menu. It does not stay in view while scrolling, though
-   the brief allows it: the site header is already sticky on wide screens and
-   about 100 pixels tall at 1440, and a second sticky bar under it would take
-   another 60 to 110 pixels of every screen to save a scroll back to the top.
-   The filter sits on its own row under the links, because at 1440 the five
-   links take about 900 of the bar's 1056 pixels.
+   is never behind a menu. The filter sits on its own row under the links,
+   because at 1440 the five links take about 900 of the bar's 1056 pixels.
+   The bar does not stay in view while scrolling, though the brief allows
+   it. With the filter it is two rows, about 130 pixels at 1440. Keeping that
+   on screen would cost a seventh of every screen to save a scroll back to
+   the top.
+   The site header's `position: sticky` does not hold either: it sits in a
+   wrapper exactly its own height, so it scrolls away. That is outside this
+   page and left as it is.
 2. **Icons and tints**: five new icons from `gen_art.py`, one per section, in
    one inline sprite. Five tints from the code palette, declared as tokens with
    contrast checks in both schemes.

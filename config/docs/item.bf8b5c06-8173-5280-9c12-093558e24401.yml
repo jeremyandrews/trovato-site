@@ -834,7 +834,7 @@ fields:
   source_path: docs/tutorial/part-02-ritrovo-importer.md
   step: 2
   step_title: Ritrovo arrives
-  summary: In Part 1 you typed in three conferences. Now about five and a half thousand more arrive on their own, from the public confs.tech data set…
+  summary: In Part 1 you typed in three conferences.
   weight: 150
 id: bf8b5c06-8173-5280-9c12-093558e24401
 language: en
