@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-development.md
   html: |-
-    <h1 id="trovato-plugin-development-guide">Trovato Plugin Development Guide</h1>
+    <span id="trovato-plugin-development-guide"></span>
     <p>This guide covers everything you need to know to develop plugins for Trovato CMS.
     For the signatures on one page (taps, host calls, field types, builders), see
     <a href="/learn/plugin-quick-reference">plugin-quick-reference.md</a>.</p>

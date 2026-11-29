@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-error-codes.md
   html: |
-    <h1 id="plugin-error-codes-reference">Plugin Error Codes Reference</h1>
+    <span id="plugin-error-codes-reference"></span>
     <p>When a host function call fails, it returns a negative <code>i32</code> error code. This document explains each code and how to handle it.</p>
     <p>The authoritative source is <code>crates/plugin-sdk/src/host_errors.rs</code>.</p>
     <h2 id="general-host-errors">General Host Errors</h2>

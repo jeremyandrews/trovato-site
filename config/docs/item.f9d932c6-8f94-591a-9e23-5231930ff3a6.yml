@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/docker-development.md
   html: |
-    <h1 id="docker-development-guide">Docker Development Guide</h1>
+    <span id="docker-development-guide"></span>
     <p>Trovato supports three Docker workflows depending on your needs.</p>
     <h2 id="quick-reference">Quick Reference</h2>
     <table><thead><tr><th>I want to...</th><th>Command</th><th>Needs Rust?</th></tr></thead><tbody>

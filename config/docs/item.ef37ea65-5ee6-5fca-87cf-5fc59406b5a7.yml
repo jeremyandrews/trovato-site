@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/search-architecture.md
   html: |
-    <h1 id="trovato-search-architecture">Trovato Search Architecture</h1>
+    <span id="trovato-search-architecture"></span>
     <p><strong>Status:</strong> Design complete; Phase 1 index pipeline implemented
     <strong>Date:</strong> 2026-02-22
     <strong>Context:</strong> Progressive enhancement search architecture inspired by <a href="https://www.tag1.com/how-to/the-practical-path-to-ai-search/">The Practical Path to AI Search</a>. Adapted from Tag1's production implementation to Trovato's Rust/WASM plugin architecture.</p>

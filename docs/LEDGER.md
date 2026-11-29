@@ -1715,9 +1715,13 @@ passed because `/item/{uuid}` answers 200.
   The renderer now drops the opening `<h1>` when it says the same words as the
   site's title, ignoring case and spacing. It drops it after heading ids are
   assigned, so later ids still match GitHub's. That changed 13 pages: the ten
-  tutorial parts, Known issues, Roadmap and Versioning. The other 24 documents
-  open with a heading that says something else (for example "Trovato Coding
-  Standards" under the title "Coding standards"), so they keep it.
+  tutorial parts, Known issues, Roadmap and Versioning.
+- **One title, every page.** The other 23 documents opened with a heading in
+  other words (for example "Trovato Coding Standards" under the title "Coding
+  standards"), so they still showed two titles. The renderer now drops a
+  document's opening `<h1>` whatever it says, and keeps its id on an empty
+  `<span>`. An `<h1>` further down a document stays. All 37 docs pages on a
+  fresh local stack have one `<h1>`.
 - **A gate for it.** `scripts/links.mjs` (`npm run links`) fetches the four
   listings, follows each `/item/{uuid}` link, and fails when that page's
   canonical path is an alias. It also fails when Part 1's "Documentation" crumb

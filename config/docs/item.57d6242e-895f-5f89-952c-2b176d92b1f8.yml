@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Web-Layer.md
   html: |
-    <h1 id="trovato-design-web-layer--sessions">Trovato Design: Web Layer &amp; Sessions</h1>
+    <span id="trovato-design-web-layer--sessions"></span>
     <p><em>Sections 1-2 of the v2.1 Design Document</em></p>
     <hr />
     <h2 id="1-the-web-layer-axum--observability">1. The Web Layer (Axum) &amp; Observability</h2>

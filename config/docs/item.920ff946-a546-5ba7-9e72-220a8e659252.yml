@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Query-Engine.md
   html: |
-    <h1 id="trovato-design-gather-query-engine">Trovato Design: Gather Query Engine</h1>
+    <span id="trovato-design-gather-query-engine"></span>
     <p><em>Section 9 of the v2.1 Design Document</em></p>
     <hr />
     <h2 id="9-the-query-builder-gather-engine">9. The Query Builder (Gather Engine)</h2>

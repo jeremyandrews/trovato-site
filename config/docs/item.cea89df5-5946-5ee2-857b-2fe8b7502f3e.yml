@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Terminology.md
   html: |
-    <h1 id="trovato-terminology-mapping">Trovato: Terminology Mapping</h1>
+    <span id="trovato-terminology-mapping"></span>
     <p>Trovato uses its own terminology rather than Drupal's. This reference maps old Drupal terms to their Trovato equivalents.</p>
     <h2 id="renamed-concepts">Renamed Concepts</h2>
     <table><thead><tr><th>Drupal Term</th><th>Trovato Term</th><th>Notes</th></tr></thead><tbody>

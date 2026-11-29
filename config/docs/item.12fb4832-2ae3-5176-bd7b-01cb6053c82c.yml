@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-quick-reference.md
   html: |
-    <h1 id="trovato-plugin-quick-reference">Trovato Plugin Quick Reference</h1>
+    <span id="trovato-plugin-quick-reference"></span>
     <p>A condensed reference for Trovato plugin development. The step-by-step guide is
     <a href="/learn/plugin-development">plugin-development.md</a>.</p>
     <hr />

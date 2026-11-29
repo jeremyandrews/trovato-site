@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/INSTALL.md
   html: |
-    <h1 id="installing-trovato-cms">Installing Trovato CMS</h1>
+    <span id="installing-trovato-cms"></span>
     <p>This guide walks through a fresh installation of Trovato CMS from source.</p>
     <h2 id="docker-alternative">Docker Alternative</h2>
     <p>If you don't have Rust installed, you can use Docker for the full development environment:</p>
