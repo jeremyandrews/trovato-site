@@ -1251,9 +1251,16 @@ fields:
   prev_path: /learn/tutorial-07-going-global
   prev_title: 'Part 7: Going global'
   raw_url: /learn/raw/tutorial-08-production-ready
+  reading_minutes: 18
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-08-production-ready.md
+  step: 8
+  step_title: Production ready
+  summary: Ritrovo works on your machine. Now you get it ready to run in public.
   weight: 210
 id: f9e06007-f6d2-52b2-a4a1-3b903741db1b
 language: en

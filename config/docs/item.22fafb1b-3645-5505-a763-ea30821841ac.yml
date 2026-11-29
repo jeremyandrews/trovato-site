@@ -1421,9 +1421,14 @@ fields:
   prev_path: /learn/plugin-queue
   prev_title: The plugin queue
   raw_url: /learn/raw/api-reference
+  reading_minutes: 10
   section: Writing plugins
   section_blurb: The plugin contract, the taps, and what a plugin may reach.
+  section_blurb_it: Il contratto dei plugin, i tap e ciò che un plugin può raggiungere.
+  section_key: plugins
+  section_title_it: Scrivere plugin
   source_path: docs/api-reference.md
+  summary: Trovato exposes a JSON API suitable for headless CMS usage. All endpoints accept and return application/json unless otherwise noted.
   weight: 280
 id: '22fafb1b-3645-5505-a763-ea30821841ac'
 language: en

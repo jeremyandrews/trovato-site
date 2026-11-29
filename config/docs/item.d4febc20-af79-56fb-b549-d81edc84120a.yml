@@ -399,9 +399,14 @@ fields:
   prev_path: /learn/roadmap
   prev_title: Roadmap
   raw_url: /learn/raw/contributing
+  reading_minutes: 7
   section: The project
   section_blurb: Standards, known problems, and how the work is organised.
+  section_blurb_it: Gli standard, i problemi noti e come è organizzato il lavoro.
+  section_key: project
+  section_title_it: Il progetto
   source_path: CONTRIBUTING.md
+  summary: Trovato is at 0.106.0 and the work between here and 1.0 is happening in public.
   weight: 440
 id: d4febc20-af79-56fb-b549-d81edc84120a
 language: en

@@ -527,6 +527,94 @@ svg("icon-search", 120, 120, both(icon_search),
           "center of its lens.")
 
 
+# ── 14. The /learn sections: five icons in one sprite ────────────────────────
+# One per section of the documentation index, drawn at the same size and in
+# the same language as the front page's icons. They are written as <symbol>s
+# in one hidden sprite, inline/learn-icons.svg.html, which the index template
+# carries verbatim: each section's heading and jump link draw theirs with
+# <use>. The dot is the section's tint (`--docs-tint`, set per section in
+# site.css), falling back to the clay dot, so the one saturated mark in each
+# icon is the colour that tells the sections apart.
+
+def learn_start(p):
+    p.line(40, 22, 40, 104, role="stroke", w=9)
+    p.line(20, 104, 64, 104, role="faint", w=8)
+    p.path("M 40 28 L 86 28 L 102 44 L 86 60 L 40 60", role="stroke", w=9)
+    p.greek(54, 44, [16], role="soft", w=6)
+    p.dot(86, 44, 6)
+
+
+def learn_tutorial(p):
+    p.path("M 14 100 L 42 100 L 42 76 L 70 76 L 70 52 L 98 52 L 98 28",
+           role="stroke", w=9)
+    p.line(14, 100, 106, 100, role="faint", w=6)
+    p.line(28, 88, 28, 88, role="soft", w=8)
+    p.line(56, 64, 56, 64, role="soft", w=8)
+    p.dot(84, 40, 7)
+
+
+def learn_plugins(p):
+    p.line(46, 46, 46, 22, role="stroke", w=9)
+    p.line(74, 46, 74, 22, role="stroke", w=9)
+    p.rect(28, 46, 64, 40, r=12, fill="fill")
+    p.rect(28, 46, 64, 40, r=12, role="stroke", sw=9)
+    p.path("M 60 86 C 60 104 78 104 94 104", role="soft", w=7)
+    p.dot(60, 66, 6)
+
+
+def learn_design(p):
+    for y, role in ((18, "soft"), (49, "stroke"), (80, "soft")):
+        p.rect(16, y, 88, 22, r=8, fill="panel")
+        p.rect(16, y, 88, 22, r=8, role=role, sw=7)
+    p.greek(30, 29, [34], role="faint", w=5)
+    p.greek(30, 60, [40], role="soft", w=5)
+    p.greek(30, 91, [28], role="faint", w=5)
+    p.dot(88, 60, 6)
+
+
+def learn_project(p):
+    p.rect(18, 14, 84, 92, r=14, fill="panel")
+    p.rect(18, 14, 84, 92, r=14, role="soft", sw=8)
+    p.dot(38, 38, 6)
+    p.rect(32, 54, 12, 12, r=3, role="soft", sw=5)
+    p.rect(32, 76, 12, 12, r=3, role="soft", sw=5)
+    p.greek(54, 38, [34], role="stroke", w=6)
+    p.greek(54, 60, [28], role="soft", w=6)
+    p.greek(54, 82, [34], role="soft", w=6)
+
+
+LEARN = [
+    ("start", learn_start),
+    ("tutorial", learn_tutorial),
+    ("plugins", learn_plugins),
+    ("design", learn_design),
+    ("project", learn_project),
+]
+
+
+def learn_sprite():
+    tinted = dict(V)
+    tinted["dot"] = "var(--docs-tint, var(--art-dot, #B14B2E))"
+    symbols = []
+    for key, draw in LEARN:
+        pen = Pen(tinted)
+        draw(pen)
+        symbols.append(
+            f'<symbol id="docs-icon-{key}" viewBox="0 0 120 120">'
+            f"{pen.html()}</symbol>"
+        )
+    os.makedirs("inline", exist_ok=True)
+    with open("inline/learn-icons.svg.html", "w") as f:
+        f.write(
+            '<svg xmlns="http://www.w3.org/2000/svg" class="docs-icons" '
+            'aria-hidden="true" focusable="false">'
+            + "".join(symbols) + "</svg>\n"
+        )
+
+
+learn_sprite()
+
+
 if __name__ == "__main__":
     print("regenerated:", ", ".join(sorted(
         f for f in os.listdir(".") if f.endswith(".svg"))))

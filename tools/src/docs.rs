@@ -47,6 +47,41 @@ impl Section {
         }
     }
 
+    /// The section's id on the index page, and the name of its icon.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Start => "start",
+            Self::Tutorial => "tutorial",
+            Self::Plugins => "plugins",
+            Self::Design => "design",
+            Self::Project => "project",
+        }
+    }
+
+    /// The title on `/it/learn`. The documents are English; the index around
+    /// them is not.
+    pub fn title_it(self) -> &'static str {
+        match self {
+            Self::Start => "Per iniziare",
+            Self::Tutorial => "Il tutorial",
+            Self::Plugins => "Scrivere plugin",
+            Self::Design => "Come funziona",
+            Self::Project => "Il progetto",
+        }
+    }
+
+    pub fn blurb_it(self) -> &'static str {
+        match self {
+            Self::Start => "Mettere in piedi un sito e riempirlo di contenuti.",
+            Self::Tutorial => {
+                "Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono."
+            }
+            Self::Plugins => "Il contratto dei plugin, i tap e ciò che un plugin può raggiungere.",
+            Self::Design => "I documenti di progetto: cosa fa ogni parte e perché ha questa forma.",
+            Self::Project => "Gli standard, i problemi noti e come è organizzato il lavoro.",
+        }
+    }
+
     /// Index order.
     pub fn weight(self) -> u32 {
         match self {

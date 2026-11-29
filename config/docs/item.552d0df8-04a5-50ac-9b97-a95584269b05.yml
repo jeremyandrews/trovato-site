@@ -682,9 +682,16 @@ fields:
   prev_path: /learn/tutorial-05-forms-and-input
   prev_title: 'Part 5: Forms and user input'
   raw_url: /learn/raw/tutorial-06-community
+  reading_minutes: 11
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-06-community.md
+  step: 6
+  step_title: Community
+  summary: So far only you and your staff have accounts. Now a visitor signs up as an attendee, waits for you to let them in, signs in with a passkey, comments on a conference and follows it.
   weight: 190
 id: '552d0df8-04a5-50ac-9b97-a95584269b05'
 language: en

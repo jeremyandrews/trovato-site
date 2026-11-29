@@ -793,9 +793,14 @@ fields:
   prev_path: /learn/design-render-theme
   prev_title: Rendering and theming
   raw_url: /learn/raw/design-web-layer
+  reading_minutes: 3
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Design-Web-Layer.md
+  summary: Axum is built on Tokio and Tower. Tower's middleware model maps well to Drupal's request lifecycle (bootstrap → init → route → handler → response).
   weight: 370
 id: '57d6242e-895f-5f89-952c-2b176d92b1f8'
 language: en

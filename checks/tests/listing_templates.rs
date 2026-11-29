@@ -95,3 +95,149 @@ fn a_quote_or_an_ampersand_in_an_alias_stays_inside_the_href() {
         );
     }
 }
+
+// ── The documentation index ──────────────────────────────────────────────────
+
+const DOCS_INDEX: &str = "gather/query--trovato_site.docs_index.html";
+
+fn render_rows(template: &str, rows: serde_json::Value) -> String {
+    let mut tera = tera::Tera::default();
+    let path = root().join("templates").join(template);
+    tera.add_template_file(&path, Some(template))
+        .unwrap_or_else(|e| panic!("{template} parses: {e:?}"));
+    let mut context = tera::Context::new();
+    context.insert(
+        "query",
+        &serde_json::json!({ "label": "Learn", "description": "The docs.", "display": {} }),
+    );
+    context.insert("rows", &rows);
+    tera.render(template, &context)
+        .unwrap_or_else(|e| panic!("{template} renders: {e:?}"))
+}
+
+fn doc_row(key: &str, section: &str, title: &str, step: Option<i64>) -> serde_json::Value {
+    let mut fields = serde_json::json!({
+        "section": section,
+        "section_key": key,
+        "section_title_it": format!("{section} (it)"),
+        "section_blurb": "A blurb.",
+        "section_blurb_it": "Un riassunto.",
+        "summary": format!("What {title} covers."),
+        "reading_minutes": 7,
+    });
+    if let Some(n) = step {
+        fields["step"] = n.into();
+        fields["step_title"] = title.into();
+    }
+    serde_json::json!({
+        "id": ID,
+        "title": match step { Some(n) => format!("Part {n}: {title}"), None => title.to_string() },
+        "url": format!("/learn/{}", title.to_lowercase().replace(' ', "-")),
+        "fields": fields,
+    })
+}
+
+#[test]
+fn the_icon_sprite_is_the_one_gen_art_writes() {
+    let template = std::fs::read_to_string(root().join("templates").join(DOCS_INDEX)).unwrap();
+    let sprite =
+        std::fs::read_to_string(root().join("static/art/inline/learn-icons.svg.html")).unwrap();
+    assert!(
+        template.contains(&sprite),
+        "the sprite in {DOCS_INDEX} differs from static/art/inline/learn-icons.svg.html: \
+         re-run static/art/gen_art.py and paste it between the learn-icons markers"
+    );
+    for key in ["start", "tutorial", "plugins", "design", "project"] {
+        assert!(
+            sprite.contains(&format!(r#"id="docs-icon-{key}""#)),
+            "{key}"
+        );
+    }
+}
+
+#[test]
+fn each_section_has_an_anchor_a_jump_link_and_its_icon() {
+    let html = render_rows(
+        DOCS_INDEX,
+        serde_json::json!([
+            doc_row("start", "Start here", "Read me", None),
+            doc_row("start", "Start here", "Install", None),
+            doc_row("tutorial", "The tutorial", "Hello", Some(1)),
+            doc_row("tutorial", "The tutorial", "Arrives", Some(2)),
+            doc_row("plugins", "Writing plugins", "Guide", None),
+        ]),
+    );
+    for key in ["start", "tutorial", "plugins"] {
+        assert_eq!(
+            html.matches(&format!(r#"<h2 id="{key}""#)).count(),
+            1,
+            "{key}\n{html}"
+        );
+        assert_eq!(
+            html.matches(&format!(r##"href="#{key}""##)).count(),
+            1,
+            "{key}\n{html}"
+        );
+        assert_eq!(
+            html.matches(&format!(r##"href="#docs-icon-{key}""##))
+                .count(),
+            2,
+            "{key}"
+        );
+    }
+    // The counts in the jump bar.
+    assert!(html.contains(r#"docs-index__count">2<"#), "{html}");
+    assert!(html.contains(r#"docs-index__count">1<"#), "{html}");
+    // Both languages, each marked.
+    assert!(html.contains(r#"<span class="l10n" lang="it">Start here (it)</span>"#));
+    assert!(html.contains(r#"<span class="l10n" lang="en">7 min read</span>"#));
+    assert!(html.contains(r#"<span class="l10n" lang="it">7 min di lettura</span>"#));
+}
+
+#[test]
+fn the_tutorial_is_an_ordered_list_of_numbered_steps_and_the_rest_are_cards() {
+    let html = render_rows(
+        DOCS_INDEX,
+        serde_json::json!([
+            doc_row("start", "Start here", "Read me", None),
+            doc_row("tutorial", "The tutorial", "Hello", Some(1)),
+            doc_row("tutorial", "The tutorial", "Arrives", Some(2)),
+            doc_row("project", "The project", "Roadmap", None),
+        ]),
+    );
+    let ol = html
+        .find(r#"<ol class="docs-index__path">"#)
+        .expect("the tutorial is an <ol>");
+    let end = html[ol..].find("</ol>").expect("and it closes") + ol;
+    let path = &html[ol..end];
+    let one = path.find(r#"data-step="1""#).expect("step 1");
+    let two = path.find(r#"data-step="2""#).expect("step 2");
+    assert!(one < two, "steps in order");
+    assert!(path.contains(r#"<span class="docs-index__number" aria-hidden="true">2</span>"#));
+    assert!(path.contains("<span class=\"visually-hidden\">Part 2: </span>"));
+    assert_eq!(html.matches(r#"<ul class="docs-index__items">"#).count(), 2);
+    assert_eq!(
+        html.matches("</ul>").count(),
+        3,
+        "two card lists and the jump bar\n{html}"
+    );
+    assert_eq!(html.matches("data-docs-summary").count(), 4);
+}
+
+#[test]
+fn the_filter_ships_hidden_and_its_script_is_a_file() {
+    let html = render_rows(
+        DOCS_INDEX,
+        serde_json::json!([doc_row("start", "Start here", "Read me", None)]),
+    );
+    assert!(
+        html.contains("data-docs-filter hidden"),
+        "the box waits for the script"
+    );
+    assert!(html.contains(r#"<script src="/static/js/learn-filter.js" defer></script>"#));
+    assert!(
+        !html.contains("<script>"),
+        "no inline script under script-src 'self'"
+    );
+    assert!(!html.contains(" onclick=") && !html.contains(" oninput="));
+}

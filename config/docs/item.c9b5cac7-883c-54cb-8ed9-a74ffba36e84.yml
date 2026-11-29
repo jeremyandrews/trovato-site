@@ -1141,9 +1141,14 @@ fields:
   prev_path: /learn/design-plugin-sdk
   prev_title: The plugin SDK
   raw_url: /learn/raw/design-render-theme
+  reading_minutes: 16
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Design-Render-Theme.md
+  summary: Drupal 6 had a long history of XSS vulnerabilities because plugins could return arbitrary HTML.
   weight: 360
 id: c9b5cac7-883c-54cb-8ed9-a74ffba36e84
 language: en

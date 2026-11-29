@@ -4850,9 +4850,14 @@ fields:
   prev_path: /learn/tutorial-10-best-practices
   prev_title: 'Part 10: Best practices'
   raw_url: /learn/raw/plugin-development
+  reading_minutes: 55
   section: Writing plugins
   section_blurb: The plugin contract, the taps, and what a plugin may reach.
+  section_blurb_it: Il contratto dei plugin, i tap e ciò che un plugin può raggiungere.
+  section_key: plugins
+  section_title_it: Scrivere plugin
   source_path: docs/plugin-development.md
+  summary: This guide covers everything you need to know to develop plugins for Trovato CMS.
   weight: 240
 id: c66cb9e8-901c-5d6b-b279-88f5462cb055
 language: en

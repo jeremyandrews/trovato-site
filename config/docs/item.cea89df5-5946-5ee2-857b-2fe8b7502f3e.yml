@@ -90,9 +90,14 @@ fields:
   prev_path: /learn/design-architecture
   prev_title: Architecture
   raw_url: /learn/raw/design-terminology
+  reading_minutes: 1
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Terminology.md
+  summary: Trovato uses its own terminology rather than Drupal's. This reference maps old Drupal terms to their Trovato equivalents.
   weight: 310
 id: cea89df5-5946-5ee2-857b-2fe8b7502f3e
 language: en

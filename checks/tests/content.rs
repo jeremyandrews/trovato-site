@@ -623,3 +623,49 @@ fn the_config_inventory_in_the_news_post_matches_config() {
         );
     }
 }
+
+/// Every mirrored document says on `/learn` what it is: a summary taken from
+/// its own text, a reading time and a section, and the ten tutorial parts are
+/// steps 1 to 10. All of it is written by the importer; this fails when an
+/// import leaves any of it out.
+#[test]
+fn every_mirrored_document_carries_what_its_index_card_shows() {
+    let mut problems = Vec::new();
+    let mut steps = Vec::new();
+    for (name, text) in config_files() {
+        if !(name.starts_with("item.") && text.contains("type: docs")) {
+            continue;
+        }
+        let doc: serde_json::Value = serde_yml::from_str(&text).expect("parses");
+        let fields = &doc["fields"];
+        let title = doc["title"].as_str().unwrap_or(&name).to_string();
+        if fields["summary"]
+            .as_str()
+            .is_none_or(|s| s.trim().is_empty())
+        {
+            problems.push(format!("{title}: no summary"));
+        }
+        if fields["reading_minutes"].as_i64().is_none_or(|m| m < 1) {
+            problems.push(format!("{title}: no reading time"));
+        }
+        for key in ["section_key", "section_title_it", "section_blurb_it"] {
+            if fields[key].as_str().is_none_or(str::is_empty) {
+                problems.push(format!("{title}: no {key}"));
+            }
+        }
+        if fields["section_key"] == "tutorial" {
+            match (fields["step"].as_i64(), fields["weight"].as_i64()) {
+                (Some(step), Some(weight)) => steps.push((weight, step)),
+                _ => problems.push(format!("{title}: a tutorial part with no step")),
+            }
+        }
+    }
+    steps.sort_unstable();
+    let order: Vec<i64> = steps.iter().map(|(_, s)| *s).collect();
+    assert_eq!(
+        order,
+        (1..=10).collect::<Vec<_>>(),
+        "tutorial steps in reading order"
+    );
+    assert!(problems.is_empty(), "\n{}\n", problems.join("\n"));
+}

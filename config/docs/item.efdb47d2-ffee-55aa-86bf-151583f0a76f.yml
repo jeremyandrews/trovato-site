@@ -1282,9 +1282,14 @@ fields:
   prev_path: /learn/design-terminology
   prev_title: 'Terminology: the Drupal words and the Trovato ones'
   raw_url: /learn/raw/design-content-model
+  reading_minutes: 6
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Design-Content-Model.md
+  summary: In Drupal 6, each CCK field created a separate database table, and loading an item meant joining all those tables together.
   weight: 320
 id: efdb47d2-ffee-55aa-86bf-151583f0a76f
 language: en

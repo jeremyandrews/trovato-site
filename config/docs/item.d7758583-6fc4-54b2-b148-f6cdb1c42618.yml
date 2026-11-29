@@ -95,9 +95,14 @@ fields:
   prev_path: /learn/design-overview
   prev_title: Overview
   raw_url: /learn/raw/design-architecture
+  reading_minutes: 2
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Architecture.md
+  summary: 'Core: users, sessions, item, item_revision, item_type, field_config, stage, stage_association, category_vocabulary, category_term, category_term_hierarchy, permission, role…'
   weight: 300
 id: d7758583-6fc4-54b2-b148-f6cdb1c42618
 language: en

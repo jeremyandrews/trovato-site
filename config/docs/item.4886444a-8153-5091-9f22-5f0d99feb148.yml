@@ -766,9 +766,14 @@ fields:
   prev_path: /learn/design-web-layer
   prev_title: The web layer
   raw_url: /learn/raw/design-infrastructure
+  reading_minutes: 4
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Design-Infrastructure.md
+  summary: 'Support pluggable storage backends from day one: Implement LocalFileStorage and S3FileStorage initially.'
   weight: 380
 id: '4886444a-8153-5091-9f22-5f0d99feb148'
 language: en

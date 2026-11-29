@@ -193,9 +193,14 @@ fields:
   prev_path: /learn/api-reference
   prev_title: API reference
   raw_url: /learn/raw/design-overview
+  reading_minutes: 3
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Overview.md
+  summary: 'A content management system built in Rust, reimagining Drupal 6''s mental model with modern foundations: WASM-sandboxed plugins, JSONB field storage…'
   weight: 290
 id: '1a933f0c-15ec-5522-902f-8790e46d16a1'
 language: en

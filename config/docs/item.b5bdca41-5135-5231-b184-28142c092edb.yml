@@ -667,9 +667,16 @@ fields:
   prev_path: /learn/tutorial-04-editorial-engine
   prev_title: 'Part 4: The editorial engine'
   raw_url: /learn/raw/tutorial-05-forms-and-input
+  reading_minutes: 11
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-05-forms-and-input.md
+  step: 5
+  step_title: Forms and user input
+  summary: In Part 4 you built the path a conference takes to go public.
   weight: 180
 id: b5bdca41-5135-5231-b184-28142c092edb
 language: en

@@ -703,9 +703,14 @@ fields:
   prev_path: /learn/design-versioning
   prev_title: Versioning
   raw_url: /learn/raw/coding-standards
+  reading_minutes: 6
   section: The project
   section_blurb: Standards, known problems, and how the work is organised.
+  section_blurb_it: Gli standard, i problemi noti e come è organizzato il lavoro.
+  section_key: project
+  section_title_it: Il progetto
   source_path: docs/coding-standards.md
+  summary: New to the codebase? Follow these five rules and you'll be fine…
   weight: 420
 id: '0b0cd8d2-8911-5393-b7c3-97cf79bb9349'
 language: en
