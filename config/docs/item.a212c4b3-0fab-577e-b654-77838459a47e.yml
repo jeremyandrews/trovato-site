@@ -931,9 +931,16 @@ fields:
   prev_path: /learn/tutorial-08-production-ready
   prev_title: 'Part 8: Production ready'
   raw_url: /learn/raw/tutorial-09-ai-and-search
+  reading_minutes: 17
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-09-ai-and-search.md
+  step: 9
+  step_title: Search and AI
+  summary: Visitors have searched Ritrovo since Part 2.
   weight: 220
 id: a212c4b3-0fab-577e-b654-77838459a47e
 language: en

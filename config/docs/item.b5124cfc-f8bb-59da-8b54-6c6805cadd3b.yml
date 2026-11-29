@@ -826,9 +826,16 @@ fields:
   prev_path: /learn/tutorial-09-ai-and-search
   prev_title: 'Part 9: Search and AI'
   raw_url: /learn/raw/tutorial-10-best-practices
+  reading_minutes: 17
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-10-best-practices.md
+  step: 10
+  step_title: Best practices
+  summary: Parts 1 to 9 built Ritrovo one step at a time. This part is the rules to take to your next site.
   weight: 230
 id: b5124cfc-f8bb-59da-8b54-6c6805cadd3b
 language: en

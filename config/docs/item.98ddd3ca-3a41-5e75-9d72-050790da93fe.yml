@@ -1172,9 +1172,16 @@ fields:
   prev_path: /learn/tutorial-02-importer
   prev_title: 'Part 2: Ritrovo arrives'
   raw_url: /learn/raw/tutorial-03-look-and-feel
+  reading_minutes: 18
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-03-look-and-feel.md
+  step: 3
+  step_title: Look and feel, and finding a conference
+  summary: At the end of Part 2 the site had thousands of conferences and Ritrovo's templates already drawing them.
   weight: 160
 id: '98ddd3ca-3a41-5e75-9d72-050790da93fe'
 language: en

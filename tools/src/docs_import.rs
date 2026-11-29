@@ -31,6 +31,7 @@
 mod docs;
 mod highlight;
 mod render;
+mod summary;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -423,6 +424,37 @@ fn item_yaml(
         serde_json::Value::String(doc.section.blurb().to_string()),
     );
     fields.insert(
+        "section_key".into(),
+        serde_json::Value::String(doc.section.key().to_string()),
+    );
+    fields.insert(
+        "section_title_it".into(),
+        serde_json::Value::String(doc.section.title_it().to_string()),
+    );
+    fields.insert(
+        "section_blurb_it".into(),
+        serde_json::Value::String(doc.section.blurb_it().to_string()),
+    );
+    // What the index card says about the page: the document's own first
+    // paragraph, cut at a sentence, and minutes to read its prose.
+    fields.insert(
+        "summary".into(),
+        serde_json::Value::String(summary::summary(markdown)),
+    );
+    fields.insert(
+        "reading_minutes".into(),
+        serde_json::Value::from(summary::reading_minutes(markdown) as i64),
+    );
+    // A tutorial part is a numbered step on the index, so its number and the
+    // words after "Part N: " are stored apart.
+    if let Some((step, rest)) = tutorial_step(doc) {
+        fields.insert("step".into(), serde_json::Value::from(step));
+        fields.insert(
+            "step_title".into(),
+            serde_json::Value::String(rest.to_string()),
+        );
+    }
+    fields.insert(
         "weight".into(),
         serde_json::Value::from(order_of(doc.slug) as i64),
     );
@@ -464,6 +496,16 @@ fn item_yaml(
          # Mirrored from {REPO} {source} at {REF}.\n{body}",
         source = doc.source
     )
+}
+
+/// "Part 3: Look and feel" as `(3, "Look and feel")`, for a tutorial part.
+fn tutorial_step(doc: &Doc) -> Option<(i64, &'static str)> {
+    if doc.section != docs::Section::Tutorial {
+        return None;
+    }
+    let (head, rest) = doc.title.split_once(": ")?;
+    let n = head.strip_prefix("Part ")?.parse().ok()?;
+    Some((n, rest))
 }
 
 fn alias_yaml(doc: &Doc) -> String {

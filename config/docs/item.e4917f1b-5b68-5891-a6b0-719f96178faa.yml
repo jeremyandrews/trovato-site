@@ -955,9 +955,14 @@ fields:
   prev_path: /learn/design-search
   prev_title: Search architecture
   raw_url: /learn/raw/design-ai
+  reading_minutes: 17
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/ai-integration.md
+  summary: Drupal's AI module (stable since October 2025, 3,200+ production sites) is built around a provider abstraction layer that normalizes access to 48+ AI services through a unified…
   weight: 400
 id: e4917f1b-5b68-5891-a6b0-719f96178faa
 language: en

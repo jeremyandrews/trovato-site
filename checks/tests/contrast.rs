@@ -115,6 +115,34 @@ fn every_text_role_is_checked_against_every_surface() {
 }
 
 #[test]
+fn every_docs_section_tint_is_checked_as_text_in_both_schemes() {
+    // The /learn tints carry the tutorial's step numbers, which are text, so
+    // each one is held to AA on both surfaces in both schemes.
+    let css = tokens_css();
+    let annotations = pairings(&css);
+    let mut missing = Vec::new();
+    for key in ["start", "tutorial", "plugins", "design", "project"] {
+        let role = format!("--docs-tint-{key}");
+        for scheme in ["light", "dark"] {
+            for surface in ["--surface", "--surface-sunken"] {
+                let found = annotations.iter().any(|p| {
+                    p.scheme == scheme
+                        && p.foreground == role
+                        && p.background == surface
+                        && p.level == Level::Aa
+                });
+                if !found {
+                    missing.push(format!(
+                        "{scheme}: {role} on {surface} is not checked at AA"
+                    ));
+                }
+            }
+        }
+    }
+    assert!(missing.is_empty(), "\n{}\n", missing.join("\n"));
+}
+
+#[test]
 fn the_button_fill_carries_readable_text_in_both_schemes() {
     let css = tokens_css();
     for scheme in ["light", "dark"] {

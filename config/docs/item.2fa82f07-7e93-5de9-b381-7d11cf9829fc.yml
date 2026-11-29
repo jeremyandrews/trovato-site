@@ -575,9 +575,16 @@ fields:
   prev_path: /learn/tutorial-06-community
   prev_title: 'Part 6: Community'
   raw_url: /learn/raw/tutorial-07-going-global
+  reading_minutes: 8
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-07-going-global.md
+  step: 7
+  step_title: Going global
+  summary: Many of the conferences on Ritrovo happen in Italy, and their audience reads Italian.
   weight: 200
 id: '2fa82f07-7e93-5de9-b381-7d11cf9829fc'
 language: en

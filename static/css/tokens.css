@@ -174,6 +174,29 @@
     --art-fill: #F1E8DC;
     --art-panel: #FAF5EF;
     --art-peach: #FFD9A8;
+
+    /* ── Documentation sections (light) ──────────────────────────────────
+       One tint per section of /learn, so the five are told apart by more
+       than their heading. Not new colours: the five code hues above, which
+       already pass on both surfaces. Used for the section icon's dot, the
+       rule beside each card and the tutorial's step numbers, which are text,
+       so each is checked as text. Never the only signal: the icon and the
+       heading say the same thing. */
+    /* @contrast --docs-tint-start on --surface AA */
+    /* @contrast --docs-tint-start on --surface-sunken AA */
+    --docs-tint-start: #96421F;
+    /* @contrast --docs-tint-tutorial on --surface AA */
+    /* @contrast --docs-tint-tutorial on --surface-sunken AA */
+    --docs-tint-tutorial: #4A6B3D;
+    /* @contrast --docs-tint-plugins on --surface AA */
+    /* @contrast --docs-tint-plugins on --surface-sunken AA */
+    --docs-tint-plugins: #2F5F73;
+    /* @contrast --docs-tint-design on --surface AA */
+    /* @contrast --docs-tint-design on --surface-sunken AA */
+    --docs-tint-design: #7A4B7A;
+    /* @contrast --docs-tint-project on --surface AA */
+    /* @contrast --docs-tint-project on --surface-sunken AA */
+    --docs-tint-project: #7A5A1F;
 }
 
 /* ── Dark ────────────────────────────────────────────────────────────────────
@@ -246,5 +269,22 @@
         --art-fill: #221B16;
         --art-panel: #2A211B;
         --art-peach: #4A3423;
+
+        /* ── Documentation sections (dark) ───────────────────────────── */
+        /* @contrast --docs-tint-start on --surface AA */
+        /* @contrast --docs-tint-start on --surface-sunken AA */
+        --docs-tint-start: #E08963;
+        /* @contrast --docs-tint-tutorial on --surface AA */
+        /* @contrast --docs-tint-tutorial on --surface-sunken AA */
+        --docs-tint-tutorial: #A8C48F;
+        /* @contrast --docs-tint-plugins on --surface AA */
+        /* @contrast --docs-tint-plugins on --surface-sunken AA */
+        --docs-tint-plugins: #8FBFD4;
+        /* @contrast --docs-tint-design on --surface AA */
+        /* @contrast --docs-tint-design on --surface-sunken AA */
+        --docs-tint-design: #D5A3D5;
+        /* @contrast --docs-tint-project on --surface AA */
+        /* @contrast --docs-tint-project on --surface-sunken AA */
+        --docs-tint-project: #DFC085;
     }
 }

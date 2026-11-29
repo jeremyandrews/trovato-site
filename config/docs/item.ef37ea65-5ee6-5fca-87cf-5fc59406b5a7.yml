@@ -1076,9 +1076,14 @@ fields:
   prev_path: /learn/design-infrastructure
   prev_title: Infrastructure
   raw_url: /learn/raw/design-search
+  reading_minutes: 21
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/search-architecture.md
+  summary: Trovato already has tsvector-based full-text search (PostgreSQL, server-side).
   weight: 390
 id: ef37ea65-5ee6-5fca-87cf-5fc59406b5a7
 language: en

@@ -85,6 +85,13 @@ jobs:
       - name: Listing links
         run: npm run links
 
+      # The documentation index, English and Italian: one anchored section per
+      # jump link, a summary on every card, the tutorial as ten numbered steps,
+      # the filter, every card with JavaScript off, and axe at both widths in
+      # both schemes.
+      - name: Documentation index
+        run: npm run learn
+
       # axe-core over one page per template family, in both colour schemes.
       # Nothing is allowlisted.
       - name: Accessibility

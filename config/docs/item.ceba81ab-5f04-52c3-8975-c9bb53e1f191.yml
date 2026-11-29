@@ -1788,9 +1788,14 @@ fields:
   prev_path: /learn/design-plugin-system
   prev_title: The plugin system
   raw_url: /learn/raw/design-plugin-sdk
+  reading_minutes: 10
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'
+  section_blurb_it: 'I documenti di progetto: cosa fa ogni parte e perché ha questa forma.'
+  section_key: design
+  section_title_it: Come funziona
   source_path: docs/design/Design-Plugin-SDK.md
+  summary: 'This document specifies the trovato_sdk crate: the types, macros, host function bindings, and conventions that plugin authors use to build Trovato plugins.'
   weight: 350
 id: ceba81ab-5f04-52c3-8975-c9bb53e1f191
 language: en

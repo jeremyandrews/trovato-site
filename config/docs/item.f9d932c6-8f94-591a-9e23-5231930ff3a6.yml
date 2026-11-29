@@ -312,9 +312,14 @@ fields:
   prev_path: /learn/building-your-first-site
   prev_title: Building your first site
   raw_url: /learn/raw/docker-development
+  reading_minutes: 3
   section: Start here
   section_blurb: Getting a site running and putting content in it.
+  section_blurb_it: Mettere in piedi un sito e riempirlo di contenuti.
+  section_key: start
+  section_title_it: Per iniziare
   source_path: docs/docker-development.md
+  summary: Trovato supports three Docker workflows depending on your needs.
   weight: 130
 id: f9d932c6-8f94-591a-9e23-5231930ff3a6
 language: en

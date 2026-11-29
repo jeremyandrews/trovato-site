@@ -385,9 +385,14 @@ fields:
   prev_path: /learn/coding-standards
   prev_title: Coding standards
   raw_url: /learn/raw/roadmap
+  reading_minutes: 9
   section: The project
   section_blurb: Standards, known problems, and how the work is organised.
+  section_blurb_it: Gli standard, i problemi noti e come è organizzato il lavoro.
+  section_key: project
+  section_title_it: Il progetto
   source_path: ROADMAP.md
+  summary: Trovato is at 0.106.0. This page says what stands between that and 1.0, and what comes after.
   weight: 430
 id: bf71597b-8245-5bcf-a959-d2ce59bc8a4b
 language: en

@@ -97,9 +97,14 @@ fields:
   next_path: /learn/install
   next_title: Installing Trovato
   raw_url: /learn/raw/readme
+  reading_minutes: 3
   section: Start here
   section_blurb: Getting a site running and putting content in it.
+  section_blurb_it: Mettere in piedi un sito e riempirlo di contenuti.
+  section_key: start
+  section_title_it: Per iniziare
   source_path: README.md
+  summary: I have worked with Drupal since 2002.
   weight: 100
 id: f31a0f5e-a47f-59b1-99d6-7beef4ca5c59
 language: en

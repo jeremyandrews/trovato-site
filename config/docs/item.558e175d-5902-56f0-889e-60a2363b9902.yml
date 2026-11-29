@@ -808,9 +808,16 @@ fields:
   prev_path: /learn/tutorial-03-look-and-feel
   prev_title: 'Part 3: Look and feel, and finding a conference'
   raw_url: /learn/raw/tutorial-04-editorial-engine
+  reading_minutes: 14
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'
+  section_blurb_it: 'Dieci parti: nove costruiscono un sito vero partendo da un database vuoto, e l’ultima raccoglie le pratiche che lo reggono.'
+  section_key: tutorial
+  section_title_it: Il tutorial
   source_path: docs/tutorial/part-04-editorial-engine.md
+  step: 4
+  step_title: The editorial engine
+  summary: At the end of Part 2 thousands of conferences sat on Incoming, where no visitor can see them.
   weight: 170
 id: '558e175d-5902-56f0-889e-60a2363b9902'
 language: en

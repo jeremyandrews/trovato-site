@@ -9,6 +9,7 @@
     "crawl": "node scripts/crawl.mjs",
     "front": "node scripts/front.mjs",
     "links": "node scripts/links.mjs",
+    "learn": "node scripts/learn.mjs",
     "test": "node --test 'scripts/test/*.test.mjs'"
   },
   "devDependencies": {

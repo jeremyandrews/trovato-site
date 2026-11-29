@@ -697,9 +697,14 @@ fields:
   prev_path: /learn/code-of-conduct
   prev_title: Code of conduct
   raw_url: /learn/raw/known-issues
+  reading_minutes: 16
   section: The project
   section_blurb: Standards, known problems, and how the work is organised.
+  section_blurb_it: Gli standard, i problemi noti e come è organizzato il lavoro.
+  section_key: project
+  section_title_it: Il progetto
   source_path: KNOWN-ISSUES.md
+  summary: What is outstanding in 0.106.0. This is the list that would otherwise be a surprise, so it is written down rather than discovered.
   weight: 460
 id: '00cf463d-9962-58ce-a836-af4079b19390'
 language: en
