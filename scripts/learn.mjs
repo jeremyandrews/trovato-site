@@ -57,6 +57,8 @@ async function newPage(options) {
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
+  // The console names the status of a failed load but not its address.
+  page.on("response", (r) => r.status() >= 400 && r.status() !== 429 && errors.push(`${r.status()} ${r.url()}`));
   return { context, page, errors };
 }
 
@@ -137,7 +139,12 @@ for (const path of PATHS) {
   for (const scheme of ["light", "dark"]) {
     for (const width of [1440, 390]) {
       const { context, page, errors } = await newPage({ viewport: { width, height: 900 }, colorScheme: scheme });
-      await open(page, url);
+      const status = await open(page, url);
+      if (status !== 200) {
+        report(`${path}  axe ${scheme} ${width}`, [`status ${status}`]);
+        await context.close();
+        continue;
+      }
       const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
       const problems = results.violations.flatMap((v) =>
         v.nodes.slice(0, 3).map((n) => `${v.id} [${v.impact}] ${n.target.join(" ")}`),

@@ -1751,3 +1751,50 @@ Search results still link `/item/{id}`. They need the kernel fix.
 | `docs-import --check` | 0 files written, 0 stale |
 
 Screenshots: `docs/screenshots/c16-*.png`.
+
+## C18: /learn is easy to scan
+
+Jeremy, on `/learn` after C15: "extremely dense with text. Is there a way to
+make it easier to parse and to find the sections that you need?" The review
+and the design are in `docs/design/learn-index.md`, written before the code.
+It goes through each of his ideas: icons yes, colour yes but never alone, no
+new font, one background (the tutorial), and nothing collapsed.
+
+- **A jump bar** under the description: one link per section with its icon
+  and page count, to an anchor on its heading. It wraps on a phone. It does
+  not stay in view while scrolling, because the site header already does
+  that on wide screens, and two sticky bars would take too much of each
+  screen.
+- **An icon and a tint per section.** Five icons drawn in `gen_art.py`, in the
+  site's illustration style, written as one inline sprite. Five tints taken
+  from the code highlighting hues, declared in `tokens.css` with contrast
+  checks in both schemes. The heading and icon carry the meaning as well.
+- **Cards say what a page is.** The importer now writes a `summary` (the
+  document's first paragraph of prose, cut at a sentence) and
+  `reading_minutes` (prose words at 220 a minute) onto every docs item, in
+  `tools/src/summary.rs`. No summary is written by hand and the kernel's
+  markdown is not touched.
+- **The tutorial is a path**: an ordered list of ten numbered steps on the
+  sunken surface, in two columns that read down on a wide screen.
+- **A filter** narrows the cards by title and summary, hides empty sections
+  and their jump links, and says when nothing matches. It is
+  `static/js/learn-filter.js`; without it the box never shows and every card
+  does.
+- **Italian.** A gather template is not given the page language on the
+  pinned kernel. So each interface string is printed in both languages with
+  its own `lang`, and `site.css` shows the one that matches `<html lang>`. The
+  Italian section names and blurbs come from `tools/src/docs.rs`, beside the
+  English ones.
+- **A gate for it.** `npm run learn` (`scripts/learn.mjs`, rules in
+  `scripts/learn-check.mjs`, tests in `scripts/test/learn.test.mjs`) checks
+  `/learn` and `/it/learn`. It checks one anchored section per jump link, a
+  summary on every card, ten steps in order, every jump link landing, the
+  filter, every card with JavaScript off, and axe at 1440 and 390 in light and
+  dark. It runs in CI, `scripts/check-all.sh` and `deploy/k3s/gate.sh`.
+
+Weak summaries, from the documents' own openings: Architecture has no prose,
+so its card shows its "Core: users, sessions, ..." line. Infrastructure opens
+on a sentence that introduces a list.
+
+Screenshots: `docs/screenshots/c18-*.png`, with the page before the change as
+`c18-before-learn-1440.png` and `c18-before-learn-390.png`.
