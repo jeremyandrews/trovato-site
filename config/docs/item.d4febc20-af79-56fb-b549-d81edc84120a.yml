@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/CONTRIBUTING.md
   html: |
-    <h1 id="contributing-to-trovato">Contributing to Trovato</h1>
+    <span id="contributing-to-trovato"></span>
     <!-- version:begin -->
     <p>Trovato is at 0.106.0 and the work between here and 1.0 is happening in public.</p>
     <!-- version:end -->

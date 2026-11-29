@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/plugin-queue.md
   html: |
-    <h1 id="plugin-queue-v2">Plugin Queue (v2)</h1>
+    <span id="plugin-queue-v2"></span>
     <p>The plugin queue lets a plugin enqueue work — typically from <code>tap_cron</code> — for
     the kernel to process later by calling <code>tap_queue_worker</code> on the owning plugin.
     Version 2 (P11d / decisions D-45..D-48) makes it a real work queue: attempts,

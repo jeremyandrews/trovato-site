@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Overview.md
   html: |
-    <h1 id="trovato">Trovato</h1>
+    <span id="trovato"></span>
     <p>A content management system built in Rust, reimagining Drupal 6's mental model with modern foundations: WASM-sandboxed plugins, JSONB field storage, a JSON Render Tree for security, and Stages from day one.</p>
     <p><strong>Codebase:</strong> https://github.com/jeremyandrews/trovato
     <strong>Design docs:</strong> v2.1 (Feb 2026)</p>

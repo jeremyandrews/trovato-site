@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Architecture.md
   html: |
-    <h1 id="trovato-architecture-components">Trovato: Architecture Components</h1>
+    <span id="trovato-architecture-components"></span>
     <h2 id="stack">Stack</h2>
     <table><thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead><tbody>
     <tr><td>HTTP</td><td>Axum + Tokio</td><td>Async web framework, Tower middleware</td></tr>

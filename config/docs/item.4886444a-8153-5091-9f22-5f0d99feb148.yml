@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Infrastructure.md
   html: |
-    <h1 id="trovato-design-infrastructure">Trovato Design: Infrastructure</h1>
+    <span id="trovato-design-infrastructure"></span>
     <p><em>Sections 11-15 of the v2.1 Design Document</em></p>
     <hr />
     <h2 id="11-file-handling">11. File Handling</h2>

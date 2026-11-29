@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Plugin-SDK.md
   html: |
-    <h1 id="trovato-design-plugin-sdk-specification">Trovato Design: Plugin SDK Specification</h1>
+    <span id="trovato-design-plugin-sdk-specification"></span>
     <p><em>New document — fills the gap identified in Section 22 of the v2.1 design.</em></p>
     <p>This document specifies the <code>trovato_sdk</code> crate: the types, macros, host function bindings, and conventions that plugin authors use to build Trovato plugins. It is the authoritative reference for the plugin developer experience.</p>
     <p><strong>Design principle:</strong> Write the code you want developers to write, then build the Kernel to run it. If the SDK requires developers to understand WASM memory layout, JSON serialization, or handle indices, the design is wrong.</p>

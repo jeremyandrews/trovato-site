@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Plugin-System.md
   html: |
-    <h1 id="trovato-design-plugin--tap-system">Trovato Design: Plugin &amp; Tap System</h1>
+    <span id="trovato-design-plugin--tap-system"></span>
     <p><em>Sections 3-4 of the v2.1 Design Document</em></p>
     <hr />
     <h2 id="3-the-plugin-system-wasm">3. The Plugin System (WASM)</h2>

@@ -99,7 +99,7 @@ fn main() -> std::process::ExitCode {
             continue;
         };
 
-        let rendered = render::render(markdown, doc.title, &|link| resolve_link(doc.source, link));
+        let rendered = render::render(markdown, &|link| resolve_link(doc.source, link));
         for link in &rendered.links {
             match resolve_link(doc.source, link) {
                 Some(target) if target.starts_with("/learn/") || target.starts_with("/static/") => {

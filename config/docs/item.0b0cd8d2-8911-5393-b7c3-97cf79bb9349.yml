@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/coding-standards.md
   html: |
-    <h1 id="trovato-coding-standards">Trovato Coding Standards</h1>
+    <span id="trovato-coding-standards"></span>
     <h2 id="quick-start">Quick Start</h2>
     <p>New to the codebase? Follow these five rules and you'll be fine:</p>
     <ol>

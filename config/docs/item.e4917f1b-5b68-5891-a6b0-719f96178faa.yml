@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/ai-integration.md
   html: |
-    <h1 id="trovato-ai-integration">Trovato AI Integration</h1>
+    <span id="trovato-ai-integration"></span>
     <p><strong>Status:</strong> Design complete
     <strong>Date:</strong> 2026-02-22
     <strong>Context:</strong> Inspired by Drupal's AI module ecosystem, adapted to Trovato's WASM plugin architecture, tap system, and existing concepts.</p>

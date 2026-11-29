@@ -16,16 +16,16 @@ pub struct Rendered {
 /// `resolve` maps a link as written in the kernel repository to where it lives on
 /// this site, or returns `None` to leave it pointing at GitHub.
 ///
-/// `title` is the title the site gives the document. The page template prints
-/// it as the page's `<h1>`, so a document that opens with the same words as its
-/// own `# Title` loses that heading here: see `drop_leading_title`.
+/// The page template prints the site's title for the document as the page's
+/// `<h1>`, so a document's own opening `# Title` is dropped here: see
+/// `drop_leading_title`.
 ///
 /// The whole document goes through one HTML writer. The writer keeps state
 /// across events: whether it is in a table's head or its body, and the text
 /// that becomes an image's `alt`. A writer started part way through either
 /// gets it wrong, which is how every table body cell came out as a `<th>` and
 /// every screenshot lost its alt text to a stray paragraph beside it.
-pub fn render(markdown: &str, title: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rendered {
+pub fn render(markdown: &str, resolve: &dyn Fn(&str) -> Option<String>) -> Rendered {
     let mut options = Options::empty();
     options.insert(Options::ENABLE_TABLES);
     options.insert(Options::ENABLE_STRIKETHROUGH);
@@ -114,7 +114,7 @@ pub fn render(markdown: &str, title: &str, resolve: &dyn Fn(&str) -> Option<Stri
     }
 
     add_heading_ids(&mut events);
-    drop_leading_title(&mut events, title);
+    drop_leading_title(&mut events);
 
     let mut out = String::with_capacity(markdown.len() * 2);
     flush(&mut events, &mut out);
@@ -161,20 +161,21 @@ fn add_heading_ids(events: &mut [Event]) {
     }
 }
 
-/// Drop the document's opening `<h1>` when it repeats `title`.
+/// Drop the document's opening `<h1>`, whatever it says.
 ///
 /// Every mirrored document starts with its own `# Title`, and the page template
-/// already prints the site's title as the page's `<h1>`. When the two say the
-/// same thing, the page showed it twice: once as the page title and again
-/// below the "Mirrored from" line. A heading that says something else stays,
-/// because then it is not a repeat.
+/// already prints the site's title as the page's `<h1>`. Kept, the page shows a
+/// second title below the "Mirrored from" line: the same words again, or other
+/// words for the same thing ("Trovato Coding Standards" under "Coding
+/// standards"). Either way a page has one title, and it is the site's. Only the
+/// opening block goes. An `<h1>` further down the document stays.
 ///
 /// Runs after `add_heading_ids`, so every later heading keeps the id GitHub
 /// gives it. GitHub counts the opening heading when it numbers repeats.
 ///
 /// The heading's own id stays, on an empty element where the heading was, so
 /// a link to the title's anchor still has a target.
-fn drop_leading_title(events: &mut Vec<Event>, title: &str) {
+fn drop_leading_title(events: &mut Vec<Event>) {
     if !matches!(
         events.first(),
         Some(Event::Start(Tag::Heading {
@@ -190,15 +191,6 @@ fn drop_leading_title(events: &mut Vec<Event>, title: &str) {
     else {
         return;
     };
-    let mut text = String::new();
-    for event in &events[1..end] {
-        if let Event::Text(t) | Event::Code(t) = event {
-            text.push_str(t);
-        }
-    }
-    if !same_words(&text, title) {
-        return;
-    }
     let anchor = match events.first() {
         Some(Event::Start(Tag::Heading { id: Some(id), .. })) => {
             Some(format!("<span id=\"{}\"></span>\n", escape_attribute(id)))
@@ -224,16 +216,6 @@ fn escape_attribute(value: &str) -> String {
         }
     }
     out
-}
-
-/// Whether two titles are the same words, ignoring case and spacing.
-fn same_words(a: &str, b: &str) -> bool {
-    let words = |s: &str| {
-        s.split_whitespace()
-            .map(str::to_lowercase)
-            .collect::<Vec<_>>()
-    };
-    words(a) == words(b)
 }
 
 /// A heading's text as GitHub's anchor for it.
@@ -279,7 +261,7 @@ mod tests {
     use super::render;
 
     fn html(markdown: &str) -> String {
-        render(markdown, "A title", &|_| None).html
+        render(markdown, &|_| None).html
     }
 
     #[test]
@@ -311,7 +293,7 @@ mod tests {
 
     #[test]
     fn links_in_a_table_are_rewritten() {
-        let out = render("| [a](x.md) |\n| - |\n| [b](y.md) |\n", "A title", &|l| {
+        let out = render("| [a](x.md) |\n| - |\n| [b](y.md) |\n", &|l| {
             Some(format!("/learn/{l}"))
         })
         .html;
@@ -355,7 +337,7 @@ mod tests {
     }
 
     #[test]
-    fn an_opening_h1_that_repeats_the_title_is_dropped() {
+    fn an_opening_h1_is_dropped_and_later_ids_keep_their_numbering() {
         let out = html("# A Title\n\nText.\n\n## A title\n");
         assert!(!out.contains("<h1"), "{out}");
         assert!(out.contains("<p>Text.</p>"), "{out}");
@@ -371,16 +353,50 @@ mod tests {
     }
 
     #[test]
-    fn an_opening_h1_that_says_something_else_stays() {
-        let out = html("# Another title\n\nText.\n");
+    fn a_differently_worded_opening_h1_is_dropped_and_its_anchor_kept() {
+        // The site calls this page "Coding standards"; the document does not.
+        let out = html("# Trovato Coding Standards\n\nText.\n");
+        assert!(!out.contains("<h1"), "{out}");
         assert!(
-            out.contains(r#"<h1 id="another-title">Another title</h1>"#),
+            out.starts_with(r#"<span id="trovato-coding-standards"></span>"#),
             "{out}"
         );
+        assert!(out.contains("<p>Text.</p>"), "{out}");
     }
 
     #[test]
-    fn an_h1_that_is_not_first_stays() {
+    fn a_document_with_no_opening_h1_is_unchanged() {
+        for markdown in ["Text.\n\n## Section\n", "## Section\n\nText.\n"] {
+            let out = html(markdown);
+            assert!(!out.contains("<span id="), "{out}");
+            let mut expected = String::new();
+            pulldown_cmark::html::push_html(
+                &mut expected,
+                pulldown_cmark::Parser::new(markdown).map(|e| match e {
+                    pulldown_cmark::Event::Start(pulldown_cmark::Tag::Heading {
+                        level,
+                        attrs,
+                        classes,
+                        ..
+                    }) => pulldown_cmark::Event::Start(pulldown_cmark::Tag::Heading {
+                        level,
+                        id: Some("section".into()),
+                        classes,
+                        attrs,
+                    }),
+                    other => other,
+                }),
+            );
+            assert_eq!(out, expected);
+        }
+    }
+
+    #[test]
+    fn a_later_h1_is_kept_with_its_id() {
+        let out = html("# Opening\n\nText.\n\n# Later\n\nMore.\n");
+        assert!(out.starts_with(r#"<span id="opening"></span>"#), "{out}");
+        assert!(out.contains(r#"<h1 id="later">Later</h1>"#), "{out}");
+        assert_eq!(out.matches("<h1").count(), 1, "{out}");
         let out = html("Text.\n\n# A title\n");
         assert!(out.contains(r#"<h1 id="a-title">A title</h1>"#), "{out}");
     }

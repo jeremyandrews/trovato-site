@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Content-Model.md
   html: |
-    <h1 id="trovato-design-content-model">Trovato Design: Content Model</h1>
+    <span id="trovato-design-content-model"></span>
     <p><em>Sections 6-8 of the v2.1 Design Document</em></p>
     <hr />
     <h2 id="6-items-and-the-content-type-system-cck">6. Items and the Content Type System (CCK)</h2>

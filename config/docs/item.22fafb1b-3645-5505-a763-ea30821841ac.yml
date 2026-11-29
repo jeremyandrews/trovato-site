@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/api-reference.md
   html: |
-    <h1 id="trovato-cms--api-reference">Trovato CMS — API Reference</h1>
+    <span id="trovato-cms--api-reference"></span>
     <p>Trovato exposes a JSON API suitable for headless CMS usage. All endpoints
     accept and return <code>application/json</code> unless otherwise noted.</p>
     <h2 id="conventions">Conventions</h2>

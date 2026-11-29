@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/building-your-first-site.md
   html: |
-    <h1 id="building-your-first-site-with-trovato">Building Your First Site with Trovato</h1>
+    <span id="building-your-first-site-with-trovato"></span>
     <p>This guide walks through setting up a traditional website with pages, blog posts, and navigation using a fresh Trovato installation.</p>
     <h2 id="1-run-the-installer">1. Run the Installer</h2>
     <p>Start the kernel and run the installer as the tutorial describes in <a href="/learn/tutorial-01-hello-trovato#step-1-run-the-kernel">Part 1, Step 1: Run the kernel</a>. Part 1 then goes on to your own content type, a gather, a URL alias and a pathauto pattern (<a href="/learn/tutorial-01-hello-trovato#step-2-a-content-type">Step 2: A content type</a>). This guide needs none of that: it uses the content types a fresh site already has.</p>

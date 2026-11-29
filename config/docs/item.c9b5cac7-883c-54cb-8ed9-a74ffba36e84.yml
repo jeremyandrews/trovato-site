@@ -5,7 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/design/Design-Render-Theme.md
   html: |
-    <h1 id="trovato-design-render-tree--forms">Trovato Design: Render Tree &amp; Forms</h1>
+    <span id="trovato-design-render-tree--forms"></span>
     <p><em>Sections 5, 10 of the v2.1 Design Document</em></p>
     <hr />
     <h2 id="5-the-render-tree-theming-layer">5. The Render Tree (Theming Layer)</h2>
