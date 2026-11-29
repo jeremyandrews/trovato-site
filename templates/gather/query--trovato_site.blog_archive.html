@@ -25,7 +25,7 @@
     {% set_global current_year = year %}
     {% endif %}
         <li class="archive__item">
-            <a href="{{ row.url | default(value="/item/" ~ row.id) | safe }}">{{ row.title }}</a>
+            <a href="{{ row.url | default(value="/item/" ~ row.id) | escape_xml | safe }}">{{ row.title }}</a>
             <time class="archive__date" datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date(format="%-d %B") }}</time>
         </li>
     {% if loop.last %}</ul>{% endif %}

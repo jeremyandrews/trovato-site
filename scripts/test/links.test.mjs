@@ -11,6 +11,16 @@ test("item links are found once each, and pretty paths are not item links", () =
   assert.deepEqual(itemLinks(html), [`/item/${ID}`]);
 });
 
+test("an item link with entity encoded slashes is still an item link", () => {
+  const html = `<a class="x" href="&#x2F;item&#x2F;${ID}">a</a><a href='&#47;item&#47;${ID}'>b</a>`;
+  assert.deepEqual(itemLinks(html), [`/item/${ID}`]);
+});
+
+test("the canonical path is read whatever order the attributes are in", () => {
+  assert.equal(canonicalPath('<link href="https://trovato.rs/news/a-post" rel="canonical">'), "/news/a-post");
+  assert.equal(canonicalPath('<link rel="stylesheet" href="/s.css"><link rel="canonical" href="/b">'), "/b");
+});
+
 test("the canonical path is read from the canonical link", () => {
   const html = '<link rel="canonical" href="https://trovato.rs/news/a-post">';
   assert.equal(canonicalPath(html), "/news/a-post");

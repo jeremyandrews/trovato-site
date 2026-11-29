@@ -171,6 +171,9 @@ fn add_heading_ids(events: &mut [Event]) {
 ///
 /// Runs after `add_heading_ids`, so every later heading keeps the id GitHub
 /// gives it. GitHub counts the opening heading when it numbers repeats.
+///
+/// The heading's own id stays, on an empty element where the heading was, so
+/// a link to the title's anchor still has a target.
 fn drop_leading_title(events: &mut Vec<Event>, title: &str) {
     if !matches!(
         events.first(),
@@ -193,9 +196,34 @@ fn drop_leading_title(events: &mut Vec<Event>, title: &str) {
             text.push_str(t);
         }
     }
-    if same_words(&text, title) {
-        events.drain(..=end);
+    if !same_words(&text, title) {
+        return;
     }
+    let anchor = match events.first() {
+        Some(Event::Start(Tag::Heading { id: Some(id), .. })) => {
+            Some(format!("<span id=\"{}\"></span>\n", escape_attribute(id)))
+        }
+        _ => None,
+    };
+    events.drain(..=end);
+    if let Some(anchor) = anchor {
+        events.insert(0, Event::Html(anchor.into()));
+    }
+}
+
+/// A value escaped for a double quoted HTML attribute.
+fn escape_attribute(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for c in value.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '"' => out.push_str("&quot;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 /// Whether two titles are the same words, ignoring case and spacing.
@@ -330,9 +358,16 @@ mod tests {
     fn an_opening_h1_that_repeats_the_title_is_dropped() {
         let out = html("# A Title\n\nText.\n\n## A title\n");
         assert!(!out.contains("<h1"), "{out}");
-        assert!(out.starts_with("<p>Text.</p>"), "{out}");
+        assert!(out.contains("<p>Text.</p>"), "{out}");
         // GitHub counted the dropped heading, so the next one keeps its `-1`.
         assert!(out.contains(r#"<h2 id="a-title-1">A title</h2>"#), "{out}");
+    }
+
+    #[test]
+    fn the_dropped_title_keeps_its_anchor() {
+        let out = html("# A Title\n\nText.\n");
+        assert!(out.starts_with(r#"<span id="a-title"></span>"#), "{out}");
+        assert!(!out.contains("<h1"), "{out}");
     }
 
     #[test]

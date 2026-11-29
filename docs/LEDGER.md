@@ -1726,6 +1726,18 @@ passed because `/item/{uuid}` answers 200.
   `scripts/test/links.test.mjs`. The gate runs in CI, in
   `scripts/check-all.sh` and in `deploy/k3s/gate.sh`.
 
+- **Escaped for the attribute.** An alias is free text, and the kernel allows
+  an `&` in one. The listings print `row.url` through `escape_xml`, which
+  escapes `&`, `"`, `<`, `>` and `'` and leaves slashes alone.
+  `checks/tests/listing_templates.rs` renders all four templates with Tera and
+  an alias holding a quote.
+- **The title's anchor stays.** Where the repeated heading is dropped, an empty
+  `<span>` keeps its id, so `#part-1-hello-trovato` still has a target.
+- **The gate reads attributes as a browser does.** It decodes character
+  references, so `&#x2F;item&#x2F;{uuid}` counts as an item link. It finds the
+  canonical link whatever order its attributes are in, and an item page with
+  no canonical URL fails, because then the gate cannot tell.
+
 Search results still link `/item/{id}`. They need the kernel fix.
 
 | Check | Result |

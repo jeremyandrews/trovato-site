@@ -26,7 +26,7 @@
     {% set_global current_section = section %}
     {% endif %}
         <li class="docs-index__item">
-            <a href="{{ row.url | default(value="/item/" ~ row.id) | safe }}">{{ row.title }}</a>
+            <a href="{{ row.url | default(value="/item/" ~ row.id) | escape_xml | safe }}">{{ row.title }}</a>
         </li>
     {% if loop.last %}</ul>{% endif %}
     {% endfor %}

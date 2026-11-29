@@ -17,3 +17,5 @@ serde_json = { workspace = true }
 # The search template test reads the kernel's template at the pinned tag from
 # raw.githubusercontent.com, as the documentation mirror does.
 ureq = { workspace = true }
+# The listing template test renders the templates with the kernel's engine.
+tera = { workspace = true }

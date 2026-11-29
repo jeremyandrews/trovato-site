@@ -7,7 +7,8 @@
 // (default http://127.0.0.1:3080). For each `/item/{uuid}` link on them it
 // fetches that page, and fails when its canonical path is anything other than
 // the `/item/` address itself: that item has an alias, and the listing should
-// have linked it. Then it applies the rules in scripts/links-check.mjs to one
+// have linked it. A page with no canonical URL fails too, because then the
+// gate cannot tell. Then it applies the rules in scripts/links-check.mjs to one
 // documentation page. Plain HTTP, no browser.
 import { BASE } from "./pages.mjs";
 import { canonicalPath, docsPageProblems, itemLinks } from "./links-check.mjs";
@@ -52,8 +53,11 @@ for (const path of LISTINGS) {
       problems.push(`${link} answers ${item.status}`);
       continue;
     }
+    // No canonical link means the gate cannot tell whether the item has an
+    // alias, and a gate that cannot tell does not pass.
     const canonical = canonicalPath(await item.text());
-    if (canonical && canonical !== link) problems.push(`links ${link}, which is ${canonical}`);
+    if (canonical === null) problems.push(`links ${link}, which names no canonical URL`);
+    else if (canonical !== link) problems.push(`links ${link}, which is ${canonical}`);
   }
   report(path, problems);
 }

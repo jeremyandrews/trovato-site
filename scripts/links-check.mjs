@@ -7,11 +7,36 @@
 // The aliased page was there the whole time, and every listing linked past it.
 // The crawl passed, because `/item/{uuid}` answers 200.
 
-const ITEM_LINK = /href="(\/item\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/g;
+const UUID = /^\/item\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** Every distinct `/item/{uuid}` href on a page, in order of first use. */
+/**
+ * An attribute value as the browser reads it: character references decoded.
+ * Tera's default escaping writes a slash as `&#x2F;`, and a browser follows
+ * `&#x2F;item&#x2F;{uuid}` to the same page as `/item/{uuid}`.
+ */
+export function decodeAttribute(value) {
+  return value.replace(/&(#x[0-9a-f]+|#[0-9]+|amp|quot|apos|lt|gt);/gi, (whole, ref) => {
+    const r = ref.toLowerCase();
+    if (r.startsWith("#x")) return String.fromCodePoint(parseInt(r.slice(2), 16));
+    if (r.startsWith("#")) return String.fromCodePoint(parseInt(r.slice(1), 10));
+    return { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" }[r] ?? whole;
+  });
+}
+
+/** The value of `name` on one tag's markup, decoded, or null. */
+function attribute(tag, name) {
+  const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"));
+  return m ? decodeAttribute(m[1] ?? m[2] ?? m[3]) : null;
+}
+
+/** Every distinct `/item/{uuid}` href on a page, decoded, in order of first use. */
 export function itemLinks(html) {
-  return [...new Set([...html.matchAll(ITEM_LINK)].map((m) => m[1]))];
+  const links = [];
+  for (const [tag] of html.matchAll(/<a\s[^>]*>/gi)) {
+    const href = attribute(tag, "href");
+    if (href !== null && UUID.test(href)) links.push(href);
+  }
+  return [...new Set(links)];
 }
 
 /**
@@ -21,7 +46,14 @@ export function itemLinks(html) {
  * page whose canonical path is something else is a page with a pretty path.
  */
 export function canonicalPath(html) {
-  const href = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  let href = null;
+  for (const [tag] of html.matchAll(/<link\s[^>]*>/gi)) {
+    const rel = attribute(tag, "rel");
+    if (rel && rel.toLowerCase().split(/\s+/).includes("canonical")) {
+      href = attribute(tag, "href");
+      break;
+    }
+  }
   if (!href) return null;
   try {
     return new URL(href, "http://x").pathname;

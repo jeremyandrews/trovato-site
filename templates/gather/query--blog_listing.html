@@ -19,7 +19,7 @@
     <ul class="listing__items">
         {% for row in rows %}
         <li class="teaser">
-            <h2 class="teaser__title"><a href="{{ row.url | default(value="/item/" ~ row.id) | safe }}">{{ row.title }}</a></h2>
+            <h2 class="teaser__title"><a href="{{ row.url | default(value="/item/" ~ row.id) | escape_xml | safe }}">{{ row.title }}</a></h2>
             <p class="teaser__meta">
                 <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date }}</time>
             </p>

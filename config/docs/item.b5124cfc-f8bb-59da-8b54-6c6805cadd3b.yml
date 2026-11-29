@@ -5,6 +5,7 @@ created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/25e12179f9dc9c13f39950ba36b520a6cfe488e3/docs/tutorial/part-10-best-practices.md
   html: |
+    <span id="part-10-best-practices"></span>
     <p>Parts 1 to 9 built Ritrovo one step at a time. This part is the rules to take
     to your next site. Each rule says what to do and why, and names the kernel code
     that makes it true, as a path in the <code>jeremyandrews/trovato</code> repository and a
