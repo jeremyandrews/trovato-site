@@ -1956,15 +1956,16 @@ eleven translations.
 
 `scripts/crawl.mjs` finds the main menu by its label, and the label is
 "Principale" on an Italian page, so the crawl accepts either. `scripts/pages.mjs`
-takes `PLAYWRIGHT_PROXY`. This run's session could not reach the LAN from any
-browser, and Chrome refused it outright (`ERR_BLOCKED_BY_CLIENT`), so the
-review site gates ran the bundled Chromium through a local proxy.
+takes `PLAYWRIGHT_PROXY`. In this run's session no browser could reach the
+LAN directly, so the review site gates ran the bundled Chromium through a
+local proxy, and the check in Chrome went through a local relay on loopback
+that forwards to the review site with its own host name.
 
 **Results.** Locally, on a fresh `./scripts/run.sh --fresh --proxy`: fmt,
 clippy, `cargo test`, the docs mirror, crawl, front, links, learn, header,
 italian, a11y, shoot, moderation, round trip and the production profile all
 pass, and the production check leaves no container behind. On the review
-site, `deploy/k3s/gate.sh` passes all ten gates. In a browser, /it/, /it/learn,
+site, `deploy/k3s/gate.sh` passes all ten gates. In Chrome, /it/, /it/learn,
 /it/blog, /it/news and the Italian post show no English interface at 1440 and
 390, light and dark, and /, /learn and /ai-search are unchanged. No console
 errors.
