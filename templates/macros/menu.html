@@ -1,0 +1,17 @@
+{# Menu labels in Italian, for the main and the footer menu alike.
+
+   Keyed by the address a link has on an Italian page. The kernel swaps in a
+   translated label only for a link to an item whose label is the item's own
+   title (crates/kernel/src/menu/navigation.rs). "Why" is shorter than the
+   page's title, "Why Trovato", so it stays as written, and a listing or a
+   plugin page has no translation to read at all. Goes when the kernel can
+   carry a translated label for any menu link. #}
+{% macro italian_label(path, title) -%}
+{%- if path == '/it/why' -%}Perché
+{%- elif path == '/it/learn' -%}Impara
+{%- elif path == '/it/news' -%}Notizie
+{%- elif path == '/it/search' -%}Cerca
+{%- elif path == '/it/contact' -%}Contatti
+{%- else -%}{{ title }}
+{%- endif -%}
+{%- endmacro italian_label %}

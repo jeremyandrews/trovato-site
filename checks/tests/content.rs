@@ -696,6 +696,24 @@ fn the_plugin_post_describes_the_manifest_the_plugin_has() {
     }
 }
 
+/// Whether `text` uses "post" or "posts" as a word, in any case.
+fn says_posted(text: &str) -> bool {
+    text.split(|c: char| !c.is_alphabetic())
+        .any(|w| w.eq_ignore_ascii_case("post") || w.eq_ignore_ascii_case("posts"))
+}
+
+#[test]
+fn says_posted_finds_the_word_however_the_sentence_is_written() {
+    assert!(says_posted(
+        "With JavaScript turned off, the same query posts to the server"
+    ));
+    assert!(says_posted("it is sent as a POST."));
+    assert!(!says_posted(
+        "the form sends the same query to the server in the page address"
+    ));
+    assert!(!says_posted("a postcard, a poster"));
+}
+
 /// The search form sends a GET, so the /ai-search page must not say the query
 /// is posted.
 #[test]
@@ -703,20 +721,20 @@ fn the_ai_search_page_does_not_say_the_query_is_posted() {
     let page =
         std::fs::read_to_string(config_dir().join("item.0193b000-0003-7000-8000-000000000015.yml"))
             .unwrap();
-    let sentence = page
-        .split(['.', ';'])
-        .find(|s| s.contains("JavaScript turned off") || s.contains("same query"))
-        .unwrap_or_default();
+    // Every paragraph that talks about search without JavaScript, whatever its
+    // wording, and all of each one.
+    let paragraphs: Vec<&str> = page
+        .split("</p>")
+        .filter(|p| p.contains("JavaScript"))
+        .collect();
     assert!(
-        !sentence.is_empty(),
-        "the no-JavaScript sentence is missing"
+        !paragraphs.is_empty(),
+        "the no-JavaScript paragraph is missing"
     );
-    let rest = page.split("Search still works").nth(1).unwrap_or_default();
-    let rest = rest.split("</p>").next().unwrap_or_default();
-    for word in rest.split(|c: char| !c.is_alphabetic()) {
+    for paragraph in paragraphs {
         assert!(
-            !word.eq_ignore_ascii_case("post") && !word.eq_ignore_ascii_case("posts"),
-            "the no-JavaScript sentence says the query is posted: {rest}"
+            !says_posted(paragraph),
+            "the no-JavaScript paragraph says the query is posted: {paragraph}"
         );
     }
     let form = std::fs::read_to_string(

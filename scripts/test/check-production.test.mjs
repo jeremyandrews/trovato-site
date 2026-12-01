@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, chmodSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, chmodSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,12 +33,16 @@ exit ${dockerExit}
 `,
   );
   chmodSync(join(dir, "docker"), 0o755);
-  const r = spawnSync("bash", [script, "--stop-only"], {
-    env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
-    encoding: "utf8",
-  });
-  const calls = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
-  return { status: r.status, stderr: r.stderr, calls };
+  try {
+    const r = spawnSync("bash", [script, "--stop-only"], {
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+      encoding: "utf8",
+    });
+    const calls = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
+    return { status: r.status, stderr: r.stderr, calls };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 test("down runs while the env file still exists, and the file is removed after", () => {

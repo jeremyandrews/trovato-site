@@ -1890,7 +1890,17 @@ Seven leftovers recorded by C2b, C6, C8, C18 and C19, each checked on `main`
    is written as numbers, because the date filter only knows English month
    names. "Twenty fields, one row" is now translated ("Venti campi, una
    riga", with its Italian alias), so the site has an Italian post with an
-   Italian `<title>`.
+   Italian `<title>`. "Recent posts" lists a translated post under its
+   Italian title and Italian address: the listing query returns each item's
+   own title, so the plugin reads the Italian one from the site's
+   translations and prints both links with `lang`. A link whose destination
+   differs by language (a post's "Tutti gli articoli" and "Archivio", a news
+   item's "Tutte le notizie", the listing's link to the archive) is printed
+   twice the same way, the Italian one under `/it`, and the breadcrumb on an
+   Italian page links `/it/` and the Italian listings. The menu labels live
+   in one macro, `templates/macros/menu.html`, used by both menus. The
+   header's search form still submits to `/search`: the kernel serves its
+   search page in English at `/it/search` too.
 2. **0.105.0 sentences in two dated posts. Fixed**, against the kernel at
    `v0.105.0`. "What a plugin may reach": the manifest is shown on /rust, not
    the front page; the SDK has item-api bindings; the kernel knows sixteen
@@ -1905,8 +1915,9 @@ Seven leftovers recorded by C2b, C6, C8, C18 and C19, each checked on `main`
    0.105.0 can write a translation three ways. Dates and arguments unchanged.
 3. **/ai-search "posts". Fixed.** The form sends a GET: "the form sends the
    same query to the server in the page address".
-4. **Lane polish. Fixed.** "that is deliberate" now appears once in the
-   plugin post (the other became "on purpose"); the news listing reads
+4. **Lane polish. Fixed.** "that is deliberate" no longer appears in the
+   plugin post: one became "on purpose", and the other went with the
+   rewritten raw SQL paragraph; the news listing reads
    "Releases, milestones and other changes to Trovato."; `trovato_book` is
    called a plugin in the 0.101.0 post; "a front proxy, a small web server in
    front of the kernel that receives every request first" is introduced in
@@ -1930,8 +1941,11 @@ Seven leftovers recorded by C2b, C6, C8, C18 and C19, each checked on `main`
 untranslated /it/blog/what-a-plugin-may-reach at 1440, and checks
 `<html lang="it">`, the Italian `<title>`, and no English shown in the header,
 footer, menus, breadcrumb, sidebar, recent posts, listing, byline, post
-footer or comments. Then /, /learn, /blog and /news keep their English titles
-and show no Italian. It runs in CI, `scripts/check-all.sh` and
+footer or comments, counting placeholders and accessible labels and leaving
+out what readers wrote in comments. On /it/ a translated post in "Recent
+posts" must show its Italian title. Any request off the site's origin is
+refused and fails the page. Then /, /learn, /blog and /news keep their
+English titles and show no Italian. It runs in CI, `scripts/check-all.sh` and
 `deploy/k3s/gate.sh`. On `main` it fails every Italian page.
 `scripts/test/check-production.test.mjs` runs the cleanup with a fake
 `docker` and checks the env file still exists when `down` runs, is gone
@@ -1955,9 +1969,7 @@ site, `deploy/k3s/gate.sh` passes all ten gates. In a browser, /it/, /it/learn,
 390, light and dark, and /, /learn and /ai-search are unchanged. No console
 errors.
 
-**Left as it is.** "Recent posts" on /it/ lists "Twenty fields, one row"
-under its English title, because the listing query returns the item's own
-title, not its translation. /it/contact is served with `<html lang="en">` by
+**Left as it is.** /it/contact is served with `<html lang="en">` by
 the kernel's plugin page route, and the search page sets its own English
 title. Neither page is on this change's list. The blog listing's teaser
 prints `&amp;#8217;` as text where a post's body has an apostrophe entity.

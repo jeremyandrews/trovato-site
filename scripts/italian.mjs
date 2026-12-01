@@ -16,7 +16,8 @@
 import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
-import { italianProblems, englishProblems, snapshotInPage } from "./italian-check.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import { italianProblems, englishProblems, snapshotInPage, translatedTitles } from "./italian-check.mjs";
 
 // The titles are the ones the templates and the translations give: the front
 // page's own title is "trovato" in both languages, a listing's comes from
@@ -38,15 +39,39 @@ const ENGLISH = [
   { path: "/news", title: "News" },
 ];
 
+// Every translated post's English and Italian title, from the config: on /it/
+// a translated post in "Recent posts" must show its Italian one.
+const CONFIG = new URL("../config/", import.meta.url);
+const translationsText = readFileSync(new URL("variable.plugin.trovato_site.site_translations.yml", CONFIG), "utf8");
+const items = new Map(
+  readdirSync(CONFIG)
+    .filter((f) => f.startsWith("item.") && f.endsWith(".yml"))
+    .map((f) => [f.slice("item.".length, -".yml".length), readFileSync(new URL(f, CONFIG), "utf8")]),
+);
+const TRANSLATED = translatedTitles(JSON.parse(translationsText.split("value: ")[1]), items);
+if (TRANSLATED.size === 0) {
+  console.log("FAIL  no translated post in the config to check \"Recent posts\" against");
+  process.exit(1);
+}
+
 const browser = await chromium.launch(LAUNCH);
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await context.newPage();
 // Images and fonts say nothing about language, and the kernel rate-limits
 // every GET at 100 a minute per address. The stylesheet is kept: it is what
-// hides the string in the other language.
-await page.route("**/*", (route) =>
-  ["image", "font", "media"].includes(route.request().resourceType()) ? route.abort() : route.continue(),
-);
+// hides the string in the other language. Nothing leaves the site's origin:
+// such a request is refused before it is sent, and fails the page it came
+// from.
+const ORIGIN = new URL(BASE).origin;
+let offOrigin = [];
+await page.route("**/*", (route) => {
+  const request = route.request();
+  if (new URL(request.url()).origin !== ORIGIN) {
+    offOrigin.push(request.url());
+    return route.abort();
+  }
+  return ["image", "font", "media"].includes(request.resourceType()) ? route.abort() : route.continue();
+});
 
 // Load a page, and load it again if anything it asked for was refused with a
 // 429: a page missing its stylesheet shows both languages at once.
@@ -66,11 +91,13 @@ async function open(url) {
 
 let failed = 0;
 async function check(expected, rule) {
+  offOrigin = [];
   const { status, limited } = await open(BASE + expected.path);
   let problems;
   if (status !== 200) problems = [`status ${status}`];
   else if (limited) problems = [`still rate limited after retrying (${limited} request(s))`];
-  else problems = rule(await page.evaluate(snapshotInPage), expected);
+  else problems = rule(await page.evaluate(snapshotInPage), expected, TRANSLATED);
+  for (const url of offOrigin) problems.push(`asked for ${url}, off this site's origin`);
   if (problems.length === 0) {
     console.log(`ok    ${expected.path}`);
   } else {

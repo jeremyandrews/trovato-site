@@ -79,10 +79,14 @@ export function requiredRegions(path) {
 
 /// Problems with one Italian page's snapshot.
 ///
-///   snap: { lang, title, regions: { [name]: text }, wrongLanguage: [text] }
+///   snap: { lang, title, regions: { [name]: text }, wrongLanguage: [text],
+///           postLinks: [text] }
 ///   expected: { path, title } where a null title is not checked (an English
 ///             post served at an Italian address keeps its own title)
-export function italianProblems(snap, expected) {
+///   translated: Map of English title to Italian title, for every post the
+///               site translates. A post in "Recent posts" whose English
+///               title is in it must be shown under its Italian one.
+export function italianProblems(snap, expected, translated = new Map()) {
   const problems = [];
   if (snap.lang !== "it") problems.push(`<html lang="${snap.lang}">, expected "it"`);
   if (expected.title !== null && snap.title !== expected.title) {
@@ -96,7 +100,29 @@ export function italianProblems(snap, expected) {
     if (english.length) problems.push(`English in the ${name}: ${english.map((e) => `"${e}"`).join(", ")}`);
   }
   for (const text of snap.wrongLanguage) problems.push(`an English string is showing: "${text}"`);
+  for (const text of snap.postLinks ?? []) {
+    if (translated.has(text)) {
+      problems.push(`"Recent posts" lists "${text}", which is translated as "${translated.get(text)}"`);
+    }
+  }
   return problems;
+}
+
+/// English title to Italian title for every translated blog post and news
+/// item, from the site's translations and the items' own config.
+///
+///   translations: the parsed `value` of the translations variable
+///   items: Map of item id to its config file's text
+export function translatedTitles(translations, items) {
+  const titles = new Map();
+  for (const [id, languages] of Object.entries(translations)) {
+    const it = languages?.it?.title;
+    const text = items.get(id);
+    if (!it || !text || !/^type: (blog|news)$/m.test(text)) continue;
+    const en = text.match(/^title: (.*)$/m)?.[1]?.trim().replace(/^'(.*)'$/, "$1");
+    if (en) titles.set(en, it);
+  }
+  return titles;
 }
 
 /// Problems with one English page's snapshot: the English interface is
@@ -126,9 +152,11 @@ export function snapshotInPage() {
     "post footer": ".item__footer",
     comments: ".comments",
   };
-  // Content, not interface: the titles of posts in "Recent posts", and the
-  // current page's own title as the breadcrumb's last crumb.
-  const SKIP = '.front-listing__link, .breadcrumb [aria-current="page"]';
+  // Content, not interface: the titles of posts in "Recent posts" (checked on
+  // their own, below), the current page's own title as the breadcrumb's last
+  // crumb, and what a reader wrote in a comment, under their own name.
+  const SKIP =
+    '.front-listing__link, .breadcrumb [aria-current="page"], .comment__body, .comment__author';
   const lang = document.documentElement.lang;
   const shown = (el) => {
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
@@ -149,6 +177,17 @@ export function snapshotInPage() {
       if (!shown(el)) continue;
       parts.push(n.textContent.trim());
     }
+    // Words a reader sees or hears that are not text nodes: a placeholder, a
+    // button's value, and a landmark's or control's accessible label.
+    for (const el of [root, ...root.querySelectorAll("[placeholder], [aria-label], input[type=submit][value], input[type=button][value]")]) {
+      if (el.closest(SKIP) || !shown(el)) continue;
+      const marked = el.closest("[lang]");
+      if (marked && marked !== document.documentElement && marked.getAttribute("lang") !== lang) continue;
+      for (const attr of ["placeholder", "aria-label", "value"]) {
+        const v = el.getAttribute(attr);
+        if (v && (attr !== "value" || el.matches("input[type=submit], input[type=button]"))) parts.push(v.trim());
+      }
+    }
     return parts.join(" ").replace(/\s+/g, " ");
   };
   const regions = {};
@@ -160,5 +199,8 @@ export function snapshotInPage() {
   const wrongLanguage = [...document.querySelectorAll(`.l10n[lang="${other}"]`)]
     .filter(shown)
     .map((e) => e.textContent.trim());
-  return { lang, title: document.title, regions, wrongLanguage };
+  const postLinks = [...document.querySelectorAll(".front-listing__link")]
+    .filter(shown)
+    .map((e) => e.textContent.trim());
+  return { lang, title: document.title, regions, wrongLanguage, postLinks };
 }

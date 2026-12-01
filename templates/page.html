@@ -8,6 +8,7 @@
 
    The document itself is base.html, also overridden. #}
 {% extends "base.html" %}
+{% import "macros/menu.html" as menu %}
 
 {# Italian pages: each block sets `it` from `active_language`, which this
    template is given, and picks every string on it. (A set outside a block is
@@ -68,17 +69,8 @@
                        `requested_path` is new in 0.102.0; the fallback is for a
                        route that does not set it. #}
                     {% set here = requested_path | default(value=current_path | default(value='')) %}
-                    {# Italian menu labels, by the address the link has on an
-                       Italian page. The kernel swaps in a translated label
-                       only for a link to an item whose label is the item's
-                       own title (crates/kernel/src/menu/navigation.rs). "Why"
-                       is shorter than the page's title, "Why Trovato", so it
-                       stays as written, and a listing has no translation to
-                       read at all. Goes when the kernel can carry a
-                       translated label for any menu link. The footer uses the
-                       same list. #}
-                    {% set label = link.title %}
-                    {% if it %}{% if link.path == '/it/why' %}{% set label = 'Perché' %}{% elif link.path == '/it/learn' %}{% set label = 'Impara' %}{% elif link.path == '/it/news' %}{% set label = 'Notizie' %}{% endif %}{% endif %}
+                    {# Italian labels: macros/menu.html, shared with the footer. #}
+                    {% if it %}{% set label = menu::italian_label(path=link.path, title=link.title) %}{% else %}{% set label = link.title %}{% endif %}
                     <li>
                         {# aria-current, not only the active class: the class is
                            styling, and assistive technology cannot see it. #}
@@ -96,19 +88,14 @@
         {# Labelled because this site can show two search landmarks at once: this
            one and the one on the search page itself. Two unnamed landmarks with
            the same role are two things a screen reader cannot tell apart. #}
-        {% if it %}
-        <form class="site-search" action="/search" method="get" role="search" aria-label="Cerca dall&#8217;intestazione">
-            <label class="visually-hidden" for="site-search-input">Cerca nel sito</label>
-            <input type="search" id="site-search-input" name="q" class="site-search__input" placeholder="Cerca">
-            <button type="submit" class="site-search__button">Cerca</button>
+        {# One form in either language. It submits to /search on an Italian
+           page too: the kernel serves its search page in English at /it/search
+           as well, so there is no Italian results page to send it to. #}
+        <form class="site-search" action="/search" method="get" role="search" aria-label="{% if it %}Cerca dall&#8217;intestazione{% else %}Search from the header{% endif %}">
+            <label class="visually-hidden" for="site-search-input">{% if it %}Cerca nel sito{% else %}Search this site{% endif %}</label>
+            <input type="search" id="site-search-input" name="q" class="site-search__input" placeholder="{% if it %}Cerca{% else %}Search{% endif %}">
+            <button type="submit" class="site-search__button">{% if it %}Cerca{% else %}Search{% endif %}</button>
         </form>
-        {% else %}
-        <form class="site-search" action="/search" method="get" role="search" aria-label="Search from the header">
-            <label class="visually-hidden" for="site-search-input">Search this site</label>
-            <input type="search" id="site-search-input" name="q" class="site-search__input" placeholder="Search">
-            <button type="submit" class="site-search__button">Search</button>
-        </form>
-        {% endif %}
 
         <nav class="site-account" aria-label="{% if it %}Account utente{% else %}Account{% endif %}">
             {% if user_authenticated %}
@@ -191,6 +178,10 @@
     {%- if not path and crumb.title == "Blog" -%}{%- set path = "/blog" -%}{%- endif -%}
     {%- if not path and crumb.title == "Archive" -%}{%- set path = "/blog/archive" -%}{%- endif -%}
     {%- if not path and crumb.title == "Documentation" -%}{%- set path = "/learn" -%}{%- endif -%}
+    {#- On an Italian page a crumb links the Italian page: Home is /it/, and a
+        literal above names the English listing, so it gains /it. -#}
+    {%- if it and path == "/" -%}{%- set path = "/it/" -%}
+    {%- elif it and path and not crumb.path and not path is starting_with("/it/") -%}{%- set path = "/it" ~ path -%}{%- endif -%}
     {%- if path -%}
     {# SAFE: a kernel-built path or one of the literals above. Escaping renders
        every slash as `&#x2F;` — legal, and unreadable in a view-source. #}
@@ -250,10 +241,8 @@
                 <div class="footer-nav">
                     {% for link in footer_menu %}
                     {% if not link.hidden %}
-                    {# Italian labels: the main menu's list above, and the two
-                       links only the footer has. #}
-                    {% set label = link.title %}
-                    {% if it %}{% if link.path == '/it/why' %}{% set label = 'Perché' %}{% elif link.path == '/it/learn' %}{% set label = 'Impara' %}{% elif link.path == '/it/news' %}{% set label = 'Notizie' %}{% elif link.path == '/it/search' %}{% set label = 'Cerca' %}{% elif link.path == '/it/contact' %}{% set label = 'Contatti' %}{% endif %}{% endif %}
+                    {# Italian labels: macros/menu.html, as in the main menu. #}
+                    {% if it %}{% set label = menu::italian_label(path=link.path, title=link.title) %}{% else %}{% set label = link.title %}{% endif %}
                     <a href="{{ link.path }}">{{ label }}</a>
                     {% endif %}
                     {% endfor %}
