@@ -4,9 +4,11 @@
 //   npm run crawl -- --lang it     also crawl from /it/
 //
 // Fails on: any 404 or 5xx; any page that came back as a raw template-failure
-// dump; any page missing the site's own stylesheet or its main navigation; and
-// any footer language switcher that does not round trip (see the round trip
-// below, which is where the language switcher's coverage lives now).
+// dump; any page missing the site's own stylesheet or its main navigation; any
+// listing page whose visible text shows a character reference such as
+// `&#8217;` (see entities.mjs); and any footer language switcher that does not
+// round trip (see the round trip below, which is where the language switcher's
+// coverage lives now).
 //
 // The raw-dump check is the reason this exists rather than a link checker. When
 // a Tera template fails to parse, the kernel does not serve an error — it falls
@@ -16,8 +18,12 @@
 import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
+import { characterReferences, TEASER_PAGES } from "./entities.mjs";
 
-const startPaths = ["/", "/llms.txt"];
+// The teaser pages are start paths too, so the reference check below runs on
+// all six whatever the crawl happens to reach (the Italian listings are not
+// linked from the English front page).
+const startPaths = ["/", "/llms.txt", ...TEASER_PAGES];
 if (process.argv.includes("--lang")) {
   const lang = process.argv[process.argv.indexOf("--lang") + 1];
   // `/${lang}/` — the address a translated site is most often entered on, and
@@ -205,7 +211,22 @@ while (queue.length) {
       hreflang: a.getAttribute("hreflang"),
     })),
     entryPointOnly: !!document.querySelector("p.site-footer__language a"),
+    text: document.body.innerText,
   }));
+
+  // A teaser printed a stored body's `&#8217;` as text until C23. The browser
+  // has already decoded every reference it was given, so one still in the
+  // visible text was escaped twice on the way out.
+  if (TEASER_PAGES.includes(path)) {
+    const refs = characterReferences(shape.text);
+    if (refs.length) {
+      const shown = [...new Set(refs)].slice(0, 5).join(" ");
+      problems.push(
+        `character reference shown as text  ${path}  (${refs.length}: ${shown}; ` +
+          `print stored HTML with plain_text, not striptags)`,
+      );
+    }
+  }
 
   // The signature of a fallback dump: content, but none of the document the
   // site's own base.html builds around it.
@@ -280,6 +301,12 @@ let switcherLinks = 0;
 // otherwise pass by being absent: the loop below only sees pages the crawl
 // visited. Unreachable is a worse failure than unswitched, so it is checked
 // first and separately.
+for (const path of TEASER_PAGES) {
+  if (!byPath.get(path)?.ok) {
+    problems.push(`teaser page not checked for character references  ${path}`);
+  }
+}
+
 for (const path of MUST_OFFER_A_SWITCHER) {
   if (!byPath.has(path)) {
     problems.push(`translated page not reachable from the front page at all  ${path}`);
