@@ -4,16 +4,21 @@
    rows arrive newest-first, so tracking the previous row's year and emitting a
    heading when it changes is enough — no sorting, no second pass.
 
-   On the `row.url` links, see the news listing template. #}
+   On the `row.url` links, see the news listing template.
+   Two languages in one render, as on /learn: a gather template is not given
+   the page's language, so each interface string is printed in English and in
+   Italian, each with its own `lang`, and site.css shows the one that matches
+   `<html lang>`. A date in Italian is written as numbers, because the date
+   filter knows only English month names. #}
 <div class="listing listing--archive">
-    <h1>{{ query.label }}</h1>
+    <h1><span class="l10n" lang="en">{{ query.label }}</span><span class="l10n" lang="it">Archivio</span></h1>
 
     {% if query.description %}
-    <p class="listing__description">{{ query.description }}</p>
+    <p class="listing__description"><span class="l10n" lang="en">{{ query.description }}</span><span class="l10n" lang="it">Tutti gli articoli del blog, anno per anno.</span></p>
     {% endif %}
 
     {% if rows | length == 0 %}
-    <p class="listing__empty">{{ query.display.empty_text | default(value="Nothing archived yet.") }}</p>
+    <p class="listing__empty"><span class="l10n" lang="en">{{ query.display.empty_text | default(value="Nothing archived yet.") }}</span><span class="l10n" lang="it">Ancora nessun articolo in archivio.</span></p>
     {% else %}
     {% set_global current_year = "" %}
     {% for row in rows %}
@@ -26,7 +31,7 @@
     {% endif %}
         <li class="archive__item">
             <a href="{{ row.url | default(value="/item/" ~ row.id) | escape_xml | safe }}">{{ row.title }}</a>
-            <time class="archive__date" datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date(format="%-d %B") }}</time>
+            <time class="archive__date" datetime="{{ row.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ row.created | format_date(format="%-d %B") }}</span><span class="l10n" lang="it">{{ row.created | format_date(format="%d/%m") }}</span></time>
         </li>
     {% if loop.last %}</ul>{% endif %}
     {% endfor %}

@@ -20,18 +20,22 @@
    The form posts `application/x-www-form-urlencoded` to the same route the JSON
    API uses. The kernel accepts both encodings, takes the token from `_csrf` for a
    form, and answers a form with a redirect rather than JSON. So this works with
-   JavaScript switched off, which is the point. #}
+   JavaScript switched off, which is the point.
+
+   The interface strings are printed in English and in Italian, each with its
+   own `lang`, and site.css shows the one that matches `<html lang>`: this
+   template is not given the page's language. #}
 <section class="comments" aria-labelledby="comments-heading">
     <h2 class="comments__heading" id="comments-heading">
-        {% if total == 0 %}Comments{% elif total == 1 %}One comment{% else %}{{ total }} comments{% endif %}
+        {% if total == 0 %}<span class="l10n" lang="en">Comments</span><span class="l10n" lang="it">Commenti</span>{% elif total == 1 %}<span class="l10n" lang="en">One comment</span><span class="l10n" lang="it">Un commento</span>{% else %}<span class="l10n" lang="en">{{ total }} comments</span><span class="l10n" lang="it">{{ total }} commenti</span>{% endif %}
     </h2>
 
     {% if comment_outcome == "published" %}
-    <p class="message" role="status">Your comment is published.</p>
+    <p class="message" role="status"><span class="l10n" lang="en">Your comment is published.</span><span class="l10n" lang="it">Il vostro commento è pubblicato.</span></p>
     {% elif comment_outcome == "pending" %}
-    <p class="message" role="status">Your comment has been received and is waiting to be read. It will appear once it is approved. <a href="/comment-policy">What happens to a comment</a>.</p>
+    <p class="message" role="status"><span class="l10n" lang="en">Your comment has been received and is waiting to be read. It will appear once it is approved. <a href="/comment-policy">What happens to a comment</a>.</span><span class="l10n" lang="it">Il vostro commento è arrivato e aspetta di essere letto. Comparirà quando sarà approvato. <a href="/comment-policy">Cosa succede a un commento</a>.</span></p>
     {% elif comment_outcome == "error" %}
-    <p class="message" role="alert">Your comment could not be posted. Try again.</p>
+    <p class="message" role="alert"><span class="l10n" lang="en">Your comment could not be posted. Try again.</span><span class="l10n" lang="it">Non è stato possibile pubblicare il vostro commento. Riprovate.</span></p>
     {% endif %}
 
     {% if total > 0 %}
@@ -45,9 +49,9 @@
         <li class="comment comment--depth-{% if comment.depth > 4 %}4{% else %}{{ comment.depth }}{% endif %}" id="comment-{{ comment.id }}">
             <article>
                 <h3 class="comment__meta">
-                    <span class="comment__author">{{ comment.author_name | default(value="Someone") }}</span>
+                    <span class="comment__author">{% if comment.author_name %}{{ comment.author_name }}{% else %}<span class="l10n" lang="en">Someone</span><span class="l10n" lang="it">Qualcuno</span>{% endif %}</span>
                     <a class="comment__permalink" href="#comment-{{ comment.id }}">
-                        <time datetime="{{ comment.created | format_date(format='%Y-%m-%d') }}">{{ comment.created | format_date }}</time>
+                        <time datetime="{{ comment.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ comment.created | format_date }}</span><span class="l10n" lang="it">{{ comment.created | format_date(format='%d/%m/%Y') }}</span></time>
                     </a>
                 </h3>
                 <div class="comment__body">
@@ -66,22 +70,25 @@
     <form class="comment-form" method="post" action="/api/item/{{ item_id }}/comments">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <div class="form-group">
-            <label for="comment-body">Leave a comment</label>
+            <label for="comment-body"><span class="l10n" lang="en">Leave a comment</span><span class="l10n" lang="it">Lasciate un commento</span></label>
             <textarea id="comment-body" name="body" rows="6" required></textarea>
             <p class="help">
-                Held until it is read, unless you have had three comments approved before.
-                <a href="/comment-policy">The comment policy</a> says what that means.
+                <span class="l10n" lang="en">Held until it is read, unless you have had three comments approved before.
+                <a href="/comment-policy">The comment policy</a> says what that means.</span><span class="l10n" lang="it">Resta in attesa finché qualcuno non lo legge, a meno che tre vostri commenti siano già stati approvati.
+                <a href="/comment-policy">Le regole sui commenti</a> spiegano cosa vuol dire.</span>
             </p>
         </div>
-        <button type="submit">Post comment</button>
+        <button type="submit"><span class="l10n" lang="en">Post comment</span><span class="l10n" lang="it">Pubblica il commento</span></button>
     </form>
     {% elif user_logged_in %}
-    <p class="comments__closed">Your account cannot post comments.</p>
+    <p class="comments__closed"><span class="l10n" lang="en">Your account cannot post comments.</span><span class="l10n" lang="it">Il vostro account non può pubblicare commenti.</span></p>
     {% else %}
     <p class="comments__closed">
-        <a href="/user/login?destination={{ current_path }}">Log in</a>
+        <span class="l10n" lang="en"><a href="/user/login?destination={{ current_path }}">Log in</a>
         or <a href="/user/register">create an account</a> to comment.
-        <a href="/comment-policy">The comment policy</a> says what happens next.
+        <a href="/comment-policy">The comment policy</a> says what happens next.</span><span class="l10n" lang="it"><a href="/user/login?destination={{ current_path }}">Accedete</a>
+        o <a href="/user/register">create un account</a> per commentare.
+        <a href="/comment-policy">Le regole sui commenti</a> spiegano cosa succede dopo.</span>
     </p>
     {% endif %}
 </section>

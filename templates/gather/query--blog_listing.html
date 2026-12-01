@@ -5,23 +5,28 @@
    teaser on the kernel's own blog listing renders with no text; and its markup
    predates this site's teaser styling.
 
-   On the `row.url` links, see the news listing template. #}
+   On the `row.url` links, see the news listing template.
+   Two languages in one render, as on /learn: a gather template is not given
+   the page's language, so each interface string is printed in English and in
+   Italian, each with its own `lang`, and site.css shows the one that matches
+   `<html lang>`. A date in Italian is written as numbers, because the date
+   filter knows only English month names. #}
 <div class="listing listing--blog">
     <h1>{{ query.label }}</h1>
 
     {% if query.description %}
-    <p class="listing__description">{{ query.description }}</p>
+    <p class="listing__description"><span class="l10n" lang="en">{{ query.description }}</span><span class="l10n" lang="it">Articoli più lunghi su come funziona Trovato e sul perché è fatto così.</span></p>
     {% endif %}
 
     {% if rows | length == 0 %}
-    <p class="listing__empty">{{ query.display.empty_text | default(value="No posts yet.") }}</p>
+    <p class="listing__empty"><span class="l10n" lang="en">{{ query.display.empty_text | default(value="No posts yet.") }}</span><span class="l10n" lang="it">Ancora nessun articolo.</span></p>
     {% else %}
     <ul class="listing__items">
         {% for row in rows %}
         <li class="teaser">
             <h2 class="teaser__title"><a href="{{ row.url | default(value="/item/" ~ row.id) | escape_xml | safe }}">{{ row.title }}</a></h2>
             <p class="teaser__meta">
-                <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date }}</time>
+                <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ row.created | format_date }}</span><span class="l10n" lang="it">{{ row.created | format_date(format='%d/%m/%Y') }}</span></time>
             </p>
             {% if row.fields is defined and row.fields.field_body is defined and row.fields.field_body.value is defined %}
             <p class="teaser__summary">{{ row.fields.field_body.value | striptags | truncate(length=200) }}</p>
@@ -31,7 +36,7 @@
     </ul>
     {% endif %}
 
-    <p class="listing__more"><a href="/blog/archive">Every post, by year</a></p>
+    <p class="listing__more"><a class="l10n" lang="en" href="/blog/archive">Every post, by year</a><a class="l10n" lang="it" href="/it/blog/archive">Tutti gli articoli, anno per anno</a></p>
 
     {% if pager %}
     {% include "gather/pager.html" %}

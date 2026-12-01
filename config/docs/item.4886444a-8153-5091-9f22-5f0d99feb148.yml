@@ -773,7 +773,8 @@ fields:
   section_key: design
   section_title_it: Come funziona
   source_path: docs/design/Design-Infrastructure.md
-  summary: 'Support pluggable storage backends from day one: Implement LocalFileStorage and S3FileStorage initially.'
+  summary: How Trovato handles files, scheduled jobs and queues, search, caching, errors and monitoring.
+  summary_it: Come Trovato gestisce file, attività pianificate e code, ricerca, cache, errori e monitoraggio.
   weight: 380
 id: '4886444a-8153-5091-9f22-5f0d99feb148'
 language: en

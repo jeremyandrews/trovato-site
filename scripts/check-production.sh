@@ -2,6 +2,7 @@
 # Bring up the production profile on this machine and check it end to end.
 #
 #   ./scripts/check-production.sh
+#   ./scripts/check-production.sh --stop-only   stop a stack it left running
 #
 # It runs docker-compose.production.yml as written, with one override that
 # changes three things a laptop cannot have: the hostname is `localhost`, the
@@ -33,11 +34,23 @@ CURL=(curl -sS --insecure)
 
 env_file="$(mktemp)"
 trap 'cleanup' EXIT
+# Stop the stack, then delete the env file. In that order: `down` reads the env
+# file, and with the file already gone it failed, the failure was thrown away,
+# and the stack kept running. A failed `down` now fails the script, loudly.
 cleanup() {
-    rm -f "$env_file"
-    docker compose -p "$PROJECT" \
+    local status=$?
+    local down_log
+    down_log="$(mktemp)"
+    if ! docker compose -p "$PROJECT" \
         -f docker-compose.yml -f docker-compose.production.yml -f docker-compose.production-local.yml \
-        --env-file "$env_file" down -v --remove-orphans >/dev/null 2>&1 || true
+        --env-file "$env_file" down -v --remove-orphans >"$down_log" 2>&1; then
+        echo "FAIL: could not stop the ${PROJECT} stack; it may still be running." >&2
+        cat "$down_log" >&2
+        echo "Stop it with: docker compose -p ${PROJECT} down -v --remove-orphans" >&2
+        status=1
+    fi
+    rm -f "$env_file" "$down_log"
+    exit "$status"
 }
 
 cat > "$env_file" <<ENVEOF
@@ -63,6 +76,14 @@ dc() {
 }
 
 fail() { echo "FAIL: $1"; dc logs --tail=40 proxy site 2>&1 | tail -40; exit 1; }
+
+# `--stop-only` stops this check's stack and does nothing else: it writes the env
+# file and exits, so the cleanup above runs. It clears a stack an earlier run
+# left behind, and scripts/test/check-production.test.mjs uses it to check the
+# order of the cleanup.
+if [[ "${1:-}" == "--stop-only" ]]; then
+    exit 0
+fi
 
 # Wait for a 200, not merely for an answer. The proxy answers 502 the moment it
 # is up and the kernel is not, and a loop that accepts any response treats that

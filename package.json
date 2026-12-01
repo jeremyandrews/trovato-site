@@ -11,6 +11,7 @@
     "links": "node scripts/links.mjs",
     "learn": "node scripts/learn.mjs",
     "header": "node scripts/header.mjs",
+    "italian": "node scripts/italian.mjs",
     "test": "node --test 'scripts/test/*.test.mjs'"
   },
   "devDependencies": {

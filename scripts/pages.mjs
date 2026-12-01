@@ -55,9 +55,14 @@ export const BASE = process.env.SITE_BASE ?? "http://127.0.0.1:3080";
 // build is not granted Local Network access, so it cannot reach a LAN address
 // such as the k3s review site (net::ERR_ADDRESS_UNREACHABLE) while Chrome can.
 // Unset, the bundled Chromium is used, as before.
-export const LAUNCH = process.env.PLAYWRIGHT_CHANNEL
-  ? { channel: process.env.PLAYWRIGHT_CHANNEL }
-  : {};
+//
+// PLAYWRIGHT_PROXY=http://host:port sends the browser's requests through an
+// HTTP proxy. For a session where neither browser may reach the LAN but a
+// small local proxy can: the addresses the gates check are unchanged.
+export const LAUNCH = {
+  ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
+  ...(process.env.PLAYWRIGHT_PROXY ? { proxy: { server: process.env.PLAYWRIGHT_PROXY } } : {}),
+};
 
 // How long a page has to show everything its `ready` list names.
 export const READY_TIMEOUT_MS = 15_000;

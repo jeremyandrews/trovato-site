@@ -3,7 +3,7 @@
 # on it. The path itself is served by the url_alias that points at this query.
 query_id: trovato_site.news_listing
 label: News
-description: Releases, milestones and changes worth knowing about.
+description: Releases, milestones and other changes to Trovato.
 definition:
   base_table: item
   item_type: news
@@ -21,7 +21,7 @@ display:
   feed:
     path: /rss/news.xml
     title: Trovato news
-    description: Releases, milestones and changes worth knowing about.
+    description: Releases, milestones and other changes to Trovato.
     items: 20
   empty_text: No news yet.
   footer: null

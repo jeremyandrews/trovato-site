@@ -9,7 +9,7 @@ on the ks cluster, on the LAN only: <http://10.20.250.17.nip.io/> (or
 ```sh
 deploy/k3s/apply.sh                # build, push, diff, apply, populate
 deploy/k3s/apply.sh --no-populate  # stop after the rollout
-deploy/k3s/gate.sh                 # crawl, front, links, learn, header, a11y, shoot, roundtrip, moderation
+deploy/k3s/gate.sh                 # crawl, front, links, learn, header, italian, a11y, shoot, roundtrip, moderation
 deploy/k3s/gate.sh crawl roundtrip # any subset
 ```
 
@@ -50,6 +50,8 @@ gates (default `http://<LB_IP>.nip.io`),
 `PLAYWRIGHT_CHANNEL` for the browser gates (set it to `chrome` on a Mac whose
 bundled Chromium has no Local Network access and fails every page with
 `net::ERR_ADDRESS_UNREACHABLE`; unset, the bundled Chromium runs).
+`PLAYWRIGHT_PROXY` sends the browser gates through an HTTP proxy, for a
+session where no browser may reach the LAN but a local proxy can.
 
 The administrator is `admin`; the password, the database password and the
 cron key are in Secret `trovato-site-secrets`, generated on the first apply and

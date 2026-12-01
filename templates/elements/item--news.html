@@ -2,14 +2,19 @@
 
    The byline says the site, not a person: news here is written in the site's
    voice, and a name on a release note implies a byline that means something.
-   The blog carries a person's name; news does not. #}
+   The blog carries a person's name; news does not.
+
+   The interface strings are printed in English and in Italian, each with its
+   own `lang`, and site.css shows the one that matches `<html lang>`: an item
+   template is not given the page's language. A link whose destination
+   differs by language is printed twice, the Italian one under `/it`. #}
 <article class="item item--news">
     <header class="item__header">
         <h1 class="item__title">{{ item.title }}</h1>
         <p class="item__meta">
-            News
+            <span class="l10n" lang="en">News</span><span class="l10n" lang="it">Notizie</span>
             &middot;
-            <time datetime="{{ item.created | format_date(format='%Y-%m-%d') }}">{{ item.created | format_date }}</time>
+            <time datetime="{{ item.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ item.created | format_date }}</span><span class="l10n" lang="it">{{ item.created | format_date(format='%d/%m/%Y') }}</span></time>
         </p>
     </header>
 
@@ -18,6 +23,6 @@
     </div>
 
     <footer class="item__footer">
-        <p><a href="/news">All news</a> &middot; <a href="/rss/news.xml">RSS</a></p>
+        <p><a class="l10n" lang="en" href="/news">All news</a><a class="l10n" lang="it" href="/it/news">Tutte le notizie</a> &middot; <a href="/rss/news.xml">RSS</a></p>
     </footer>
 </article>

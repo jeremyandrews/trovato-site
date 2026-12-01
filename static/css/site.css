@@ -1021,7 +1021,10 @@ button.site-nav__logout {
    them, cards that say what each page is, and the tutorial drawn as a path. */
 
 /* Each interface string is rendered in English and in Italian; the one that
-   does not match the page's language is not shown and not announced. */
+   does not match the page's language is not shown and not announced. Used
+   wherever a template or the plugin cannot see the page's language: /learn,
+   the blog and news listings, a post's byline and footer, the comments and the
+   front page's recent posts. */
 html:not(:lang(it)) .l10n[lang="it"],
 html:lang(it) .l10n[lang="en"] {
     display: none;

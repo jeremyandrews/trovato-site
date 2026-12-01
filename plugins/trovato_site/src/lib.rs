@@ -27,6 +27,8 @@
 //! template cannot run a query. `tap_item_view` can: the item route that serves
 //! `/` hands its output to the front page template as `plugin_output`.
 
+use std::collections::HashMap;
+
 use trovato_sdk::host;
 use trovato_sdk::prelude::*;
 use trovato_sdk::types::{ApiRequest, ApiResponse, ItemTranslation, MenuRoute};
@@ -224,24 +226,69 @@ pub struct Post {
     pub kind: String,
     /// Unix timestamp the post was created.
     pub created: i64,
+    /// The post's Italian title, when the site translates it.
+    ///
+    /// The listing query returns each item's own title, in the language it
+    /// was written in, whatever language the page is served in. So the
+    /// Italian title comes from the site's translations, and the listing
+    /// prints both, as it prints its other words.
+    pub title_it: Option<String>,
 }
 
-/// The most recent published blog posts and news items, newest first.
+/// The most recent published blog posts and news items, newest first, each
+/// with its Italian title when the site translates it.
 fn recent_posts(limit: u32) -> Vec<Post> {
-    match host::query(
+    let rows = match host::query(
         &listing_definition(),
         &serde_json::json!({ "per_page": limit }),
     ) {
-        Ok(result) => result.items.iter().filter_map(post_from_row).collect(),
+        Ok(result) => result.items,
         Err(code) => {
             host::log(
                 "error",
                 PLUGIN_NAME,
                 &format!("listing query failed: {code}"),
             );
-            Vec::new()
+            return Vec::new();
         }
-    }
+    };
+    // A failed read costs the Italian titles, not the listing.
+    let italian = match host::variables_get(TRANSLATIONS_VARIABLE, "{}") {
+        Ok(raw) => italian_titles(&raw),
+        Err(code) => {
+            host::log(
+                "error",
+                PLUGIN_NAME,
+                &format!("could not read {TRANSLATIONS_VARIABLE}: {code}"),
+            );
+            HashMap::new()
+        }
+    };
+    rows.iter()
+        .filter_map(|row| {
+            let mut post = post_from_row(row)?;
+            let id = row.get("id")?.as_str()?;
+            post.title_it = italian.get(id).cloned();
+            Some(post)
+        })
+        .collect()
+}
+
+/// Item id to Italian title, from the site's translations as stored. Anything
+/// that does not parse gives no titles rather than an error.
+pub fn italian_titles(raw: &str) -> HashMap<String, String> {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(raw) else {
+        return HashMap::new();
+    };
+    value
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(id, languages)| {
+            let title = languages.get("it")?.get("title")?.as_str()?;
+            Some((id.clone(), title.to_string()))
+        })
+        .collect()
 }
 
 /// The filter every read here starts from: published items only.
@@ -289,6 +336,7 @@ pub fn post_from_row(row: &serde_json::Value) -> Option<Post> {
         title: row.get("title")?.as_str()?.to_string(),
         kind: row.get("type")?.as_str()?.to_string(),
         created: row.get("created").and_then(serde_json::Value::as_i64)?,
+        title_it: None,
     })
 }
 
@@ -339,27 +387,30 @@ fn every_page(
 /// An empty list renders an empty string rather than an empty heading: a front page
 /// that has nothing to list should look like a front page with nothing to list, not
 /// like one whose listing broke.
+///
+/// The words the listing adds are printed in English and in Italian, each in a
+/// `.l10n` span with its own `lang`, and site.css shows the one that matches
+/// `<html lang>`. `tap_item_view` is handed the item, whose `language` is the
+/// language it was written in, not the one the page is served in, so the tap
+/// cannot choose.
 pub fn render_listing(posts: &[Post]) -> String {
     if posts.is_empty() {
         return String::new();
     }
 
-    let mut html = String::from(
+    let mut html = format!(
         "<section class=\"front-listing\" aria-labelledby=\"front-listing-heading\">\n\
-         <h2 class=\"front-listing__heading\" id=\"front-listing-heading\">Recent posts</h2>\n\
+         <h2 class=\"front-listing__heading\" id=\"front-listing-heading\">{}</h2>\n\
          <ul class=\"front-listing__items\">\n",
+        both_languages("Recent posts", "Articoli recenti"),
     );
 
     for post in posts {
         html.push_str("<li class=\"front-listing__item\">\n");
-        html.push_str(&format!(
-            "<a class=\"front-listing__link\" href=\"{}\">{}</a>\n",
-            escape_html(&post.path),
-            escape_html(&post.title)
-        ));
+        html.push_str(&listing_link(post));
         html.push_str(&format!(
             "<p class=\"front-listing__meta\">{} &middot; <time datetime=\"{}\">{}</time></p>\n",
-            escape_html(&kind_label(&post.kind)),
+            kind_label(&post.kind),
             escape_html(&iso_date(post.created)),
             escape_html(&iso_date(post.created)),
         ));
@@ -370,13 +421,49 @@ pub fn render_listing(posts: &[Post]) -> String {
     html
 }
 
-/// The reader-facing name of a content type.
+/// The link to one post. A post the site translates gets two: the English
+/// title to the English page and the Italian title to the Italian one, each
+/// marked with its language, so site.css shows the one that matches the page.
+/// The Italian address is the English alias under `/it`, which every
+/// translation must have (`checks/tests/content.rs`).
+pub fn listing_link(post: &Post) -> String {
+    match &post.title_it {
+        Some(title_it) if post.path.starts_with('/') && !post.path.starts_with("/item/") => {
+            format!(
+                "<a class=\"front-listing__link l10n\" lang=\"en\" href=\"{}\">{}</a>\
+                 <a class=\"front-listing__link l10n\" lang=\"it\" href=\"/it{}\">{}</a>\n",
+                escape_html(&post.path),
+                escape_html(&post.title),
+                escape_html(&post.path),
+                escape_html(title_it)
+            )
+        }
+        _ => format!(
+            "<a class=\"front-listing__link\" href=\"{}\">{}</a>\n",
+            escape_html(&post.path),
+            escape_html(&post.title)
+        ),
+    }
+}
+
+/// The reader-facing name of a content type, as HTML: in both languages when
+/// the two differ, escaped either way.
 pub fn kind_label(kind: &str) -> String {
     match kind {
         "blog" => "Blog".to_string(),
-        NEWS_TYPE => "News".to_string(),
-        other => other.to_string(),
+        NEWS_TYPE => both_languages("News", "Notizie"),
+        other => escape_html(other),
     }
+}
+
+/// One interface string in English and in Italian, for site.css to pick from
+/// by `<html lang>`. Both arguments are escaped.
+pub fn both_languages(en: &str, it: &str) -> String {
+    format!(
+        "<span class=\"l10n\" lang=\"en\">{}</span><span class=\"l10n\" lang=\"it\">{}</span>",
+        escape_html(en),
+        escape_html(it)
+    )
 }
 
 /// A Unix timestamp as `YYYY-MM-DD`.
@@ -1201,7 +1288,47 @@ mod tests {
             title: title.into(),
             kind: kind.into(),
             created: 1_767_225_600,
+            title_it: None,
         }
+    }
+
+    #[test]
+    fn a_translated_post_is_listed_under_both_titles() {
+        let mut p = post(
+            "Twenty fields, one row",
+            "blog",
+            "/blog/twenty-fields-one-row",
+        );
+        p.title_it = Some("Venti campi, una riga".into());
+        let html = render_listing(&[p]);
+        assert!(html.contains(
+            "lang=\"en\" href=\"/blog/twenty-fields-one-row\">Twenty fields, one row</a>"
+        ));
+        assert!(html.contains(
+            "lang=\"it\" href=\"/it/blog/twenty-fields-one-row\">Venti campi, una riga</a>"
+        ));
+    }
+
+    #[test]
+    fn an_untranslated_post_has_one_link() {
+        let html = render_listing(&[post("Fine", "blog", "/blog/x")]);
+        assert_eq!(html.matches("<a ").count(), 1);
+        assert!(!html.contains("/it/blog/x"));
+    }
+
+    #[test]
+    fn italian_titles_are_read_from_the_shipped_translations() {
+        let text =
+            include_str!("../../../config/variable.plugin.trovato_site.site_translations.yml");
+        let json = text.split_once("value: ").map_or("", |(_, v)| v);
+        let titles = italian_titles(json);
+        assert_eq!(
+            titles
+                .get("0193b000-0002-7000-8000-000000000001")
+                .map(String::as_str),
+            Some("Venti campi, una riga")
+        );
+        assert!(italian_titles("not json").is_empty());
     }
 
     #[test]
@@ -1225,8 +1352,24 @@ mod tests {
         assert!(html.contains("href=\"/news/trovato-0-101-0\""));
         assert!(html.contains("Trovato 0.101.0"));
         assert!(html.contains(">News<") || html.contains("News &middot;"));
+        assert!(html.contains("lang=\"it\">Notizie<"));
         assert!(html.contains("href=\"/blog/one-row-twenty-fields\""));
         assert!(html.contains("aria-labelledby=\"front-listing-heading\""));
+    }
+
+    #[test]
+    fn the_listing_heading_is_in_both_languages() {
+        // The tap cannot see the page's language, so site.css picks by
+        // `<html lang>`: an Italian page must have an Italian heading to show.
+        let html = render_listing(&[post("Fine", "blog", "/blog/x")]);
+        assert!(html.contains(
+            "<span class=\"l10n\" lang=\"en\">Recent posts</span><span class=\"l10n\" lang=\"it\">Articoli recenti</span>"
+        ));
+    }
+
+    #[test]
+    fn an_unknown_kind_is_still_escaped() {
+        assert_eq!(kind_label("<b>"), "&lt;b&gt;");
     }
 
     #[test]

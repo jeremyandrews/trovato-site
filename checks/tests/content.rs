@@ -414,9 +414,10 @@ fn a_translated_field_has_the_shape_the_item_it_overlays_stores() {
 
 #[test]
 fn the_translated_pages_are_the_ones_that_were_promised() {
-    // Ten: the four original core pages, the five claim pages the C7 redesign
-    // added (/performance, /privacy, /languages, /ai, /ai-search), and the front
-    // page. The front page was absent until 0.102.0, because routes/front.rs
+    // Eleven: the four original core pages, the five claim pages the C7 redesign
+    // added (/performance, /privacy, /languages, /ai, /ai-search), the front
+    // page, and one blog post, "Twenty fields, one row", which C5 translated so
+    // the site has an Italian post. The front page was absent until 0.102.0, because routes/front.rs
     // rendered the configured front-page item without applying a translation
     // overlay and a front-page translation was configuration nothing read. It
     // applies the overlay now and serves the result at `/it/`, which is also the
@@ -427,7 +428,7 @@ fn the_translated_pages_are_the_ones_that_were_promised() {
     let value: serde_json::Value = serde_json::from_str(json).expect("the value is valid JSON");
 
     let count = value.as_object().map_or(0, serde_json::Map::len);
-    assert_eq!(count, 10, "expected ten translated pages, found {count}");
+    assert_eq!(count, 11, "expected eleven translated pages, found {count}");
 
     let front = "0193b000-0000-7000-8000-000000000001";
     assert!(
@@ -622,6 +623,131 @@ fn the_config_inventory_in_the_news_post_matches_config() {
             "the news post does not say \"{claim}\""
         );
     }
+}
+
+/// The news post describes the plugin's manifest: its length and what it asks
+/// for. Both are read off the manifest, so the post cannot drift from it again
+/// (it said 42 lines, three tables and the raw-SQL flag long after all three
+/// had gone).
+#[test]
+fn the_manifest_in_the_news_post_matches_the_manifest() {
+    let post =
+        std::fs::read_to_string(config_dir().join("item.0193b000-0001-7000-8000-000000000003.yml"))
+            .unwrap();
+    let manifest = std::fs::read_to_string(
+        config_dir()
+            .join("..")
+            .join("plugins")
+            .join("trovato_site")
+            .join("trovato_site.info.toml"),
+    )
+    .unwrap();
+    let claim = format!("It runs to {} lines", manifest.lines().count());
+    assert!(
+        post.contains(&claim),
+        "the news post does not say \"{claim}\""
+    );
+
+    let interfaces = manifest
+        .lines()
+        .find(|l| l.starts_with("host_interfaces"))
+        .map_or(0, |l| l.matches('"').count() / 2);
+    let words = ["no", "one", "two", "three", "four", "five", "six"];
+    let claim = format!("It names {} host interfaces", words[interfaces]);
+    assert!(
+        post.contains(&claim),
+        "the news post does not say \"{claim}\""
+    );
+    for flag in ["raw_sql", "db_tables"] {
+        assert!(
+            !manifest.lines().any(|l| l.trim_start().starts_with(flag)),
+            "the manifest declares {flag}, and the news post says it does not"
+        );
+    }
+}
+
+/// "What a plugin may reach" says the site's plugin declares no database access
+/// and no raw SQL; the manifest has to agree, and the post must not say the
+/// opposite anywhere.
+#[test]
+fn the_plugin_post_describes_the_manifest_the_plugin_has() {
+    let post =
+        std::fs::read_to_string(config_dir().join("item.0193b000-0002-7000-8000-000000000002.yml"))
+            .unwrap();
+    let manifest = std::fs::read_to_string(
+        config_dir()
+            .join("..")
+            .join("plugins")
+            .join("trovato_site")
+            .join("trovato_site.info.toml"),
+    )
+    .unwrap();
+    assert!(post.contains("This site&#8217;s plugin does not declare it."));
+    assert!(!manifest.contains("raw_sql"));
+    assert!(!manifest.contains("\"db\""));
+    for stale in [
+        "which this site&#8217;s plugin declares",
+        "The SDK has no bindings for it yet",
+        "on this kernel nothing else can",
+        "five stubs of WASI",
+        "The kernel knows thirteen names",
+    ] {
+        assert!(!post.contains(stale), "the post still says \"{stale}\"");
+    }
+}
+
+/// Whether `text` uses "post" or "posts" as a word, in any case.
+fn says_posted(text: &str) -> bool {
+    text.split(|c: char| !c.is_alphabetic())
+        .any(|w| w.eq_ignore_ascii_case("post") || w.eq_ignore_ascii_case("posts"))
+}
+
+#[test]
+fn says_posted_finds_the_word_however_the_sentence_is_written() {
+    assert!(says_posted(
+        "With JavaScript turned off, the same query posts to the server"
+    ));
+    assert!(says_posted("it is sent as a POST."));
+    assert!(!says_posted(
+        "the form sends the same query to the server in the page address"
+    ));
+    assert!(!says_posted("a postcard, a poster"));
+}
+
+/// The search form sends a GET, so the /ai-search page must not say the query
+/// is posted.
+#[test]
+fn the_ai_search_page_does_not_say_the_query_is_posted() {
+    let page =
+        std::fs::read_to_string(config_dir().join("item.0193b000-0003-7000-8000-000000000015.yml"))
+            .unwrap();
+    // Every paragraph that talks about search without JavaScript, whatever its
+    // wording, and all of each one.
+    let paragraphs: Vec<&str> = page
+        .split("</p>")
+        .filter(|p| p.contains("JavaScript"))
+        .collect();
+    assert!(
+        !paragraphs.is_empty(),
+        "the no-JavaScript paragraph is missing"
+    );
+    for paragraph in paragraphs {
+        assert!(
+            !says_posted(paragraph),
+            "the no-JavaScript paragraph says the query is posted: {paragraph}"
+        );
+    }
+    let form = std::fs::read_to_string(
+        config_dir()
+            .join("..")
+            .join("templates")
+            .join("search.html"),
+    )
+    .unwrap();
+    assert!(
+        !form.contains("method=\"post\""),
+        "the search page's form posts; the copy says it does not"
+    );
 }
 
 /// Every mirrored document says on `/learn` what it is: a summary taken from

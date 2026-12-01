@@ -15,6 +15,28 @@ const MIN: usize = 60;
 /// Reading speed for technical prose, words a minute.
 const WORDS_PER_MINUTE: usize = 220;
 
+/// A written summary, English then Italian, for a document whose opening
+/// cannot be one.
+///
+/// Architecture has no prose at all: it is tables, lists and a "Core: ..."
+/// line of table names, which is what its card used to show. Infrastructure
+/// opens on a rule about storage backends, one detail of the first of its five
+/// parts. Every other card reads its document's own opening, and so should any
+/// new document; add one here only when its opening says nothing about it.
+pub fn written(slug: &str) -> Option<(&'static str, &'static str)> {
+    match slug {
+        "design-architecture" => Some((
+            "The stack Trovato is built on, its fifteen core subsystems, and the rules every part follows.",
+            "Lo stack su cui è costruito Trovato, i suoi quindici sottosistemi principali e le regole che ogni parte rispetta.",
+        )),
+        "design-infrastructure" => Some((
+            "How Trovato handles files, scheduled jobs and queues, search, caching, errors and monitoring.",
+            "Come Trovato gestisce file, attività pianificate e code, ricerca, cache, errori e monitoraggio.",
+        )),
+        _ => None,
+    }
+}
+
 /// The document's first paragraph of prose, cut at a sentence.
 ///
 /// Skipped on the way: headings, raw HTML (a centred logo, a badge), lists,
@@ -238,7 +260,24 @@ fn finish(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{reading_minutes, summary};
+    use super::{MAX, reading_minutes, summary, written};
+
+    #[test]
+    fn the_written_summaries_are_one_sentence_in_each_language() {
+        for slug in ["design-architecture", "design-infrastructure"] {
+            let Some((en, it)) = written(slug) else {
+                panic!("{slug} has no written summary");
+            };
+            for s in [en, it] {
+                assert!(s.ends_with('.'), "{s}");
+                assert_eq!(s.matches(". ").count(), 0, "one sentence: {s}");
+                assert!(s.chars().count() <= MAX, "{s}");
+                assert!(!s.contains(['\u{2014}', '\u{2013}']), "{s}");
+            }
+            assert_ne!(en, it);
+        }
+        assert_eq!(written("design-overview"), None);
+    }
 
     #[test]
     fn skips_headings_html_and_a_byline_in_emphasis() {

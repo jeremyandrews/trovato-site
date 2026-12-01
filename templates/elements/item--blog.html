@@ -4,14 +4,20 @@
    argument and should say whose. The link is a fixed path rather than one
    derived from `item.author_id`: the author's UUID is assigned by the installer,
    so it differs between every install and cannot appear in a template or in
-   config. See docs/LEDGER.md, Gate 3. #}
+   config. See docs/LEDGER.md, Gate 3.
+
+   The interface strings are printed in English and in Italian, each with its
+   own `lang`, and site.css shows the one that matches `<html lang>`: an item
+   template is not given the page's language. A link whose destination
+   differs by language is printed twice, the Italian one under `/it`, so an
+   Italian reader stays in Italian. #}
 <article class="item item--blog">
     <header class="item__header">
         <h1 class="item__title">{{ item.title }}</h1>
         <p class="item__meta">
             <a class="item__author" rel="author" href="/about">Jeremy Andrews</a>
             &middot;
-            <time datetime="{{ item.created | format_date(format='%Y-%m-%d') }}">{{ item.created | format_date }}</time>
+            <time datetime="{{ item.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ item.created | format_date }}</span><span class="l10n" lang="it">{{ item.created | format_date(format='%d/%m/%Y') }}</span></time>
         </p>
     </header>
 
@@ -20,6 +26,6 @@
     </div>
 
     <footer class="item__footer">
-        <p><a href="/blog">All posts</a> &middot; <a href="/blog/archive">Archive</a> &middot; <a href="/rss/blog.xml">RSS</a></p>
+        <p><a class="l10n" lang="en" href="/blog">All posts</a><a class="l10n" lang="it" href="/it/blog">Tutti gli articoli</a> &middot; <a class="l10n" lang="en" href="/blog/archive">Archive</a><a class="l10n" lang="it" href="/it/blog/archive">Archivio</a> &middot; <a href="/rss/blog.xml">RSS</a></p>
     </footer>
 </article>

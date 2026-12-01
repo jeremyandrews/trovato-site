@@ -66,6 +66,7 @@ run "front page"     npm run front                    || exit 1
 run "listing links"  npm run links                    || exit 1
 run "learn index"    npm run learn                    || exit 1
 run "sticky header"  npm run header                   || exit 1
+run "italian pages"  npm run italian                  || exit 1
 run "a11y"           npm run a11y                     || exit 1
 run "shoot"          npm run shoot                    || exit 1
 run "moderation"     ./scripts/check-moderation.sh    || exit 1

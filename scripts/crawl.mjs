@@ -89,6 +89,7 @@ const MUST_OFFER_A_SWITCHER = [
   "/languages",
   "/ai",
   "/ai-search",
+  "/blog/twenty-fields-one-row",
   "/it/",
   "/it/why",
   "/it/get-started",
@@ -99,6 +100,7 @@ const MUST_OFFER_A_SWITCHER = [
   "/it/languages",
   "/it/ai",
   "/it/ai-search",
+  "/it/blog/twenty-fields-one-row",
 ];
 
 const origin = new URL(BASE).origin;
@@ -184,7 +186,8 @@ while (queue.length) {
   const shape = await page.evaluate(() => ({
     // The link, not the loaded sheet: subresources are not fetched here.
     hasSiteCss: !!document.querySelector('link[rel="stylesheet"][href="/static/css/site.css"]'),
-    hasNav: !!document.querySelector("nav[aria-label='Main'] a"),
+    // The main menu is labelled in the page's language: "Principale" on /it/.
+    hasNav: !!document.querySelector("nav[aria-label='Main'] a, nav[aria-label='Principale'] a"),
     hasMain: !!document.querySelector("main#main-content"),
     hasSkipLink: !!document.querySelector("a.skip-link"),
     title: document.title,

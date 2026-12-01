@@ -25,11 +25,16 @@ The plugin's own source did not change to build against it. The SDK moved from
 nothing to fix, which is what a frozen plugin contract is supposed to feel like.
 
 The mirrored documentation is deliberately not part of that triple. It is pinned
-separately, by `TAG` in `tools/src/docs_import.rs`, and it is still `v0.101.0`:
-re-mirroring regenerates 72 files and is its own reviewable change, which is the
-order `docs/DEPLOY.md` sets out. CI checks the mirror against its own tag, so the
-two are consistent; what is out of step is the documentation a reader sees on
-`/learn` against the kernel this site runs.
+separately, by `REF` in `tools/src/docs_import.rs`. It was first `v0.101.0`. It
+now follows the kernel's main branch and is at commit `25e12179`, which no
+release contains yet. Re-mirroring regenerates the files under `config/docs/` and
+is its own reviewable change, which is the order `docs/DEPLOY.md` sets out. CI
+checks the mirror against its own ref, so the two are consistent. What can be out
+of step is the documentation a reader sees on `/learn` against the kernel this
+site runs.
+
+The pin itself has also moved since this report: the site now runs `0.105.0`.
+`kernel-release.toml` and the README name the current pin.
 
 ## The two commands
 

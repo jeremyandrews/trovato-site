@@ -451,11 +451,21 @@ fn item_yaml(
         serde_json::Value::String(doc.section.blurb_it().to_string()),
     );
     // What the index card says about the page: the document's own first
-    // paragraph, cut at a sentence, and minutes to read its prose.
-    fields.insert(
-        "summary".into(),
-        serde_json::Value::String(summary::summary(markdown)),
-    );
+    // paragraph, cut at a sentence, and minutes to read its prose. A document
+    // whose opening is not a sentence about it gets a written summary, in
+    // English and Italian, from `summary::written`.
+    match summary::written(doc.slug) {
+        Some((en, it)) => {
+            fields.insert("summary".into(), serde_json::Value::String(en.into()));
+            fields.insert("summary_it".into(), serde_json::Value::String(it.into()));
+        }
+        None => {
+            fields.insert(
+                "summary".into(),
+                serde_json::Value::String(summary::summary(markdown)),
+            );
+        }
+    }
     fields.insert(
         "reading_minutes".into(),
         serde_json::Value::from(summary::reading_minutes(markdown) as i64),

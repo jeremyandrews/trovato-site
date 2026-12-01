@@ -70,6 +70,7 @@ npm run crawl                     # every page reachable from the front page, an
 npm run links                     # every listing links pretty paths; a docs page links its crumb and has one <h1>
 npm run learn                     # /learn and /it/learn: jump bar, summaries, tutorial steps, filter, no JS, axe at both widths
 npm run header                    # the header sticks from 64rem on /, /learn, /news and a docs page; anchors land below it
+npm run italian                   # Italian pages: Italian header, footer, menus, recent posts and <title>; English pages unchanged
 npm run a11y                      # axe-core, both colour schemes, nothing allowlisted
 npm run shoot                     # both widths, both schemes, no overflow, no off-origin requests
 ./scripts/check-moderation.sh     # comment moderation fails closed
