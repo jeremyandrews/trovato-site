@@ -18,12 +18,9 @@
 import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
-import { characterReferences, TEASER_PAGES } from "./entities.mjs";
+import { referenceProblem, teaserPagesNotReached, TEASER_PAGES } from "./entities.mjs";
 
-// The teaser pages are start paths too, so the reference check below runs on
-// all six whatever the crawl happens to reach (the Italian listings are not
-// linked from the English front page).
-const startPaths = ["/", "/llms.txt", ...TEASER_PAGES];
+const startPaths = ["/", "/llms.txt"];
 if (process.argv.includes("--lang")) {
   const lang = process.argv[process.argv.indexOf("--lang") + 1];
   // `/${lang}/` — the address a translated site is most often entered on, and
@@ -147,6 +144,19 @@ async function fetchPage(url) {
   return page.goto(url, { waitUntil: "domcontentloaded" });
 }
 
+// A teaser printed a stored body's `&#8217;` as text until C23. The browser
+// has already decoded every reference it was given, so one still in the text
+// was escaped twice on the way out. The text is read with the stylesheet not
+// loaded, so it holds both languages of a listing; a reference in either is a
+// fault, since each is the visible one at its own address.
+async function checkReferences(path) {
+  const text = await page.evaluate(() => document.body.innerText);
+  const problem = referenceProblem(path, text);
+  if (problem) problems.push(problem);
+  referencesChecked.add(path);
+}
+const referencesChecked = new Set();
+
 while (queue.length) {
   const path = queue.shift();
   if (seen.has(path)) continue;
@@ -211,22 +221,9 @@ while (queue.length) {
       hreflang: a.getAttribute("hreflang"),
     })),
     entryPointOnly: !!document.querySelector("p.site-footer__language a"),
-    text: document.body.innerText,
   }));
 
-  // A teaser printed a stored body's `&#8217;` as text until C23. The browser
-  // has already decoded every reference it was given, so one still in the
-  // visible text was escaped twice on the way out.
-  if (TEASER_PAGES.includes(path)) {
-    const refs = characterReferences(shape.text);
-    if (refs.length) {
-      const shown = [...new Set(refs)].slice(0, 5).join(" ");
-      problems.push(
-        `character reference shown as text  ${path}  (${refs.length}: ${shown}; ` +
-          `print stored HTML with plain_text, not striptags)`,
-      );
-    }
-  }
+  if (TEASER_PAGES.includes(path)) await checkReferences(path);
 
   // The signature of a fallback dump: content, but none of the document the
   // site's own base.html builds around it.
@@ -266,6 +263,25 @@ while (queue.length) {
   }
 }
 
+// The teaser pages the crawl did not reach (the Italian listings are not
+// linked from the English front page) are fetched here and checked, and their
+// links are not followed: reaching a page through one of them is not reaching
+// it from the front page, which the round trip below depends on.
+for (const path of teaserPagesNotReached(seen)) {
+  const response = await fetchPage(origin + path);
+  const status = response?.status() ?? 0;
+  if (status >= 400) {
+    problems.push(`${status}  ${path}`);
+    continue;
+  }
+  await checkReferences(path);
+}
+for (const path of TEASER_PAGES) {
+  if (!referencesChecked.has(path)) {
+    problems.push(`teaser page not checked for character references  ${path}`);
+  }
+}
+
 await browser.close();
 
 // The language switcher, checked as a round trip.
@@ -301,12 +317,6 @@ let switcherLinks = 0;
 // otherwise pass by being absent: the loop below only sees pages the crawl
 // visited. Unreachable is a worse failure than unswitched, so it is checked
 // first and separately.
-for (const path of TEASER_PAGES) {
-  if (!byPath.get(path)?.ok) {
-    problems.push(`teaser page not checked for character references  ${path}`);
-  }
-}
-
 for (const path of MUST_OFFER_A_SWITCHER) {
   if (!byPath.has(path)) {
     problems.push(`translated page not reachable from the front page at all  ${path}`);

@@ -18,6 +18,26 @@ export function characterReferences(text) {
   return [...String(text ?? "").matchAll(REFERENCE)].map((m) => m[0]);
 }
 
+/** The crawl's problem line for `path` when its text shows a reference, else null. */
+export function referenceProblem(path, text) {
+  const refs = characterReferences(text);
+  if (!refs.length) return null;
+  const shown = [...new Set(refs)].slice(0, 5).join(" ");
+  return (
+    `character reference shown as text  ${path}  (${refs.length}: ${shown}; ` +
+    `print stored HTML with plain_text, not striptags)`
+  );
+}
+
 // The pages whose teasers print stored HTML as text: the two listings in both
 // languages, the archive, and the front page's own listing.
 export const TEASER_PAGES = ["/", "/blog", "/blog/archive", "/news", "/it/blog", "/it/news"];
+
+/**
+ * The teaser pages the crawl has not visited, to be checked on their own.
+ * They are not start paths: a page reached only through one of them would
+ * count as reachable from the front page when it is not.
+ */
+export function teaserPagesNotReached(seen) {
+  return TEASER_PAGES.filter((path) => !seen.has(path));
+}

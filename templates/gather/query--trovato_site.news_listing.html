@@ -10,11 +10,8 @@
    It is looked up once for the whole listing. The `/item/` fallback is only for
    a row with no `url` at all.
 
-   The teaser prints the stored body through `plain_text`, the kernel's filter
-   that strips the tags, decodes character references and collapses the
-   whitespace. The body is HTML and writes an apostrophe as `&#8217;`, and a
-   filter that only strips tags left that reference for autoescape to escape
-   again, so the reader saw it as text (C23; checks/tests/teaser_text.rs).
+   The teaser prints the body through `plain_text`; on why, see the blog
+   listing template.
 
    `escape_xml` and not the default escaping: an alias is free text, and the
    kernel allows an `&` in one, so the value is escaped for the attribute. The
