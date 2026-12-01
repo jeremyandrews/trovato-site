@@ -4,9 +4,11 @@
 //   npm run crawl -- --lang it     also crawl from /it/
 //
 // Fails on: any 404 or 5xx; any page that came back as a raw template-failure
-// dump; any page missing the site's own stylesheet or its main navigation; and
-// any footer language switcher that does not round trip (see the round trip
-// below, which is where the language switcher's coverage lives now).
+// dump; any page missing the site's own stylesheet or its main navigation; any
+// listing page whose visible text shows a character reference such as
+// `&#8217;` (see entities.mjs); and any footer language switcher that does not
+// round trip (see the round trip below, which is where the language switcher's
+// coverage lives now).
 //
 // The raw-dump check is the reason this exists rather than a link checker. When
 // a Tera template fails to parse, the kernel does not serve an error — it falls
@@ -16,6 +18,7 @@
 import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
+import { referenceProblem, teaserPagesNotReached, TEASER_PAGES } from "./entities.mjs";
 
 const startPaths = ["/", "/llms.txt"];
 if (process.argv.includes("--lang")) {
@@ -141,6 +144,19 @@ async function fetchPage(url) {
   return page.goto(url, { waitUntil: "domcontentloaded" });
 }
 
+// A teaser printed a stored body's `&#8217;` as text until C23. The browser
+// has already decoded every reference it was given, so one still in the text
+// was escaped twice on the way out. The text is read with the stylesheet not
+// loaded, so it holds both languages of a listing; a reference in either is a
+// fault, since each is the visible one at its own address.
+async function checkReferences(path) {
+  const text = await page.evaluate(() => document.body.innerText);
+  const problem = referenceProblem(path, text);
+  if (problem) problems.push(problem);
+  referencesChecked.add(path);
+}
+const referencesChecked = new Set();
+
 while (queue.length) {
   const path = queue.shift();
   if (seen.has(path)) continue;
@@ -207,6 +223,8 @@ while (queue.length) {
     entryPointOnly: !!document.querySelector("p.site-footer__language a"),
   }));
 
+  if (TEASER_PAGES.includes(path)) await checkReferences(path);
+
   // The signature of a fallback dump: content, but none of the document the
   // site's own base.html builds around it.
   if (!shape.hasMain || !shape.hasSiteCss) {
@@ -242,6 +260,25 @@ while (queue.length) {
     if (url.origin !== origin) continue;
     const next = url.pathname + url.search;
     if (!seen.has(next)) queue.push(next);
+  }
+}
+
+// The teaser pages the crawl did not reach (the Italian listings are not
+// linked from the English front page) are fetched here and checked, and their
+// links are not followed: reaching a page through one of them is not reaching
+// it from the front page, which the round trip below depends on.
+for (const path of teaserPagesNotReached(seen)) {
+  const response = await fetchPage(origin + path);
+  const status = response?.status() ?? 0;
+  if (status >= 400) {
+    problems.push(`${status}  ${path}`);
+    continue;
+  }
+  await checkReferences(path);
+}
+for (const path of TEASER_PAGES) {
+  if (!referencesChecked.has(path)) {
+    problems.push(`teaser page not checked for character references  ${path}`);
   }
 }
 

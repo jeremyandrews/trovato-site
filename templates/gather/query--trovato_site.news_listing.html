@@ -10,6 +10,9 @@
    It is looked up once for the whole listing. The `/item/` fallback is only for
    a row with no `url` at all.
 
+   The teaser prints the body through `plain_text`; on why, see the blog
+   listing template.
+
    `escape_xml` and not the default escaping: an alias is free text, and the
    kernel allows an `&` in one, so the value is escaped for the attribute. The
    default escaping would also render every slash as `&#x2F;`, which is legal
@@ -39,7 +42,7 @@
             {% if row.fields is defined and row.fields.summary is defined and row.fields.summary.value is defined %}
             <p class="teaser__summary">{{ row.fields.summary.value }}</p>
             {% elif row.fields is defined and row.fields.body is defined and row.fields.body.value is defined %}
-            <p class="teaser__summary">{{ row.fields.body.value | striptags | truncate(length=200) }}</p>
+            <p class="teaser__summary">{{ row.fields.body.value | plain_text | truncate(length=200) }}</p>
             {% endif %}
         </li>
         {% endfor %}
