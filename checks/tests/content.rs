@@ -643,7 +643,10 @@ fn the_manifest_in_the_news_post_matches_the_manifest() {
     )
     .unwrap();
     let claim = format!("It runs to {} lines", manifest.lines().count());
-    assert!(post.contains(&claim), "the news post does not say \"{claim}\"");
+    assert!(
+        post.contains(&claim),
+        "the news post does not say \"{claim}\""
+    );
 
     let interfaces = manifest
         .lines()
@@ -651,7 +654,10 @@ fn the_manifest_in_the_news_post_matches_the_manifest() {
         .map_or(0, |l| l.matches('"').count() / 2);
     let words = ["no", "one", "two", "three", "four", "five", "six"];
     let claim = format!("It names {} host interfaces", words[interfaces]);
-    assert!(post.contains(&claim), "the news post does not say \"{claim}\"");
+    assert!(
+        post.contains(&claim),
+        "the news post does not say \"{claim}\""
+    );
     for flag in ["raw_sql", "db_tables"] {
         assert!(
             !manifest.lines().any(|l| l.trim_start().starts_with(flag)),
@@ -701,7 +707,10 @@ fn the_ai_search_page_does_not_say_the_query_is_posted() {
         .split(['.', ';'])
         .find(|s| s.contains("JavaScript turned off") || s.contains("same query"))
         .unwrap_or_default();
-    assert!(!sentence.is_empty(), "the no-JavaScript sentence is missing");
+    assert!(
+        !sentence.is_empty(),
+        "the no-JavaScript sentence is missing"
+    );
     let rest = page.split("Search still works").nth(1).unwrap_or_default();
     let rest = rest.split("</p>").next().unwrap_or_default();
     for word in rest.split(|c: char| !c.is_alphabetic()) {
