@@ -51,7 +51,7 @@
                 <h3 class="comment__meta">
                     <span class="comment__author">{% if comment.author_name %}{{ comment.author_name }}{% else %}<span class="l10n" lang="en">Someone</span><span class="l10n" lang="it">Qualcuno</span>{% endif %}</span>
                     <a class="comment__permalink" href="#comment-{{ comment.id }}">
-                        <time datetime="{{ comment.created | format_date(format='%Y-%m-%d') }}">{{ comment.created | format_date }}</time>
+                        <time datetime="{{ comment.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ comment.created | format_date }}</span><span class="l10n" lang="it">{{ comment.created | format_date(format='%d/%m/%Y') }}</span></time>
                     </a>
                 </h3>
                 <div class="comment__body">

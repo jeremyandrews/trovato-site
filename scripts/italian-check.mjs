@@ -44,6 +44,9 @@ export const ENGLISH_CHROME = [
   "Filter pages",
   "min read",
   "A content management system",
+  // An English date: the date filter writes English month names.
+  "January", "February", "March", "April", "May", "June", "July", "August",
+  "September", "October", "November", "December",
 ];
 
 // Short English words that Italian does not use. Any of them in the interface
