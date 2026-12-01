@@ -5,6 +5,12 @@
    teaser on the kernel's own blog listing renders with no text; and its markup
    predates this site's teaser styling.
 
+   The teaser prints the stored body through `plain_text`, the kernel's filter
+   that strips the tags, decodes character references and collapses the
+   whitespace. The body is HTML and writes an apostrophe as `&#8217;`, and a
+   filter that only strips tags left that reference for autoescape to escape
+   again, so the reader saw it as text (C23; checks/tests/teaser_text.rs).
+
    On the `row.url` links, see the news listing template.
    Two languages in one render, as on /learn: a gather template is not given
    the page's language, so each interface string is printed in English and in
@@ -29,7 +35,7 @@
                 <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ row.created | format_date }}</span><span class="l10n" lang="it">{{ row.created | format_date(format='%d/%m/%Y') }}</span></time>
             </p>
             {% if row.fields is defined and row.fields.field_body is defined and row.fields.field_body.value is defined %}
-            <p class="teaser__summary">{{ row.fields.field_body.value | striptags | truncate(length=200) }}</p>
+            <p class="teaser__summary">{{ row.fields.field_body.value | plain_text | truncate(length=200) }}</p>
             {% endif %}
         </li>
         {% endfor %}
