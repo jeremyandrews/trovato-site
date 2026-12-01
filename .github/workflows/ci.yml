@@ -98,6 +98,12 @@ jobs:
       - name: Sticky header
         run: npm run header
 
+      # Italian pages show their interface in Italian: header, footer, menus,
+      # breadcrumb, recent posts, listings, bylines and comments, and the
+      # Italian <title>; English pages are unchanged.
+      - name: Italian pages
+        run: npm run italian
+
       # axe-core over one page per template family, in both colour schemes.
       # Nothing is allowlisted.
       - name: Accessibility

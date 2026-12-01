@@ -94,7 +94,7 @@
 </head>
 <body>
     {% block body %}
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link">{% if active_language is defined and active_language == 'it' %}Vai al contenuto principale{% else %}Skip to main content{% endif %}</a>
 
     <header class="header">
         {% block header %}{% endblock %}

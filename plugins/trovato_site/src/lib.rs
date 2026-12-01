@@ -339,15 +339,22 @@ fn every_page(
 /// An empty list renders an empty string rather than an empty heading: a front page
 /// that has nothing to list should look like a front page with nothing to list, not
 /// like one whose listing broke.
+///
+/// The words the listing adds are printed in English and in Italian, each in a
+/// `.l10n` span with its own `lang`, and site.css shows the one that matches
+/// `<html lang>`. `tap_item_view` is handed the item, whose `language` is the
+/// language it was written in, not the one the page is served in, so the tap
+/// cannot choose.
 pub fn render_listing(posts: &[Post]) -> String {
     if posts.is_empty() {
         return String::new();
     }
 
-    let mut html = String::from(
+    let mut html = format!(
         "<section class=\"front-listing\" aria-labelledby=\"front-listing-heading\">\n\
-         <h2 class=\"front-listing__heading\" id=\"front-listing-heading\">Recent posts</h2>\n\
+         <h2 class=\"front-listing__heading\" id=\"front-listing-heading\">{}</h2>\n\
          <ul class=\"front-listing__items\">\n",
+        both_languages("Recent posts", "Articoli recenti"),
     );
 
     for post in posts {
@@ -359,7 +366,7 @@ pub fn render_listing(posts: &[Post]) -> String {
         ));
         html.push_str(&format!(
             "<p class=\"front-listing__meta\">{} &middot; <time datetime=\"{}\">{}</time></p>\n",
-            escape_html(&kind_label(&post.kind)),
+            kind_label(&post.kind),
             escape_html(&iso_date(post.created)),
             escape_html(&iso_date(post.created)),
         ));
@@ -370,13 +377,24 @@ pub fn render_listing(posts: &[Post]) -> String {
     html
 }
 
-/// The reader-facing name of a content type.
+/// The reader-facing name of a content type, as HTML: in both languages when
+/// the two differ, escaped either way.
 pub fn kind_label(kind: &str) -> String {
     match kind {
         "blog" => "Blog".to_string(),
-        NEWS_TYPE => "News".to_string(),
-        other => other.to_string(),
+        NEWS_TYPE => both_languages("News", "Notizie"),
+        other => escape_html(other),
     }
+}
+
+/// One interface string in English and in Italian, for site.css to pick from
+/// by `<html lang>`. Both arguments are escaped.
+pub fn both_languages(en: &str, it: &str) -> String {
+    format!(
+        "<span class=\"l10n\" lang=\"en\">{}</span><span class=\"l10n\" lang=\"it\">{}</span>",
+        escape_html(en),
+        escape_html(it)
+    )
 }
 
 /// A Unix timestamp as `YYYY-MM-DD`.
@@ -1225,8 +1243,24 @@ mod tests {
         assert!(html.contains("href=\"/news/trovato-0-101-0\""));
         assert!(html.contains("Trovato 0.101.0"));
         assert!(html.contains(">News<") || html.contains("News &middot;"));
+        assert!(html.contains("lang=\"it\">Notizie<"));
         assert!(html.contains("href=\"/blog/one-row-twenty-fields\""));
         assert!(html.contains("aria-labelledby=\"front-listing-heading\""));
+    }
+
+    #[test]
+    fn the_listing_heading_is_in_both_languages() {
+        // The tap cannot see the page's language, so site.css picks by
+        // `<html lang>`: an Italian page must have an Italian heading to show.
+        let html = render_listing(&[post("Fine", "blog", "/blog/x")]);
+        assert!(html.contains(
+            "<span class=\"l10n\" lang=\"en\">Recent posts</span><span class=\"l10n\" lang=\"it\">Articoli recenti</span>"
+        ));
+    }
+
+    #[test]
+    fn an_unknown_kind_is_still_escaped() {
+        assert_eq!(kind_label("<b>"), "&lt;b&gt;");
     }
 
     #[test]

@@ -13,23 +13,28 @@
    `escape_xml` and not the default escaping: an alias is free text, and the
    kernel allows an `&` in one, so the value is escaped for the attribute. The
    default escaping would also render every slash as `&#x2F;`, which is legal
-   and unreadable in a view-source. `escape_xml` leaves slashes alone. #}
+   and unreadable in a view-source. `escape_xml` leaves slashes alone.
+   Two languages in one render, as on /learn: a gather template is not given
+   the page's language, so each interface string is printed in English and in
+   Italian, each with its own `lang`, and site.css shows the one that matches
+   `<html lang>`. A date in Italian is written as numbers, because the date
+   filter knows only English month names. #}
 <div class="listing listing--news">
-    <h1>{{ query.label }}</h1>
+    <h1><span class="l10n" lang="en">{{ query.label }}</span><span class="l10n" lang="it">Notizie</span></h1>
 
     {% if query.description %}
-    <p class="listing__description">{{ query.description }}</p>
+    <p class="listing__description"><span class="l10n" lang="en">{{ query.description }}</span><span class="l10n" lang="it">Release, traguardi e altri cambiamenti di Trovato.</span></p>
     {% endif %}
 
     {% if rows | length == 0 %}
-    <p class="listing__empty">{{ query.display.empty_text | default(value="Nothing here yet.") }}</p>
+    <p class="listing__empty"><span class="l10n" lang="en">{{ query.display.empty_text | default(value="Nothing here yet.") }}</span><span class="l10n" lang="it">Ancora nessuna notizia.</span></p>
     {% else %}
     <ul class="listing__items">
         {% for row in rows %}
         <li class="teaser">
             <h2 class="teaser__title"><a href="{{ row.url | default(value="/item/" ~ row.id) | escape_xml | safe }}">{{ row.title }}</a></h2>
             <p class="teaser__meta">
-                <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}">{{ row.created | format_date }}</time>
+                <time datetime="{{ row.created | format_date(format='%Y-%m-%d') }}"><span class="l10n" lang="en">{{ row.created | format_date }}</span><span class="l10n" lang="it">{{ row.created | format_date(format='%d/%m/%Y') }}</span></time>
             </p>
             {% if row.fields is defined and row.fields.summary is defined and row.fields.summary.value is defined %}
             <p class="teaser__summary">{{ row.fields.summary.value }}</p>

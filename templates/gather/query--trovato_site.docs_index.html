@@ -115,7 +115,9 @@
                 <div class="docs-index__body">
                     <a href="{{ href | escape_xml | safe }}" lang="en"><span data-docs-title>{{ row.title }}</span></a>
         {% endif %}
-                    {% if row.fields.summary %}<p class="docs-index__summary" lang="en" data-docs-summary>{{ row.fields.summary }}</p>{% endif %}
+                    {# A written summary carries an Italian one beside it (tools/src/summary.rs, `written`); every other summary is the English document's own opening. #}
+                    {% if row.fields.summary and row.fields.summary_it %}<p class="docs-index__summary" data-docs-summary><span class="l10n" lang="en">{{ row.fields.summary }}</span><span class="l10n" lang="it">{{ row.fields.summary_it }}</span></p>
+                    {% elif row.fields.summary %}<p class="docs-index__summary" lang="en" data-docs-summary>{{ row.fields.summary }}</p>{% endif %}
                     <p class="docs-index__meta"><span class="l10n" lang="en">{{ minutes }} min read</span><span class="l10n" lang="it">{{ minutes }} min di lettura</span></p>
                 </div>
             </li>

@@ -89,6 +89,7 @@ const MUST_OFFER_A_SWITCHER = [
   "/languages",
   "/ai",
   "/ai-search",
+  "/blog/twenty-fields-one-row",
   "/it/",
   "/it/why",
   "/it/get-started",
@@ -99,6 +100,7 @@ const MUST_OFFER_A_SWITCHER = [
   "/it/languages",
   "/it/ai",
   "/it/ai-search",
+  "/it/blog/twenty-fields-one-row",
 ];
 
 const origin = new URL(BASE).origin;

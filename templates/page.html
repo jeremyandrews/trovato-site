@@ -9,7 +9,17 @@
    The document itself is base.html, also overridden. #}
 {% extends "base.html" %}
 
+{# Italian pages: each block sets `it` from `active_language`, which this
+   template is given, and picks every string on it. (A set outside a block is
+   not run in a child template.) A gather or item template is not given the
+   language, so those print both languages with `lang` and let site.css pick. #}
+{# The document title. A listing's title is its gather label, which has one
+   language, so the Italian ones are named here. The `<title>` has to be right
+   in the HTML itself: a CSS swap cannot reach it. #}
+{% block title %}{% set it = active_language is defined and active_language == 'it' %}{% set t = title | default(value="Trovato") %}{% if it and t == "Learn" %}Impara{% elif it and t == "News" %}Notizie{% elif it and t == "Archive" %}Archivio del blog{% elif it and t == "Search" %}Cerca{% elif it and t == "Contact" %}Contatti{% else %}{{ t }}{% endif %}{% endblock %}
+
 {% block header %}
+{% set it = active_language is defined and active_language == 'it' %}
 <div class="site-header">
     <div class="container site-header__bar">
         <div class="site-branding">
@@ -22,13 +32,16 @@
                accessible text at all, and axe found it on nine page renders. A
                name that depends on which stylesheet rule won is not a name. #}
             <a href="/" class="site-branding__link">
-                <span class="visually-hidden">{{ site_name | default(value='Trovato') }}, home</span>
+                <span class="visually-hidden">{{ site_name | default(value='Trovato') }}, {% if it %}pagina iniziale{% else %}home{% endif %}</span>
                 <img src="/static/brand/trovato-lockup-horizontal.svg" alt="" aria-hidden="true"
                      class="site-branding__lockup site-branding__lockup--light" width="220" height="60">
                 <img src="/static/brand/trovato-lockup-horizontal-white.svg" alt="" aria-hidden="true"
                      class="site-branding__lockup site-branding__lockup--dark" width="220" height="60">
             </a>
-            {% if site_slogan %}
+            {# The slogan is one site setting, in English; the Italian is here. #}
+            {% if it %}
+            <span class="site-branding__slogan">Un sistema di gestione dei contenuti scritto in Rust.</span>
+            {% elif site_slogan %}
             <span class="site-branding__slogan">{{ site_slogan }}</span>
             {% endif %}
         </div>
@@ -39,7 +52,7 @@
            the list is always shown, open or not. #}
         <details class="site-nav">
             <summary class="site-nav__toggle">Menu</summary>
-            <nav aria-label="Main">
+            <nav aria-label="{% if it %}Principale{% else %}Main{% endif %}">
                 <ul class="site-nav__list">
                     {% if main_menu is defined and main_menu %}
                     {% for link in main_menu %}
@@ -55,13 +68,17 @@
                        `requested_path` is new in 0.102.0; the fallback is for a
                        route that does not set it. #}
                     {% set here = requested_path | default(value=current_path | default(value='')) %}
-                    {# The kernel translates a menu label only for a link to an
-                       item, from the item's translated title. /learn is a
-                       gather, with no translation to read, so its Italian
-                       label is set here. Goes when the kernel can carry a
-                       translated label for any menu link. #}
+                    {# Italian menu labels, by the address the link has on an
+                       Italian page. The kernel swaps in a translated label
+                       only for a link to an item whose label is the item's
+                       own title (crates/kernel/src/menu/navigation.rs). "Why"
+                       is shorter than the page's title, "Why Trovato", so it
+                       stays as written, and a listing has no translation to
+                       read at all. Goes when the kernel can carry a
+                       translated label for any menu link. The footer uses the
+                       same list. #}
                     {% set label = link.title %}
-                    {% if active_language is defined and active_language == 'it' and link.path == '/it/learn' %}{% set label = 'Impara' %}{% endif %}
+                    {% if it %}{% if link.path == '/it/why' %}{% set label = 'Perché' %}{% elif link.path == '/it/learn' %}{% set label = 'Impara' %}{% elif link.path == '/it/news' %}{% set label = 'Notizie' %}{% endif %}{% endif %}
                     <li>
                         {# aria-current, not only the active class: the class is
                            styling, and assistive technology cannot see it. #}
@@ -79,22 +96,30 @@
         {# Labelled because this site can show two search landmarks at once: this
            one and the one on the search page itself. Two unnamed landmarks with
            the same role are two things a screen reader cannot tell apart. #}
+        {% if it %}
+        <form class="site-search" action="/search" method="get" role="search" aria-label="Cerca dall&#8217;intestazione">
+            <label class="visually-hidden" for="site-search-input">Cerca nel sito</label>
+            <input type="search" id="site-search-input" name="q" class="site-search__input" placeholder="Cerca">
+            <button type="submit" class="site-search__button">Cerca</button>
+        </form>
+        {% else %}
         <form class="site-search" action="/search" method="get" role="search" aria-label="Search from the header">
             <label class="visually-hidden" for="site-search-input">Search this site</label>
             <input type="search" id="site-search-input" name="q" class="site-search__input" placeholder="Search">
             <button type="submit" class="site-search__button">Search</button>
         </form>
+        {% endif %}
 
-        <nav class="site-account" aria-label="Account">
+        <nav class="site-account" aria-label="{% if it %}Account utente{% else %}Account{% endif %}">
             {% if user_authenticated %}
-            {% if user_is_admin %}<a href="/admin" class="site-nav__link">Admin</a>{% endif %}
-            <a href="/user/profile" class="site-nav__link">Profile</a>
+            {% if user_is_admin %}<a href="/admin" class="site-nav__link">{% if it %}Amministrazione{% else %}Admin{% endif %}</a>{% endif %}
+            <a href="/user/profile" class="site-nav__link">{% if it %}Profilo{% else %}Profile{% endif %}</a>
             <form method="post" action="/user/logout" class="site-nav__logout-form">
                 <input type="hidden" name="_token" value="{{ csrf_token }}">
-                <button type="submit" class="site-nav__link site-nav__logout">Log out</button>
+                <button type="submit" class="site-nav__link site-nav__logout">{% if it %}Esci{% else %}Log out{% endif %}</button>
             </form>
             {% else %}
-            <a href="/user/login" class="site-nav__link">Log in</a>
+            <a href="/user/login" class="site-nav__link">{% if it %}Accedi{% else %}Log in{% endif %}</a>
             {% endif %}
         </nav>
     </div>
@@ -116,6 +141,7 @@
 {% endblock %}
 
 {% block content %}
+{% set it = active_language is defined and active_language == 'it' %}
 {# Breadcrumbs.
 
    The kernel builds them as Home > Type Label > Title for an item and
@@ -136,14 +162,28 @@
    The chain goes away when the site pins a kernel release with linked
    breadcrumbs ([B336]). #}
 {% if breadcrumbs is defined and breadcrumbs %}
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label="{% if it %}Percorso{% else %}Breadcrumb{% endif %}">
     {% for crumb in breadcrumbs %}
     {#- "Basic Page" is the kernel's label for the default content type. It is
         the right label in an admin listing and meaningless in a breadcrumb: a
         reader on /why does not need to be told the page is a page. -#}
     {%- if crumb.title == "Basic Page" -%}
-    {%- elif loop.last -%}
-    <span aria-current="page">{{ crumb.title }}</span>
+    {%- else -%}
+    {#- The crumbs the kernel names in English, in Italian on an Italian page.
+        "Home" stays: it is the word Italian sites use. -#}
+    {%- set crumb_label = crumb.title -%}
+    {%- if it -%}
+    {%- if crumb.title == "Learn" -%}{%- set crumb_label = "Impara" -%}
+    {%- elif crumb.title == "News" -%}{%- set crumb_label = "Notizie" -%}
+    {%- elif crumb.title == "Blog Post" -%}{%- set crumb_label = "Blog" -%}
+    {%- elif crumb.title == "Archive" -%}{%- set crumb_label = "Archivio" -%}
+    {%- elif crumb.title == "Documentation" -%}{%- set crumb_label = "Documentazione" -%}
+    {%- elif crumb.title == "Search" -%}{%- set crumb_label = "Cerca" -%}
+    {%- elif crumb.title == "Contact" -%}{%- set crumb_label = "Contatti" -%}
+    {%- endif -%}
+    {%- endif -%}
+    {%- if loop.last -%}
+    <span aria-current="page">{{ crumb_label }}</span>
     {%- else -%}
     {%- set path = crumb.path | default(value="") -%}
     {%- if not path and crumb.title == "News" -%}{%- set path = "/news" -%}{%- endif -%}
@@ -154,11 +194,12 @@
     {%- if path -%}
     {# SAFE: a kernel-built path or one of the literals above. Escaping renders
        every slash as `&#x2F;` — legal, and unreadable in a view-source. #}
-    <a href="{{ path | safe }}">{{ crumb.title }}</a>
+    <a href="{{ path | safe }}">{{ crumb_label }}</a>
     {%- else -%}
-    <span>{{ crumb.title }}</span>
+    <span>{{ crumb_label }}</span>
     {%- endif -%}
     <span class="breadcrumb__separator" aria-hidden="true"> &rsaquo; </span>
+    {%- endif -%}
     {%- endif -%}
     {% endfor %}
 </nav>
@@ -167,13 +208,14 @@
 {{ content | safe }} {# SAFE: kernel render pipeline output — sanitized via SAFE_TAGS and Tera autoescape #}
 
 {% if sidebar_tiles is defined and sidebar_tiles %}
-<aside class="page-sidebar" aria-label="Sidebar">
+<aside class="page-sidebar" aria-label="{% if it %}Barra laterale{% else %}Sidebar{% endif %}">
     {{ sidebar_tiles | safe }} {# SAFE: kernel tile render pipeline output #}
 </aside>
 {% endif %}
 {% endblock %}
 
 {% block footer %}
+{% set it = active_language is defined and active_language == 'it' %}
 <div class="site-footer">
     <div class="container">
         <div class="site-footer__grid">
@@ -185,22 +227,34 @@
                      class="site-footer__mark site-footer__mark--light" width="40" height="40">
                 <img src="/static/brand/trovato-mark-on-dark.svg" alt="" aria-hidden="true"
                      class="site-footer__mark site-footer__mark--dark" width="40" height="40">
+                {% if it %}
+                <p class="site-footer__colophon">
+                    Il nome <em>Trovato</em> viene dall&#8217;italiano. Questo sito gira su
+                    una versione pubblicata di Trovato, senza modifiche, e
+                    <a href="https://github.com/jeremyandrews/trovato-site">il repository del sito</a>
+                    mostra come è costruito.
+                </p>
+                {% else %}
                 <p class="site-footer__colophon">
                     <em>Trovato</em> is Italian for <em>found</em>. This site runs on a
                     released version of Trovato with no changes to it, and
                     <a href="https://github.com/jeremyandrews/trovato-site">the site&#8217;s own repository</a>
                     shows how the site is put together.
                 </p>
+                {% endif %}
             </div>
 
             {% if footer_menu is defined and footer_menu %}
-            <nav aria-label="Footer">
-                <p class="site-footer__heading">Site</p>
+            <nav aria-label="{% if it %}Piè di pagina{% else %}Footer{% endif %}">
+                <p class="site-footer__heading">{% if it %}Sito{% else %}Site{% endif %}</p>
                 <div class="footer-nav">
                     {% for link in footer_menu %}
                     {% if not link.hidden %}
-                    {# Italian label for /learn: see the main menu above. #}
-                    <a href="{{ link.path }}">{% if active_language is defined and active_language == 'it' and link.path == '/it/learn' %}Impara{% else %}{{ link.title }}{% endif %}</a>
+                    {# Italian labels: the main menu's list above, and the two
+                       links only the footer has. #}
+                    {% set label = link.title %}
+                    {% if it %}{% if link.path == '/it/why' %}{% set label = 'Perché' %}{% elif link.path == '/it/learn' %}{% set label = 'Impara' %}{% elif link.path == '/it/news' %}{% set label = 'Notizie' %}{% elif link.path == '/it/search' %}{% set label = 'Cerca' %}{% elif link.path == '/it/contact' %}{% set label = 'Contatti' %}{% endif %}{% endif %}
+                    <a href="{{ link.path }}">{{ label }}</a>
                     {% endif %}
                     {% endfor %}
                 </div>
@@ -211,7 +265,7 @@
                each linked to its home. The full stack, with versions and
                roles, is on /rust; this list is the thank-you note. #}
             <div>
-                <p class="site-footer__heading">Built with</p>
+                <p class="site-footer__heading">{% if it %}Fatto con{% else %}Built with{% endif %}</p>
                 <ul class="site-footer__credits">
                     <li><a href="https://rust-lang.org/" rel="external">Rust</a></li>
                     <li><a href="https://www.postgresql.org/" rel="external">PostgreSQL</a></li>
@@ -273,10 +327,17 @@
             </p>
             {% endif %}
 
+            {% if it %}
+            <p class="site-footer__colophon">
+                Trovato ha una doppia licenza, MIT o Apache-2.0.
+                Il codice sorgente è su <a href="https://github.com/jeremyandrews/trovato">GitHub</a>.
+            </p>
+            {% else %}
             <p class="site-footer__colophon">
                 Trovato is dual licensed under MIT or Apache-2.0.
                 The source is on <a href="https://github.com/jeremyandrews/trovato">GitHub</a>.
             </p>
+            {% endif %}
         </div>
     </div>
 </div>

@@ -102,7 +102,8 @@ fields:
   section_key: design
   section_title_it: Come funziona
   source_path: docs/design/Architecture.md
-  summary: 'Core: users, sessions, item, item_revision, item_type, field_config, stage, stage_association, category_vocabulary, category_term, category_term_hierarchy, permission, role…'
+  summary: The stack Trovato is built on, its fifteen core subsystems, and the rules every part follows.
+  summary_it: Lo stack su cui è costruito Trovato, i suoi quindici sottosistemi principali e le regole che ogni parte rispetta.
   weight: 300
 id: d7758583-6fc4-54b2-b148-f6cdb1c42618
 language: en

@@ -2,7 +2,7 @@
 
 **Status:** Complete. Gate 13 rebuilt the front page as a grid of eight bold
 claims with five new pages behind it; the kernel pin is unchanged.
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-01
 **Where things stand:** The site is built, checked and reproducible. A clean-room rebuild
 reaches a populated, themed, working site in 22.5 seconds from destroyed volumes, and every
 gate passes against it. What stands between this repository and https://trovato.rs serving
@@ -1870,3 +1870,72 @@ pod start.
 
 Screenshots: `docs/screenshots/c19-*.png`, with the page before the change as
 `c19-before-learn-scrolled-1440.png` and `c19-before-it-learn-1440.png`.
+
+## C5: Italian pages fully Italian, copy leftovers fixed
+
+Seven leftovers recorded by C2b, C6, C8, C18 and C19, each checked on `main`
+(`2018cce`) first. None was already fixed.
+
+1. **Italian chrome. Fixed.** Where a template is given `active_language`
+   (`templates/page.html`, `templates/base.html`) it picks the language
+   directly: the slogan, the menus ("Perché", "Impara", "Notizie" in the main
+   and footer menus, "Cerca" and "Contatti" in the footer), the search box,
+   "Accedi", the breadcrumb, the footer's colophon, headings and licence line,
+   and the skip link. The `<title>` is set in `page.html`'s title block, so it
+   is right in the HTML: "Impara" on /it/learn, "Notizie" on /it/news. Where a
+   template is not given the language (the gather listings, `item--blog`,
+   `item--news`, `comments.html`) and in the plugin's "Recent posts", each
+   string is printed in both languages with `lang`, and site.css shows the
+   one that matches `<html lang>`, as C18 does on /learn. A date in Italian
+   is written as numbers, because the date filter only knows English month
+   names. "Twenty fields, one row" is now translated ("Venti campi, una
+   riga", with its Italian alias), so the site has an Italian post with an
+   Italian `<title>`.
+2. **0.105.0 sentences in two dated posts. Fixed**, against the kernel at
+   `v0.105.0`. "What a plugin may reach": the manifest is shown on /rust, not
+   the front page; the SDK has item-api bindings; the kernel knows sixteen
+   host interfaces, not thirteen (`text-format`, `query`, `vocabulary` added
+   to the list); the runtime has six WASI stubs; the site's plugin declares no
+   database access and no `raw_sql`, reads through `query` and writes
+   translations through `item-api`; the kernel now parses raw SQL
+   (`host/sql_guard.rs`) and refuses protected tables, but still does not
+   check the table allowlist. "This site runs on a released Trovato": about
+   1,900 lines, a 32 line manifest with four host interfaces and no tables or
+   raw SQL, the kernel's sitemap is absolute now but lists items only, and
+   0.105.0 can write a translation three ways. Dates and arguments unchanged.
+3. **/ai-search "posts". Fixed.** The form sends a GET: "the form sends the
+   same query to the server in the page address".
+4. **Lane polish. Fixed.** "that is deliberate" now appears once in the
+   plugin post (the other became "on purpose"); the news listing reads
+   "Releases, milestones and other changes to Trovato."; `trovato_book` is
+   called a plugin in the 0.101.0 post; "a front proxy, a small web server in
+   front of the kernel that receives every request first" is introduced in
+   the released Trovato post; on Italian /accessibility "sfondo incassato" is
+   now "lo sfondo dei riquadri, come i blocchi di codice".
+5. **Architecture and Infrastructure cards. Fixed.** `tools/src/summary.rs`
+   has `written`, a summary in English and Italian for a document whose
+   opening is not about it; the importer stores them as `summary` and
+   `summary_it`, and the /learn card prints both with `lang`. The mirror ref
+   did not move; two files under `config/docs/` changed.
+6. **`docs/REPORT.md`. Fixed.** It says the mirror is at commit `25e12179`
+   on the kernel's main branch, and that the pin has moved to 0.105.0.
+7. **`check-production.sh`. Fixed.** The cleanup runs `docker compose down`
+   first and deletes the env file after; a failed `down` fails the script
+   with the output and the command to stop the stack. `--stop-only` runs only
+   the cleanup.
+
+**Gates.** `npm run italian` (`scripts/italian.mjs`, rules in
+`scripts/italian-check.mjs`, tests in `scripts/test/italian.test.mjs`) loads
+/it/, /it/learn, /it/blog, /it/news, /it/blog/twenty-fields-one-row and the
+untranslated /it/blog/what-a-plugin-may-reach at 1440, and checks
+`<html lang="it">`, the Italian `<title>`, and no English shown in the header,
+footer, menus, breadcrumb, sidebar, recent posts, listing, byline, post
+footer or comments. Then /, /learn, /blog and /news keep their English titles
+and show no Italian. It runs in CI, `scripts/check-all.sh` and
+`deploy/k3s/gate.sh`. On `main` it fails every Italian page.
+`scripts/test/check-production.test.mjs` runs the cleanup with a fake
+`docker` and checks the env file still exists when `down` runs, is gone
+after, and that a failed `down` fails the script. `checks/tests/content.rs`
+checks the news post's manifest claims against the manifest, the plugin post
+against the stale sentences, the /ai-search sentence for "post", and expects
+eleven translations.
