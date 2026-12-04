@@ -26,7 +26,7 @@ nothing to fix, which is what a frozen plugin contract is supposed to feel like.
 
 The mirrored documentation is deliberately not part of that triple. It is pinned
 separately, by `REF` in `tools/src/docs_import.rs`. It was first `v0.101.0`. It
-now follows the kernel's main branch and is at commit `25e12179`, which no
+now follows the kernel's main branch and is at commit `b3b2c0c2`, which no
 release contains yet. Re-mirroring regenerates the files under `config/docs/` and
 is its own reviewable change, which is the order `docs/DEPLOY.md` sets out. CI
 checks the mirror against its own ref, so the two are consistent. What can be out

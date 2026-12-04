@@ -221,7 +221,7 @@ pub const DOCS: &[Doc] = &[
     },
     // ── How it works ──
     Doc {
-        source: "docs/design/Overview.md",
+        source: "docs/design/Design-Overview.md",
         slug: "design-overview",
         title: "Overview",
         section: Section::Design,
@@ -235,7 +235,7 @@ pub const DOCS: &[Doc] = &[
     Doc {
         source: "docs/design/Terminology.md",
         slug: "design-terminology",
-        title: "Terminology: the Drupal words and the Trovato ones",
+        title: "Terminology",
         section: Section::Design,
     },
     Doc {

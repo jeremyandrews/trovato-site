@@ -62,6 +62,7 @@ if ! curl -fsS -o /dev/null --max-time 5 "$BASE/"; then
 fi
 
 run "crawl"          npm run crawl                    || exit 1
+run "no drupal"      npm run drupal                   || exit 1
 run "front page"     npm run front                    || exit 1
 run "listing links"  npm run links                    || exit 1
 run "learn index"    npm run learn                    || exit 1

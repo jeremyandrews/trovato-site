@@ -20,7 +20,7 @@ that starts cold reads this file and continues from the first unmet gate.
 | Kernel image | `ghcr.io/jeremyandrews/trovato:0.105.0` (local image id `95c1c8e6b726`) |
 | Plugin `api_version` | `0.105` |
 | Previous release | `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
-| Documentation mirror | kernel `main` at commit `25e12179f9dc9c13f39950ba36b520a6cfe488e3` since C15 (`v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
+| Documentation mirror | kernel `main` at commit `b3b2c0c2c20682c85ecc3810dc55013221681706` since C21 (`25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
 | Compose project | `trovato-site` |
 | Site port (local) | `127.0.0.1:3080` |
 | Proxy port (local, Phase 8) | `127.0.0.1:8443` |
@@ -1977,3 +1977,64 @@ prints `&amp;#8217;` as text where a post's body has an apostrophe entity.
 
 Screenshots: `docs/screenshots/c5-*.png`, with the pages before the change as
 `c5-before-*.png`.
+
+## C21: Drupal only on /why; the docs mirror follows the kernel at b3b2c0c2
+
+**What changed.** `/why`, in English and Italian, is the one page that names
+Drupal. Every other page describes Trovato in its own terms.
+
+1. **The docs mirror.** `docs_ref` in `kernel-release.toml` is kernel `main`
+   at `b3b2c0c2c20682c85ecc3810dc55013221681706` ("[B419b] One write policy
+   and proposals", #456). It follows the merges of the two B355 parts,
+   "[B355c] Design docs describe Trovato in its own terms" (#411, `1e0b766f`)
+   and "[B355d] b355d-drupal-out-of-the-docs-part-2-of-2-readm" (#451,
+   `b6ec9283`), and of "[B356] Design docs describe Trovato as built" (#458,
+   `2750d549`). `scripts/sync-kernel-release.sh` wrote it into `REF`, and `docs-import` regenerated every item, summary and
+   title under `config/docs/`. No mirrored document names Drupal now. The
+   kernel pin and image stay at `0.105.0`.
+2. **Overview.** B356 merged the kernel's `docs/design/Overview.md` into
+   `docs/design/Design-Overview.md`. The mirror's `design-overview` entry now
+   reads `Design-Overview.md`. Its slug, item id and alias are unchanged, so
+   /learn/design-overview and every link to it still work, and "How it works"
+   still lists 13 pages.
+3. **Terminology.** The mirror title "Terminology: the Drupal words and the
+   Trovato ones" is now "Terminology".
+4. **Site pages.** "Twenty fields, one row" (English and Italian) describes
+   the storage model without comparison: one row per item, the other fields
+   in one JSONB column, one indexed query, no schema change to add a field.
+   Its date is unchanged. The "Jeremy Andrews" page keeps Tag1 Consulting and
+   Trovato and links to /why instead of retelling why Trovato exists. /why is
+   not reworded.
+
+**Gates.** `npm run drupal` (`scripts/drupal.mjs`, rules in
+`scripts/drupal-check.mjs`, tests in `scripts/test/drupal.test.mjs`) reads
+every path in `/sitemap.xml`, the listings (`/`, `/news`, `/blog`,
+`/blog/archive`, `/learn`, the author page), the plugin pages (`/search`,
+`/contact`, `/user/login`, `/user/register`, `/user/recover`) and every docs
+page `config/docs` declares, each in English and at its `/it` address. It
+fails if a page does not serve or if its text or `<title>` contains "drupal"
+in any case, except on /why and /it/why. The browser fetches documents on the
+site's own origin and nothing else: the check follows each redirect itself and
+refuses, and reports, any hop, frame or navigation that would leave the
+origin. It runs in CI, `scripts/check-all.sh` and
+`deploy/k3s/gate.sh`. `checks/tests/drupal.rs` fails on "drupal" anywhere
+under `config/` except the /why item and its Italian entry in the
+translations variable, which it reads as YAML. A file it cannot read or that
+is not UTF-8 fails it by name. It also fails if /why stops naming it, so the exception
+cannot outlive its reason. On the old `main` content the page gate found 141
+mentions on 40 of 122 pages and the static check found 122; on this branch
+both find none.
+
+**Left as it is.** `tools/src/summary.rs` keeps its two written card
+summaries for Architecture and Infrastructure. B356 gave both documents prose
+openings, so the summaries could now be read from the documents; that is on
+the open polish list. The browser gates still load `/search?q=Drupal`, which
+echoes the query a reader typed back onto the page; that is not the site's
+copy, so the gate reads `/search` without a query. The summary tests' sample
+sentences still use the word; they are test input, not a page.
+
+**Section links to GitHub.** A mirrored document's link to an unmirrored one
+dropped its `#section`: the API reference's link to
+`admin-permissions.md#search` landed at the top of that file. The importer now
+keeps the fragment on the GitHub address too, and ten mirrored items were
+regenerated with it.
