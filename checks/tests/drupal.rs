@@ -82,7 +82,10 @@ fn mentions(name: &str, text: &str) -> Vec<String> {
             .char_indices()
             .nth(46)
             .map_or(text.len(), |(i, _)| at + i);
-        let around = text[from..to].split_whitespace().collect::<Vec<_>>().join(" ");
+        let around = text[from..to]
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
         out.push(format!("config/{name}:{line}: …{around}…"));
     }
     out
@@ -116,7 +119,10 @@ fn why_still_names_it_in_both_languages() {
     // stops naming Drupal, the exception is hiding nothing and should go.
     let root = config_dir();
     let en = std::fs::read_to_string(root.join(format!("item.{WHY}.yml"))).unwrap();
-    assert!(en.to_lowercase().contains("drupal"), "/why no longer names Drupal");
+    assert!(
+        en.to_lowercase().contains("drupal"),
+        "/why no longer names Drupal"
+    );
 
     let text =
         std::fs::read_to_string(root.join("variable.plugin.trovato_site.site_translations.yml"))

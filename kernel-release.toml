@@ -24,5 +24,5 @@ rev = "61f72a130fe51d8e02f68b1aa81230d74c63f761"
 # docs_ref_for is the version the pin had when a commit was chosen. A commit is
 # allowed only while the pin stays there, so moving the pin by hand and leaving
 # the commit behind fails checks/tests/kernel_release.rs.
-docs_ref = "25e12179f9dc9c13f39950ba36b520a6cfe488e3"
+docs_ref = "b3b2c0c2c20682c85ecc3810dc55013221681706"
 docs_ref_for = "0.105.0"

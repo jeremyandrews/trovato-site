@@ -7,6 +7,7 @@
     "shoot": "node scripts/shoot.mjs",
     "a11y": "node scripts/a11y.mjs",
     "crawl": "node scripts/crawl.mjs",
+    "drupal": "node scripts/drupal.mjs",
     "front": "node scripts/front.mjs",
     "links": "node scripts/links.mjs",
     "learn": "node scripts/learn.mjs",

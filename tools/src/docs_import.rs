@@ -42,7 +42,7 @@ use docs::Doc;
 /// kernel's main branch. Every document and every image comes from this one
 /// ref, so the site shows one consistent snapshot. Written from `docs_ref` in
 /// `kernel-release.toml` by `scripts/sync-kernel-release.sh`; edit it there.
-const REF: &str = "25e12179f9dc9c13f39950ba36b520a6cfe488e3";
+const REF: &str = "b3b2c0c2c20682c85ecc3810dc55013221681706";
 
 const REPO: &str = "jeremyandrews/trovato";
 
@@ -364,7 +364,7 @@ fn join(from: &str, path: &str) -> String {
 ///
 /// The documents live at several depths and their links are written relative to
 /// wherever each one sits, so `../../INSTALL.md` from `docs/tutorial/` and
-/// `design/Overview.md` from `docs/` both have to land on the same repository
+/// `design/Design-Overview.md` from `docs/` both have to land on the same repository
 /// path. Rather than track each document's directory, both spellings of every
 /// mirrored file are tried against the manifest, which is small and exact.
 fn normalize(path: &str) -> String {
@@ -768,8 +768,8 @@ mod tests {
             Some(github("docs/plugin-capabilities.md"))
         );
         assert_eq!(
-            resolve_link("docs/design/Overview.md", "Design-Overview.md"),
-            Some(github("docs/design/Design-Overview.md"))
+            resolve_link("docs/design/Architecture.md", "Phases.md"),
+            Some(github("docs/design/Phases.md"))
         );
         assert_eq!(
             resolve_link("docs/tutorial/part-01-hello-trovato.md", "OUTLINE.md"),
@@ -796,6 +796,10 @@ mod tests {
         assert_eq!(
             resolve_link("README.md", "INSTALL.md"),
             Some("/learn/install".to_string())
+        );
+        assert_eq!(
+            resolve_link("docs/design/Architecture.md", "Design-Overview.md"),
+            Some("/learn/design-overview".to_string())
         );
     }
 

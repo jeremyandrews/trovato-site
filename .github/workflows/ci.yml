@@ -75,6 +75,12 @@ jobs:
       - name: Crawl
         run: npm run crawl
 
+      # Every page in the sitemap, the listings, /learn and every docs page, in
+      # English and Italian: none names Drupal in its text or <title>, except
+      # /why and /it/why.
+      - name: No Drupal outside /why
+        run: npm run drupal
+
       # The front page, English and Italian: each part once, and none of the
       # item's own fields printed again as escaped text below the gallery.
       - name: Front page
