@@ -2009,13 +2009,18 @@ Drupal. Every other page describes Trovato in its own terms.
 **Gates.** `npm run drupal` (`scripts/drupal.mjs`, rules in
 `scripts/drupal-check.mjs`, tests in `scripts/test/drupal.test.mjs`) reads
 every path in `/sitemap.xml`, the listings (`/`, `/news`, `/blog`,
-`/blog/archive`, `/learn`, the author page) and every docs page `config/docs`
-declares, each in English and at its `/it` address, and fails if a page does
-not serve or if its text or `<title>` contains "drupal" in any case, except on
-/why and /it/why. It runs in CI, `scripts/check-all.sh` and
+`/blog/archive`, `/learn`, the author page), the plugin pages (`/search`,
+`/contact`, `/user/login`, `/user/register`, `/user/recover`) and every docs
+page `config/docs` declares, each in English and at its `/it` address. It
+fails if a page does not serve or if its text or `<title>` contains "drupal"
+in any case, except on /why and /it/why. The browser fetches documents on the
+site's own origin and nothing else: the check follows each redirect itself and
+refuses, and reports, any hop, frame or navigation that would leave the
+origin. It runs in CI, `scripts/check-all.sh` and
 `deploy/k3s/gate.sh`. `checks/tests/drupal.rs` fails on "drupal" anywhere
 under `config/` except the /why item and its Italian entry in the
-translations variable, and fails if /why stops naming it, so the exception
+translations variable, which it reads as YAML. A file it cannot read or that
+is not UTF-8 fails it by name. It also fails if /why stops naming it, so the exception
 cannot outlive its reason. On the old `main` content the page gate found 141
 mentions on 40 of 122 pages and the static check found 122; on this branch
 both find none.
@@ -2023,6 +2028,13 @@ both find none.
 **Left as it is.** `tools/src/summary.rs` keeps its two written card
 summaries for Architecture and Infrastructure. B356 gave both documents prose
 openings, so the summaries could now be read from the documents; that is on
-the open polish list. The `/search?q=Drupal` page the browser gates load and
-the summary tests' sample sentences still use the word; neither is a page the
-site serves.
+the open polish list. The browser gates still load `/search?q=Drupal`, which
+echoes the query a reader typed back onto the page; that is not the site's
+copy, so the gate reads `/search` without a query. The summary tests' sample
+sentences still use the word; they are test input, not a page.
+
+**Section links to GitHub.** A mirrored document's link to an unmirrored one
+dropped its `#section`: the API reference's link to
+`admin-permissions.md#search` landed at the top of that file. The importer now
+keeps the fragment on the GitHub address too, and ten mirrored items were
+regenerated with it.

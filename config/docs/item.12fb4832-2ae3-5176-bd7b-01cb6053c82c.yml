@@ -290,7 +290,7 @@ fields:
     </span></span></code></pre></figure>
     <p><code>raw_sql = true</code> opens <code>host::query_raw</code>/<code>execute_raw</code> with no viewer, stage or
     language; the admin listing and the boot log name every holder. Before asking
-    for it, read <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/plugin-capabilities.md">plugin-capabilities.md</a>.</p>
+    for it, read <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/plugin-capabilities.md#raw_sql">plugin-capabilities.md</a>.</p>
     <p>Writes to items, comments and URL aliases, raw SQL included, are queued for the
     static search index by the database. After changing anything else that decides
     what an item's search page holds (data your <code>tap_field_access</code> reads), queue

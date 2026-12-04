@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sitemapPaths, docsPaths, italian, addresses, drupalProblems, statusProblem } from "../drupal-check.mjs";
+import {
+  sitemapPaths, docsPaths, italian, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
+} from "../drupal-check.mjs";
 
 test("sitemap paths keep the path and drop the configured host", () => {
   const xml = `<?xml version="1.0"?><urlset>
@@ -64,4 +66,25 @@ test("a page that does not serve is a problem", () => {
   assert.equal(statusProblem("/x", 301), null);
   assert.equal(statusProblem("/x", 404), "404  /x");
   assert.equal(statusProblem("/x", 0), "0  /x");
+});
+
+test("only documents on the site's own origin are fetched", () => {
+  const origin = "http://127.0.0.1:3080";
+  assert.equal(requestVerdict("http://127.0.0.1:3080/why", "document", origin), "continue");
+  assert.equal(requestVerdict("http://127.0.0.1:3080/static/css/site.css", "stylesheet", origin), "skip");
+  // A redirect hop, a frame or a navigation that leaves the origin.
+  assert.equal(requestVerdict("https://www.drupal.org/", "document", origin), "off-origin");
+  assert.equal(requestVerdict("http://127.0.0.1:3081/why", "document", origin), "off-origin");
+  assert.equal(requestVerdict("https://fonts.example/x.woff2", "font", origin), "off-origin");
+  assert.equal(requestVerdict("not a url", "document", origin), "off-origin");
+});
+
+test("a redirect is resolved to the absolute URL of its next hop", () => {
+  const from = "http://127.0.0.1:3080/it";
+  assert.equal(redirectTarget(301, "/it/", from), "http://127.0.0.1:3080/it/");
+  assert.equal(redirectTarget(302, "https://www.drupal.org/", from), "https://www.drupal.org/");
+  assert.equal(redirectTarget(200, "/x", from), null);
+  assert.equal(redirectTarget(304, undefined, from), null);
+  // And that hop is then held to the origin like any other request.
+  assert.equal(requestVerdict(redirectTarget(302, "https://www.drupal.org/", from), "document", "http://127.0.0.1:3080"), "off-origin");
 });

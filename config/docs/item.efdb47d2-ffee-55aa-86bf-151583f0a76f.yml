@@ -269,7 +269,7 @@ fields:
     <p>A revision holds a title, fields and a status. A save in a stage that would
     change promotion, sticky placement, author or authored on time is therefore
     refused rather than saved without it. The full account is
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md">stage-workflow.md section 11</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md#11-an-edit-in-a-stage-is-a-stage-revision-of-the-item-b441">stage-workflow.md section 11</a>.</p>
     <h3 id="reading-a-stage">Reading a stage</h3>
     <p>A read in a stage asks for Live plus that stage. Item loads overlay the
     stage's pending revision on the Live row with one primary key lookup on
@@ -278,7 +278,7 @@ fields:
     revisions only when it is read in a stage. Live reads add no join and no
     condition, and no cache key contains a stage. Only a holder of <code>use stages</code>
     reads a stage; everyone else reads Live. See
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md">stage-workflow.md section 8</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md#8-reading-a-stage-b69-part-3">stage-workflow.md section 8</a>.</p>
     <p>Search holds one entry per item, Live's. A save in a stage does not reindex
     it, so a search inside a stage finds an item by its Live text.</p>
     <h3 id="publishing">Publishing</h3>
@@ -298,7 +298,7 @@ fields:
     step shows what a publish would change and the publish then runs only if the
     snapshot still matches. If any step fails, the transaction rolls back and the
     stage is unchanged. Caches are invalidated after the commit. See
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md">stage-workflow.md section 9</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md#9-publishing-a-stage-b400e">stage-workflow.md section 9</a>.</p>
     <hr />
     <h2 id="categories">Categories</h2>
     <h3 id="data-model">Data model</h3>

@@ -140,7 +140,7 @@ fields:
     <h2 id="support-policy">Support policy</h2>
     <p>Before 1.0 there is one active line. Security fixes land on the current minor
     only and there is no back-porting. The supported-versions table in
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/SECURITY.md">SECURITY.md</a> says which minor that is.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/SECURITY.md#supported-versions">SECURITY.md</a> says which minor that is.</p>
   markdown: |
     # Versioning
 

@@ -241,7 +241,7 @@ fields:
     <p>The one JSON search: <code>/api/search</code> is its deprecated alias. An empty <code>q</code>
     answers an empty page.</p>
     <p>Needs <code>search content</code> and <code>access content</code>; what it returns and counts is in
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/admin-permissions.md">admin-permissions.md</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/admin-permissions.md#search">admin-permissions.md</a>.</p>
     <p><strong>Response (200):</strong></p>
     <figure class="code"><figcaption class="code__lang">json</figcaption><pre class="code__body" tabindex="0" aria-label="json code"><code class="language-json"><span class="tok-source tok-json"><span class="tok-meta tok-structure tok-dictionary tok-json"><span class="tok-punctuation tok-section tok-dictionary tok-begin tok-json">{</span>
       <span class="tok-meta tok-structure tok-dictionary tok-key tok-json"><span class="tok-string tok-quoted tok-double tok-json"><span class="tok-punctuation tok-definition tok-string tok-begin tok-json">&quot;</span>data<span class="tok-punctuation tok-definition tok-string tok-end tok-json">&quot;</span></span></span><span class="tok-meta tok-structure tok-dictionary tok-value tok-json"><span class="tok-punctuation tok-separator tok-dictionary tok-key-value tok-json">:</span> <span class="tok-meta tok-structure tok-array tok-json"><span class="tok-punctuation tok-section tok-array tok-begin tok-json">[</span>
@@ -676,7 +676,7 @@ fields:
     <code>Authorization: Bearer $HEALTH_TOKEN</code>, gets more: <code>/health</code> adds <code>postgres</code>,
     <code>redis</code>, the pool statistics and the services report; <code>/health/ready</code> adds
     <code>postgres</code>, <code>redis</code> and <code>draining</code>; <code>/health/live</code> adds nothing. See
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/deployment/upgrades.md">deployment/upgrades.md</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/deployment/upgrades.md#probes">deployment/upgrades.md</a>.</p>
     <hr />
     <h2 id="cors">CORS</h2>
     <p>Cross-origin requests are supported. Configure allowed origins via the

@@ -85,4 +85,35 @@ export function statusProblem(path, status) {
   return status >= 200 && status < 400 ? null : `${status}  ${path}`;
 }
 
+// What the browser may fetch while the check runs: a document on the site's own
+// origin and nothing else. Anything off the origin, a redirect hop or a frame
+// included, is refused before it is sent and reported; a stylesheet, script or
+// image on the origin is refused quietly, because the kernel rate-limits every
+// GET and the text and title are in the HTML.
+//
+// Returns "continue", "skip" (refuse, nothing wrong) or "off-origin".
+export function requestVerdict(url, resourceType, origin) {
+  let target;
+  try {
+    target = new URL(url);
+  } catch {
+    return "off-origin";
+  }
+  if (target.origin !== origin) return "off-origin";
+  return resourceType === "document" ? "continue" : "skip";
+}
+
+// Where a response redirects to, as an absolute URL, or null when it does not.
+// The check follows redirects itself so that every hop passes requestVerdict
+// before it is fetched: a browser follows a redirect it was handed without
+// asking the route again.
+export function redirectTarget(status, location, url) {
+  if (status < 300 || status >= 400 || !location) return null;
+  try {
+    return new URL(location, url).href;
+  } catch {
+    return null;
+  }
+}
+
 export { WORD };

@@ -99,7 +99,7 @@ fields:
     IRSA role, the instance role, or <code>AWS_ACCESS_KEY_ID</code> and
     <code>AWS_SECRET_ACCESS_KEY</code> for a self hosted store such as MinIO). To move an
     existing site's files into a bucket, run <code>trovato files migrate-to-s3</code> (see
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/cli-reference.md">docs/cli-reference.md</a>),
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/cli-reference.md#trovato-files-migrate-to-s3">docs/cli-reference.md</a>),
     with writes stopped (every server scaled to zero and nothing calling <code>/cron</code>;
     maintenance mode is not enough, as administrators and cron still delete files)
     and into an empty bucket or prefix, then switch <code>FILE_STORAGE</code> and start the servers. Never
@@ -432,7 +432,7 @@ fields:
     </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  --</span>site-name</span> <span class="tok-string tok-quoted tok-double tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&quot;</span>My Site<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&quot;</span></span> <span class="tok-keyword tok-operator tok-assignment tok-redirection tok-shell">&lt;</span> /run/secrets/admin-password <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
     </span></span>  <span class="tok-keyword tok-operator tok-logical tok-and tok-shell">&amp;&amp;</span> <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">trovato</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> serve</span>
     </span></code></pre></figure>
-    <p>See <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/cli-reference.md">docs/cli-reference.md</a> for every
+    <p>See <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/cli-reference.md#trovato-install">docs/cli-reference.md</a> for every
     flag and the matching environment variables, and for passing the password
     through a file instead of stdin.</p>
     <h2 id="7-verify">7. Verify</h2>

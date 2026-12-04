@@ -65,7 +65,7 @@ Each of these is a gate, and all of them run in CI on every push, in this order.
 cargo fmt --all --check           # formatting
 cargo clippy --all-targets -- -D warnings         # lints, warnings denied
 cargo test --all                  # the plugin, the contrast of every token pairing, the content set, no Drupal in config outside /why
-cargo run -p tools --bin docs-import -- --check   # the documentation mirror matches the pinned tag
+cargo run -p tools --bin docs-import -- --check   # the documentation mirror matches docs_ref in kernel-release.toml
 npm run crawl                     # every page reachable from the front page, and the language switcher round trip
 npm run drupal                    # no page names Drupal in its text or <title>, except /why and /it/why
 npm run links                     # every listing links pretty paths; a docs page links its crumb and has one <h1>

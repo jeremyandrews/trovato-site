@@ -331,7 +331,12 @@ fn resolve_link(from: &str, link: &str) -> Option<String> {
         });
     }
 
-    Some(format!("https://github.com/{REPO}/blob/{REF}/{joined}"))
+    // A section link keeps its section on GitHub too, which renders a heading
+    // with the same anchor the Markdown names.
+    Some(match fragment {
+        Some(f) => format!("https://github.com/{REPO}/blob/{REF}/{joined}#{f}"),
+        None => format!("https://github.com/{REPO}/blob/{REF}/{joined}"),
+    })
 }
 
 /// A relative path, resolved against the directory of the repository file
@@ -774,6 +779,14 @@ mod tests {
         assert_eq!(
             resolve_link("docs/tutorial/part-01-hello-trovato.md", "OUTLINE.md"),
             Some(github("docs/tutorial/OUTLINE.md"))
+        );
+    }
+
+    #[test]
+    fn an_unmirrored_link_keeps_its_section() {
+        assert_eq!(
+            resolve_link("docs/api-reference.md", "admin-permissions.md#search"),
+            Some(format!("{}#search", github("docs/admin-permissions.md")))
         );
     }
 

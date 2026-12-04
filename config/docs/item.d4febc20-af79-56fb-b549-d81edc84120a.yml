@@ -107,7 +107,7 @@ fields:
     fails <code>performance_test</code> until the expected counts change in the same commit.
     <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/performance-tests.md">docs/performance-tests.md</a> covers writing one,
     reading a failure and recording new counts. To see where in a request the
-    work happens, <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/tracing.md">Reading a trace</a> in
+    work happens, <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/tracing.md#reading-a-trace">Reading a trace</a> in
     <code>docs/tracing.md</code> shows how to run the local trace viewer and read a page's
     trace.</p>
     <h2 id="coding-standards">Coding standards</h2>

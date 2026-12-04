@@ -9,7 +9,8 @@
 //
 // The pages: every path in /sitemap.xml, the listings the sitemap leaves out
 // (the front page, /news, /blog, /blog/archive, /learn and the author page,
-// which carry teasers of other pages), and every docs page the mirror in
+// which carry teasers of other pages), the plugin pages (search, contact and
+// the account forms), and every docs page the mirror in
 // config/docs declares, each at its English address and its Italian one. The
 // docs pages are listed from config rather than from the sitemap so a mirrored
 // document the sitemap left out is still read.
@@ -20,7 +21,9 @@ import { chromium } from "playwright";
 import { readdirSync, readFileSync } from "node:fs";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
-import { sitemapPaths, docsPaths, addresses, drupalProblems, statusProblem } from "./drupal-check.mjs";
+import {
+  sitemapPaths, docsPaths, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
+} from "./drupal-check.mjs";
 
 const DOCS_DIR = new URL("../config/docs/", import.meta.url);
 const docs = docsPaths(
@@ -35,12 +38,31 @@ const problems = [];
 const browser = await chromium.launch(LAUNCH);
 const page = await browser.newPage();
 
-// Documents only, as the crawl does: the text and the title are in the HTML,
-// and the kernel rate-limits every GET, so fetching each page's stylesheets
-// and fonts would 429 the check against itself.
-await page.route("**/*", (route) =>
-  route.request().resourceType() === "document" ? route.continue() : route.abort(),
-);
+// Documents on the site's origin only, as the crawl does: the text and the
+// title are in the HTML, and the kernel rate-limits every GET, so fetching each
+// page's stylesheets and fonts would 429 the check against itself. A request
+// off the origin, from a redirect or a frame as much as a navigation, is
+// refused before it leaves and fails the check. Redirects are followed here,
+// one hop at a time, because the browser follows a redirect it is handed
+// without passing the next hop through this route.
+const MAX_HOPS = 10;
+await page.route("**/*", async (route) => {
+  const request = route.request();
+  let url = request.url();
+  for (let hop = 0; hop <= MAX_HOPS; hop++) {
+    const verdict = requestVerdict(url, request.resourceType(), origin);
+    if (verdict !== "continue") {
+      if (verdict === "off-origin") problems.push(`off-origin request refused: ${url} (from ${request.url()})`);
+      return route.abort();
+    }
+    const response = await route.fetch({ url, maxRedirects: 0 });
+    const next = redirectTarget(response.status(), response.headers()["location"], url);
+    if (!next) return route.fulfill({ response });
+    url = next;
+  }
+  problems.push(`more than ${MAX_HOPS} redirects: ${request.url()}`);
+  return route.abort();
+});
 
 async function fetchPage(path) {
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -62,7 +84,10 @@ if (sitemap?.status() !== 200 || listed.length === 0) {
 if (docs.length === 0) problems.push("config/docs declares no docs pages");
 
 const LISTINGS = ["/", "/news", "/blog", "/blog/archive", "/learn", "/authors/jeremy-andrews"];
-const toRead = addresses([...LISTINGS, ...listed, ...docs]);
+// The plugin pages, which no sitemap lists. Search is read without a query:
+// what a reader types into it is echoed back, and that is not the site's copy.
+const PLUGIN_PAGES = ["/search", "/contact", "/user/login", "/user/register", "/user/recover"];
+const toRead = addresses([...LISTINGS, ...PLUGIN_PAGES, ...listed, ...docs]);
 console.log(`${listed.length} sitemap pages, ${docs.length} docs pages, ${toRead.length} addresses`);
 
 for (const path of toRead) {

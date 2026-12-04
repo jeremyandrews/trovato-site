@@ -27,7 +27,7 @@ fields:
     <p>There are 26 such findings and they are not copied here, because a copy drifts.
     They are listed, classified and ordered into twelve pull request series in
     <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/BACKLOG.md">docs/BACKLOG.md</a>, under
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/BACKLOG.md">Ritrovo unblock order</a>, with the rows each
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/BACKLOG.md#ritrovo-unblock-order">Ritrovo unblock order</a>, with the rows each
     one unblocks and the critical path between them. Eight of the 26 are 1.0 blockers
     on the day-one test as well and are argued there with the rest; fifteen are classed
     post or 1.0.x on that test and block only because of the ruling, and each says so,

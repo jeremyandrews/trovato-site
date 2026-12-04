@@ -420,7 +420,7 @@ fields:
     no condition. A table with no <code>stage_id</code> column is read whole, whatever
     <code>stage_aware</code> says. The account of stage reads is in
     <a href="/learn/design-content-model#reading-a-stage">the content model</a> and
-    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md">stage-workflow.md</a>.</p>
+    <a href="https://github.com/jeremyandrews/trovato/blob/b3b2c0c2c20682c85ecc3810dc55013221681706/docs/design/stage-workflow.md#8-reading-a-stage-b69-part-3">stage-workflow.md</a>.</p>
     <h2 id="indexes-for-field-queries">Indexes for field queries</h2>
     <p>Items keep their fields in one JSONB column. A GIN index on the whole column
     serves containment, but not a comparison, a sort or a text match on one key.
