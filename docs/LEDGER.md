@@ -2057,7 +2057,10 @@ screenshots, never drawings.
 2. `terminal.webp`: the four Docker commands from Get started, run for real.
    It shows how little it takes to start.
 3. `admin-content.webp`: the admin content list. It shows a page, news and
-   blog posts, Published and Unpublished, with real titles.
+   blog posts, Published and Unpublished, with real titles. The list on
+   0.105.0 has a Status column and no stage column, and this site has one
+   stage (Live), so the kept caption's "stage" is read here as the item's
+   status; the alt text names the status exactly.
 4. `gather-builder.webp`: the Gather query builder with three filters (type,
    status, language) and two sorts. It shows a listing built without SQL.
    The kernel's preview was left out. On 0.105.0 it prints every database
@@ -2090,11 +2093,20 @@ screenshots, never drawings.
   `/static/art/`.
 - The four are distinct.
 - Image 1 on `/` differs from image 1 on `/it/`.
+- No image has a `srcset`, and the gallery has no `<source>`, since either
+  could make the browser show a file the `src` rule never saw. Attributes
+  count however they are quoted.
+- Each image has `loading="lazy"`. The gallery sits below the eight claim
+  cards, so a visitor who stays at the top does not download about 300 KB of
+  screenshots.
 
 `scripts/test/front.test.mjs` tests each rule. It also checks `main`'s own
-gallery, copied verbatim into `scripts/test/fixtures/`, which fails. Finally
-it reads the shipped English and Italian galleries from `config/`, checks they
-pass, and checks every file exists and is within 300 KB. The check runs
+gallery, copied verbatim into `scripts/test/fixtures/`, which fails. Finally it
+reads the shipped English and Italian galleries from `config/` (the Italian one
+parsed as the JSON it is) and checks they pass. Each file must be within
+300 KB and at most 1600 px wide, and must be a real WebP or PNG. The size its
+own header declares must match the `width` and `height` in the markup, so an
+empty file or a drawing renamed to `.webp` fails. The check runs
 wherever `npm run front` already ran: CI, `scripts/check-all.sh` and
 `deploy/k3s/gate.sh`.
 

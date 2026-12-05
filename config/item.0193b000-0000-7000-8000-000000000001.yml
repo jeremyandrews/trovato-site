@@ -85,28 +85,28 @@ fields:
       <div class="front-gallery__grid">
         <figure>
           <a href="/static/screenshots/front-it.webp">
-          <img src="/static/screenshots/front-it.webp" width="1600" height="1100"
+          <img src="/static/screenshots/front-it.webp" width="1600" height="1100" loading="lazy" decoding="async"
                alt="The front page of this site in Italian, at /it/.">
           </a>
           <figcaption>The same site, in Italian.</figcaption>
         </figure>
         <figure>
           <a href="/static/screenshots/terminal.webp">
-          <img src="/static/screenshots/terminal.webp" width="1600" height="1100"
+          <img src="/static/screenshots/terminal.webp" width="1600" height="1100" loading="lazy" decoding="async"
                alt="A terminal running the four Get started commands, then Docker pulling and creating the Trovato containers.">
           </a>
           <figcaption>Four commands, and it&#8217;s live.</figcaption>
         </figure>
         <figure>
           <a href="/static/screenshots/admin-content.webp">
-          <img src="/static/screenshots/admin-content.webp" width="1364" height="938"
+          <img src="/static/screenshots/admin-content.webp" width="1364" height="938" loading="lazy" decoding="async"
                alt="The admin content list: a page, news and blog posts, each with its status, Published or Unpublished.">
           </a>
           <figcaption>Every item, its stage, at a glance.</figcaption>
         </figure>
         <figure>
           <a href="/static/screenshots/gather-builder.webp">
-          <img src="/static/screenshots/gather-builder.webp" width="1346" height="2286"
+          <img src="/static/screenshots/gather-builder.webp" width="1346" height="2286" loading="lazy" decoding="async"
                alt="The Gather query builder defining a listing, with filters on type, status and language.">
           </a>
           <figcaption>Build listings without writing SQL.</figcaption>

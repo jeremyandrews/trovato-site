@@ -12,8 +12,6 @@
 // twice. The two ledes must also differ: the Italian page is a translation.
 // So must the first gallery image, which shows the front page in the other
 // language.
-// So must the first gallery image, which shows the front page in the other
-// language.
 import { BASE } from "./pages.mjs";
 import { frontPageProblems, ledeOf, crossPageProblems } from "./front-check.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
