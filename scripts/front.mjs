@@ -10,8 +10,10 @@
 // Redirects are not followed. Each address has to answer 200 itself, so a
 // redirect from `/it/` to `/` is a failure and not the English page checked
 // twice. The two ledes must also differ: the Italian page is a translation.
+// So must the first gallery image, which shows the front page in the other
+// language.
 import { BASE } from "./pages.mjs";
-import { frontPageProblems, ledeOf } from "./front-check.mjs";
+import { frontPageProblems, ledeOf, crossPageProblems } from "./front-check.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 
 async function get(url) {
@@ -27,12 +29,14 @@ async function get(url) {
 
 let failed = 0;
 const ledes = {};
+const pages = {};
 for (const [path, lang] of [["/", "en"], ["/it/", "it"]]) {
   const response = await get(BASE + path);
   let problems;
   if (response.status === 200) {
     const html = await response.text();
     ledes[lang] = ledeOf(html);
+    pages[lang] = html;
     problems = frontPageProblems(html, lang);
   } else {
     const to = response.headers.get("location");
@@ -49,5 +53,11 @@ for (const [path, lang] of [["/", "en"], ["/it/", "it"]]) {
 if (ledes.en && ledes.en === ledes.it) {
   failed++;
   console.log(`FAIL  /it/ has the English lede "${ledes.en}"`);
+}
+if (pages.en && pages.it) {
+  for (const p of crossPageProblems(pages.en, pages.it)) {
+    failed++;
+    console.log(`FAIL  ${p}`);
+  }
 }
 if (failed) process.exit(1);
