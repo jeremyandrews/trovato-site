@@ -622,10 +622,11 @@ button.site-nav__logout {
     }
 }
 
-/* The gallery is four stylized illustrations rather than real screenshots, at
-   a shared aspect ratio, so cropping is cosmetic rather than something that
-   could cut off real content. Each card crops to the same ratio from the top;
-   the anchor around the image opens the standalone file. */
+/* The gallery is four real screenshots of a running Trovato, never drawings;
+   scripts/front-check.mjs fails the build if one comes back. Each card crops
+   to the same 16 by 11 ratio from the top, so every screenshot is composed
+   with its point in that top part; the anchor around the image opens the
+   whole file. */
 .front-gallery__grid img {
     display: block;
     width: 100%;

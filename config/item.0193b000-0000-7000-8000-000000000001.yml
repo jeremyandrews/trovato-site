@@ -84,30 +84,30 @@ fields:
       <h2 id="front-gallery-heading">What it looks like</h2>
       <div class="front-gallery__grid">
         <figure>
-          <a href="/static/art/shot-installer.svg">
-          <img src="/static/art/shot-installer.svg" width="800" height="520"
-               alt="The installer: two fields, one button, then it&#8217;s running.">
+          <a href="/static/screenshots/front-it.webp">
+          <img src="/static/screenshots/front-it.webp" width="1600" height="1100"
+               alt="The front page of this site in Italian, at /it/.">
           </a>
-          <figcaption>Up and running in minutes.</figcaption>
+          <figcaption>The same site, in Italian.</figcaption>
         </figure>
         <figure>
-          <a href="/static/art/shot-terminal.svg">
-          <img src="/static/art/shot-terminal.svg" width="800" height="440"
-               alt="A terminal: four lines, then the site is up.">
+          <a href="/static/screenshots/terminal.webp">
+          <img src="/static/screenshots/terminal.webp" width="1600" height="1100"
+               alt="A terminal running the four Get started commands, then Docker pulling and creating the Trovato containers.">
           </a>
           <figcaption>Four commands, and it&#8217;s live.</figcaption>
         </figure>
         <figure>
-          <a href="/static/art/shot-admin-content.svg">
-          <img src="/static/art/shot-admin-content.svg" width="800" height="520"
-               alt="The admin content list: titles, stages and dates.">
+          <a href="/static/screenshots/admin-content.webp">
+          <img src="/static/screenshots/admin-content.webp" width="1364" height="938"
+               alt="The admin content list: a page, news and blog posts, each with its status, Published or Unpublished.">
           </a>
           <figcaption>Every item, its stage, at a glance.</figcaption>
         </figure>
         <figure>
-          <a href="/static/art/shot-gather-builder.svg">
-          <img src="/static/art/shot-gather-builder.svg" width="800" height="520"
-               alt="The Gather query builder: filters beside a live preview.">
+          <a href="/static/screenshots/gather-builder.webp">
+          <img src="/static/screenshots/gather-builder.webp" width="1346" height="2286"
+               alt="The Gather query builder defining a listing, with filters on type, status and language.">
           </a>
           <figcaption>Build listings without writing SQL.</figcaption>
         </figure>

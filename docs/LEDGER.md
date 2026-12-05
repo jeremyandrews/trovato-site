@@ -2038,3 +2038,81 @@ dropped its `#section`: the API reference's link to
 `admin-permissions.md#search` landed at the top of that file. The importer now
 keeps the fragment on the GitHub address too, and ten mirrored items were
 regenerated with it.
+
+## C30: the front page gallery shows real screenshots again
+
+**The regression.** An earlier rework replaced sketches with real screenshots
+wherever the sketches pretended to be screenshots. The C7 front page then put
+four line drawings back into the gallery on `/` and `/it/`
+(`static/art/shot-installer.svg`, `shot-terminal.svg`,
+`shot-admin-content.svg`, `shot-gather-builder.svg`). Nothing stopped it,
+because every front page check asked whether the gallery was there and none
+asked what it showed. On 2026-12-05 Jeremy ruled that the gallery shows real
+screenshots, never drawings.
+
+**The four images.** All are in `static/screenshots/`.
+1. `front-it.webp` on `/` and `front-en.webp` on `/it/`: the front page in
+   the other language. It shows the public theme and the translation in one
+   picture, and it is the one image that differs between the two pages.
+2. `terminal.webp`: the four Docker commands from Get started, run for real.
+   It shows how little it takes to start.
+3. `admin-content.webp`: the admin content list. It shows a page, news and
+   blog posts, Published and Unpublished, with real titles.
+4. `gather-builder.webp`: the Gather query builder with three filters (type,
+   status, language) and two sorts. It shows a listing built without SQL.
+   The kernel's preview was left out. On 0.105.0 it prints every database
+   column, search vector included, about 4600 px wide.
+
+**How they were captured.**
+- **Browser shots.** These come from a fresh local stack
+  (`./scripts/run.sh --fresh --proxy`). Playwright Chromium used one viewport,
+  1280 by 880, at device scale 2, light scheme. The front pages are the whole
+  viewport. The two admin views are clips of the main column, kept at their
+  native width.
+- **Admin content list.** It needed more than one status. Three drafts in the
+  site's voice were added through the admin on the local stack only, and two
+  shipped items were saved again unchanged so the newest rows mix statuses.
+  None of that is committed.
+- **Terminal.** The commands were run in a fresh Docker in Docker container
+  and recorded byte for byte with `expect` at 104 by 34. The recording was
+  replayed into xterm.js in headless Chrome, using the site's JetBrains Mono
+  and dark palette. The image is the real screen at the moment the first
+  screenful filled, cropped at the bottom. Later in the run come warnings and
+  an error about an unset `JWT_SECRET`, which may not be shown. So the image
+  shows the four commands and the containers being created, not the final
+  `Server listening` line.
+- **Size.** Every file is WebP, at most 1600 px wide and under 300 KB.
+
+**The gate.** `scripts/front-check.mjs` now checks the gallery on `/` and on
+`/it/`:
+- It has exactly four images.
+- Each is a raster file under `/static/screenshots/`, never `.svg` and never
+  `/static/art/`.
+- The four are distinct.
+- Image 1 on `/` differs from image 1 on `/it/`.
+
+`scripts/test/front.test.mjs` tests each rule. It also checks `main`'s own
+gallery, copied verbatim into `scripts/test/fixtures/`, which fails. Finally
+it reads the shipped English and Italian galleries from `config/`, checks they
+pass, and checks every file exists and is within 300 KB. The check runs
+wherever `npm run front` already ran: CI, `scripts/check-all.sh` and
+`deploy/k3s/gate.sh`.
+
+**The drawings.** Three are deleted. `shot-terminal.svg` stays, because Get
+started still shows it as its banner, and Get started was out of scope.
+`static/art/gen_art.py` never drew the shot files, so there was no code to
+remove.
+
+**Captions.** The new English caption for image 1 is "The same site, in
+Italian." The Italian one is "Lo stesso sito, in inglese." The other three
+captions are unchanged; the terminal is still four commands.
+
+**The critic loop.** Each round ran three fresh critics: real and true, range
+and appeal, legibility and composition. The loop ran three rounds and a
+closing round, and stopped after two clean rounds in a row.
+- **Round 1** found two must fix items. The admin crop let the Operations
+  links drown the status pills, and the gather crop was 40 percent blank.
+  Both were reclipped.
+- **The closing round** ended the gather image cleanly below its sort block.
+
+The record is in `docs/screenshots/c30-loop.md`.
