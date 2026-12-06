@@ -172,10 +172,14 @@ the footer.
 dc exec site sh -c '
 for p in trovato_blog trovato_seo trovato_search trovato_contact \
          trovato_scheduled_publishing trovato_redirects trovato_comments \
-         trovato_spam trovato_site; do
+         trovato_spam trovato_media trovato_image_styles trovato_site; do
   ./trovato plugin install "$p" || ./trovato plugin enable "$p"
 done'
 ```
+
+`trovato_media` and `trovato_image_styles` carry the photo on the Jeremy Andrews
+page: it is a media item, shown in an image style, and the style address answers
+503 while image styles are off.
 
 Every one of those except `trovato_site` ships in the kernel image. The site
 enables what exists rather than carrying its own copy.

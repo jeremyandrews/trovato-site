@@ -330,3 +330,53 @@ fn the_cron_sidecar_ticks_as_soon_as_the_kernel_answers() {
         "the sidecar polls /health until it answers, then ticks without waiting an interval"
     );
 }
+
+/// The plugins `scripts/run.sh` enables, in its order: `IMAGE_PLUGINS` then
+/// `SITE_PLUGINS`.
+fn run_sh_plugins() -> Vec<String> {
+    let run = std::fs::read_to_string(k3s_dir().join("../../scripts/run.sh")).unwrap();
+    let mut out = Vec::new();
+    for array in ["SITE_PLUGINS=(", "IMAGE_PLUGINS=("] {
+        let start = at(&run, array) + array.len();
+        let end = start + run[start..].find(')').unwrap();
+        out.extend(
+            run[start..end]
+                .lines()
+                .map(|l| l.split('#').next().unwrap().trim())
+                .filter(|l| !l.is_empty())
+                .map(String::from),
+        );
+    }
+    out
+}
+
+#[test]
+fn every_place_that_enables_plugins_enables_the_ones_run_sh_does() {
+    // A plugin added to run.sh and not to the others gives a deployment, or
+    // the documented install, that lacks it: the photo on the Jeremy Andrews
+    // page needs trovato_media and trovato_image_styles everywhere.
+    let plugins = run_sh_plugins();
+    assert!(plugins.iter().any(|p| p == "trovato_media"), "{plugins:?}");
+    assert!(
+        plugins.iter().any(|p| p == "trovato_image_styles"),
+        "{plugins:?}"
+    );
+    let root = k3s_dir().join("../..");
+    let mut missing = Vec::new();
+    for file in [
+        "deploy/k3s/lib.sh",
+        "scripts/check-production.sh",
+        "docs/DEPLOY.md",
+    ] {
+        let text = std::fs::read_to_string(root.join(file)).unwrap();
+        for plugin in &plugins {
+            let named = text
+                .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .any(|word| word == plugin);
+            if !named {
+                missing.push(format!("{file} does not enable {plugin}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "\n{}\n", missing.join("\n"));
+}

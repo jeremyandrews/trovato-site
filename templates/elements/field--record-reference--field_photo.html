@@ -1,0 +1,20 @@
+{#
+  A page's photo: the `field_photo` reference to a media item, which only the
+  Jeremy Andrews page sets. The kernel resolves the media item and its file
+  (`refs`, each `{id, title, type, url, files, image}`), and only those the
+  visitor may view. The image is shown in the image style the field's
+  `settings.image_style` names (config/item_type.page.yml), through
+  `image_style_url`, so the address is the kernel's /files/styles route and
+  never a static file. The alt text is the media item's.
+
+  Unlike the stock field--record-reference.html, no label and no link: the
+  photo is part of the page, not a list of attachments. It is at the top of the
+  page and not lazily loaded. The width and height are those of the derivative
+  (640 by 853, the 768 by 1024 original scaled to 640 wide), so the space is
+  kept while it loads; static/css/site.css sets the size it is shown at.
+#}
+{%- for ref in refs %}{% if ref.image %}
+<figure class="page-photo">
+<img src="{{ image_style_url(file=ref.image, style=image_style) }}" alt="{{ ref.image.alt }}" width="640" height="853">
+</figure>
+{%- endif %}{% endfor %}

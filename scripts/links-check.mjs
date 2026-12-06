@@ -73,16 +73,18 @@ function inside(html, open, close) {
  * The problems with one served documentation page, as readable lines; empty
  * is good.
  *
- * The "Documentation" crumb has to link to `/learn`, and the page has to have
- * one `<h1>`: the page template's title, not the markdown's own as well.
+ * The "Learn" crumb has to link to `/learn`, and the page has to have one
+ * `<h1>`: the page template's title, not the markdown's own as well. Through
+ * kernel 0.105.0 the crumb was named for the content type, "Documentation";
+ * since 0.106.0 it is named for the listing, as the main menu names it.
  */
 export function docsPageProblems(html) {
   const problems = [];
   const crumbs = inside(html, '<nav class="breadcrumb"', "</nav>");
   if (crumbs === null) {
     problems.push("no breadcrumb");
-  } else if (!/<a href="\/learn">Documentation<\/a>/.test(crumbs)) {
-    problems.push('the "Documentation" crumb is not a link to /learn');
+  } else if (!/<a href="\/learn">Learn<\/a>/.test(crumbs)) {
+    problems.push('the "Learn" crumb is not a link to /learn');
   }
   const h1s = (html.match(/<h1[\s>]/g) ?? []).length;
   if (h1s !== 1) problems.push(`${h1s} <h1> elements, expected 1`);

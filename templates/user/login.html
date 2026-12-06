@@ -1,10 +1,11 @@
 {# The login page.
 
-   Overrides the kernel's. Three differences, each one a defect in the original:
+   Overrides the kernel's. Written against three defects in the original:
 
-   1. "Forgot password?" linked to `/user/password-reset`, which is registered
-      POST-only as a JSON endpoint — a GET returns 405. The human-facing recovery
-      page is `/user/recover`, and that is where it points now.
+   1. "Forgot password?" linked to `/user/password-reset`, which was registered
+      POST-only as a JSON endpoint, so a GET returned 405. Since kernel 0.106.0
+      that address is a page with a form, and the link is part of the kernel's
+      login form, which this page now prints as it is.
 
    2. The passkey ceremony was an inline `<script>`, and the kernel's own CSP is
       `script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net` with no
@@ -36,29 +37,12 @@
         <div class="message message--error" role="alert">{{ error | escape }}</div>
         {% endif %}
 
-        <form method="post" action="/user/login" class="login-form">
-            <input type="hidden" name="_token" value="{{ csrf_token }}">
-
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required autofocus autocomplete="username">
-            </div>
-
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required autocomplete="current-password">
-            </div>
-
-            <div class="login-form__options">
-                <label class="login-form__remember">
-                    <input type="checkbox" name="remember_me" value="1">
-                    <span>Remember me</span>
-                </label>
-                <a href="/user/recover">Forgot your password?</a>
-            </div>
-
-            <button type="submit">Log in</button>
-        </form>
+        {# The form is the kernel's (kernel 0.106.0 and later): it goes through
+           the forms pipeline, which wants the form's own `_token` and
+           `_form_build_id`, and keeps `?destination=`. A form written here
+           cannot carry those, and the kernel no longer passes `csrf_token`,
+           so a copy of the old markup fails to render at all. #}
+        {{ login_form | safe }} {# SAFE: kernel form renderer output; every value in it is escaped by the form templates #}
 
         {# The passkey path is the server-rendered entry onto the same JSON
            ceremony an API client drives. Hidden until the script confirms the

@@ -6,9 +6,14 @@ status: 1
 created: 1785542400
 changed: 1785542400
 fields:
+  field_photo: '0193b000-0006-7000-8000-000000000001'
   body:
     value: |
-      <p>I run <a href="https://www.tag1.com">Tag1 Consulting</a>. Trovato, a content management system written in Rust, is mine. I built it outside that work. <a href="/why">The Why page</a> says why it exists.</p>
-      
-      <p>I write here about how Trovato works and why it is built the way it is, on <a href="/blog">the blog</a>. Releases and changes go to <a href="/news">news</a>. <a href="/contact">The contact form</a> reaches me.</p>
+      <p>I grew up in Southeast Alaska and started using computers at six, on an Apple II. I dropped out of college in the mid nineties and taught myself the rest by doing the work.</p>
+
+      <p>In 2001 I started KernelTrap, a news site about Linux kernel development that I ran until 2010. Early on I moved it to <a href="https://www.drupal.org">Drupal</a> and started contributing, and I&#8217;ve been a Drupal developer ever since, nearly 25 years now. People started asking me for help with their sites, and in 2007 that work became <a href="https://www.tag1.com">Tag1 Consulting</a>, where I&#8217;m the founding partner and CEO. That&#8217;s my day job. Our team helps sites built on Drupal and other open source software perform and scale. At Tag1 I also started <a href="https://github.com/tag1consulting/goose">Goose</a>, our open source load testing tool written in Rust.</p>
+
+      <p>I wrote Trovato in my free time, with ample help from multiple AI models. It&#8217;s a Rust content management system that started from what Drupal taught me. <a href="/why">The Why page</a> explains Trovato&#8217;s design and how it differs from Drupal.</p>
+
+      <p>I live in Tuscany with my wife and our two children; I run marathons, read science fiction, and enjoy speaking Italian (badly, according to my tween daughter).</p>
     format: filtered_html

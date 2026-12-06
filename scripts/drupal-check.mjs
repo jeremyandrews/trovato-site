@@ -1,13 +1,25 @@
 // The rules scripts/drupal.mjs holds the site to, as plain functions, so they
 // can be tested without a browser or a site.
 //
-// The rule: the site describes Trovato in its own terms. One page, /why, says
-// where the content model came from, and it is the only page that names Drupal,
-// in English and in Italian. Every other page, the /learn mirror of the kernel's
-// documents included, must not: not in its text and not in its <title>.
+// The rule: the site describes Trovato in its own terms. Two pages may name
+// Drupal. /why says where the content model came from, in English and in
+// Italian. The Jeremy Andrews page tells his story, and Drupal is a large part
+// of it. Every other page, the /learn mirror of the kernel's documents
+// included, must not: not in its text and not in its <title>.
 
-// The two addresses allowed to name it: /why and its Italian translation.
-export const ALLOWED = new Set(["/why", "/it/why"]);
+// The addresses allowed to name it, each exact: /why and its Italian
+// translation, and every address the Jeremy Andrews page (item
+// 0193b000-0003-7000-8000-000000000009) answers at, in English and under /it/.
+// It has two aliases, /about (the canonical one) and /authors/jeremy-andrews.
+// It has no Italian translation, so its /it/ addresses show the English text.
+export const ALLOWED = new Set([
+  "/why",
+  "/it/why",
+  "/about",
+  "/it/about",
+  "/authors/jeremy-andrews",
+  "/it/authors/jeremy-andrews",
+]);
 
 const WORD = /drupal/i;
 

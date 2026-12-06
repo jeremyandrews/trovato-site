@@ -20,10 +20,10 @@ only thing that would change is the remote.
 ## Pinned kernel release
 
 <!-- kernel-release:begin -->
-The site is built against Trovato `0.105.0` (tag `v0.105.0`, commit
-`61f72a13`): the SDK is pinned to that commit, the plugin declares
-`api_version = "0.105"`, and the stack runs
-`ghcr.io/jeremyandrews/trovato:0.105.0`.
+The site is built against Trovato `0.106.0` (tag `v0.106.0`, commit
+`c151a776`): the SDK is pinned to that commit, the plugin declares
+`api_version = "0.106"`, and the stack runs
+`ghcr.io/jeremyandrews/trovato:0.106.0`.
 <!-- kernel-release:end -->
 
 That block is generated, and so is every other place in this repository that names
@@ -64,10 +64,10 @@ Each of these is a gate, and all of them run in CI on every push, in this order.
 ```
 cargo fmt --all --check           # formatting
 cargo clippy --all-targets -- -D warnings         # lints, warnings denied
-cargo test --all                  # the plugin, the contrast of every token pairing, the content set, no Drupal in config outside /why
+cargo test --all                  # the plugin, the contrast of every token pairing, the content set, no Drupal in config outside /why and the Jeremy Andrews page
 cargo run -p tools --bin docs-import -- --check   # the documentation mirror matches docs_ref in kernel-release.toml
 npm run crawl                     # every page reachable from the front page, and the language switcher round trip
-npm run drupal                    # no page names Drupal in its text or <title>, except /why and /it/why
+npm run drupal                    # no page names Drupal in its text or <title>, except /why, /it/why and the Jeremy Andrews page
 npm run links                     # every listing links pretty paths; a docs page links its crumb and has one <h1>
 npm run learn                     # /learn and /it/learn: jump bar, summaries, tutorial steps, filter, no JS, axe at both widths
 npm run header                    # the header sticks from 64rem on /, /learn, /news and a docs page; anchors land below it

@@ -39,6 +39,20 @@ test("/why and /it/why may name it", () => {
   }
 });
 
+test("the Jeremy Andrews page may name it, at each of its addresses", () => {
+  const text = "Early on I moved it to Drupal and started contributing.";
+  for (const path of ["/about", "/it/about", "/about/", "/authors/jeremy-andrews", "/it/authors/jeremy-andrews"]) {
+    assert.deepEqual(drupalProblems(path, "Jeremy Andrews | Trovato", text), [], path);
+  }
+});
+
+test("a page that looks like the Jeremy Andrews page but is not, is not allowed", () => {
+  const text = "Early on I moved it to Drupal.";
+  for (const path of ["/about-us", "/aboutx", "/blog/about", "/it/about/more", "/authors", "/authors/jeremy", "/authors/jeremy-andrews-2", "/it/authors/someone-else"]) {
+    assert.equal(drupalProblems(path, "", text).length, 1, path);
+  }
+});
+
 test("any other page fails on the word in its text, in any case", () => {
   const found = drupalProblems("/learn/design-query-engine", "Gather", "In Drupal 6, Gather is a plugin. DRUPAL again.");
   assert.equal(found.length, 2);

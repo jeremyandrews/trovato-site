@@ -1,0 +1,9 @@
+# The address of the photo's media item page. The media item is published so
+# the Jeremy Andrews page can show it, which also gives it a page of its own
+# and a place in the sitemap, so it gets an address under the page it belongs to.
+id: '0193b000-0004-7000-8000-000000000022'
+source: /item/0193b000-0006-7000-8000-000000000001
+alias: /about/photo
+language: en
+stage_id: '0193a5a0-0000-7000-8000-000000000001'
+created: 1785542400

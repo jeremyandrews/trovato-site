@@ -2,10 +2,12 @@
 //
 //   npm run drupal
 //
-// The site describes Trovato in its own terms. /why says where the content
-// model came from and is the one page allowed to name Drupal, with its Italian
-// translation at /it/why. This reads every other page and fails on any that
-// names it, in the text a reader sees or in the page <title>.
+// The site describes Trovato in its own terms. Two pages are allowed to name
+// Drupal: /why, which says where the content model came from, with its Italian
+// translation at /it/why, and the Jeremy Andrews page (/about and
+// /authors/jeremy-andrews, with their /it/ addresses), which tells his story.
+// This reads every other page and fails on any that names it, in the text a
+// reader sees or in the page <title>.
 //
 // The pages: every path in /sitemap.xml, the listings the sitemap leaves out
 // (the front page, /news, /blog, /blog/archive, /learn and the author page,
@@ -115,4 +117,4 @@ if (problems.length) {
   for (const p of problems) console.log(`  ${p}`);
   process.exit(1);
 }
-console.log(`\nPASS  ${toRead.length} pages, no Drupal outside /why and /it/why`);
+console.log(`\nPASS  ${toRead.length} pages, no Drupal outside /why and the Jeremy Andrews page`);

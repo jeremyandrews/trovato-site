@@ -414,6 +414,18 @@ input[type="reset"],
     transition: filter var(--motion-fast) var(--motion-ease);
 }
 
+/* The kernel's form renderer (the login form, since kernel 0.106.0) gives its
+   submit `.form-submit`, which the kernel's forms.css paints with a
+   `--primary` this theme does not define, after this file has loaded: white
+   text on nothing. The element in the selector outranks that rule. */
+button.form-submit,
+input.form-submit {
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
 button:hover,
 input[type="submit"]:hover,
 .site-search__button:hover,
@@ -866,6 +878,44 @@ button.site-nav__logout {
         float: inline-end;
         width: min(38%, 24rem);
         margin: 0 0 var(--space-5) var(--space-6);
+    }
+}
+
+/* A page's photo, from its field_photo media reference (only the Jeremy
+   Andrews page has one; templates/elements/field--record-reference--field_photo.html).
+   The kernel renders it after the body, so the layout puts it first: above
+   the text on a narrow screen, and in a column of its own beside the text on
+   a wide one, with the text kept to the prose measure. The image is the
+   style's 640 pixel derivative, shown at 20rem (320 pixels) at most. */
+.item__content:has(> .page-photo) {
+    display: flex;
+    flex-direction: column;
+}
+
+.item__content > .page-photo {
+    order: -1;
+    width: 100%;
+    max-width: 20rem;
+    margin: 0 0 var(--space-5);
+}
+
+@media (min-width: 60rem) {
+    .item--page .item__content:has(> .page-photo) {
+        display: grid;
+        grid-template-columns: minmax(0, var(--measure)) 20rem;
+        column-gap: var(--space-8);
+        align-items: start;
+        max-width: none;
+    }
+
+    .item__content:has(> .page-photo) > * {
+        grid-column: 1;
+    }
+
+    .item__content > .page-photo {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin: 0;
     }
 }
 

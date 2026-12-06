@@ -42,7 +42,7 @@ use docs::Doc;
 /// kernel's main branch. Every document and every image comes from this one
 /// ref, so the site shows one consistent snapshot. Written from `docs_ref` in
 /// `kernel-release.toml` by `scripts/sync-kernel-release.sh`; edit it there.
-const REF: &str = "b3b2c0c2c20682c85ecc3810dc55013221681706";
+const REF: &str = "v0.106.0";
 
 const REPO: &str = "jeremyandrews/trovato";
 

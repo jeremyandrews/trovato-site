@@ -1,5 +1,5 @@
 // Every listing links each item at its pretty path, and a documentation page
-// links its "Documentation" crumb and shows its title once.
+// links its "Learn" crumb and shows its title once.
 //
 //   npm run links
 //

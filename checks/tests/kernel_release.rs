@@ -77,6 +77,10 @@ fn expectations() -> Vec<(&'static str, String)> {
             format!("${{TROVATO_VERSION:-{v}}}"),
         ),
         (
+            "deploy/k3s/Dockerfile",
+            format!("ARG KERNEL_IMAGE=ghcr.io/jeremyandrews/trovato:{v}\n"),
+        ),
+        (
             "tools/src/docs_import.rs",
             format!("const REF: &str = \"{}\";", docs_ref()),
         ),
