@@ -34,7 +34,9 @@ jar="$(mktemp)"
 work="$(mktemp -d)"
 trap 'rm -rf "$jar" "$work"' EXIT
 
-# The hidden CSRF field from a page this session just fetched.
+# A hidden field from a page this session just fetched: the CSRF `_token`, and
+# since kernel 0.106.0 the `_form_build_id` the forms pipeline also wants on the
+# registration and log in forms.
 token_from() {
     grep -o 'name="'"$2"'" value="[^"]*"' "$1" | head -1 | sed 's/.*value="//;s/"//'
 }
@@ -80,6 +82,7 @@ if [ -z "$(psql_q "SELECT 1 FROM users WHERE name = '${USERNAME}';")" ]; then
     rc "${work}/register.html" -c "$jar" "${BASE}/user/register" || fail "could not load the registration page"
     rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/user/register" \
         --data-urlencode "_token=$(token_from "${work}/register.html" _token)" \
+        --data-urlencode "_form_build_id=$(token_from "${work}/register.html" _form_build_id)" \
         --data-urlencode "username=${USERNAME}" \
         --data-urlencode "mail=${USERNAME}@example.com" \
         --data-urlencode "password=${PASSWORD}" \
@@ -110,6 +113,7 @@ echo "==> Logging in"
 rc "${work}/login.html" -b "$jar" -c "$jar" "${BASE}/user/login" || fail "could not load the log-in page"
 rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/user/login" \
     --data-urlencode "_token=$(token_from "${work}/login.html" _token)" \
+    --data-urlencode "_form_build_id=$(token_from "${work}/login.html" _form_build_id)" \
     --data-urlencode "username=${USERNAME}" \
     --data-urlencode "password=${PASSWORD}" || fail "could not log in"
 
