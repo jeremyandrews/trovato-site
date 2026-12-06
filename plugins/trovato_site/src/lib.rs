@@ -323,12 +323,18 @@ pub fn listing_definition() -> serde_json::Value {
 /// The kernel fills in `url`: the item's alias, or `/item/{id}` when it has
 /// none. An empty or missing `url` falls back to the item path too, because
 /// `href=""` reloads the current page.
+///
+/// Since kernel 0.106.0 (B336) `url` carries the request's language prefix, so
+/// on `/it/` it is `/it/blog/...`. The listing prints an English and an Italian
+/// link from one path and adds `/it` itself, so the prefix is taken off here;
+/// left on, the Italian link was `/it/it/blog/...` and the English one Italian.
 pub fn post_from_row(row: &serde_json::Value) -> Option<Post> {
     let id = row.get("id")?.as_str()?;
     let path = row
         .get("url")
         .and_then(|v| v.as_str())
         .filter(|url| !url.is_empty())
+        .map(without_language_prefix)
         .map_or_else(|| format!("/item/{id}"), String::from);
 
     Some(Post {
@@ -338,6 +344,17 @@ pub fn post_from_row(row: &serde_json::Value) -> Option<Post> {
         created: row.get("created").and_then(serde_json::Value::as_i64)?,
         title_it: None,
     })
+}
+
+/// `path` without the Italian prefix the kernel puts on a link it builds for an
+/// Italian request: `/it/blog/x` is `/blog/x`, and `/it` or `/it/` is `/`.
+/// Anything else, `/item/...` and `/italy` included, is returned as it is.
+pub fn without_language_prefix(path: &str) -> &str {
+    match path.strip_prefix("/it") {
+        Some("") | Some("/") => "/",
+        Some(rest) if rest.starts_with('/') => rest,
+        _ => path,
+    }
 }
 
 /// Every row of `definition`, a page at a time, up to `MAX_PAGES` pages.
@@ -1283,6 +1300,45 @@ mod tests {
     #[test]
     fn a_news_item_gets_no_listing() {
         assert_eq!(__inner_tap_item_view(item_of_type("news")), "");
+    }
+
+    #[test]
+    fn a_row_url_with_the_italian_prefix_gives_the_bare_path() {
+        let row = |url: &str| {
+            serde_json::json!({
+                "id": "0193b000-0001-7000-8000-000000000001",
+                "url": url,
+                "title": "Twenty fields, one row",
+                "type": "blog",
+                "created": 1_767_225_600,
+            })
+        };
+        let path = |url: &str| post_from_row(&row(url)).unwrap().path;
+        assert_eq!(
+            path("/it/blog/twenty-fields-one-row"),
+            "/blog/twenty-fields-one-row"
+        );
+        assert_eq!(
+            path("/blog/twenty-fields-one-row"),
+            "/blog/twenty-fields-one-row"
+        );
+        assert_eq!(path("/italy/trip"), "/italy/trip");
+        assert_eq!(without_language_prefix("/it"), "/");
+        assert_eq!(without_language_prefix("/it/"), "/");
+        // Rendered on the Italian front page, the links are each said once.
+        let html = render_listing(&[Post {
+            title_it: Some("Venti campi, una riga".into()),
+            ..post_from_row(&row("/it/blog/twenty-fields-one-row")).unwrap()
+        }]);
+        assert!(
+            html.contains("href=\"/blog/twenty-fields-one-row\""),
+            "{html}"
+        );
+        assert!(
+            html.contains("href=\"/it/blog/twenty-fields-one-row\""),
+            "{html}"
+        );
+        assert!(!html.contains("/it/it/"), "{html}");
     }
 
     fn post(title: &str, kind: &str, path: &str) -> Post {

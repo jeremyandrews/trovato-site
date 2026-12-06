@@ -179,8 +179,10 @@
     {%- if not path and crumb.title == "Archive" -%}{%- set path = "/blog/archive" -%}{%- endif -%}
     {%- if not path and crumb.title == "Documentation" -%}{%- set path = "/learn" -%}{%- endif -%}
     {#- On an Italian page a crumb links the Italian page: Home is /it/, and a
-        literal above names the English listing, so it gains /it. -#}
-    {%- if it and path == "/" -%}{%- set path = "/it/" -%}
+        literal above names the English listing, so it gains /it. Since kernel
+        0.106.0 the kernel itself gives Home as /it, which serves the front page
+        too, but /it/ is the address the switcher and every other link use. -#}
+    {%- if it and (path == "/" or path == "/it") -%}{%- set path = "/it/" -%}
     {%- elif it and path and not crumb.path and not path is starting_with("/it/") -%}{%- set path = "/it" ~ path -%}{%- endif -%}
     {%- if path -%}
     {# SAFE: a kernel-built path or one of the literals above. Escaping renders
