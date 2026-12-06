@@ -28,7 +28,7 @@ test("the canonical path is read from the canonical link", () => {
 });
 
 // A documentation page as the site means it to be.
-function page({ crumb = '<a href="/learn">Documentation</a>', body = "<h2>Step 1</h2>" } = {}) {
+function page({ crumb = '<a href="/learn">Learn</a>', body = "<h2>Step 1</h2>" } = {}) {
   return `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a>${crumb}` +
     `<span aria-current="page">Part 1</span></nav>` +
     `<article><h1 class="item__title">Part 1</h1><div class="docs__body">${body}</div></article>`;
@@ -38,12 +38,12 @@ test("a correct documentation page has no problems", () => {
   assert.deepEqual(docsPageProblems(page()), []);
 });
 
-test("a plain text Documentation crumb fails", () => {
-  assert.match(docsPageProblems(page({ crumb: "<span>Documentation</span>" })).join("\n"), /not a link/);
+test("a plain text Learn crumb fails", () => {
+  assert.match(docsPageProblems(page({ crumb: "<span>Learn</span>" })).join("\n"), /not a link/);
 });
 
 test("a crumb linking somewhere else fails", () => {
-  assert.notDeepEqual(docsPageProblems(page({ crumb: '<a href="">Documentation</a>' })), []);
+  assert.notDeepEqual(docsPageProblems(page({ crumb: '<a href="">Learn</a>' })), []);
 });
 
 test("the markdown's own title as a second h1 fails", () => {

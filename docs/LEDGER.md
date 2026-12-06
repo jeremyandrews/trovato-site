@@ -2,7 +2,7 @@
 
 **Status:** Complete. Gate 13 rebuilt the front page as a grid of eight bold
 claims with five new pages behind it; the kernel pin is unchanged.
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-06
 **Where things stand:** The site is built, checked and reproducible. A clean-room rebuild
 reaches a populated, themed, working site in 22.5 seconds from destroyed volumes, and every
 gate passes against it. What stands between this repository and https://trovato.rs serving
@@ -16,11 +16,11 @@ that starts cold reads this file and continues from the first unmet gate.
 
 | Fact | Value |
 |---|---|
-| Kernel release | `v0.105.0` (commit `61f72a130fe51d8e02f68b1aa81230d74c63f761`), since Gate 14 |
-| Kernel image | `ghcr.io/jeremyandrews/trovato:0.105.0` (local image id `95c1c8e6b726`) |
-| Plugin `api_version` | `0.105` |
-| Previous release | `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
-| Documentation mirror | kernel `main` at commit `b3b2c0c2c20682c85ecc3810dc55013221681706` since C21 (`25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
+| Kernel release | `v0.106.0` (commit `c151a776fc1a34b4d17b9e20d7afabfff62f358d`), since C27 |
+| Kernel image | `ghcr.io/jeremyandrews/trovato:0.106.0` (local image id `a92fee41d15a`) |
+| Plugin `api_version` | `0.106` |
+| Previous release | `v0.105.0` (commit `61f72a130fe51d8e02f68b1aa81230d74c63f761`), until C27; `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
+| Documentation mirror | `v0.106.0` since C27 (kernel `main` at `b3b2c0c2` from C21, `25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
 | Compose project | `trovato-site` |
 | Site port (local) | `127.0.0.1:3080` |
 | Proxy port (local, Phase 8) | `127.0.0.1:8443` |
@@ -2128,3 +2128,90 @@ closing round, and stopped after two clean rounds in a row.
 - **The closing round** ended the gather image cleanly below its sort block.
 
 The record is in `docs/screenshots/c30-loop.md`.
+
+
+## C27: the Jeremy Andrews page has a new bio and a photo served through media
+
+**The pin.** Kernel `v0.106.0` (commit `c151a776`), image
+`ghcr.io/jeremyandrews/trovato:0.106.0`, plugin API `0.106`. Moved with
+`scripts/sync-kernel-release.sh --set-version 0.106.0`. The stack was brought
+up from destroyed volumes. `docs_ref` went back to the tag, and `docs-import`
+regenerated the mirror under `config/docs/` from `v0.106.0`. The earlier run
+(C27, 2026-12-04) stopped at `0.105.0`, blocked on media. Kernel PR 465 fixed
+that, and `0.106.0` carries it.
+
+**What the bump broke, and the fix for each.**
+- **The site plugin's tests did not compile.** The SDK added `status` and
+  `fields` to `ItemAccessInput` and `comment_mode` to `Item`. The two test
+  fixtures set them; the plugin's behaviour is unchanged.
+- **The installer.** Each installer form now carries a CSRF `_token` and a
+  `_form_build_id` (B83b). The bare POSTs failed and the site was never
+  installed. `scripts/install-site.sh` reads each form and posts it back with
+  its token, and fails loudly when a step is refused. `scripts/run.sh`,
+  `scripts/check-production.sh` and `deploy/k3s/lib.sh` (piped into the pod)
+  all use it. `trovato install` needs no token but cannot set the slogan, which
+  is on every page, so the forms stay.
+- **The login page.** The site's `templates/user/login.html` wrote its own
+  form with `csrf_token`. The kernel no longer passes that, and the login form
+  now goes through the forms pipeline, so the page answered 500. The override
+  now prints the kernel's `login_form`. The kernel also fixed the reset link
+  the override was written for.
+- **The login button.** The kernel's `forms.css` paints `.form-submit` with a
+  `--primary` this theme does not define: white text on nothing.
+  `button.form-submit` now gets the site's accent.
+- **The Italian front page listing.** Gather row URLs now carry the request's
+  language prefix (B336). The site plugin adds `/it` itself, so links became
+  `/it/it/blog/...`. `post_from_row` takes the prefix off, with a test.
+- **The Italian Home crumb.** The kernel now links it as `/it`. The switcher
+  on `/it` points to `/`, and `/` points back to `/it/`, so the crawl's round
+  trip failed. The site's breadcrumb maps `/it` to `/it/`.
+
+**The page.** `config/item.0193b000-0003-7000-8000-000000000009.yml` has the
+new four paragraph bio, word for word, with links to Drupal (first mention),
+Tag1 Consulting, Goose and /why. KernelTrap is not linked. The page has no
+Italian translation, so none was added; its `/it/` addresses show the English
+text.
+
+**The photo, shipped.** Four config files, all imported by the normal
+`config import /site/config`:
+- `config/files/jeremy-andrews.jpg`: the bytes, 768 by 1024, unchanged.
+- `config/file.0193b000-0007-7000-8000-000000000001.yml`: the managed file
+  entity. Import puts the bytes through the upload checks and stores the file
+  as Permanent under that id.
+- `config/item.0193b000-0006-7000-8000-000000000001.yml`: a published media
+  item (the `trovato_media` type) holding the file, with the alt text.
+- `config/url_alias.0193b000-0004-7000-8000-000000000022.yml`: `/about/photo`
+  for the media item's own page. It is published, so it has a page and a
+  sitemap entry, and `no_item_is_orphaned` holds it to an address.
+
+The page type gains `field_photo`, a reference to a media item, with
+`settings.image_style: w640` (`config/item_type.page.yml`). The page sets it to
+the media item. `trovato_media` and `trovato_image_styles` are enabled in all
+three plugin lists. The news post that counts `config/` now says 32 URL
+aliases and 19 content items, which `the_config_inventory_in_the_news_post_matches_config`
+requires.
+
+**The photo, served.** The kernel resolves the reference for the visitor and
+renders it through `templates/elements/field--record-reference--field_photo.html`,
+which uses `image_style_url`. The address is
+`/files/styles/w640/<year>/<month>/<stored name>`. The kernel's style route
+checks access against the original and makes the 640 by 853 derivative on
+the first request. `w640` needs no configuration. The photo is shown at
+20rem (320 pixels), so the derivative is twice the display width. On a wide
+screen it sits in its own column beside the text; on a narrow one it is above
+the text. No static file, no data URL, nothing off the origin.
+
+**The Drupal gate.** The Jeremy Andrews page may name Drupal. The exception
+is exact:
+- **Crawl** (`scripts/drupal-check.mjs`): the paths `/about`, `/it/about`,
+  `/authors/jeremy-andrews` and `/it/authors/jeremy-andrews`, beside `/why`
+  and `/it/why`.
+- **Config** (`checks/tests/drupal.rs`): the file `item.<id>.yml` for that id,
+  and its entry in the translations variable if it ever has one.
+- **Bytes.** The check reads a file entity's bytes as bytes and still searches
+  them. Any other file that is not UTF-8 still fails by name.
+
+New tests cover each case. Near misses still fail: `/about-us`,
+`/authors/jeremy`, a neighbouring item id, the same name under `docs/`. Every
+other page still fails on the word. On this branch the old gate fails `/about`
+with 2 mentions, and the new one passes it.
