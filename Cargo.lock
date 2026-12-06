@@ -875,8 +875,8 @@ dependencies = [
 
 [[package]]
 name = "trovato-sdk"
-version = "0.105.0"
-source = "git+https://github.com/jeremyandrews/trovato?rev=61f72a130fe51d8e02f68b1aa81230d74c63f761#61f72a130fe51d8e02f68b1aa81230d74c63f761"
+version = "0.106.0"
+source = "git+https://github.com/jeremyandrews/trovato?rev=c151a776fc1a34b4d17b9e20d7afabfff62f358d#c151a776fc1a34b4d17b9e20d7afabfff62f358d"
 dependencies = [
  "serde",
  "serde_json",
@@ -886,8 +886,8 @@ dependencies = [
 
 [[package]]
 name = "trovato-sdk-macros"
-version = "0.105.0"
-source = "git+https://github.com/jeremyandrews/trovato?rev=61f72a130fe51d8e02f68b1aa81230d74c63f761#61f72a130fe51d8e02f68b1aa81230d74c63f761"
+version = "0.106.0"
+source = "git+https://github.com/jeremyandrews/trovato?rev=c151a776fc1a34b4d17b9e20d7afabfff62f358d#c151a776fc1a34b4d17b9e20d7afabfff62f358d"
 dependencies = [
  "proc-macro2",
  "quote",

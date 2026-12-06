@@ -11,8 +11,8 @@
 # resolves the tag to its commit and rewrites every location. Then rebuild the
 # overlay and bring the stack up from destroyed volumes rather than restarting
 # it, because a plugin is read at load.
-version = "0.105.0"
-rev = "61f72a130fe51d8e02f68b1aa81230d74c63f761"
+version = "0.106.0"
+rev = "c151a776fc1a34b4d17b9e20d7afabfff62f358d"
 
 # The kernel revision the documentation under /learn is mirrored from. Not part
 # of the pin: the site's plugin and image still come from the release above.
@@ -24,5 +24,5 @@ rev = "61f72a130fe51d8e02f68b1aa81230d74c63f761"
 # docs_ref_for is the version the pin had when a commit was chosen. A commit is
 # allowed only while the pin stays there, so moving the pin by hand and leaving
 # the commit behind fails checks/tests/kernel_release.rs.
-docs_ref = "b3b2c0c2c20682c85ecc3810dc55013221681706"
-docs_ref_for = "0.105.0"
+docs_ref = "v0.106.0"
+docs_ref_for = "0.106.0"

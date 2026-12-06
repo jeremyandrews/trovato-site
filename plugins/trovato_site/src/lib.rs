@@ -1228,6 +1228,8 @@ mod tests {
             user_permissions: vec![],
             stage_id: None,
             stage_machine_name: None,
+            status: None,
+            fields: Default::default(),
         }
     }
 
@@ -1269,6 +1271,7 @@ mod tests {
             created: 0,
             changed: 0,
             language: Some("en".into()),
+            comment_mode: None,
         }
     }
 
