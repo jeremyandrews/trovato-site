@@ -869,6 +869,44 @@ button.site-nav__logout {
     }
 }
 
+/* A page's photo, from its field_photo media reference (only the Jeremy
+   Andrews page has one; templates/elements/field--record-reference--field_photo.html).
+   The kernel renders it after the body, so the layout puts it first: above
+   the text on a narrow screen, and in a column of its own beside the text on
+   a wide one, with the text kept to the prose measure. The image is the
+   style's 640 pixel derivative, shown at 20rem (320 pixels) at most. */
+.item__content:has(> .page-photo) {
+    display: flex;
+    flex-direction: column;
+}
+
+.item__content > .page-photo {
+    order: -1;
+    width: 100%;
+    max-width: 20rem;
+    margin: 0 0 var(--space-5);
+}
+
+@media (min-width: 60rem) {
+    .item--page .item__content:has(> .page-photo) {
+        display: grid;
+        grid-template-columns: minmax(0, var(--measure)) 20rem;
+        column-gap: var(--space-8);
+        align-items: start;
+        max-width: none;
+    }
+
+    .item__content:has(> .page-photo) > * {
+        grid-column: 1;
+    }
+
+    .item__content > .page-photo {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin: 0;
+    }
+}
+
 /* A figure inside a filtered body carries no class — the text format strips
    them — so the element and the file type are the hooks. A line drawing gets
    the sunken plinth, which keeps it from floating on bare cream and gives it

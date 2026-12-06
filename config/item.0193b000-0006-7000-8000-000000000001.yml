@@ -1,0 +1,14 @@
+# The photo on the Jeremy Andrews page, as a media item (the trovato_media
+# plugin's type). It holds the file 0193b000-0007-7000-8000-000000000001, and
+# the page's field_photo points at it. Published, because a page shows only the
+# media items its visitor may view.
+id: '0193b000-0006-7000-8000-000000000001'
+type: media
+title: Jeremy Andrews in Alaska
+language: en
+status: 1
+created: 1785542400
+changed: 1785542400
+fields:
+  field_file: '0193b000-0007-7000-8000-000000000001'
+  field_alt_text: Jeremy Andrews in a rain hat and life vest on a boat in Alaska, making a face

@@ -1,0 +1,13 @@
+# The photo on the Jeremy Andrews page (/about), shipped as a managed file.
+#
+# The bytes are in config/files/jeremy-andrews.jpg, beside this set. Config
+# import reads them, puts them through the checks an upload gets, and stores the
+# file as Permanent under this id. The media item
+# 0193b000-0006-7000-8000-000000000001 holds it, and the page shows that media
+# item, so the file is served by the kernel's /files route and its image styles,
+# never as a static file of the theme.
+id: '0193b000-0007-7000-8000-000000000001'
+filename: jeremy-andrews.jpg
+filemime: image/jpeg
+alt_text: Jeremy Andrews in a rain hat and life vest on a boat in Alaska, making a face
+path: files/jeremy-andrews.jpg

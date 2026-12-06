@@ -33,6 +33,8 @@ IMAGE_PLUGINS=(
     trovato_redirects
     trovato_comments
     trovato_spam
+    trovato_media
+    trovato_image_styles
 )
 SITE_PLUGINS=(trovato_site)
 
@@ -166,17 +168,10 @@ populate() {
             return 1 ;;
     esac
     if [ "$(install_state "$code")" = fresh ]; then
-        in_site sh -c '
-            set -e
-            jar=$(mktemp)
-            trap "rm -f $jar" EXIT
-            curl -fsS -c "$jar" -o /dev/null -X POST http://127.0.0.1:3000/install/admin \
-                --data-urlencode "username=$1" --data-urlencode "email=$2" \
-                --data-urlencode "password=$3" --data-urlencode "password_confirm=$3"
-            curl -fsS -b "$jar" -o /dev/null -X POST http://127.0.0.1:3000/install/site \
-                --data-urlencode "site_name=$4" --data-urlencode "site_slogan=$5" \
-                --data-urlencode "site_mail=$2"
-        ' sh "$admin_user" "$admin_mail" "$ADMIN_PASS" "$site_name" "$site_slogan"
+        # The forms carry a CSRF token since kernel 0.106.0; the script reads
+        # each one and posts it back. Piped in: the pod has no copy of it.
+        in_site sh -s -- http://127.0.0.1:3000 "$admin_user" "$admin_mail" "$ADMIN_PASS" \
+            "$site_name" "$site_slogan" < "$(dirname "${BASH_SOURCE[0]}")/../../scripts/install-site.sh"
         echo "    installed (administrator: ${admin_user})"
     fi
 

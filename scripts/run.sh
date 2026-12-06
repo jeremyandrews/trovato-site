@@ -48,6 +48,12 @@ IMAGE_PLUGINS=(
     # comment stays held for a person. That is the designed failure direction and
     # there is a test for it.
     trovato_spam
+    # The photo on the Jeremy Andrews page is a media item, and the page shows it
+    # in an image style. Both plugins are needed before config import: the media
+    # type is registered when the kernel loads the plugin, and the style route
+    # answers 503 while image styles are off.
+    trovato_media
+    trovato_image_styles
 )
 
 WITH_PROXY=0
@@ -118,19 +124,7 @@ dc restart site >/dev/null
 wait_for_site
 
 echo "==> Running the installer"
-cookies="$(mktemp)"
-trap 'rm -f "$cookies"' EXIT
-curl -fsS -c "$cookies" -o /dev/null -X POST "${BASE}/install/admin" \
-    --data-urlencode "username=${ADMIN_USER}" \
-    --data-urlencode "email=${ADMIN_MAIL}" \
-    --data-urlencode "password=${ADMIN_PASS}" \
-    --data-urlencode "password_confirm=${ADMIN_PASS}" >/dev/null 2>&1 \
-    || echo "    (already installed)"
-curl -fsS -b "$cookies" -o /dev/null -X POST "${BASE}/install/site" \
-    --data-urlencode "site_name=${SITE_NAME}" \
-    --data-urlencode "site_slogan=${SITE_SLOGAN}" \
-    --data-urlencode "site_mail=${ADMIN_MAIL}" >/dev/null 2>&1 \
-    || echo "    (already installed)"
+sh scripts/install-site.sh "$BASE" "$ADMIN_USER" "$ADMIN_MAIL" "$ADMIN_PASS" "$SITE_NAME" "$SITE_SLOGAN"
 
 echo "==> Importing the site config"
 in_site ./trovato config import /site/config

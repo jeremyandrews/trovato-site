@@ -125,20 +125,13 @@ esac
 echo "    only the proxy publishes a port (${published})"
 
 echo "==> Installing"
-jar="$(mktemp)"
-"${CURL[@]}" -c "$jar" -o /dev/null -X POST "${BASE}/install/admin" \
-    --data-urlencode "username=${ADMIN_USER}" --data-urlencode "email=${ADMIN_MAIL}" \
-    --data-urlencode "password=${ADMIN_PASS}" --data-urlencode "password_confirm=${ADMIN_PASS}" || true
-"${CURL[@]}" -b "$jar" -o /dev/null -X POST "${BASE}/install/site" \
-    --data-urlencode "site_name=Trovato" \
-    --data-urlencode "site_slogan=A content management system written in Rust." \
-    --data-urlencode "site_mail=${ADMIN_MAIL}" || true
-rm -f "$jar"
+INSTALL_CURL_OPTS=--insecure sh scripts/install-site.sh "$BASE" "$ADMIN_USER" "$ADMIN_MAIL" "$ADMIN_PASS" \
+    Trovato "A content management system written in Rust."
 
 echo "==> Enabling plugins and importing config"
 for name in trovato_blog trovato_seo trovato_search trovato_contact \
             trovato_scheduled_publishing trovato_redirects trovato_comments \
-            trovato_spam trovato_site; do
+            trovato_spam trovato_media trovato_image_styles trovato_site; do
     dc exec -T site ./trovato plugin install "$name" >/dev/null 2>&1 \
         || dc exec -T site ./trovato plugin enable "$name" >/dev/null 2>&1 || true
 done
