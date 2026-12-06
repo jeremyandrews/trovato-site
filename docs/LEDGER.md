@@ -2213,8 +2213,40 @@ is exact:
 
 New tests cover each case. Near misses still fail: `/about-us`,
 `/authors/jeremy`, a neighbouring item id, the same name under `docs/`. Every
-other page still fails on the word. On this branch the old gate fails `/about`
-with 2 mentions, and the new one passes it.
+other page still fails on the word. Read from the rendered page on a fresh
+stack, the old rule fails `/about`, `/it/about` and `/authors/jeremy-andrews`
+with 5 mentions each (three in the second paragraph, two in the third). The new
+rule passes all three, and `/why` and every other page read the same under
+both rules.
+
+A file entity counts only when it is named `file.<uuid>.yml` with that uuid as
+its `id`, as config import requires. So no other YAML file can excuse a file
+from the UTF-8 rule.
+
+**The photo is gated.** `scripts/photo-check.mjs` holds the rules, with tests
+in `scripts/test/photo.test.mjs`, and `npm run crawl` applies them, so CI,
+`scripts/check-all.sh` and `deploy/k3s/gate.sh` all run them. They require:
+- one `.page-photo img` on `/about` and on `/it/about`, with the exact alt text;
+- a `src` on the site's own `/files/styles/w640/` route;
+- that address answering 200 with an `image/jpeg` whose frame header says 640
+  pixels wide.
+
+Removing the field template fails the crawl on both addresses.
+
+**The installer helper fails closed.** `scripts/install-site.sh` takes a form
+only from a 200. A redirect out of `/install` counts as done. A redirect to
+another installer page passes to the next step. Anything else, a 429 or a 500
+included, fails. At the end both forms must send the visitor out of
+`/install`, so a site left at the site step is not reported installed. Every
+request has a 60 second limit. `scripts/test/install-site.test.mjs` runs the
+script against a stand-in installer in each state.
+
+**The pin, in two more places.** `deploy/k3s/Dockerfile`'s default
+`KERNEL_IMAGE` is now rewritten by `scripts/sync-kernel-release.sh` and checked
+by `checks/tests/kernel_release.rs`; it had stayed at 0.105.0. The enable loop
+in `docs/DEPLOY.md` names the two media plugins, and
+`checks/tests/deploy_k3s.rs` now fails when any place that enables plugins
+leaves out one that `scripts/run.sh` enables.
 
 **Screenshots.** Taken against the review site after the deploy:
 `docs/screenshots/c27-about-1440.png` and `docs/screenshots/c27-about-390.png`,

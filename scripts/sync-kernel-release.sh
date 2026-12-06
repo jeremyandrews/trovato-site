@@ -127,6 +127,11 @@ for f in docker-compose.yml docker-compose.production.yml \
     rewrite "$root/$f" -e "s/\${TROVATO_VERSION:-[^}]*}/\${TROVATO_VERSION:-${version}}/g"
 done
 
+# The review image's default base, used when the Dockerfile is built without
+# apply.sh's --build-arg.
+rewrite "$root/deploy/k3s/Dockerfile" \
+    -e "s|^ARG KERNEL_IMAGE=ghcr.io/jeremyandrews/trovato:.*\$|ARG KERNEL_IMAGE=ghcr.io/jeremyandrews/trovato:${version}|"
+
 # The ref the documentation importer mirrors from: the release tag, or an exact
 # kernel commit when docs_ref names one.
 rewrite "$root/tools/src/docs_import.rs" \

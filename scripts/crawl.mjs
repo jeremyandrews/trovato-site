@@ -8,7 +8,9 @@
 // listing page whose visible text shows a character reference such as
 // `&#8217;` (see entities.mjs); and any footer language switcher that does not
 // round trip (see the round trip below, which is where the language switcher's
-// coverage lives now).
+// coverage lives now); and a photo on the Jeremy Andrews page that is missing,
+// has the wrong alt text, is not its image style's address, or does not come
+// back as the styled JPEG (see photo-check.mjs).
 //
 // The raw-dump check is the reason this exists rather than a link checker. When
 // a Tera template fails to parse, the kernel does not serve an error — it falls
@@ -19,6 +21,7 @@ import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 import { referenceProblem, teaserPagesNotReached, TEASER_PAGES } from "./entities.mjs";
+import { PHOTO_PAGES, photoElementProblems, photoResponseProblems } from "./photo-check.mjs";
 
 const startPaths = ["/", "/llms.txt"];
 if (process.argv.includes("--lang")) {
@@ -282,6 +285,36 @@ for (const path of TEASER_PAGES) {
   }
 }
 
+// The photo on the Jeremy Andrews page (scripts/photo-check.mjs): the element,
+// its alt text and style address on each of the page's addresses, and the
+// image that address returns, fetched once outside the page so the route above
+// that refuses subresources does not stand in the way.
+const photoUrls = new Set();
+for (const path of PHOTO_PAGES) {
+  const response = await fetchPage(origin + path);
+  const status = response?.status() ?? 0;
+  if (status !== 200) {
+    problems.push(`${status}  ${path} (the photo page)`);
+    continue;
+  }
+  const images = await page.evaluate(() =>
+    [...document.querySelectorAll(".page-photo img")].map((img) => ({
+      src: img.getAttribute("src"),
+      alt: img.getAttribute("alt"),
+    })),
+  );
+  const found = photoElementProblems(path, images, origin);
+  problems.push(...found.problems);
+  if (found.url) photoUrls.add(found.url);
+}
+for (const url of photoUrls) {
+  const response = await context.request.get(url, { maxRedirects: 0 });
+  problems.push(
+    ...photoResponseProblems(url, response.status(), response.headers()["content-type"], await response.body()),
+  );
+}
+console.log(`photo: ${photoUrls.size} style address(es) checked on ${PHOTO_PAGES.join(", ")}`);
+
 await browser.close();
 
 // The language switcher, checked as a round trip.
@@ -405,6 +438,7 @@ for (const p of pages) {
   }
 }
 
+
 for (const p of pages.sort((a, b) => a.path.localeCompare(b.path))) {
   console.log(`${String(p.status).padEnd(4)} ${p.ok ? "ok " : "BAD"}  ${p.path}${p.title ? `  — ${p.title}` : ""}`);
 }
@@ -416,5 +450,5 @@ if (problems.length) {
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log("no 404s, no raw dumps, every page themed and navigable");
+console.log("no 404s, no raw dumps, every page themed and navigable, the photo on /about served in its style");
 console.log("every language switcher link serves, lands in the language it claimed, and comes back");

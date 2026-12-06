@@ -77,7 +77,7 @@ jobs:
 
       # Every page in the sitemap, the listings, /learn and every docs page, in
       # English and Italian: none names Drupal in its text or <title>, except
-      # /why and /it/why.
+      # /why and /it/why, and the Jeremy Andrews page at each of its addresses.
       - name: No Drupal outside /why and the Jeremy Andrews page
         run: npm run drupal
 

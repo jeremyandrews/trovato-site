@@ -90,13 +90,24 @@ fn files(
 /// The bytes each `file.<uuid>.yml` directly in `config/` declares, as paths
 /// from `config/`: its `path`, or `files/<filename>` when that is empty, the
 /// rule config import reads them by.
+///
+/// Only a real file entity counts: named `file.<uuid>.yml`, with that uuid as
+/// its `id`, as config import requires. Anything else declares nothing, so it
+/// cannot excuse another file from being UTF-8.
 fn declared_bytes(all: &[(String, String)]) -> Vec<String> {
     let mut out = Vec::new();
     for (name, text) in all {
-        if !(name.starts_with("file.") && name.ends_with(".yml")) || name.contains('/') {
+        let Some(id) = name
+            .strip_prefix("file.")
+            .and_then(|rest| rest.strip_suffix(".yml"))
+            .filter(|id| is_uuid(id))
+        else {
+            continue;
+        };
+        let doc: serde_json::Value = serde_yml::from_str(text).expect("a file entity is YAML");
+        if doc["id"].as_str() != Some(id) {
             continue;
         }
-        let doc: serde_json::Value = serde_yml::from_str(text).expect("a file entity is YAML");
         let path = doc["path"].as_str().unwrap_or("").trim();
         out.push(if path.is_empty() {
             format!(
@@ -110,6 +121,15 @@ fn declared_bytes(all: &[(String, String)]) -> Vec<String> {
         });
     }
     out
+}
+
+/// Whether `s` is a uuid in its hyphenated form: 8-4-4-4-12 hex digits.
+fn is_uuid(s: &str) -> bool {
+    s.len() == 36
+        && s.char_indices().all(|(i, c)| match i {
+            8 | 13 | 18 | 23 => c == '-',
+            _ => c.is_ascii_hexdigit(),
+        })
 }
 
 /// Every file under `config/`, the declared bytes of file entities included,
@@ -426,20 +446,63 @@ fn a_file_entity_s_bytes_are_searched_and_other_binary_files_are_errors() {
 
 #[test]
 fn a_file_entity_declares_its_bytes_by_path_or_by_filename() {
+    let a = "0193b000-0007-7000-8000-00000000000a";
+    let b = "0193b000-0007-7000-8000-00000000000b";
     let all = vec![
         (
-            "file.a.yml".to_string(),
-            "id: a\nfilename: a.jpg\nfilemime: image/jpeg\npath: files/elsewhere/a.jpg\n"
-                .to_string(),
+            format!("file.{a}.yml"),
+            format!(
+                "id: '{a}'\nfilename: a.jpg\nfilemime: image/jpeg\npath: files/elsewhere/a.jpg\n"
+            ),
         ),
         (
-            "file.b.yml".to_string(),
-            "id: b\nfilename: b.png\nfilemime: image/png\n".to_string(),
+            format!("file.{b}.yml"),
+            format!("id: '{b}'\nfilename: b.png\nfilemime: image/png\n"),
         ),
         ("item.c.yml".to_string(), "path: files/c.jpg\n".to_string()),
     ];
     assert_eq!(
         declared_bytes(&all),
         ["files/elsewhere/a.jpg", "files/b.png"]
+    );
+}
+
+#[test]
+fn only_a_real_file_entity_declares_bytes() {
+    // None of these is a file entity config import would accept, so none may
+    // excuse another file from the UTF-8 rule.
+    let id = "0193b000-0007-7000-8000-00000000000c";
+    let body = |id: &str| {
+        format!("id: '{id}'\nfilename: a.jpg\nfilemime: image/jpeg\npath: files/stray.bin\n")
+    };
+    let all = vec![
+        ("file.a.yml".to_string(), body("a")),
+        (format!("file.{id}.yml.orig"), body(id)),
+        (format!("docs/file.{id}.yml"), body(id)),
+        (
+            format!("file.{id}.yml"),
+            body("0193b000-0007-7000-8000-00000000000d"),
+        ),
+    ];
+    assert!(
+        declared_bytes(&all).is_empty(),
+        "{:?}",
+        declared_bytes(&all)
+    );
+
+    // And end to end: a stray binary named only by such a file is an error.
+    let dir = std::env::temp_dir().join(format!("drupal-stray-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("files")).unwrap();
+    std::fs::write(dir.join("files/stray.bin"), b"\xff\xfe nothing").unwrap();
+    let mut out = Vec::new();
+    let mut errors = Vec::new();
+    files(&dir, &dir, &declared_bytes(&all), &mut out, &mut errors);
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert!(
+        errors[0].starts_with("files/stray.bin: not UTF-8"),
+        "{}",
+        errors[0]
     );
 }

@@ -67,7 +67,7 @@ cargo clippy --all-targets -- -D warnings         # lints, warnings denied
 cargo test --all                  # the plugin, the contrast of every token pairing, the content set, no Drupal in config outside /why and the Jeremy Andrews page
 cargo run -p tools --bin docs-import -- --check   # the documentation mirror matches docs_ref in kernel-release.toml
 npm run crawl                     # every page reachable from the front page, and the language switcher round trip
-npm run drupal                    # no page names Drupal in its text or <title>, except /why and /it/why
+npm run drupal                    # no page names Drupal in its text or <title>, except /why, /it/why and the Jeremy Andrews page
 npm run links                     # every listing links pretty paths; a docs page links its crumb and has one <h1>
 npm run learn                     # /learn and /it/learn: jump bar, summaries, tutorial steps, filter, no JS, axe at both widths
 npm run header                    # the header sticks from 64rem on /, /learn, /news and a docs page; anchors land below it

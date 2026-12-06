@@ -28,17 +28,39 @@ page="$(mktemp)"
 trap 'rm -f "$jar" "$page"' EXIT
 
 # curl with the session, and any extra options. Word splitting of the options
-# is intended.
+# is intended. Every call is bounded, so a stalled request fails the install
+# rather than hanging it.
 # shellcheck disable=SC2086
-c() { curl -sS ${INSTALL_CURL_OPTS:-} -c "$jar" -b "$jar" "$@"; }
+c() { curl -sS --max-time 60 ${INSTALL_CURL_OPTS:-} -c "$jar" -b "$jar" "$@"; }
 
 # The value of the hidden input NAME in the form saved in $page.
 hidden() {
     sed -n "s/.*name=\"$1\" value=\"\([^\"]*\)\".*/\1/p" "$page" | head -n 1
 }
 
-# GET the form at PATH into $page. Prints its status.
-form() { c -o "$page" -w '%{http_code}' "${base}$1"; }
+# GET PATH into $page. Prints its status and, for a redirect, where it goes,
+# as "<status> <location>".
+fetch() { c -o "$page" -w '%{http_code} %{redirect_url}' "${base}$1" || echo "000 "; }
+
+# Whether a GET of a step's form says the step is still to do. 200 is a form
+# to fill in. A redirect out of /install is a step behind us. A redirect to
+# another installer page is an earlier step not done, and anything else (a
+# 429, a 500, no answer) is a failure, never taken for "done".
+step_state() {
+    answer="$(fetch "$1")"
+    code="${answer%% *}"
+    location="${answer#* }"
+    case "$code" in
+        200) echo todo ;;
+        301 | 302 | 303 | 307 | 308)
+            case "${location#"$base"}" in
+                /install | /install/*) echo "blocked ${location}" ;;
+                *) echo done ;;
+            esac
+            ;;
+        *) echo "failed ${code}" ;;
+    esac
+}
 
 # POST the form at PATH with its token and the fields given, and require the
 # redirect a step that took answers with.
@@ -52,7 +74,7 @@ submit() {
         exit 1
     fi
     code="$(c -o /dev/null -w '%{http_code}' -X POST "${base}${path}" \
-        --data-urlencode "_token=${token}" --data-urlencode "_form_build_id=${build}" "$@")"
+        --data-urlencode "_token=${token}" --data-urlencode "_form_build_id=${build}" "$@" || echo 000)"
     case "$code" in
         301 | 302 | 303 | 307 | 308) ;;
         *)
@@ -62,30 +84,44 @@ submit() {
     esac
 }
 
-if [ "$(form /install/admin)" = 200 ]; then
-    submit /install/admin \
-        --data-urlencode "username=${admin_user}" --data-urlencode "email=${admin_mail}" \
-        --data-urlencode "password=${admin_pass}" --data-urlencode "password_confirm=${admin_pass}"
-    echo "    administrator created (${admin_user})"
-else
-    echo "    (administrator step already done)"
-fi
+# Run one step: fill in its form when it is to do, skip it when it is done,
+# and stop on anything else.
+step() {
+    path="$1"
+    label="$2"
+    shift 2
+    state="$(step_state "$path")"
+    case "$state" in
+        todo)
+            submit "$path" "$@"
+            echo "    ${label} done"
+            ;;
+        done) echo "    (${label} already done)" ;;
+        # The installer sends this form to another of its pages: on a rerun
+        # after only the administrator step, /install/admin points at
+        # /install/site. The step after this one, and the final check, decide.
+        blocked*) echo "    (${label}: the installer continues at ${state#blocked })" ;;
+        *)
+            echo "the installer's ${path} could not be read: ${state}" >&2
+            exit 1
+            ;;
+    esac
+}
 
-if [ "$(form /install/site)" = 200 ]; then
-    submit /install/site \
-        --data-urlencode "site_name=${site_name}" --data-urlencode "site_slogan=${site_slogan}" \
-        --data-urlencode "site_mail=${admin_mail}"
-    echo "    site step done (${site_name})"
-else
-    echo "    (site step already done)"
-fi
+step /install/admin "administrator step" \
+    --data-urlencode "username=${admin_user}" --data-urlencode "email=${admin_mail}" \
+    --data-urlencode "password=${admin_pass}" --data-urlencode "password_confirm=${admin_pass}"
 
-# Installed means the installer no longer serves its first form.
-code="$(form /install/admin)"
-case "$code" in
-    301 | 302 | 303 | 307 | 308) ;;
-    *)
-        echo "the site is not installed: /install/admin answered ${code}" >&2
+step /install/site "site step" \
+    --data-urlencode "site_name=${site_name}" --data-urlencode "site_slogan=${site_slogan}" \
+    --data-urlencode "site_mail=${admin_mail}"
+
+# Installed means neither step serves its form any more, and neither sends the
+# visitor to another installer page.
+for path in /install/admin /install/site; do
+    state="$(step_state "$path")"
+    if [ "$state" != done ]; then
+        echo "the site is not installed: ${path} is ${state}" >&2
         exit 1
-        ;;
-esac
+    fi
+done
