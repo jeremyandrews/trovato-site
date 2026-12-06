@@ -2215,3 +2215,7 @@ New tests cover each case. Near misses still fail: `/about-us`,
 `/authors/jeremy`, a neighbouring item id, the same name under `docs/`. Every
 other page still fails on the word. On this branch the old gate fails `/about`
 with 2 mentions, and the new one passes it.
+
+**Screenshots.** Taken against the review site after the deploy:
+`docs/screenshots/c27-about-1440.png` and `docs/screenshots/c27-about-390.png`,
+full height. The page has no Italian version, so there is no Italian shot.
