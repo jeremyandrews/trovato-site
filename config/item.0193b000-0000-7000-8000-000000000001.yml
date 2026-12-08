@@ -63,10 +63,10 @@ fields:
         <h2 class="feature-card__title">AI that waits for you</h2>
         <p class="feature-card__text">Bring your own AI provider and budget, and nothing it writes reaches the site until you approve it.</p>
       </a>
-      <a class="feature-card" href="/ai-search">
-        <img src="/static/art/icon-search.svg" alt="" aria-hidden="true" width="120" height="120">
-        <h2 class="feature-card__title">Search that understands</h2>
-        <p class="feature-card__text">Search answers appear instantly in your browser, with an AI summary layered on top.</p>
+      <a class="feature-card" href="/proven">
+        <img src="/static/art/icon-proven.svg" alt="" aria-hidden="true" width="120" height="120">
+        <h2 class="feature-card__title">Who sees what, proven</h2>
+        <p class="feature-card__text">Rules proven with math decide who may see, edit or publish, and every code change is tested against them.</p>
       </a>
       <a class="feature-card" href="/community">
         <img src="/static/art/banner-community.svg" alt="" aria-hidden="true" width="640" height="420">

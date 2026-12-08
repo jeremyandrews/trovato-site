@@ -1,0 +1,70 @@
+id: '0193b000-0003-7000-8000-000000000016'
+type: page
+title: Who sees what, proven
+language: en
+status: 1
+created: 1796688000
+changed: 1796688000
+fields:
+  body:
+    value: |
+      <p>Every site has to decide who sees what: a draft stays hidden until it is published, a private group keeps its posts to its members, and a writer allowed to start a draft may still need an editor to publish it. Most systems rely on tests for those decisions. A test covers only the cases someone thought to write down.</p>
+
+      <p>Trovato has those tests, plus proofs (in the mathematician&#8217;s sense) of what its rules do. A proof is an argument a computer checks line by line; it covers every combination of visitor, setting and item (Trovato&#8217;s word for a piece of content), including combinations nobody wrote a test for.</p>
+
+      <h2>What is proven</h2>
+
+      <p>Each claim below is proven about Trovato&#8217;s rules, and the code that runs is tested against them.</p>
+
+      <p>The starting answer is no: nobody can see, edit or delete an item unless a role, a group or a plugin on your site grants that access. Administrators and the site&#8217;s own background tasks are the only exceptions.</p>
+
+      <p>A stage is a workspace where editors prepare changes before they go live. A stage can be marked internal, and a visitor who is not signed in never sees any item on an internal stage.</p>
+
+      <p>An unpublished item can be seen only by an administrator or the site&#8217;s own background tasks, by its author if they may see their own drafts, by someone whose role may view that kind of content, or by someone a group or plugin lets in. By default, an item in a private group that controls who may view its content is hidden from everyone outside the group, including anyone whose request or invitation to join is still pending. The exceptions are administrators, the site&#8217;s own background tasks, people with the permission to see past group privacy, people let in by another group the item belongs to, and, when the item is itself a group, the people who have joined it. In a group that is not private, signing in or joining never lets you see less than a visitor who is not signed in.</p>
+
+      <p>Gather is the tool that builds a site&#8217;s listings, such as its news and blog pages. A field is one part of an item, such as a price or a phone number. Every page of a Gather listing shows only the items the person viewing it may see, in the listing&#8217;s order, and never a field they may not see. Paging through a listing that isn&#8217;t changing never skips an item or shows one twice.</p>
+
+      <p>When a page is put together, a field the visitor may not see never reaches the template that draws it. Text from fields is escaped at one fixed point on its way to the page. Two visitors who may see different things never share a cached copy of the same part of a page, and a page built from parts inside parts always finishes building.</p>
+
+      <p>A page made for one signed in person is never marked as safe for a shared cache to keep and hand to someone else. A plugin can make caching stricter, never looser.</p>
+
+      <p>An API token (what a program uses to act as someone) never holds a permission that person&#8217;s roles do not grant, or one outside the limits set on the token itself. Nobody, including a visitor who is not signed in, holds a permission your site did not give them.</p>
+
+      <p>A workflow is the series of steps, such as draft and published, that an item goes through before visitors see it. On content that uses a workflow, nobody can publish an item, or take it to any other step, without the permission for that step. Saving a new draft of a published item leaves visitors seeing the published version until a later step publishes the draft or archives the item. Scheduled publishing can do only what the person who scheduled it could do.</p>
+
+      <p>Publishing a stage never creates a page address or menu link to an item that is gone. A stage&#8217;s changes are saved in an order that never leaves a link to an item not yet saved. If the stage&#8217;s changes clash with the live site or with another stage, every clash is reported and you choose what happens: Cancel saves nothing, and Skip publishes nothing for the clashing item or for anything that depends on it. Publishing never makes an item visible to someone the rules would turn away.</p>
+
+      <h2>On every change</h2>
+
+      <p>The rules exist twice: once in the Rust code that runs your site, and once as the model, a separate mathematical description written by hand to match the code. The proofs are about the model.</p>
+
+      <p>The proofs are checked again on every proposed change to the code. A separate check confirms that none of them leans on an unproven shortcut. Tests also generate 20,000 random situations for each area (who may see an item, listings, permissions, workflow, stage publishing, page building and caching headers) and require the code and the model to give the same answer in every one. Every night they run a million for each area. A failing proof or a disagreement marks the change as failing; a disagreement found only overnight marks that night&#8217;s run as failing.</p>
+
+      <p>Every night, two separate programs also check every proof again from the start: Lean&#8217;s own checker and nanoda, a checker written independently. A broken proof would have to fool both checkers to get through.</p>
+
+      <p>Every claim on this page has its own requirement number, linked to the proof that covers it and the test that checks the code. If a claim loses its proof or its test, the build fails. Where a proof depends on a condition, there is also an example showing the condition can actually happen, so no proof is true only because its situation never arises.</p>
+
+      <p>As each area was added, a bug was put into the code on purpose, and the random tests caught it; the same bug put into the model made that area&#8217;s proof fail.</p>
+
+      <h2>What isn&#8217;t proven</h2>
+
+      <p>The link between the code and the model is tested on every code change but not proven, so a difference that shows up only in a situation the tests never generate could slip through. The data the code hands the model is proven to arrive unchanged, and tested to match what the code sends.</p>
+
+      <p>The code that talks to the database has ordinary tests, not proofs: that includes the queries that fill listings, the code that saves a published stage and the code that looks up who a visitor is. The queries behind the site&#8217;s main listings are also tested against Trovato&#8217;s rules on a generated site. Templates, the code inside plugins and page speed aren&#8217;t proven either, and the same goes for the code that hands each page view, form submission and API request to these rules.</p>
+
+      <p>Two parts of Trovato are checked with a different tool, against a written outline of how the servers are designed, which tries every order of events among them.</p>
+
+      <p>Each server keeps copies of data from the database in its own memory, including permissions and site settings. Across a few edits, the tool tries every order of events among two servers and the shared store that tells them when to drop old copies, including the store restarting or being swapped for its backup. In every one of those orders, the old copy is dropped within a set time: a fraction of a second while the shared store is reachable, and otherwise no later than the time limit each copy is given when the server makes it. Until then, the server still holding the old copy can give a visitor data from before the edit. The outline treats each read from the database as instant, so a copy read at the same moment as an edit is bounded only by that time limit.</p>
+
+      <p>Background work, such as sending mail and running timed tasks, is shared among servers. In every order of events the tool tries, at most one server holds a task at a time, no task is lost without a trace, and a task that has failed for good stays stopped. Each of those paths also has a test that races real servers against the database.</p>
+
+      <p>The proofs are about the rules Trovato applies to your settings. They can&#8217;t tell you whether your settings are the ones you meant: if you let visitors who aren&#8217;t signed in view every published item, they will.</p>
+
+      <h2>For technical readers</h2>
+
+      <p>The model and the proofs are in Lean 4, in the kernel repository&#8217;s <code>verification/</code> directory. The access model mirrors the Rust function <code>decide_item_access</code> step by step and takes its permissions from the permissions model. The Gather, display and stage publishing models import the access model, the workflow model imports the permissions model, and <code>Trovato/Main.lean</code> has the theorems connecting permissions, workflow and stage publishing to the access decision. A Lean executable, <code>trovato_spec</code>, runs the same definitions the theorems are about, and <code>proptest</code> differential tests stream generated cases to it and compare each answer with the Rust. The JSON both sides exchange is proven to round trip in Lean, and an echo test checks that Lean&#8217;s encoder writes exactly what <code>serde</code> writes.</p>
+
+      <p>CI runs those tests with 20,000 cases per area on every pull request that changes code and a million nightly. CI also prints the axioms each theorem depends on and fails on anything beyond <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, which excludes <code>sorry</code>. Nightly, the Lean kernel&#8217;s replay checker rechecks every declaration, and nanoda, an independent type checker written in Rust and fed by <code>lean4export</code>, rechecks every theorem and everything it depends on. <code>verification/requirements.md</code> gives every claim an ID; <code>req:</code> tags tie each to its theorems, modeled functions and tests, and a Rust test enforces the trace matrix. Lean proofs plus differential random testing is the pairing AWS used for the Cedar authorization language. The SQL predicates have an agreement test (a generated site of about 2,000 items and over 30 viewers) instead of a Lean proof. Cache invalidation and background job claims are TLA+ specifications explored with the TLC model checker in CI.</p>
+
+      <p><a href="https://github.com/jeremyandrews/trovato/tree/main/verification">The verification README</a> states the main theorems in plain words.</p>
+    format: filtered_html

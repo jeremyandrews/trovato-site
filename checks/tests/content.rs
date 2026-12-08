@@ -414,8 +414,9 @@ fn a_translated_field_has_the_shape_the_item_it_overlays_stores() {
 
 #[test]
 fn the_translated_pages_are_the_ones_that_were_promised() {
-    // Eleven: the four original core pages, the five claim pages the C7 redesign
-    // added (/performance, /privacy, /languages, /ai, /ai-search), the front
+    // Twelve: the four original core pages, the five claim pages the C7 redesign
+    // added (/performance, /privacy, /languages, /ai, /ai-search), /proven, which
+    // C26 added for the front page's "Who sees what, proven" card, the front
     // page, and one blog post, "Twenty fields, one row", which C5 translated so
     // the site has an Italian post. The front page was absent until 0.102.0, because routes/front.rs
     // rendered the configured front-page item without applying a translation
@@ -428,7 +429,7 @@ fn the_translated_pages_are_the_ones_that_were_promised() {
     let value: serde_json::Value = serde_json::from_str(json).expect("the value is valid JSON");
 
     let count = value.as_object().map_or(0, serde_json::Map::len);
-    assert_eq!(count, 11, "expected eleven translated pages, found {count}");
+    assert_eq!(count, 12, "expected twelve translated pages, found {count}");
 
     let front = "0193b000-0000-7000-8000-000000000001";
     assert!(
