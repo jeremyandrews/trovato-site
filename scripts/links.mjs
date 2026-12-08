@@ -9,13 +9,16 @@
 // the `/item/` address itself: that item has an alias, and the listing should
 // have linked it. A page with no canonical URL fails too, because then the
 // gate cannot tell. Then it applies the rules in scripts/links-check.mjs to one
-// documentation page. Plain HTTP, no browser.
+// documentation page and to the server rendered search results, in English and
+// Italian. Plain HTTP, no browser.
 import { BASE } from "./pages.mjs";
-import { canonicalPath, docsPageProblems, itemLinks } from "./links-check.mjs";
+import { canonicalPath, docsPageProblems, itemLinks, searchResultProblems } from "./links-check.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 
 const LISTINGS = ["/learn", "/news", "/blog", "/blog/archive"];
 const DOCS_PAGE = "/learn/tutorial-01-hello-trovato";
+// A word in a blog post and a documentation page, so the search has results.
+const SEARCHES = [["/search?q=downtime", "en"], ["/it/search?q=downtime", "it"]];
 
 async function get(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -64,5 +67,10 @@ for (const path of LISTINGS) {
 
 const docs = await get(BASE + DOCS_PAGE);
 report(DOCS_PAGE, docs.status === 200 ? docsPageProblems(await docs.text()) : [`status ${docs.status}`]);
+
+for (const [path, lang] of SEARCHES) {
+  const page = await get(BASE + path);
+  report(path, page.status === 200 ? searchResultProblems(await page.text(), lang) : [`status ${page.status}`]);
+}
 
 if (failed) process.exit(1);

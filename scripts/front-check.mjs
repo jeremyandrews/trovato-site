@@ -27,8 +27,11 @@ const FORBIDDEN = [
   // scripts/check-moderation.sh checks the POST.
   { needle: '<section class="comments"', why: "a comment thread" },
   { needle: 'class="comment-form"', why: "a comment form" },
-  { needle: '/comments"', why: "a form posting to the comment route" },
 ];
+
+// A form whose action is the comment route, whatever its class and however
+// its action is quoted: `/item/{id}/comments`, under /api or /api/v1.
+const COMMENT_FORM = /<form\b[^>]*\baction\s*=\s*["']?[^"'\s>]*\/item\/[^"'\s>\/]+\/comments(?=[?#"'\s>]|$)/gi;
 
 // Each part of the page, and how many times it must appear.
 const PARTS = [
@@ -145,6 +148,9 @@ export function frontPageProblems(html, lang) {
     const n = count(html, needle);
     if (n > 0) problems.push(`${why}: "${needle}" appears ${n} time(s)`);
   }
+
+  const forms = count(html, COMMENT_FORM);
+  if (forms > 0) problems.push(`a form posting to the comment route appears ${forms} time(s)`);
 
   for (const { re, want, what } of PARTS) {
     const n = count(main, re);

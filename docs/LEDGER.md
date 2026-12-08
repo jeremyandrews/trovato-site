@@ -1711,7 +1711,8 @@ passed because `/item/{uuid}` answers 200.
 - **The Documentation crumb.** The item route sends the content type crumb with
   `path: null`. `templates/page.html` maps it by name, and had no entry for the
   docs type. "Documentation" now maps to `/learn`. (Gone in C17: kernel
-  0.106.0 links every crumb itself, B336, and the path chain was deleted.)
+  0.106.0 gives every crumb its own path, B336, the site links every crumb
+  but the current page, and the path chain was deleted.)
 - **One title.** The page template prints the item title as the `<h1>`, and the
   mirrored markdown opens with its own `# Title`, so the title showed twice.
   The renderer now drops the opening `<h1>` when it says the same words as the
@@ -2311,8 +2312,15 @@ are gone, each replaced by a kernel change in that release.
 **Search links (B336).** `templates/search.html` linked `/item/{id}` for every
 result. Each result now carries `url`: the item's alias when it has one,
 `/item/{id}` otherwise, with the request's language prefix already on it. The
-template links `result.url`. On `/it/search` the links start with `/it/`, so
-the template adds nothing.
+template links `result.url`, escaped like any other text: an alias is stored
+as written, and nothing keeps a quote out of one. On `/it/search` the links
+start with `/it/`, so the template adds nothing. `scripts/links.mjs` now
+searches for "downtime" on `/search` and `/it/search` and fails a result that
+links `/item/{uuid}`, an Italian result outside `/it/`, or an empty result
+list (`searchResultProblems` in `scripts/links-check.mjs`, with tests in
+`scripts/test/links.test.mjs`). With the old `/item/{{ result.id }}` template
+put back, it failed: `a result links /item/0193b000-0002-7000-8000-000000000003,
+not its alias`.
 
 **Breadcrumbs (B336).** The trail now follows the address the page was asked
 at, and every crumb carries its own `path`. The type label crumb ("Blog Post",
@@ -2361,22 +2369,24 @@ search index. The routes, tried in order:
   `./scripts/run.sh --fresh` with the key in the YAML, `item.comment_mode` was
   NULL.
 - (b) The site plugin sets it. Used. On each cron tick `hide_front_page_comments`
-  reads the ids of the `front_page` items, loads each with `get-item`, and
-  only when its `comment_mode` is not `hidden` saves `{"id", "comment_mode":
-  "hidden"}` with `save-item`, which goes through `ItemService::set_comment_mode`.
-  It logs once, on the tick that changed something:
+  loads the front page item with `get-item`, and only when its `comment_mode`
+  is not `hidden` saves `{"id", "comment_mode": "hidden"}` with `save-item`,
+  which goes through `ItemService::set_comment_mode`. One item read a tick, and
+  a save only when something changes. It logs once, on that tick:
   `front page 0193b000-0000-7000-8000-000000000001: comment_mode inherit -> hidden`.
-  Per item, not on the type: the type keeps its own setting. The plugin finds
-  the item by type because `site_front_page` is a kernel variable and a plugin
-  reads only its own.
+  Only that item: another `front_page` item, and the type itself, keep their
+  own setting. The id is a constant in the plugin, because `site_front_page`
+  is a kernel variable and a plugin reads only its own; a plugin test holds the
+  constant to `config/variable.site_front_page.yml`.
 
 The thread is not hidden in a template. The kernel renders no thread and no
 form, and refuses a comment: a logged in JSON POST to the front page item
 answers 403 `Comments are closed for this item`.
 
 **Checks.** `scripts/front-check.mjs` fails a front page that carries a comment
-thread, a comment form, or a form posting to the comment route, with tests in
-`scripts/test/front.test.mjs`. Against the stack before the plugin change it
+thread, a comment form, or a form whose action is `/item/{id}/comments` under
+any quoting, with tests in `scripts/test/front.test.mjs`; a plain link to
+`/comments` or `/comment-policy` passes. Against the stack before the plugin change it
 reported `a comment thread` on `/` and `/it/`. `scripts/check-moderation.sh`,
 logged in, POSTs a comment to the front page and requires a 403 with that
 message and no stored comment. The plugin has tests for the id paging, the id

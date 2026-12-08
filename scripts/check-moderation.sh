@@ -148,7 +148,7 @@ for attempt in 1 2 3 4; do
         "${BASE}/api/item/${front_id}/comments" \
         -H 'Content-Type: application/json' -H "X-CSRF-Token: ${header_csrf}" \
         -d '{"body":"front page probe"}' || echo 000)"
-    [ "$front_status" = "429" ] || break
+    [ "$front_status" = "429" ] && [ "$attempt" -lt 4 ] || break
     echo "    rate limited, waiting 61s (attempt ${attempt})"
     sleep 61
 done

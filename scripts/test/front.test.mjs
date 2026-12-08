@@ -62,8 +62,17 @@ test("a comment thread or a comment form fails", () => {
   assert.match(frontPageProblems(page(bare), "en").join("\n"), /a form posting to the comment route/);
 });
 
-test("a link to the comment policy is not a comment thread", () => {
-  assert.deepEqual(frontPageProblems(page('<a href="/comment-policy">The comment policy</a>'), "en"), []);
+test("a form posting to the comment route fails however its action is quoted", () => {
+  for (const action of ["action='/api/item/123/comments'", "action=/api/item/123/comments", 'action="/api/v1/item/123/comments?x=1"']) {
+    const form = `<form method="post" ${action}></form>`;
+    assert.match(frontPageProblems(page(form), "en").join("\n"), /a form posting to the comment route/, action);
+  }
+});
+
+test("a link that merely ends in /comments is not a comment form", () => {
+  for (const html of ['<a href="/comment-policy">The comment policy</a>', '<a href="/comments">Comments</a>', '<form action="/search"></form>']) {
+    assert.deepEqual(frontPageProblems(page(html), "en"), [], html);
+  }
 });
 
 test("the English page served for Italian fails", () => {

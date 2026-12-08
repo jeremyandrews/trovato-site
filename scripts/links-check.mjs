@@ -90,3 +90,36 @@ export function docsPageProblems(html) {
   if (h1s !== 1) problems.push(`${h1s} <h1> elements, expected 1`);
   return problems;
 }
+
+/** The decoded href of each server rendered search result, in order. */
+export function searchResultLinks(html) {
+  const links = [];
+  for (const [, title] of html.matchAll(/<h2 class="teaser__title">\s*(<a\s[^>]*>)/gi)) {
+    links.push(attribute(title, "href"));
+  }
+  return links;
+}
+
+/**
+ * The problems with one server rendered search results page, as readable
+ * lines; empty is good.
+ *
+ * Since kernel 0.106.0 a result carries `url`: the item's alias, with the
+ * request's language prefix. The search template linked `/item/{uuid}` before
+ * that, and the crawl passed, because `/item/{uuid}` answers 200. So every
+ * result here must link a pretty path, under `/it/` on an Italian page and
+ * not under it on an English one. The query has to match something, or the
+ * rule proves nothing.
+ */
+export function searchResultProblems(html, lang) {
+  const links = searchResultLinks(html);
+  if (links.length === 0) return ["no search results"];
+  const problems = [];
+  for (const href of links) {
+    if (href === null || href === "") problems.push("a result has no href");
+    else if (UUID.test(href.replace(/^\/it(?=\/)/, ""))) problems.push(`a result links ${href}, not its alias`);
+    else if (lang === "it" && !href.startsWith("/it/")) problems.push(`a result links ${href}, outside /it/`);
+    else if (lang !== "it" && href.startsWith("/it/")) problems.push(`a result links the Italian ${href}`);
+  }
+  return problems;
+}

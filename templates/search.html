@@ -45,10 +45,11 @@
         <ul class="listing__items">
             {% for result in results %}
             <li class="teaser">
-                {# SAFE: `result.url` is kernel built (B336): the item's URL alias when
-                   it has one, `/item/{id}` otherwise, with the request's language
-                   prefix already on it. Escaping renders every slash as `&#x2F;`. #}
-                <h2 class="teaser__title"><a href="{{ result.url | safe }}">{{ result.title }}</a></h2>
+                {# `result.url` is the item's URL alias when it has one, `/item/{id}`
+                   otherwise, with the request's language prefix already on it
+                   (B336). Escaped like any other text: an alias is stored as
+                   written, and nothing keeps a quote out of one. #}
+                <h2 class="teaser__title"><a href="{{ result.url }}">{{ result.title }}</a></h2>
                 <p class="teaser__meta">{{ result.item_type }}</p>
                 {% if result.snippet %}
                 {# SAFE: the search service escapes the source title and body before

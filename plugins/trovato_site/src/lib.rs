@@ -734,53 +734,62 @@ pub fn escape_xml(raw: &str) -> String {
 /// for the thread, every comment write route and the search index (B239).
 const FRONT_PAGE_COMMENT_MODE: &str = "hidden";
 
+/// The front page item: the one `site_front_page` names, as
+/// `/item/{FRONT_PAGE_ID}`. That variable is the kernel's, and a plugin reads
+/// only its own, so the id is written here and a test holds it to the
+/// variable's file in `config/`.
+const FRONT_PAGE_ID: &str = "0193b000-0000-7000-8000-000000000001";
+
+/// The `save-item` body that turns comments off on `item`, or `None` when its
+/// own `comment_mode` already is `FRONT_PAGE_COMMENT_MODE`.
+fn front_page_comment_update(item: &trovato_sdk::types::Item) -> Option<serde_json::Value> {
+    (item.comment_mode.as_deref() != Some(FRONT_PAGE_COMMENT_MODE)).then(|| {
+        serde_json::json!({
+            "id": item.id.to_string(),
+            "comment_mode": FRONT_PAGE_COMMENT_MODE,
+        })
+    })
+}
+
 /// Turn comments off on the front page item, once.
 ///
-/// Every item of `FRONT_PAGE_TYPE`, which is the one item `site_front_page`
-/// names; that variable is the kernel's, and a plugin reads only its own. Set
-/// per item rather than on the type, so the type's own setting stays as it is.
+/// Only that item: another item of its type keeps its own setting, and so
+/// does the type. One `get-item` per tick, and a save only when the mode
+/// differs, so the log line appears on the tick that changed something.
 ///
 /// From cron, because the config import at kernel 0.106.0 does not write an
 /// item's `comment_mode`: a `comment_mode` key in the item's YAML is dropped.
 /// `save-item` does write it, through the same gate the item routes use.
-/// Idempotent: it reads each item first and saves only when the mode differs,
-/// so the log line appears on the tick that changed something and not after.
 fn hide_front_page_comments() {
-    let (ids, _) = type_ids(FRONT_PAGE_TYPE);
-    for id in ids {
-        let item = match host::get_item(&id) {
-            Ok(Some(item)) => item,
-            Ok(None) => continue,
-            Err(code) => {
-                host::log(
-                    "error",
-                    PLUGIN_NAME,
-                    &format!("could not read the front page item {id}: {code}"),
-                );
-                continue;
-            }
-        };
-        if item.comment_mode.as_deref() == Some(FRONT_PAGE_COMMENT_MODE) {
-            continue;
-        }
-        match host::save_item(&serde_json::json!({
-            "id": id,
-            "comment_mode": FRONT_PAGE_COMMENT_MODE,
-        })) {
-            Ok(_) => host::log(
-                "info",
-                PLUGIN_NAME,
-                &format!(
-                    "front page {id}: comment_mode {} -> {FRONT_PAGE_COMMENT_MODE}",
-                    item.comment_mode.as_deref().unwrap_or("inherit")
-                ),
-            ),
-            Err(code) => host::log(
+    let item = match host::get_item(FRONT_PAGE_ID) {
+        Ok(Some(item)) => item,
+        Ok(None) => return,
+        Err(code) => {
+            host::log(
                 "error",
                 PLUGIN_NAME,
-                &format!("could not turn comments off on the front page {id}: {code}"),
-            ),
+                &format!("could not read the front page item {FRONT_PAGE_ID}: {code}"),
+            );
+            return;
         }
+    };
+    let Some(update) = front_page_comment_update(&item) else {
+        return;
+    };
+    match host::save_item(&update) {
+        Ok(_) => host::log(
+            "info",
+            PLUGIN_NAME,
+            &format!(
+                "front page {FRONT_PAGE_ID}: comment_mode {} -> {FRONT_PAGE_COMMENT_MODE}",
+                item.comment_mode.as_deref().unwrap_or("inherit")
+            ),
+        ),
+        Err(code) => host::log(
+            "error",
+            PLUGIN_NAME,
+            &format!("could not turn comments off on the front page {FRONT_PAGE_ID}: {code}"),
+        ),
     }
 }
 
@@ -1748,6 +1757,31 @@ mod tests {
         for item_type in ["front_page", "page", "blog", "news"] {
             assert!(TRANSLATED_TYPES.contains(&item_type), "{item_type}");
         }
+    }
+
+    #[test]
+    fn the_front_page_id_is_the_one_the_site_serves_at_the_root() {
+        let variable = include_str!("../../../config/variable.site_front_page.yml");
+        assert!(
+            variable.contains(&format!("value: /item/{FRONT_PAGE_ID}\n")),
+            "config/variable.site_front_page.yml names another item"
+        );
+    }
+
+    #[test]
+    fn comments_are_turned_off_on_the_front_page_only_when_they_are_not_already() {
+        let mut item = item_of_type(FRONT_PAGE_TYPE);
+        item.id = FRONT_PAGE_ID.parse().unwrap();
+        for mode in [None, Some("open"), Some("closed")] {
+            item.comment_mode = mode.map(str::to_string);
+            let update = front_page_comment_update(&item).expect("a save");
+            assert_eq!(update["id"], FRONT_PAGE_ID);
+            assert_eq!(update["comment_mode"], "hidden");
+            // Nothing else: the save must not touch the title, fields or status.
+            assert_eq!(update.as_object().unwrap().len(), 2);
+        }
+        item.comment_mode = Some("hidden".into());
+        assert_eq!(front_page_comment_update(&item), None);
     }
 
     #[test]
