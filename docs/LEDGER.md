@@ -2270,15 +2270,23 @@ of that work is merged in the kernel and the rest is scheduled before 1.0, and
 the page never says which. `docs/proven-claims.md` is the only place that does.
 
 **The claim map.** One row per claim sentence of the English page, read
-against kernel `main` at `51629ba3`: 68 rows, 36 merged, 30 scheduled, 2
-unmatched. Three sentences were narrowed because merged kernel work showed the
-given text false: the private group sentence (a private group whose type does
-not govern viewing hides nothing), its list of exceptions (an active member of
-an item that is itself a group is exempt), and "blocks the change", now "marks
-the change as failing", because the kernel's `main` has no branch protection
-and no rulesets. "API key" became "API token", the kernel's own name. The two
-unmatched sentences, the deliberate bug and the Cedar comparison, stay on the
-page for the owner to decide.
+against kernel `main` at `51629ba3`: 69 rows, 36 merged, 30 scheduled, 3
+unmatched. Eight sentences were narrowed because merged kernel work showed the
+given text wider than true: the private group sentence (a private group whose
+type does not govern viewing hides nothing); its list of exceptions (an active
+member of an item that is itself a group is exempt); "blocks the change", now
+"marks the change as failing", because the kernel's `main` has no branch
+protection and no rulesets; three sentences that said every change or every
+pull request, now every change or pull request to the code, because CI skips
+Markdown only changes; the nightly checkers (replay rechecks every declaration,
+nanoda every theorem and its dependencies); and the README, which states the
+main theorems and calls the rest lemmas. "API key" became "API token", the
+kernel's own name. Five rows are partly unmatched: no scheduled item gives
+permissions or workflow a differential test, or the other areas a round trip
+proof. The three unmatched sentences (the deliberate bug, the Cedar comparison,
+and "Most systems rely on tests") stay on the page for the owner to decide.
+`checks/tests/proven.rs` holds the map's totals to its rows and the page to its
+narrowed wording.
 
 **The /ai link.** `/ai-search` lost its only front page link, so `/ai` now
 ends with one sentence linking to it, in English and Italian.

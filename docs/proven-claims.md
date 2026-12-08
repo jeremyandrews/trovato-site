@@ -21,10 +21,14 @@ answers `[]`.
   already merged is named too.
 - **unmatched**: neither merged work nor a scheduled item covers the sentence. It
   stays on the page; the owner decides.
+- **partly unmatched**: added to a status when one part of the sentence is
+  covered neither by merged work nor by a scheduled item. The Unmatched section
+  says which part. Such a row is not true in full at 1.0 unless the owner adds
+  an item or changes the sentence.
 - **narrowed**: the page text differs from the text C26 was given, because merged
   kernel work showed the given text false. The row says what forced it.
 
-One row per sentence of the English page that makes a claim. The sentences that
+One row per sentence of the English page that makes a claim, in page order except row 69, which is from the opening paragraph. The sentences that
 make none are listed under "Sentences that make no claim" so the count can be
 checked.
 
@@ -60,10 +64,10 @@ checked.
 | 26 | Publishing never makes an item visible to someone the rules would turn away. | scheduled | Item 4 |
 | 27 | The rules exist twice: once in the Rust code, once as the model written by hand to match it. | merged | `verification/README.md` "How the model is held to the Rust"; `Trovato/Access.lean` mirrors `crates/kernel/src/access/decide.rs` |
 | 28 | The proofs are about the model. | merged | `verification/README.md` "How the model is held to the Rust" |
-| 29 | The proofs are checked again on every proposed change. | merged | `.github/workflows/ci.yml` job `lean` calls `lean.yml` on every pull request to `main` (B482, #528). Its Markdown path filter skips a pull request that changes only Markdown, which cannot change a proof |
+| 29 | The proofs are checked again on every proposed change to the code. | merged, narrowed | `.github/workflows/ci.yml` job `lean` calls `lean.yml` on every pull request to `main` (B482, #528). Narrowed: the given text said "every proposed change". The `paths` filter in `ci.yml` (`'!**/*.md'`) skips a pull request that changes only Markdown, so the checks run on every change to the code, not every change |
 | 30 | A separate check confirms that none of them leans on an unproven shortcut. | merged | `verification/scripts/check_axioms.lean`; the `No sorry, admit or native_decide` step in `lean.yml` |
-| 31 | Tests generate 20,000 random situations for each area (seven named) and require code and model to agree in every one. | scheduled | Merged for who may see an item: `lean.yml` input `cases` default 20000, `access_lean_differential_test.rs`. Items 1, 4, 5, 6 for listings, stage publishing, page building and caching headers. Permissions and workflow: see Unmatched |
-| 32 | Every night they run a million for each area. | scheduled | Merged for who may see an item: `lean.yml` schedule `17 3 * * *` with `REQUESTED_CASES` 1000000. Items 1, 4, 5, 6 for four more areas. Permissions and workflow: see Unmatched |
+| 31 | Tests generate 20,000 random situations for each area (seven named) and require code and model to agree in every one. | scheduled, partly unmatched | Merged for who may see an item: `lean.yml` input `cases` default 20000, `access_lean_differential_test.rs`. Items 1, 4, 5, 6 for listings, stage publishing, page building and caching headers. Permissions and workflow: see Unmatched |
+| 32 | Every night they run a million for each area. | scheduled, partly unmatched | Merged for who may see an item: `lean.yml` schedule `17 3 * * *` with `REQUESTED_CASES` 1000000. Items 1, 4, 5, 6 for four more areas. Permissions and workflow: see Unmatched |
 | 33 | A failing proof or a disagreement marks the change as failing; a disagreement found only overnight marks that night's run as failing. | merged, narrowed | `ci.yml` job `lean` fails the CI run; the nightly `lean.yml` run fails on its own. Narrowed by rule 3.4: the given text said "blocks the change". Branch protection answers 404 and there are no rulesets, so no check is required on the kernel's `main` |
 | 34 | Every night, Lean's own checker and nanoda check every proof again from the start. | merged | `lean.yml` steps "Replay compiled declarations" and "Independently type check exported proofs", run on the schedule (B548, #534, `d4d7d794`) |
 | 35 | A broken proof would have to fool both checkers to get through. | merged | Follows from row 34: both checkers run on every nightly |
@@ -71,8 +75,8 @@ checked.
 | 37 | If a claim loses its proof or its test, the build fails. | scheduled | Item 7 (the trace matrix an ordinary Rust test enforces) |
 | 38 | Where a proof depends on a condition, an example shows the condition can happen. | scheduled | Item 7 (a witness for every theorem with a hypothesis). Merged examples exist for some theorems, such as `private_group_hides_a_group_item` and `active_membership_can_deny` |
 | 39 | As each area was added, a bug was put into the code on purpose, the random tests caught it, and the same bug in the model failed the proof. | unmatched | See Unmatched |
-| 40 | The link between code and model is tested on every change but not proven. | merged | `verification/README.md` "How the model is held to the Rust" |
-| 41 | The data the code hands the model is proven to arrive unchanged, and tested to match what the code sends. | merged | For the access exchange: `Trovato/JsonTheorems.lean` `facts_roundtrip`, `decision_roundtrip`, `canonicalUuid_idem`; the echo and direct decode tests (B548, #534). `facts_roundtrip` assumes the three UUIDs are already in canonical spelling. For the other areas' exchanges, see Unmatched |
+| 40 | The link between code and model is tested on every code change but not proven. | merged, narrowed | `verification/README.md` "How the model is held to the Rust". Narrowed: the given text said "every change"; the differential test runs in CI, which the `paths` filter skips for Markdown only changes |
+| 41 | The data the code hands the model is proven to arrive unchanged, and tested to match what the code sends. | merged, partly unmatched | For the access exchange: `Trovato/JsonTheorems.lean` `facts_roundtrip`, `decision_roundtrip`, `canonicalUuid_idem`; the echo and direct decode tests (B548, #534). `facts_roundtrip` assumes the three UUIDs are already in canonical spelling. For the other areas' exchanges, see Unmatched |
 | 42 | The code that talks to the database has ordinary tests, not proofs. | merged | `verification/README.md`: how the facts are gathered is not modeled |
 | 43 | The queries behind the site's main listings are also tested against Trovato's rules on a generated site. | merged | `crates/kernel/tests/access_agreement_test.rs` |
 | 44 | Templates, plugin code, page speed and the code that hands requests to these rules aren't proven either. | merged | Nothing under `verification/` models them |
@@ -91,24 +95,28 @@ checked.
 | 57 | The access model mirrors `decide_item_access` step by step and takes its permissions from the permissions model. | scheduled | Mirroring merged (`Trovato/Access.lean`). Item 2 for taking permissions from the permissions model |
 | 58 | The Gather, display and stage publishing models import the access model, the workflow model imports the permissions model, and `Trovato/Main.lean` connects them to the access decision. | scheduled | Items 1, 5, 4 (import the access model); item 3 (workflow, joined with access); item 2 (permissions). `Trovato/Main.lean` does not exist at `51629ba3`; `verification/Main.lean` is the oracle |
 | 59 | `trovato_spec` runs the same definitions the theorems are about, and `proptest` differential tests compare each answer with the Rust. | merged | `verification/Main.lean`; `access_lean_differential_test.rs` |
-| 60 | The JSON both sides exchange is proven to round trip in Lean, and an echo test checks Lean's encoder against `serde`. | merged | For the access exchange: `facts_roundtrip`, `decision_roundtrip`, the echo test (B548). For the other areas' exchanges, see Unmatched |
-| 61 | CI runs those tests with 20,000 cases per area on every pull request and a million nightly. | scheduled | As rows 31 and 32 |
+| 60 | The JSON both sides exchange is proven to round trip in Lean, and an echo test checks Lean's encoder against `serde`. | merged, partly unmatched | For the access exchange: `facts_roundtrip`, `decision_roundtrip`, the echo test (B548). For the other areas' exchanges, see Unmatched |
+| 61 | CI runs those tests with 20,000 cases per area on every pull request that changes code and a million nightly. | scheduled, narrowed, partly unmatched | As rows 31 and 32. Narrowed: the given text said "every pull request"; the `paths` filter in `ci.yml` skips Markdown only pull requests |
 | 62 | CI prints the axioms each theorem depends on and fails on anything beyond `propext`, `Classical.choice` and `Quot.sound`. | merged | `verification/scripts/check_axioms.lean`, step "Axiom check" in `lean.yml` |
-| 63 | Nightly, the replay checker and nanoda (fed by `lean4export`) recheck every declaration. | merged | `lean.yml` nightly steps; `verification/scripts/checkers/` (B548). Replay rechecks every compiled declaration of the project; nanoda checks every project theorem and its dependencies |
+| 63 | Nightly, the replay checker rechecks every declaration, and nanoda (fed by `lean4export`) rechecks every theorem and everything it depends on. | merged, narrowed | `lean.yml` nightly steps; `verification/scripts/checkers/` (B548). Narrowed: the given text said both checkers "recheck every declaration". `verification/README.md` "Nightly kernel checks": replay rechecks every compiled project module, nanoda checks every project theorem and its transitive dependencies |
 | 64 | `verification/requirements.md` gives every claim an ID; `req:` tags; a Rust test enforces the trace matrix. | scheduled | Item 7 |
 | 65 | Lean proofs plus differential random testing is the pairing AWS used for Cedar. | unmatched | See Unmatched |
 | 66 | The SQL predicates have an agreement test (about 2,000 items and over 30 viewers) instead of a Lean proof. | merged | `access_agreement_test.rs`: `ITEMS = 2000`; 33 viewers (4 not signed in, 28 signed in, 1 administrator), asserted to be at least 30 |
 | 67 | Cache invalidation and background job claims are TLA+ specifications explored with TLC in CI. | scheduled | Cache merged (`ci.yml` job `tla`, `scripts/tla-check.sh`). Item 8 for background job claims |
-| 68 | The verification README lists every theorem in plain words. | merged | `verification/README.md` "What is proven" and "What the JSON checks establish". It calls the remaining theorems lemmas without listing them; see Unmatched |
+| 68 | The verification README states the main theorems in plain words. | merged, narrowed | `verification/README.md` "What is proven" and "What the JSON checks establish". Narrowed: the given text said it "lists every theorem"; the README says "The other theorems in the file are lemmas" and does not list them |
+| 69 | Most systems rely on tests for those decisions. | unmatched | See Unmatched |
 
 ## Counts
 
 | Status | Rows |
 |---|---|
-| merged | 36 (3 of them narrowed: rows 8, 9, 33) |
-| scheduled | 30 (row 18 renamed by rule 3.4) |
-| unmatched | 2 (rows 39, 65) |
-| Total | 68 |
+| merged | 36 |
+| scheduled | 30 |
+| unmatched | 3 (rows 39, 65, 69) |
+| Total | 69 |
+| of which narrowed | 8 (rows 8, 9, 29, 33, 40, 61, 63, 68) |
+| of which partly unmatched | 5 (rows 31, 32, 41, 60, 61) |
+| of which renamed | 1 (row 18) |
 
 ## Unmatched
 
@@ -129,15 +137,14 @@ Kept on the page as written. The owner decides.
 - **Rows 41 and 60, in part**: the round trip proof and the echo test cover the
   access exchange. No scheduled item names a round trip proof for the exchanges
   of the other areas.
-- **Row 68, in part**: the README names the main theorems in plain words and
-  says the others are lemmas, without listing them.
+- **Row 69**, other systems: "Most systems rely on tests for those decisions." A
+  statement about other software, not about the kernel.
 
 ## Sentences that make no claim
 
 Definitions and framing, with no row above:
 
 - "Every site has to decide who sees what: ..." (the opening example)
-- "Most systems rely on tests for those decisions."
 - "A test covers only the cases someone thought to write down."
 - "A stage is a workspace where editors prepare changes before they go live."
 - "Gather is the tool that builds a site's listings, such as its news and blog pages."
