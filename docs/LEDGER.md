@@ -2385,3 +2385,18 @@ only definition, and `docs` among the covered types.
 **Cron (B247).** No site change. 0.106.0 bounds Redis connections and cron
 tasks, so a silent Redis no longer hangs cron. Checked on the review site after
 the redeploy.
+
+**Review site.** Deployed from `9a578c2` with `deploy/k3s/apply.sh`, pinned to
+`kw3.pozza`. `deploy/k3s/gate.sh` passed all eleven gates. In this session
+neither browser could reach the LAN, so the gates ran with `PLAYWRIGHT_PROXY`
+pointed at a small HTTP proxy on loopback, and `kubectl` went through a
+loopback relay to the API server. The front page item holds `hidden` there
+too, and cron runs complete with the pod idle at a few millicores.
+
+**Screenshots.** Against the review site with its real content:
+`docs/screenshots/c17-search-1440.png` and `c17-it-search-1440.png` (the
+server rendered results for "downtime", taken with JavaScript off, because
+with it on the in-browser widget replaces them), `c17-blog-post-breadcrumb-1440.png`,
+`c17-docs-breadcrumb-1440.png`, and `c17-front-full-1440.png` and
+`c17-it-front-full-1440.png` at full height, each ending with the footer and
+no Comments block.
