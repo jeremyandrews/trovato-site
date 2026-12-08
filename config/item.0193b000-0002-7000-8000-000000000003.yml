@@ -1,0 +1,76 @@
+# A blog post: how Trovato upgrades the sites it hosts without taking them
+# down, signing anyone out or losing a write.
+#
+# `field_body`, not `body`: the blog content type is the kernel's trovato_blog
+# plugin and that is the field name it declares.
+#
+# Every fact here comes from the kernel's upgrade design docs: rolling server
+# replacement behind readiness checks, expand and contract migrations and the
+# CI check that enforces them, sessions that only gain optional fields,
+# versioned cache entries, jobs and messages, the mixed release test in CI, the
+# TLA+ model of the upgrade, and the Goose rehearsal on a throwaway copy of the
+# installation. The post describes that machinery as it stands at the 1.0
+# launch.
+id: '0193b000-0002-7000-8000-000000000003'
+type: blog
+title: Upgrading hosted sites without downtime
+language: en
+status: 1
+created: 1796733208
+changed: 1796733208
+fields:
+  field_body:
+    value: |
+      <p>When a dependency publishes a security advisory in the morning, I want every site we host running the fix that afternoon, and if another lands after lunch, we upgrade again. That only works if upgrades are boring: no downtime, nobody signed out, no half-saved form, no page that renders wrong for a minute. If upgrading hurts, people put it off, and meanwhile their sites keep running with holes everyone already knows about.</p>
+
+      <p>So we designed every upgrade around one goal: a visitor might notice a page taking a second or two longer, and nothing else.</p>
+
+      <h2>How an upgrade runs</h2>
+
+      <p>A Trovato installation can host many sites, each on its own host name, and it runs on one or more application servers behind a load balancer. An upgrade replaces those servers one at a time, and a new server always starts before an old one stops.</p>
+
+      <p>The new server gets no traffic until its readiness check passes: the database and Redis answer, its schema is compatible, and its plugins are loaded. Then the load balancer starts sending it requests.</p>
+
+      <p>Next an old server is told to stop. It first reports itself as not ready, so the load balancer stops sending it new requests. It keeps serving for a few seconds while the load balancer catches up, finishes the requests already in flight, and exits. That repeats until every server runs the new release.</p>
+
+      <p>Sessions live in Redis, shared by every server, so a visitor who lands on an old server and then a new one between two clicks stays signed in.</p>
+
+      <h2>The hard part is the database</h2>
+
+      <p>Both releases use the same database while the upgrade runs, and the new release&#8217;s migrations run before its first server starts. So every migration has to leave the previous release working. This is the expand and contract pattern:</p>
+
+      <ul>
+        <li>A release may add tables, optional columns and indexes (built without blocking reads or writes).</li>
+        <li>It may never drop, rename or change the type of anything the previous release still uses. A rename takes three releases: add the new column and write to both, switch reads to the new one, then drop the old one.</li>
+      </ul>
+
+      <p>CI reads every new migration and refuses any drop, rename or type change unless the migration names the release that stopped using what it removes, and a reviewer checks that claim. There&#8217;s no flag to skip it, so a migration that would need the servers stopped can&#8217;t be merged.</p>
+
+      <p>A schema change also waits at most a second for its lock before backing off and trying again, so it can&#8217;t leave requests queued behind it for more than about a second. Any change that rewrites a lot of data runs in small batches in the background instead of as one big migration.</p>
+
+      <p>Sessions, cache entries, queued jobs and the messages servers send each other cross the upgrade too. Sessions only ever gain optional fields, so both releases read every session. Cache entries, queued jobs and messages carry a version, and a release that meets a version it doesn&#8217;t know steps aside: a cache entry becomes a miss and the page is built again, and a job is left for a server that understands it.</p>
+
+      <p>Upgrades go one release at a time, because the releases in between are what make each step safe. Rolling back means deploying the previous release again, which works because every migration left it working. One exception: once a release fixes a security hole, nothing rolls back to a release older than the fix, and a problem in that release gets fixed forward.</p>
+
+      <h2>How we know it works</h2>
+
+      <p>We test this in three places.</p>
+
+      <p>In CI, on every migration or format change and again every night, the previous release and the new one run side by side on one database and one Redis while simulated visitors browse anonymously, browse signed in, post forms and queue jobs. The test runs the migration, hands over from old to new, then rolls back. It fails on any failed request, any lost session, write or job, or any page whose response time is more than two seconds above that page&#8217;s 99th percentile on the old release. At night it runs five upgrade and rollback cycles in a row.</p>
+
+      <p>We also wrote a TLA+ specification of the upgrade (TLA+ is a language for checking a design mathematically). It covers every interleaving of servers, migrations, background jobs and a rollback in a small model, and shows that a request only reaches a server that can read the schema, that no job runs twice or gets lost, and that sessions survive.</p>
+
+      <p>And a live upgrade only runs once a rehearsal on a copy of the installation, under load from Goose, has cleared it, unless someone logs an override.</p>
+
+      <h2>Goose</h2>
+
+      <p>I wrote <a href="https://github.com/tag1consulting/goose">Goose</a>, a load testing tool in Rust, at Tag1 in 2020. One of its first jobs was load testing a new version of a widely used Memcache module to make sure it wouldn&#8217;t slow down the sites that depend on it, which is pretty much the job it&#8217;s doing here too.</p>
+
+      <p>Before an installation is upgraded, we make a temporary copy of it, still on the release it runs today. The copy runs beside the live installation in the same cluster, can&#8217;t send mail, reach any outside service or be reached from outside, and is thrown away when the rehearsal ends. Goose puts load on it for a couple of minutes, keeps the load on while the copy upgrades to the new release, and for a couple of minutes after.</p>
+
+      <p>Nobody writes a Goose script per site. The installation generates its own load plan from what it holds: real URLs of every kind of page on every site it hosts, its forms and its search, signing in and saving content with test accounts that exist only on the copy, and the multi-step flows its plugins declare (a booking checkout, for example, which never reaches a real payment provider).</p>
+
+      <p>An installation hosting hundreds of sites can&#8217;t hit every page in a few minutes, so each run covers every site and every kind of page, gives the larger and busier sites more of the load, and samples the rest differently each day. We also save a sample of public pages before the copy upgrades and compare them after, because Goose sees errors and slowness but not a page that renders the wrong thing.</p>
+
+      <p>If the rehearsal passes with no failed request, no lost session or write, no page more than two seconds above its 99th percentile and no unexpected page changes, the live installation upgrades for real.</p>
+    format: filtered_html
