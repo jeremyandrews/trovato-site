@@ -1393,7 +1393,8 @@ and write in `trovato_site` off `raw_sql` onto the kernel's `query` and
   The old SQL saw every row of `item_translation`. So a translation of a
   `docs` item that the configuration never declared, or stops declaring, is
   not removed by the sync; the site declares none, and one would have to be
-  deleted by hand until cron can run a query.
+  deleted by hand until cron can run a query. (Gone in C17: on 0.106.0 cron
+  runs `query`, the sync reads ids only and covers `docs`.)
 - **Reads that fail now say so.** A sitemap or `/llms.txt` read that fails on
   any page answers 503 instead of a 200 holding the pages read before the
   failure, and a failed `/learn/raw/{slug}` read answers 503 instead of 404.
@@ -1570,7 +1571,8 @@ it for every item, and `create_comment_inner` (line 359) accepts a comment on
 any item the commenter may view. Hiding the thread in the site's template would
 leave the front page open to comments with no way to read them. This needs a
 kernel change: a per type or per item comment switch that both the thread and
-the create route honour.
+the create route honour. (Done in C17: kernel 0.106.0 has that switch, B239,
+and the front page item now holds `comment_mode: hidden`.)
 
 ### Rejected
 
@@ -1708,8 +1710,9 @@ passed because `/item/{uuid}` answers 200.
   `/item/{{ row.id }}` only when a row has no `url`. The comments say so.
 - **The Documentation crumb.** The item route sends the content type crumb with
   `path: null`. `templates/page.html` maps it by name, and had no entry for the
-  docs type. "Documentation" now maps to `/learn`. The if-chain goes away when
-  the site pins a kernel release with linked breadcrumbs (`[B336]`).
+  docs type. "Documentation" now maps to `/learn`. (Gone in C17: kernel
+  0.106.0 gives every crumb its own path, B336, the site links every crumb
+  but the current page, and the path chain was deleted.)
 - **One title.** The page template prints the item title as the `<h1>`, and the
   mirrored markdown opens with its own `# Title`, so the title showed twice.
   The renderer now drops the opening `<h1>` when it says the same words as the
@@ -2300,3 +2303,110 @@ counts the files in `config/` now says 34 URL aliases and 20 content items, as
 `docs/screenshots/c26-front-cards-1440.png`, `c26-front-cards-390.png` (the card
 grid), `c26-proven-1440.png`, `c26-proven-390.png`, `c26-it-proven-1440.png` and
 `c26-front-1440.png`, the pages at full height.
+
+## C17: what kernel 0.106.0 fixed, adopted
+
+The pin stays at `0.106.0` (commit `c151a776`). Four workarounds for 0.105.0
+are gone, each replaced by a kernel change in that release.
+
+**Search links (B336).** `templates/search.html` linked `/item/{id}` for every
+result. Each result now carries `url`: the item's alias when it has one,
+`/item/{id}` otherwise, with the request's language prefix already on it. The
+template links `result.url`, escaped like any other text: an alias is stored
+as written, and nothing keeps a quote out of one. On `/it/search` the links
+start with `/it/`, so the template adds nothing. `scripts/links.mjs` now
+searches for "downtime" on `/search` and `/it/search` and fails a result that
+links `/item/{uuid}`, an Italian result outside `/it/`, or an empty result
+list (`searchResultProblems` in `scripts/links-check.mjs`, with tests in
+`scripts/test/links.test.mjs`). With the old `/item/{{ result.id }}` template
+put back, it failed: `a result links /item/0193b000-0002-7000-8000-000000000003,
+not its alias`.
+
+**Breadcrumbs (B336).** The trail now follows the address the page was asked
+at, and every crumb carries its own `path`. The type label crumb ("Blog Post",
+"Basic Page", "Documentation") is gone. `templates/page.html` lost the if-chain
+that mapped crumb titles to literal paths, the "Basic Page" skip and the
+`/it` prefixing of those literals. It renders `crumb.path`. What stays:
+- The Italian labels. The kernel names a listing crumb by its English label
+  ("Learn", "News", "Archive") on Italian pages too, so by pre-approved
+  decision 2 the labels stay and only the path chain went. The labels for
+  "Blog Post" and "Documentation" went with the crumbs they named.
+- One path: the kernel links Italian Home as `/it`. The crawl's language round
+  trip from `/it` fails (`/it` switches to `/`, which switches back to
+  `/it/`), as C27 found, so Home on an Italian page stays `/it/`. Proven again
+  in this run: without it the crawl reported
+  `switcher does not come back /it -> / -> (nothing to /it)`.
+
+**Translation sync (B249).** On 0.105.0 cron had no Gather service, so the sync
+listed ids with `host::query_items`, which returns whole items, and left `docs`
+out because one mirrored `docs` item overflowed the SDK's 256 KB output buffer.
+On 0.106.0 cron runs `host::query`. The sync now reads ids only, through a
+gather over `item` with one field, `id`, sorted by id and paged 100 at a time,
+the kernel's limit. `TRANSLATED_TYPES` includes `docs`. The per item retry that
+existed only for oversized items is gone. `MAX_ID_ITEMS` and the "not all of
+them" warning stay: a failed page or the cap still says so. On a fresh stack
+one tick logs `translations: read the ids of 37 docs item(s)`, the number of
+`docs` rows in the database.
+
+One gap, in the kernel. The gather reads published items only for cron: its
+background principal is not authenticated and holds no permission, so
+`add_access_predicate` in `crates/kernel/src/gather/query_builder.rs` adds
+`status = 1` as it does for an anonymous visitor, although `check_access` lets
+that principal read a draft. `query_items` saw drafts. Proven on a fresh stack:
+with one `page` item unpublished, the next tick read 12 `page` ids instead of
+13. So a stored translation of an unpublished item that configuration does not
+declare is not removed. The site's configuration has no unpublished item, so
+nothing is affected today. The fix belongs in the kernel: let the background
+principal skip that predicate, as it passes `check_access`.
+
+**Front page comments (B239).** An item now has a nullable `comment_mode` that
+wins over its type's setting, for the thread, every comment write route and the
+search index. The routes, tried in order:
+- (a) `comment_mode: hidden` in the front page's config YAML. Refused by the
+  kernel: the config import's item upsert
+  (`crates/kernel/src/config_storage/direct.rs`, `INSERT INTO item ... ON
+  CONFLICT (id) DO UPDATE`) does not write the column. Proven: after
+  `./scripts/run.sh --fresh` with the key in the YAML, `item.comment_mode` was
+  NULL.
+- (b) The site plugin sets it. Used. On each cron tick `hide_front_page_comments`
+  loads the front page item with `get-item`, and only when its `comment_mode`
+  is not `hidden` saves `{"id", "comment_mode": "hidden"}` with `save-item`,
+  which goes through `ItemService::set_comment_mode`. One item read a tick, and
+  a save only when something changes. It logs once, on that tick:
+  `front page 0193b000-0000-7000-8000-000000000001: comment_mode inherit -> hidden`.
+  Only that item: another `front_page` item, and the type itself, keep their
+  own setting. The id is a constant in the plugin, because `site_front_page`
+  is a kernel variable and a plugin reads only its own; a plugin test holds the
+  constant to `config/variable.site_front_page.yml`.
+
+The thread is not hidden in a template. The kernel renders no thread and no
+form, and refuses a comment: a logged in JSON POST to the front page item
+answers 403 `Comments are closed for this item`.
+
+**Checks.** `scripts/front-check.mjs` fails a front page that carries a comment
+thread, a comment form, or a form whose action is `/item/{id}/comments` under
+any quoting, with tests in `scripts/test/front.test.mjs`; a plain link to
+`/comments` or `/comment-policy` passes. Against the stack before the plugin change it
+reported `a comment thread` on `/` and `/it/`. `scripts/check-moderation.sh`,
+logged in, POSTs a comment to the front page and requires a 403 with that
+message and no stored comment. The plugin has tests for the id paging, the id
+only definition, and `docs` among the covered types.
+
+**Cron (B247).** No site change. 0.106.0 bounds Redis connections and cron
+tasks, so a silent Redis no longer hangs cron. Checked on the review site after
+the redeploy.
+
+**Review site.** Deployed from `9a578c2` with `deploy/k3s/apply.sh`, pinned to
+`kw3.pozza`. `deploy/k3s/gate.sh` passed all eleven gates. In this session
+neither browser could reach the LAN, so the gates ran with `PLAYWRIGHT_PROXY`
+pointed at a small HTTP proxy on loopback, and `kubectl` went through a
+loopback relay to the API server. The front page item holds `hidden` there
+too, and cron runs complete with the pod idle at a few millicores.
+
+**Screenshots.** Against the review site with its real content:
+`docs/screenshots/c17-search-1440.png` and `c17-it-search-1440.png` (the
+server rendered results for "downtime", taken with JavaScript off, because
+with it on the in-browser widget replaces them), `c17-blog-post-breadcrumb-1440.png`,
+`c17-docs-breadcrumb-1440.png`, and `c17-front-full-1440.png` and
+`c17-it-front-full-1440.png` at full height, each ending with the footer and
+no Comments block.

@@ -131,40 +131,25 @@
 {% set it = active_language is defined and active_language == 'it' %}
 {# Breadcrumbs.
 
-   The kernel builds them as Home > Type Label > Title for an item and
-   Home > Query Label for a gather listing, and in both cases every crumb but the
-   first carries `path: null`. Rendering those as anchors produces `href=""`,
-   which is a link to the current page — the kernel's own page.html does exactly
-   that, and it is why the middle crumb on any item page is a link that reloads.
+   Since kernel 0.106.0 (B336) the trail follows the address the page was asked
+   at: Home, then each parent segment that is a page the visitor may open, then
+   the page itself. Every crumb carries its own `path`, already with the `/it`
+   prefix on an Italian page, so a crumb links where the kernel says. The last
+   crumb is the current page and is not a link.
 
-   So a crumb links only when it has somewhere to go. The middle crumb names a
-   content type or a listing this site does have a page for, so the ones it knows
-   are mapped by name; anything else is plain text, which is correct rather than
-   merely safe.
-
-   The mapping is an if-chain and not a dictionary because Tera has no object
-   literal: `{% raw %}{% set m = {"News": "/news"} %}{% endraw %}` does not parse, and a template
-   that does not parse is not an error page — the kernel falls back to dumping
-   the item's fields into a bare document. That is how this was found.
-   The chain goes away when the site pins a kernel release with linked
-   breadcrumbs ([B336]). #}
+   The kernel names a listing crumb by the listing's English label on every
+   page, so on an Italian page the labels it knows are given in Italian here.
+   "Home" stays: it is the word Italian sites use. The mapping is an if-chain
+   and not a dictionary because Tera has no object literal, and a template that
+   does not parse makes the kernel dump the item's fields into a bare page. #}
 {% if breadcrumbs is defined and breadcrumbs %}
 <nav class="breadcrumb" aria-label="{% if it %}Percorso{% else %}Breadcrumb{% endif %}">
     {% for crumb in breadcrumbs %}
-    {#- "Basic Page" is the kernel's label for the default content type. It is
-        the right label in an admin listing and meaningless in a breadcrumb: a
-        reader on /why does not need to be told the page is a page. -#}
-    {%- if crumb.title == "Basic Page" -%}
-    {%- else -%}
-    {#- The crumbs the kernel names in English, in Italian on an Italian page.
-        "Home" stays: it is the word Italian sites use. -#}
     {%- set crumb_label = crumb.title -%}
     {%- if it -%}
     {%- if crumb.title == "Learn" -%}{%- set crumb_label = "Impara" -%}
     {%- elif crumb.title == "News" -%}{%- set crumb_label = "Notizie" -%}
-    {%- elif crumb.title == "Blog Post" -%}{%- set crumb_label = "Blog" -%}
     {%- elif crumb.title == "Archive" -%}{%- set crumb_label = "Archivio" -%}
-    {%- elif crumb.title == "Documentation" -%}{%- set crumb_label = "Documentazione" -%}
     {%- elif crumb.title == "Search" -%}{%- set crumb_label = "Cerca" -%}
     {%- elif crumb.title == "Contact" -%}{%- set crumb_label = "Contatti" -%}
     {%- endif -%}
@@ -172,27 +157,21 @@
     {%- if loop.last -%}
     <span aria-current="page">{{ crumb_label }}</span>
     {%- else -%}
+    {#- One exception. The kernel links Italian Home as `/it`, and `/it` is a
+        page whose language switcher points at `/` while `/` points back at
+        `/it/`, so the crawl's round trip from `/it` fails. `/it/` is the
+        address the switcher and every other link use. -#}
     {%- set path = crumb.path | default(value="") -%}
-    {%- if not path and crumb.title == "News" -%}{%- set path = "/news" -%}{%- endif -%}
-    {%- if not path and crumb.title == "Blog Post" -%}{%- set path = "/blog" -%}{%- endif -%}
-    {%- if not path and crumb.title == "Blog" -%}{%- set path = "/blog" -%}{%- endif -%}
-    {%- if not path and crumb.title == "Archive" -%}{%- set path = "/blog/archive" -%}{%- endif -%}
-    {%- if not path and crumb.title == "Documentation" -%}{%- set path = "/learn" -%}{%- endif -%}
-    {#- On an Italian page a crumb links the Italian page: Home is /it/, and a
-        literal above names the English listing, so it gains /it. Since kernel
-        0.106.0 the kernel itself gives Home as /it, which serves the front page
-        too, but /it/ is the address the switcher and every other link use. -#}
-    {%- if it and (path == "/" or path == "/it") -%}{%- set path = "/it/" -%}
-    {%- elif it and path and not crumb.path and not path is starting_with("/it/") -%}{%- set path = "/it" ~ path -%}{%- endif -%}
+    {%- if it and path == "/it" -%}{%- set path = "/it/" -%}{%- endif -%}
     {%- if path -%}
-    {# SAFE: a kernel-built path or one of the literals above. Escaping renders
-       every slash as `&#x2F;` — legal, and unreadable in a view-source. #}
+    {# SAFE: a path the kernel built from the address it served, or the Italian
+       Home above. Escaping renders every slash as `&#x2F;`, legal and
+       unreadable in a view-source. #}
     <a href="{{ path | safe }}">{{ crumb_label }}</a>
     {%- else -%}
     <span>{{ crumb_label }}</span>
     {%- endif -%}
     <span class="breadcrumb__separator" aria-hidden="true"> &rsaquo; </span>
-    {%- endif -%}
     {%- endif -%}
     {% endfor %}
 </nav>

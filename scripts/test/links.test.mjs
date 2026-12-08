@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonicalPath, docsPageProblems, itemLinks } from "../links-check.mjs";
+import { canonicalPath, docsPageProblems, itemLinks, searchResultLinks, searchResultProblems } from "../links-check.mjs";
 
 const ID = "0193b000-0001-7000-8000-000000000003";
 
@@ -53,4 +53,34 @@ test("the markdown's own title as a second h1 fails", () => {
 
 test("an escaped h1 in a code sample is not an h1", () => {
   assert.deepEqual(docsPageProblems(page({ body: "<code>&lt;h1&gt;</code>" })), []);
+});
+
+// Server rendered search results.
+function results(...hrefs) {
+  return hrefs.map((h) => `<li class="teaser"><h2 class="teaser__title"><a href="${h}">t</a></h2></li>`).join("");
+}
+
+test("search results that link their aliases pass, in each language", () => {
+  assert.deepEqual(searchResultProblems(results("/blog/a-post", "/learn/part-8"), "en"), []);
+  assert.deepEqual(searchResultProblems(results("/it/blog/a-post", "&#x2F;it&#x2F;learn&#x2F;part-8"), "it"), []);
+});
+
+test("a search result linking its uuid fails", () => {
+  assert.match(searchResultProblems(results(`/item/${ID}`), "en").join("\n"), /not its alias/);
+  assert.match(searchResultProblems(results(`&#x2F;item&#x2F;${ID}`), "en").join("\n"), /not its alias/);
+  assert.match(searchResultProblems(results(`/it/item/${ID}`), "it").join("\n"), /not its alias/);
+});
+
+test("an Italian result outside /it/, or an English one inside it, fails", () => {
+  assert.match(searchResultProblems(results("/blog/a-post"), "it").join("\n"), /outside \/it\//);
+  assert.match(searchResultProblems(results("/it/blog/a-post"), "en").join("\n"), /the Italian/);
+});
+
+test("a search with no results fails rather than passing empty", () => {
+  assert.deepEqual(searchResultProblems("<p>Nothing matched.</p>", "en"), ["no search results"]);
+});
+
+test("only result titles are read, not other links on the page", () => {
+  const html = `<a href="/item/${ID}">x</a>` + results("/blog/a-post");
+  assert.deepEqual(searchResultLinks(html), ["/blog/a-post"]);
 });

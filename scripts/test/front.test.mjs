@@ -49,6 +49,32 @@ test("a breadcrumb fails", () => {
   assert.notDeepEqual(frontPageProblems(page('<nav class="breadcrumb"></nav>'), "en"), []);
 });
 
+test("a comment thread or a comment form fails", () => {
+  const thread = '<section class="comments" aria-labelledby="comments-heading"><h2>Comments</h2></section>';
+  assert.match(frontPageProblems(page(thread), "en").join("\n"), /a comment thread/);
+  assert.match(frontPageProblems(page(thread, "it"), "it").join("\n"), /a comment thread/);
+  const form = '<form class="comment-form" method="post" action="/api/item/0193b000-0000-7000-8000-000000000001/comments"></form>';
+  const problems = frontPageProblems(page(form), "en").join("\n");
+  assert.match(problems, /a comment form/);
+  assert.match(problems, /a form posting to the comment route/);
+  // A form with another class still posts a comment.
+  const bare = '<form method="post" action="/api/v1/item/0193b000-0000-7000-8000-000000000001/comments"></form>';
+  assert.match(frontPageProblems(page(bare), "en").join("\n"), /a form posting to the comment route/);
+});
+
+test("a form posting to the comment route fails however its action is quoted", () => {
+  for (const action of ["action='/api/item/123/comments'", "action=/api/item/123/comments", 'action="/api/v1/item/123/comments?x=1"']) {
+    const form = `<form method="post" ${action}></form>`;
+    assert.match(frontPageProblems(page(form), "en").join("\n"), /a form posting to the comment route/, action);
+  }
+});
+
+test("a link that merely ends in /comments is not a comment form", () => {
+  for (const html of ['<a href="/comment-policy">The comment policy</a>', '<a href="/comments">Comments</a>', '<form action="/search"></form>']) {
+    assert.deepEqual(frontPageProblems(page(html), "en"), [], html);
+  }
+});
+
 test("the English page served for Italian fails", () => {
   const problems = frontPageProblems(page(), "it");
   assert.equal(problems.length, 1);

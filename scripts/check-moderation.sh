@@ -12,6 +12,8 @@
 # the failure the claim is about: the job errors, the comment stays held, and a
 # person has to look at it.
 #
+# With the same account it also proves the front page refuses a comment.
+#
 # Everything it creates is left behind on purpose. This runs against a local
 # stack that `./scripts/run.sh --fresh` rebuilds from nothing.
 set -euo pipefail
@@ -131,6 +133,32 @@ rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/api/item/${item_id}/comments" 
     --data-urlencode "_csrf=${csrf}" \
     --data-urlencode "body=${MARKER}" || fail "could not post the comment"
 
+# The front page takes no comment, even from an account that may post one. Its
+# item holds `comment_mode: hidden` (kernel 0.106.0, B239), set by the
+# trovato_site plugin on cron, and the comment route refuses an item that is
+# not open before it looks at anything else. JSON, so the refusal is a status
+# and a message rather than a redirect, with the session's header token from
+# the page above.
+echo "==> Posting a comment to the front page"
+front_id="0193b000-0000-7000-8000-000000000001"
+header_csrf="$(grep -o '<meta name="csrf-token" content="[^"]*"' "${work}/item.html" | head -1 | sed 's/.*content="//;s/"//')"
+[ -n "$header_csrf" ] || fail "the item page carries no csrf-token meta tag"
+for attempt in 1 2 3 4; do
+    front_status="$(curl -sS -o "${work}/front-post.json" -w '%{http_code}' -b "$jar" -X POST \
+        "${BASE}/api/item/${front_id}/comments" \
+        -H 'Content-Type: application/json' -H "X-CSRF-Token: ${header_csrf}" \
+        -d '{"body":"front page probe"}' || echo 000)"
+    [ "$front_status" = "429" ] && [ "$attempt" -lt 4 ] || break
+    echo "    rate limited, waiting 61s (attempt ${attempt})"
+    sleep 61
+done
+echo "    status ${front_status}: $(cat "${work}/front-post.json")"
+[ "$front_status" = "403" ] || fail "a comment POST to the front page answered ${front_status}, expected 403"
+grep -q "Comments are closed" "${work}/front-post.json" \
+    || fail "the front page refused the comment for another reason than its comment setting"
+[ "$(psql_q "SELECT count(*) FROM comment WHERE item_id = '${front_id}';")" = "0" ] \
+    || fail "the front page has a stored comment"
+
 echo "==> Draining the classification queue"
 for _ in $(seq 1 8); do
     curl -sS -o /dev/null -X POST "${BASE}/cron/${CRON_KEY}" >/dev/null 2>&1 || true
@@ -158,4 +186,4 @@ fi
 echo "    not visible to an anonymous visitor"
 
 echo
-echo "PASS: the classifier could not answer and the comment stayed held."
+echo "PASS: the classifier could not answer and the comment stayed held, and the front page refused a comment."

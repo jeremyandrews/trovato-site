@@ -727,6 +727,72 @@ pub fn escape_xml(raw: &str) -> String {
     out
 }
 
+// ─── Front page comments ─────────────────────────────────────────────
+
+/// The comment mode the front page holds: no thread, no form, and no comment
+/// accepted. The kernel resolves an item's own `comment_mode` over its type's
+/// for the thread, every comment write route and the search index (B239).
+const FRONT_PAGE_COMMENT_MODE: &str = "hidden";
+
+/// The front page item: the one `site_front_page` names, as
+/// `/item/{FRONT_PAGE_ID}`. That variable is the kernel's, and a plugin reads
+/// only its own, so the id is written here and a test holds it to the
+/// variable's file in `config/`.
+const FRONT_PAGE_ID: &str = "0193b000-0000-7000-8000-000000000001";
+
+/// The `save-item` body that turns comments off on `item`, or `None` when its
+/// own `comment_mode` already is `FRONT_PAGE_COMMENT_MODE`.
+fn front_page_comment_update(item: &trovato_sdk::types::Item) -> Option<serde_json::Value> {
+    (item.comment_mode.as_deref() != Some(FRONT_PAGE_COMMENT_MODE)).then(|| {
+        serde_json::json!({
+            "id": item.id.to_string(),
+            "comment_mode": FRONT_PAGE_COMMENT_MODE,
+        })
+    })
+}
+
+/// Turn comments off on the front page item, once.
+///
+/// Only that item: another item of its type keeps its own setting, and so
+/// does the type. One `get-item` per tick, and a save only when the mode
+/// differs, so the log line appears on the tick that changed something.
+///
+/// From cron, because the config import at kernel 0.106.0 does not write an
+/// item's `comment_mode`: a `comment_mode` key in the item's YAML is dropped.
+/// `save-item` does write it, through the same gate the item routes use.
+fn hide_front_page_comments() {
+    let item = match host::get_item(FRONT_PAGE_ID) {
+        Ok(Some(item)) => item,
+        Ok(None) => return,
+        Err(code) => {
+            host::log(
+                "error",
+                PLUGIN_NAME,
+                &format!("could not read the front page item {FRONT_PAGE_ID}: {code}"),
+            );
+            return;
+        }
+    };
+    let Some(update) = front_page_comment_update(&item) else {
+        return;
+    };
+    match host::save_item(&update) {
+        Ok(_) => host::log(
+            "info",
+            PLUGIN_NAME,
+            &format!(
+                "front page {FRONT_PAGE_ID}: comment_mode {} -> {FRONT_PAGE_COMMENT_MODE}",
+                item.comment_mode.as_deref().unwrap_or("inherit")
+            ),
+        ),
+        Err(code) => host::log(
+            "error",
+            PLUGIN_NAME,
+            &format!("could not turn comments off on the front page {FRONT_PAGE_ID}: {code}"),
+        ),
+    }
+}
+
 // ─── Translations ────────────────────────────────────────────────────
 
 /// Copy the site's translations from configuration into the kernel.
@@ -746,6 +812,8 @@ pub fn escape_xml(raw: &str) -> String {
 /// does nothing.
 #[plugin_tap]
 pub fn tap_cron(_input: CronInput) -> serde_json::Value {
+    hide_front_page_comments();
+
     let raw = match host::variables_get(TRANSLATIONS_VARIABLE, "{}") {
         Ok(value) => value,
         Err(code) => {
@@ -812,66 +880,88 @@ pub fn tap_cron(_input: CronInput) -> serde_json::Value {
     serde_json::json!({ "written": written, "removed": removed, "unchanged": skipped })
 }
 
-/// The content types whose items the sync reads stored translations for.
-///
-/// Not every type. Kernel 0.105.0 does not give cron the Gather service, so
-/// `host::query` answers -10 there, and the ids come from `item-api`'s
-/// `query_items` instead. That call returns whole items, and one mirrored
-/// `docs` item can be larger than the SDK's 256 KB output buffer, so `docs` is
-/// left out. The site translates none of them, and the import tool rewrites
-/// them from the kernel repository.
-const TRANSLATED_TYPES: [&str; 4] = [FRONT_PAGE_TYPE, "page", "blog", NEWS_TYPE];
+/// The content types whose items the sync reads stored translations for:
+/// every type the site has, `docs` included. The site translates no `docs`
+/// item, but a stored translation of one that configuration does not declare
+/// is removed like any other.
+const TRANSLATED_TYPES: [&str; 5] = [FRONT_PAGE_TYPE, "page", "blog", NEWS_TYPE, DOCS_TYPE];
 
-/// Items per `query_items` call. Small, because each item comes back whole.
-const ID_PAGE: usize = 20;
+/// Ids per `query` call: the most the kernel allows.
+const ID_PAGE: u32 = PAGE;
 
 /// The most items of one type the sync reads ids for. A site past it gets a
 /// warning in the log, and the items beyond it keep any stored translation
 /// the configuration no longer declares.
 const MAX_ID_ITEMS: usize = 10_000;
 
-/// The ids of every item one `fetch(limit, offset)` call after another can
-/// reach, and whether that was all of them.
+/// The ids of every published item of `item_type`. Only the id comes back,
+/// so one large item cannot overflow the output buffer. Sorted by id, so
+/// paging neither skips nor repeats an item.
 ///
-/// A window that fails as a whole is read again one item at a time, so one
-/// item too large for the SDK's output buffer costs only its own id. A window
-/// in which every single item fails as well ends the read: the failure is not
-/// about one item. The read also ends at `MAX_ID_ITEMS`. Either way the ids
-/// already read are returned, with `false`.
+/// Published only, though the definition asks for no status: at kernel
+/// 0.106.0 the gather treats cron's background principal as an anonymous
+/// visitor and adds `status = 1` (`add_access_predicate` in
+/// `crates/kernel/src/gather/query_builder.rs`). A stored translation of an
+/// unpublished item that configuration does not declare therefore stays. The
+/// site's configuration has no unpublished item.
+pub fn item_ids_definition(item_type: &str) -> serde_json::Value {
+    serde_json::json!({
+        "base_table": "item",
+        "filters": [
+            { "field": "type", "operator": "equals", "value": item_type },
+        ],
+        "fields": [
+            { "field_name": "id" },
+        ],
+        "sorts": [{ "field": "id", "direction": "asc" }],
+    })
+}
+
+/// The ids of every item of `item_type`, read through `host::query`, and
+/// whether that was all of them; see `item_ids`.
+fn type_ids(item_type: &str) -> (Vec<String>, bool) {
+    let definition = item_ids_definition(item_type);
+    item_ids(|page| {
+        host::query(
+            &definition,
+            &serde_json::json!({ "page": page, "per_page": ID_PAGE }),
+        )
+        .inspect_err(|code| {
+            host::log(
+                "error",
+                PLUGIN_NAME,
+                &format!("{item_type} id query failed: {code}"),
+            );
+        })
+    })
+}
+
+/// The ids of every item one `fetch(page)` call after another can reach, and
+/// whether that was all of them.
+///
+/// A failed page ends the read, and so does reaching `MAX_ID_ITEMS`. Either
+/// way the ids already read are returned, with `false`.
 fn item_ids(
-    mut fetch: impl FnMut(usize, usize) -> Result<Vec<String>, i32>,
+    mut fetch: impl FnMut(u32) -> Result<trovato_sdk::types::QueryResult, i32>,
 ) -> (Vec<String>, bool) {
     let mut ids = Vec::new();
-    let mut complete = true;
-    let mut offset = 0;
-    while offset < MAX_ID_ITEMS {
-        match fetch(ID_PAGE, offset) {
-            Ok(batch) => {
-                let done = batch.len() < ID_PAGE;
-                ids.extend(batch);
-                if done {
-                    return (ids, complete);
-                }
-            }
-            Err(_) => {
-                let mut read = 0;
-                for at in offset..offset + ID_PAGE {
-                    match fetch(1, at) {
-                        Ok(one) if one.is_empty() => return (ids, complete),
-                        Ok(one) => {
-                            read += 1;
-                            ids.extend(one);
-                        }
-                        Err(_) => complete = false,
-                    }
-                }
-                if read == 0 {
-                    return (ids, false);
-                }
-            }
+    let mut page = 1;
+    while ids.len() < MAX_ID_ITEMS {
+        let Ok(result) = fetch(page) else {
+            return (ids, false);
+        };
+        ids.extend(
+            result
+                .items
+                .iter()
+                .filter_map(|row| row.get("id")?.as_str().map(str::to_string)),
+        );
+        if !result.has_next {
+            return (ids, true);
         }
-        offset += ID_PAGE;
+        page += 1;
     }
+    ids.truncate(MAX_ID_ITEMS);
     (ids, false)
 }
 
@@ -891,14 +981,15 @@ fn stored_translations(translations: &serde_json::Value) -> Option<Vec<ItemTrans
         .unwrap_or_default();
 
     for item_type in TRANSLATED_TYPES {
-        let (found, complete) = item_ids(|limit, offset| {
-            host::query_items(&serde_json::json!({
-                "type": item_type,
-                "limit": limit,
-                "offset": offset,
-            }))
-            .map(|items| items.into_iter().map(|item| item.id.to_string()).collect())
-        });
+        let (found, complete) = type_ids(item_type);
+        host::log(
+            "info",
+            PLUGIN_NAME,
+            &format!(
+                "translations: read the ids of {} {item_type} item(s)",
+                found.len()
+            ),
+        );
         if !complete {
             host::log(
                 "warn",
@@ -1546,6 +1637,7 @@ mod tests {
             ("sitemap", sitemap_definition()),
             ("docs", docs_definition()),
             ("doc", doc_markdown_definition("readme")),
+            ("ids", item_ids_definition("docs")),
         ]
     }
 
@@ -1665,6 +1757,38 @@ mod tests {
         for item_type in ["front_page", "page", "blog", "news"] {
             assert!(TRANSLATED_TYPES.contains(&item_type), "{item_type}");
         }
+    }
+
+    #[test]
+    fn the_front_page_id_is_the_one_the_site_serves_at_the_root() {
+        let variable = include_str!("../../../config/variable.site_front_page.yml");
+        assert!(
+            variable.contains(&format!("value: /item/{FRONT_PAGE_ID}\n")),
+            "config/variable.site_front_page.yml names another item"
+        );
+    }
+
+    #[test]
+    fn comments_are_turned_off_on_the_front_page_only_when_they_are_not_already() {
+        let mut item = item_of_type(FRONT_PAGE_TYPE);
+        item.id = FRONT_PAGE_ID.parse().unwrap();
+        for mode in [None, Some("open"), Some("closed")] {
+            item.comment_mode = mode.map(str::to_string);
+            let update = front_page_comment_update(&item).expect("a save");
+            assert_eq!(update["id"], FRONT_PAGE_ID);
+            assert_eq!(update["comment_mode"], "hidden");
+            // Nothing else: the save must not touch the title, fields or status.
+            assert_eq!(update.as_object().unwrap().len(), 2);
+        }
+        item.comment_mode = Some("hidden".into());
+        assert_eq!(front_page_comment_update(&item), None);
+    }
+
+    #[test]
+    fn the_translation_sync_covers_docs() {
+        // Since kernel 0.106.0 the ids come from a gather that returns ids
+        // only, so a large mirrored `docs` item no longer keeps the type out.
+        assert!(TRANSLATED_TYPES.contains(&"docs"));
     }
 
     #[test]
@@ -1894,56 +2018,43 @@ mod tests {
         )));
     }
 
-    /// `count` items, as `fetch(limit, offset)` would page through them, with
-    /// any window wider than one item that covers a `bad` offset failing, and
-    /// the `bad` items failing on their own too.
+    /// A type with `count` items, served a page of `ID_PAGE` ids at a time;
+    /// the page numbers in `bad` fail.
     fn listing(
         count: usize,
-        bad: &'static [usize],
-    ) -> impl FnMut(usize, usize) -> Result<Vec<String>, i32> {
-        move |limit, offset| {
-            let end = (offset + limit).min(count);
-            let window = offset.min(end)..end;
-            if window.clone().any(|at| bad.contains(&at)) {
+        bad: &'static [u32],
+    ) -> impl FnMut(u32) -> Result<trovato_sdk::types::QueryResult, i32> {
+        move |page| {
+            if bad.contains(&page) {
                 return Err(-1);
             }
-            Ok(window.map(|at| format!("id-{at}")).collect())
+            let per_page = ID_PAGE as usize;
+            let start = ((page - 1) as usize * per_page).min(count);
+            let end = (start + per_page).min(count);
+            let items = (start..end)
+                .map(|at| serde_json::json!({ "id": format!("id-{at}") }))
+                .collect();
+            Ok(query_page(items, end < count))
         }
     }
 
     #[test]
-    fn item_ids_reads_every_window() {
+    fn item_ids_reads_every_page() {
         let (ids, complete) = item_ids(listing(45, &[]));
         assert_eq!(ids.len(), 45);
         assert!(complete);
 
-        let (ids, complete) = item_ids(listing(ID_PAGE * 2, &[]));
-        assert_eq!(ids.len(), ID_PAGE * 2);
+        let (ids, complete) = item_ids(listing(ID_PAGE as usize * 2 + 1, &[]));
+        assert_eq!(ids.len(), ID_PAGE as usize * 2 + 1);
+        assert_eq!(ids.last().map(String::as_str), Some("id-200"));
         assert!(complete);
     }
 
     #[test]
-    fn one_unreadable_item_costs_only_its_own_id() {
-        // An item too large for the output buffer fails its whole window. The
-        // other items in that window, and every later window, are still read.
-        let (ids, complete) = item_ids(listing(50, &[23]));
-        assert_eq!(ids.len(), 49);
-        assert!(!ids.contains(&"id-23".to_string()));
-        assert!(ids.contains(&"id-24".to_string()));
-        assert!(ids.contains(&"id-49".to_string()));
+    fn a_failed_page_ends_the_read_and_says_so() {
+        let (ids, complete) = item_ids(listing(250, &[2]));
+        assert_eq!(ids.len(), ID_PAGE as usize);
         assert!(!complete);
-    }
-
-    #[test]
-    fn a_window_failing_item_by_item_ends_the_read() {
-        let mut calls = 0;
-        let (ids, complete) = item_ids(|_, _| {
-            calls += 1;
-            Err(-10)
-        });
-        assert!(ids.is_empty());
-        assert!(!complete);
-        assert_eq!(calls, 1 + ID_PAGE);
     }
 
     #[test]
@@ -1951,6 +2062,27 @@ mod tests {
         let (ids, complete) = item_ids(listing(MAX_ID_ITEMS + 1, &[]));
         assert_eq!(ids.len(), MAX_ID_ITEMS);
         assert!(!complete);
+
+        let (ids, complete) = item_ids(listing(MAX_ID_ITEMS, &[]));
+        assert_eq!(ids.len(), MAX_ID_ITEMS);
+        assert!(complete);
+    }
+
+    #[test]
+    fn the_id_read_asks_for_ids_only_within_the_kernels_page_limit() {
+        // Whole items overflowed the SDK's output buffer on one `docs` item.
+        // An id per row cannot.
+        let definition = item_ids_definition(DOCS_TYPE);
+        assert_eq!(definition["base_table"], "item");
+        assert_eq!(
+            definition["fields"],
+            serde_json::json!([{ "field_name": "id" }])
+        );
+        assert_eq!(
+            filters(&definition),
+            vec![("type".into(), "equals".into(), serde_json::json!("docs"))]
+        );
+        const { assert!(ID_PAGE <= 100) };
     }
 
     #[test]
