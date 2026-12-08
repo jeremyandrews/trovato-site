@@ -6,10 +6,11 @@
 #
 # Every fact here comes from the kernel's upgrade design docs: rolling server
 # replacement behind readiness checks, expand and contract migrations and the
-# CI check that enforces them, versioned sessions, cache entries, jobs and
-# messages, the mixed release test in CI, the TLA+ model of the upgrade, and the
-# Goose rehearsal on a throwaway copy of the installation. The post describes
-# that machinery as it stands at the 1.0 launch.
+# CI check that enforces them, sessions that only gain optional fields,
+# versioned cache entries, jobs and messages, the mixed release test in CI, the
+# TLA+ model of the upgrade, and the Goose rehearsal on a throwaway copy of the
+# installation. The post describes that machinery as it stands at the 1.0
+# launch.
 id: '0193b000-0002-7000-8000-000000000003'
 type: blog
 title: Upgrading hosted sites without downtime
