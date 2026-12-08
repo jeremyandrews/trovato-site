@@ -17,12 +17,12 @@ implements = [
 ]
 weight = 0
 
-# `query` runs Gather definitions for every read: the front page listing, the
-# sitemap, /llms.txt and each documentation page's markdown. The kernel applies
-# the viewer, the stage and the language, and gives each row its `url`.
-# `item-api` lists items and reads, saves and deletes their translations, for
-# the cron task that copies translations from configuration. `item_background`
-# lets those calls run from cron, which has no user. `variables` reads the base URL and the translations.
+# `query` runs Gather definitions for every read: the listing, the sitemap,
+# /llms.txt, each docs page's markdown and the ids cron reads. The kernel
+# applies the viewer, the stage and the language, and gives each row its `url`.
+# `item-api` syncs translations from configuration and keeps comments off the
+# front page, on cron. `item_background` lets those calls run from cron,
+# which has no user. `variables` reads the base URL and the translations.
 # `logging` because the #[plugin_tap] macro uses it on its error paths, and a
 # failed read should say so.
 #

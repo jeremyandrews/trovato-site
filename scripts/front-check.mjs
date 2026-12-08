@@ -19,6 +19,15 @@ const FORBIDDEN = [
   { needle: "Body:", why: "the body field's label" },
   { needle: "proof:", why: "the proof field's label" },
   { needle: 'class="breadcrumb"', why: "a breadcrumb" },
+  // No comment thread and no comment form. The front page item holds
+  // `comment_mode: hidden` (kernel 0.106.0, B239), which the trovato_site
+  // plugin sets on cron, so the kernel renders neither and refuses a comment
+  // POST. A template that hid the thread would leave the page open to comments
+  // nobody can read, which is why this checks the served page and
+  // scripts/check-moderation.sh checks the POST.
+  { needle: '<section class="comments"', why: "a comment thread" },
+  { needle: 'class="comment-form"', why: "a comment form" },
+  { needle: '/comments"', why: "a form posting to the comment route" },
 ];
 
 // Each part of the page, and how many times it must appear.
