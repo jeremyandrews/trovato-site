@@ -2251,3 +2251,39 @@ leaves out one that `scripts/run.sh` enables.
 **Screenshots.** Taken against the review site after the deploy:
 `docs/screenshots/c27-about-1440.png` and `docs/screenshots/c27-about-390.png`,
 full height. The page has no Italian version, so there is no Italian shot.
+
+## C26: who sees what, proven
+
+**The card.** The front page's "Search that understands" card is replaced by
+"Who sees what, proven", in the same sixth position, linking to the new
+`/proven` page (`/it/proven` in Italian). The search card was the one card that
+mapped to no named pillar or claim: the other seven each stand for one. The
+grid keeps eight cards, so `scripts/front-check.mjs` is unchanged. The card's
+icon, `static/art/icon-proven.svg`, is a key above a check mark that ends in the
+clay dot, drawn by `static/art/gen_art.py` like the others.
+
+**The page.** `/proven` (item `0193b000-0003-7000-8000-000000000016`, aliases
+`/proven` in `en` and `it`) states every proof, model check and verification
+practice Trovato 1.0 ships with, and the permanent limits of what they cover.
+By the owner's ruling of 2026-12-08 it states them in the present tense: part
+of that work is merged in the kernel and the rest is scheduled before 1.0, and
+the page never says which. `docs/proven-claims.md` is the only place that does.
+
+**The claim map.** One row per claim sentence of the English page, read
+against kernel `main` at `51629ba3`: 68 rows, 36 merged, 30 scheduled, 2
+unmatched. Three sentences were narrowed because merged kernel work showed the
+given text false: the private group sentence (a private group whose type does
+not govern viewing hides nothing), its list of exceptions (an active member of
+an item that is itself a group is exempt), and "blocks the change", now "marks
+the change as failing", because the kernel's `main` has no branch protection
+and no rulesets. "API key" became "API token", the kernel's own name. The two
+unmatched sentences, the deliberate bug and the Cedar comparison, stay on the
+page for the owner to decide.
+
+**The /ai link.** `/ai-search` lost its only front page link, so `/ai` now
+ends with one sentence linking to it, in English and Italian.
+
+**Checks.** `/proven` and `/it/proven` are in the crawl's switcher list, and
+`checks/tests/content.rs` expects twelve translated pages. The news post that
+counts the files in `config/` now says 34 URL aliases and 20 content items, as
+`the_config_inventory_in_the_news_post_matches_config` requires.

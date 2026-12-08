@@ -95,6 +95,7 @@ const MUST_OFFER_A_SWITCHER = [
   "/languages",
   "/ai",
   "/ai-search",
+  "/proven",
   "/blog/twenty-fields-one-row",
   "/it/",
   "/it/why",
@@ -106,6 +107,7 @@ const MUST_OFFER_A_SWITCHER = [
   "/it/languages",
   "/it/ai",
   "/it/ai-search",
+  "/it/proven",
   "/it/blog/twenty-fields-one-row",
 ];
 

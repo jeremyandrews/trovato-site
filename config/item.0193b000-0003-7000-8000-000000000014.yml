@@ -13,4 +13,6 @@ fields:
       <p>The AI Assistant is the clearest example of what that buys you. It reads your site&#8217;s content to answer a question or draft a change, and proposes what it wants to do as a card you can read before anything happens. Nothing the assistant proposes takes effect until you apply it; discard a proposal and nothing changes. A conversation belongs to the person who started it, and to nobody else, not even an administrator.</p>
 
       <p><a href="/learn/design-ai">AI integration</a> covers providers, budgets and the assistant in full.</p>
+
+      <p>Search on a Trovato site can also use AI; <a href="/ai-search">how AI search works</a>.</p>
     format: filtered_html

@@ -527,6 +527,24 @@ svg("icon-search", 120, 120, both(icon_search),
           "center of its lens.")
 
 
+# ── 13b. Icon: who sees what, proven ─────────────────────────────────────────
+# A key for who may get in, and a check mark under it for the proof, ending in
+# the clay dot.
+
+def icon_proven(p):
+    p.circle(32, 40, 17, role="stroke", sw=9)
+    p.line(49, 40, 102, 40, role="stroke", w=9)
+    p.line(86, 40, 86, 56, role="stroke", w=8)
+    p.line(100, 40, 100, 52, role="stroke", w=8)
+    p.line(20, 100, 100, 100, role="faint", w=6)
+    p.path("M 34 74 L 50 90 L 80 60", role="soft", w=9)
+    p.dot(80, 60, 6)
+
+
+svg("icon-proven", 120, 120, both(icon_proven),
+    title="A key above a check mark that ends in the clay dot.")
+
+
 # ── 14. The /learn sections: five icons in one sprite ────────────────────────
 # One per section of the documentation index, drawn at the same size and in
 # the same language as the front page's icons. They are written as <symbol>s
