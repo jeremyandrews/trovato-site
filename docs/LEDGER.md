@@ -2287,3 +2287,8 @@ ends with one sentence linking to it, in English and Italian.
 `checks/tests/content.rs` expects twelve translated pages. The news post that
 counts the files in `config/` now says 34 URL aliases and 20 content items, as
 `the_config_inventory_in_the_news_post_matches_config` requires.
+
+**Screenshots.** Taken against the review site after the deploy of `3e0a3db`:
+`docs/screenshots/c26-front-cards-1440.png`, `c26-front-cards-390.png` (the card
+grid), `c26-proven-1440.png`, `c26-proven-390.png`, `c26-it-proven-1440.png` and
+`c26-front-1440.png`, the pages at full height.
