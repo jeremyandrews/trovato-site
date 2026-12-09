@@ -82,34 +82,50 @@ fields:
 
     <section class="front-gallery" aria-labelledby="front-gallery-heading">
       <h2 id="front-gallery-heading">What it looks like</h2>
-      <div class="front-gallery__grid">
-        <figure>
-          <a href="/static/screenshots/front-it.webp">
-          <img src="/static/screenshots/front-it.webp" width="1600" height="1100" loading="lazy" decoding="async"
-               alt="The front page of this site in Italian, at /it/.">
-          </a>
-          <figcaption>The same site, in Italian.</figcaption>
-        </figure>
-        <figure>
-          <a href="/static/screenshots/terminal.webp">
-          <img src="/static/screenshots/terminal.webp" width="1600" height="1100" loading="lazy" decoding="async"
-               alt="A terminal running the four Get started commands, then Docker pulling and creating the Trovato containers.">
-          </a>
-          <figcaption>Four commands, and it&#8217;s live.</figcaption>
-        </figure>
-        <figure>
-          <a href="/static/screenshots/admin-content.webp">
-          <img src="/static/screenshots/admin-content.webp" width="1364" height="938" loading="lazy" decoding="async"
-               alt="The admin content list: a page, news and blog posts, each with its status, Published or Unpublished.">
-          </a>
-          <figcaption>Every item, its stage, at a glance.</figcaption>
-        </figure>
-        <figure>
-          <a href="/static/screenshots/gather-builder.webp">
-          <img src="/static/screenshots/gather-builder.webp" width="1346" height="2286" loading="lazy" decoding="async"
-               alt="The Gather query builder defining a listing, with filters on type, status and language.">
-          </a>
-          <figcaption>Build listings without writing SQL.</figcaption>
-        </figure>
+      <div class="carousel" data-carousel>
+        <div class="carousel__track" data-carousel-track tabindex="0" role="region" aria-label="Screenshots of sites built on Trovato">
+          <figure>
+            <a href="/static/screenshots/front-it.webp">
+            <img src="/static/screenshots/front-it.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                 alt="The front page of this site in Italian, at /it/: the wordmark, the lede, the two buttons and the first four claim cards.">
+            </a>
+            <figcaption>trovato.rs, this site in Italian</figcaption>
+          </figure>
+          <figure>
+            <a href="/static/screenshots/puro-home.webp">
+            <img src="/static/screenshots/puro-home.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                 alt="The home page of Agriturismo PURO: a restored stone farmhouse above its garden in the sun, the heading Charme Design House in Tuscany, and a form to choose dates and guests.">
+            </a>
+            <figcaption>Agriturismo PURO, a farmhouse stay in Tuscany</figcaption>
+          </figure>
+          <figure>
+            <a href="/static/screenshots/ritrovo-conferences.webp">
+            <img src="/static/screenshots/ritrovo-conferences.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                 alt="The Ritrovo listing of upcoming conferences: filters for topic, country, online only and language, the first conferences with their dates and cities, and a sidebar of conferences this month and calls for papers closing soon.">
+            </a>
+            <figcaption>Ritrovo, upcoming developer conferences</figcaption>
+          </figure>
+          <figure>
+            <a href="/static/screenshots/puro-first-look.webp">
+            <img src="/static/screenshots/puro-first-look.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                 alt="A first look at Agriturismo PURO on its home page: four photos, a blue bed, the dining table, the whirlpool bath and the mountains, captioned Rest, Gather, Unwind and Explore.">
+            </a>
+            <figcaption>Agriturismo PURO, a first look</figcaption>
+          </figure>
+          <figure>
+            <a href="/static/screenshots/puro-photos.webp">
+            <img src="/static/screenshots/puro-photos.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                 alt="The photos page of Agriturismo PURO: links to each room, then the living room photos with their captions, and the start of the dining area.">
+            </a>
+            <figcaption>Agriturismo PURO, photos room by room</figcaption>
+          </figure>
+          <figure>
+            <a href="/static/screenshots/puro-chinese.webp">
+            <img src="/static/screenshots/puro-chinese.webp" width="1600" height="1000" loading="lazy" decoding="async"
+                 alt="The home page of Agriturismo PURO in Chinese: a sunlit stone and brick wall with a terracotta lattice between two windows, with the heading, the line below it and the booking form in Chinese.">
+            </a>
+            <figcaption>Agriturismo PURO, its home page in Chinese</figcaption>
+          </figure>
+        </div>
       </div>
     </section>

@@ -1,18 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { frontPageProblems, galleryImages, galleryProblems, crossPageProblems } from "../front-check.mjs";
+import { shippedGallery, shippedWhy, ninthSlideGallery } from "./shipped-config.mjs";
+import {
+  frontPageProblems, galleryImages, galleryProblems, gallerySlides, crossPageProblems,
+  whyOpenerProblems, firstParagraph, WHY_OPENERS, plainText,
+} from "../front-check.mjs";
 
 const LEDE = "A content management system written in Rust.";
 const card = '<a class="feature-card" href="/x"><h2>t</h2></a>';
+
+// One carousel slide as the config writes it: a linked screenshot, its alt
+// text and a caption.
+function slide(src, { alt = "A site", caption = "A site, its home page" } = {}) {
+  return `<figure><a href="${src}"><img src="${src}" width="1600" height="1000" loading="lazy" alt="${alt}"></a><figcaption>${caption}</figcaption></figure>`;
+}
+
+// The carousel around some slides, as the config writes it.
+function carousel(figures) {
+  return `<section class="front-gallery"><h2>What it looks like</h2><div class="carousel" data-carousel>` +
+    `<div class="carousel__track" data-carousel-track tabindex="0">${figures}</div></div></section>`;
+}
 
 // A gallery as the site means it to be: four distinct screenshots, the first
 // one the front page in the other language.
 function gallery(lang = "en", srcs) {
   srcs ??= [lang === "en" ? "front-it.webp" : "front-en.webp", "terminal.webp", "admin-content.webp", "gather-builder.webp"]
     .map((f) => `/static/screenshots/${f}`);
-  const figures = srcs.map((src) => `<figure><a href="${src}"><img src="${src}" width="1600" height="1100" loading="lazy" alt="x"></a></figure>`);
-  return `<section class="front-gallery"><h2>What it looks like</h2><div class="front-gallery__grid">${figures.join("")}</div></section>`;
+  return carousel(srcs.map((src) => slide(src)).join(""));
 }
 
 // A front page as the site means it to be: header tagline, then one of each part.
@@ -124,12 +139,16 @@ test("an image outside /static/screenshots/ or off the site fails", () => {
   }
 });
 
-test("three, five or a repeated image fail", () => {
+// Since C36 the gallery is a carousel, and its size is a range: adding a
+// slide is a config edit, so five to twelve pass where only four used to.
+test("four to twelve slides pass; three, thirteen or a repeated image fail", () => {
   const s = (f) => `/static/screenshots/${f}.webp`;
-  assert.match(galleryProblems(gallery("en", [s("a"), s("b"), s("c")])).join(), /has 3 image\(s\), expected 4/);
-  assert.match(galleryProblems(gallery("en", [s("a"), s("b"), s("c"), s("d"), s("e")])).join(), /has 5 image\(s\), expected 4/);
+  const names = (n) => Array.from({ length: n }, (_, i) => s(`slide-${i + 1}`));
+  for (const n of [4, 5, 9, 12]) assert.deepEqual(galleryProblems(gallery("en", names(n))), [], `${n} slides`);
+  assert.match(galleryProblems(gallery("en", names(3))).join(), /has 3 slide\(s\), expected 4 to 12/);
+  assert.match(galleryProblems(gallery("en", names(13))).join(), /has 13 slide\(s\), expected 4 to 12/);
   assert.match(galleryProblems(gallery("en", [s("a"), s("b"), s("c"), s("a")])).join(), /a\.webp appears more than once/);
-  assert.match(frontPageProblems(page("", "en", '<section class="front-gallery"></section>'), "en").join(), /has 0 image/);
+  assert.match(frontPageProblems(page("", "en", '<section class="front-gallery"></section>'), "en").join(), /has 0 slide/);
 });
 
 test("image 1 must differ between / and /it/", () => {
@@ -138,19 +157,44 @@ test("image 1 must differ between / and /it/", () => {
   assert.match(crossPageProblems(page("", "en"), page("", "it", same)).join(), /front-it\.webp on both/);
 });
 
-// The gallery this repository ships, read from its own config: the English
-// front page item and the Italian overlay. Both pass, the files exist, and
-// each is within the 300 KB budget.
-function shippedGallery(lang) {
-  const root = new URL("../../config/", import.meta.url);
-  if (lang === "en") return readFileSync(new URL("item.0193b000-0000-7000-8000-000000000001.yml", root), "utf8");
-  // The variable's value is a JSON object written after `value:`; read it as
-  // JSON, so the test does not depend on how the file is laid out.
-  const text = readFileSync(new URL("variable.plugin.trovato_site.site_translations.yml", root), "utf8");
-  const json = text.slice(text.indexOf("{", text.search(/^value:/m)));
-  return JSON.parse(json)["0193b000-0000-7000-8000-000000000001"].it.fields.proof;
-}
+test("/ and /it/ must show the same number of slides", () => {
+  const five = gallery("it", ["front-en", "terminal", "admin-content", "gather-builder", "extra"].map((f) => `/static/screenshots/${f}.webp`));
+  assert.match(crossPageProblems(page("", "en"), page("", "it", five)).join(), /4 slide\(s\) on \/ and 5 on \/it\//);
+});
 
+test("every slide needs alt text, a caption of at most eight words, and a link to its own image", () => {
+  const s = (f) => `/static/screenshots/${f}.webp`;
+  const rest = [s("b"), s("c"), s("d")].map((src) => slide(src)).join("");
+  const one = (html) => galleryProblems(carousel(html + rest)).join("\n");
+  assert.match(one(slide(s("a"), { alt: "" })), /slide 1 \(\/static\/screenshots\/a\.webp\) has no alt text/);
+  assert.match(one(slide(s("a"), { alt: " &#32; " })), /slide 1 .* has no alt text/);
+  assert.match(one(slide(s("a")).replace(/ alt="[^"]*"/, "")), /slide 1 .* has no alt text/);
+  assert.match(one(slide(s("a"), { caption: "" })), /slide 1 .* has no caption/);
+  assert.match(one(slide(s("a"), { caption: "<span> </span>" })), /slide 1 .* has no caption/);
+  assert.match(one(slide(s("a")).replace(/<figcaption>.*<\/figcaption>/, "")), /slide 1 .* has no caption/);
+  assert.match(one(slide(s("a"), { caption: "one two three four five six seven eight nine" })), /is 9 words, at most 8/);
+  assert.deepEqual(galleryProblems(carousel(slide(s("a"), { caption: "one two three four five six seven eight" }) + rest)), []);
+  assert.match(one(slide(s("a")).replace('href="/static/screenshots/a.webp"', 'href="/somewhere"')), /slide 1 .* does not link its own image/);
+});
+
+test("an image outside a slide, or a slide with two images, fails", () => {
+  const s = (f) => `/static/screenshots/${f}.webp`;
+  const four = [s("a"), s("b"), s("c"), s("d")].map((src) => slide(src)).join("");
+  assert.match(galleryProblems(carousel(four + `<img src="${s("e")}" loading="lazy" alt="x">`)).join(), /5 image\(s\) in 4 slide\(s\)/);
+  const two = slide(s("a")).replace("</a>", `</a><img src="${s("e")}" loading="lazy" alt="x">`);
+  assert.match(galleryProblems(carousel(two + four.slice(four.indexOf("<figure>", 1)))).join(), /slide 1 has 2 image\(s\), expected 1/);
+});
+
+test("a gallery the carousel script cannot find fails", () => {
+  const html = gallery("en").replace(" data-carousel>", ">");
+  assert.match(galleryProblems(html).join(), /no data-carousel element/);
+  const noTrack = gallery("en").replace(" data-carousel-track", "");
+  assert.match(galleryProblems(noTrack).join(), /no data-carousel-track strip/);
+});
+
+// The gallery this repository ships, read from its own config (shipped-config.mjs):
+// the English front page item and the Italian overlay. Both pass, the files
+// exist, and each is within the 300 KB budget.
 // The width and height a raster file declares in its own header, or null when
 // the bytes are not a WebP or PNG image. Only the formats the gallery uses.
 export function rasterSize(buf) {
@@ -192,7 +236,7 @@ test("the raster check reads real headers and refuses anything else", () => {
   assert.equal(rasterSize(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520"></svg>')), null);
 });
 
-test("the shipped galleries, English and Italian, are four real screenshots", () => {
+test("the shipped galleries, English and Italian, are four to twelve real screenshots", () => {
   const en = shippedGallery("en");
   const it = shippedGallery("it");
   assert.deepEqual(galleryProblems(en), []);
@@ -201,7 +245,8 @@ test("the shipped galleries, English and Italian, are four real screenshots", ()
   for (const html of [en, it]) {
     const section = html.slice(html.indexOf('<section class="front-gallery"'));
     const tags = section.slice(0, section.indexOf("</section>")).match(/<img\b[^>]*>/g);
-    assert.equal(tags.length, 4);
+    assert.ok(tags.length >= 4 && tags.length <= 12, `${tags.length} slides`);
+    assert.equal(tags.length, gallerySlides(html).length);
     for (const tag of tags) {
       const src = tag.match(/\ssrc="([^"]*)"/)[1];
       const bytes = readFileSync(new URL(`../..${src}`, import.meta.url));
@@ -217,8 +262,9 @@ test("the shipped galleries, English and Italian, are four real screenshots", ()
 });
 
 test("attributes count however they are quoted", () => {
-  const ok = ["a", "b", "c", "d"].map((f) => `<figure><img src='/static/screenshots/${f}.webp' loading='lazy' alt='x'></figure>`).join("");
-  const section = (inner) => `<section class="front-gallery">${inner}</section>`;
+  const ok = ["a", "b", "c", "d"].map((f) =>
+    `<figure><a href='/static/screenshots/${f}.webp'><img src='/static/screenshots/${f}.webp' loading='lazy' alt='x'></a><figcaption>A site</figcaption></figure>`).join("");
+  const section = (inner) => `<section class="front-gallery"><div class='carousel' data-carousel><div data-carousel-track>${inner}</div></div></section>`;
   assert.deepEqual(galleryProblems(section(ok)), []);
   assert.deepEqual(galleryProblems(section(ok.replaceAll("'", ""))), []);
   // A fifth image, single quoted, is still counted and still a drawing.
@@ -239,4 +285,39 @@ test("srcset and <source> are refused, since either can swap the file shown", ()
 test("a gallery image that loads eagerly fails", () => {
   const html = gallery("en").replace(' loading="lazy"', "");
   assert.match(galleryProblems(html).join(), /front-it\.webp does not load lazily/);
+});
+
+// A ninth slide is a config edit and nothing else: the shipped gallery, grown
+// to nine slides in its markup alone, still passes every gallery rule. That
+// the carousel then shows it is proven in a browser, in carousel.test.mjs.
+test("the shipped gallery grown to nine slides in config alone passes", () => {
+  for (const lang of ["en", "it"]) {
+    const html = ninthSlideGallery(lang);
+    assert.equal(gallerySlides(html).length, 9);
+    assert.deepEqual(galleryProblems(html), [], lang);
+  }
+});
+
+test("the shipped /why and /it/why open with the paragraphs Jeremy wrote", () => {
+  assert.deepEqual(whyOpenerProblems(shippedWhy("en"), "en"), []);
+  assert.deepEqual(whyOpenerProblems(shippedWhy("it"), "it"), []);
+});
+
+test("the old /why opener, a changed word or a missing paragraph fails", () => {
+  const old = '<main><nav class="breadcrumb"><a href="/">Home</a></nav><article><h1>Why Trovato</h1><div class="prose">' +
+    "<p>Trovato is a content management system written in Rust. It uses a content model inspired by Drupal. " +
+    "Instead of creating a new database table for each new field, Trovato picks a different storage model.</p></div></article></main>";
+  assert.match(whyOpenerProblems(old, "en").join(), /the first paragraph is "Trovato is a content management system written in Rust\./);
+  const served = (text) => `<main><article><h1>Why</h1><div class="prose"><p>${text}</p><p>Next.</p></div></article></main>`;
+  // As the kernel serves it: the apostrophes typographic, the rest the same.
+  assert.deepEqual(whyOpenerProblems(served(WHY_OPENERS.en.replaceAll("'", "\u2019")), "en"), []);
+  assert.deepEqual(whyOpenerProblems(served(WHY_OPENERS.it.replaceAll("'", "&#8217;")), "it"), []);
+  assert.notDeepEqual(whyOpenerProblems(served(WHY_OPENERS.en.replace("twenty", "thirty")), "en"), []);
+  assert.notDeepEqual(whyOpenerProblems(served(WHY_OPENERS.en), "it"), []);
+  assert.notDeepEqual(whyOpenerProblems("<main><h1>Why</h1></main>", "en"), []);
+  assert.equal(firstParagraph("<main><p>One <a href='/x'>two</a> &amp; three</p></main>"), "One two & three");
+});
+
+test("plain text decodes references and drops tags", () => {
+  assert.equal(plainText("<b>A</b>&#8217;s &amp; &lt;b&gt; &#x41;"), "A\u2019s & <b> A");
 });

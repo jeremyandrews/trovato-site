@@ -8,7 +8,7 @@ changed: 1785542400
 fields:
   body:
     value: |
-      <p>Trovato is a content management system written in Rust. It uses a content model inspired by Drupal. Instead of creating a new database table for each new field, Trovato picks a different storage model.</p>
+      <p>Trovato is a content management system inspired by Drupal, the open source CMS that has run large websites for more than twenty years. It is written in Rust, a language whose compiler rejects the memory safety bugs behind many security holes. The same compiler checks every change to Trovato&#8217;s Rust code, today and years from now, and catches many mistakes before they ship. Trovato keeps Drupal&#8217;s way of building a site from content types, modules (Trovato calls them plugins) and listings, and modernizes them, starting with how content is stored.</p>
 
       <h2>Content is one row</h2>
 

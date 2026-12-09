@@ -2447,3 +2447,106 @@ sitemap lists it.
 **Screenshots.** Against the review site: `docs/screenshots/c35/news-1440.png`,
 `docs/screenshots/c35/post-1440-full.png` and
 `docs/screenshots/c35/post-390-full.png` at full height.
+
+## C36: the front page gallery is a carousel of real Trovato sites, and /why opens plainer
+
+**The change.** The gallery on `/` and `/it/` ("What it looks like", "Che
+aspetto ha") was a grid of four screenshots of this site and its admin. It is
+now a carousel of six screenshots of sites built on Trovato, chosen by a
+critic loop for visual impact. The `/why` and `/it/why` openers are the
+paragraphs Jeremy wrote on 2026-12-09: what Trovato is, why Rust, and what it
+keeps from Drupal, before any word about storage.
+
+**The slides**, in order, all in `static/screenshots/`, all 1600 by 1000 WebP
+from one 1440 by 900 viewport at device scale 2, light scheme, largest 205 KB:
+1. `front-it.webp` on `/`, `front-en.webp` on `/it/`: this site's front page
+   in the other language. Kept by Jeremy's ruling ("a nice touch"); the gate
+   requires it to differ between the two pages.
+2. `puro-home.webp`: AgriturismoPuro's home page hero, a stone farmhouse in
+   the sun under a serif headline. Every round's Lane B named it the opener.
+3. `ritrovo-conferences.webp`: Ritrovo's upcoming conferences, run locally
+   from its own repository with its own demo data (confs.tech). The only other
+   look strong enough to show, so it carries the range, placed right after the
+   hero.
+4. `puro-first-look.webp`: the "A first look" photos on PURO's home page.
+5. `puro-photos.webp`: PURO's photos page, room by room.
+6. `puro-chinese.webp`: PURO's home page in Chinese, after one press of the
+   hero's own Next photo button, so it shows a photo no other slide uses.
+
+**Cut, and why.**
+- `travel-trips` (Travel's trips listing): it shows a family's upcoming
+  absence from home with dates and place, and plain text cards with no
+  imagery. Travel has no public page with photos; its trip plans are kept for
+  family.
+- `puro-location`: the map file is served by the site, but it is an
+  OpenStreetMap and OpenTopoMap rendering, not the site's own pixels.
+- `puro-house`: a wall of text beside one small photo.
+- `ritrovo-cfps`, `ritrovo-topics`: half empty frames, weaker than the
+  conferences listing.
+- Looked at and never candidates: Ritrovo's home and conference pages ("No
+  comments yet"), its dark scheme (white boxes), its speakers page (people's
+  names), its similar page ("Page not found"); PURO's Around Barga page
+  (OpenStreetMap tiles from another origin), its favourites page (a phone
+  number), its reviews page (an empty state); Travel's home (a blank band). No
+  other site on the cluster is built on Trovato with its own first party
+  theme: KernelTrap, Jibnotes, Rudere, the Drupal Groups twin and Umami are
+  excluded, `trovato-bench-b5` is a benchmark pod and `editorial-demo` is
+  empty.
+- Deleted, after checking nothing else loads them: `terminal.webp`,
+  `admin-content.webp`, `gather-builder.webp` (they remain only as names in
+  this ledger, the C30 loop log and test fixtures). `front-en.webp` and
+  `front-it.webp` were reshot at the shared viewport.
+
+**How to add a slide.** Put a 1600 by 1000 WebP (1440 by 900 at device scale
+2, resized) of at most 300 KB in `static/screenshots/`, then copy one
+`<figure>` in the gallery of `config/item.0193b000-0000-7000-8000-000000000001.yml`
+and in the front page's `proof` in
+`config/variable.plugin.trovato_site.site_translations.yml`, with the new file
+in its `href` and `src`, alt text in that page's language and a caption of at
+most 8 words. No code changes: `static/js/front-carousel.js` reads whatever
+`<figure>` elements the strip holds.
+
+**The carousel.** Plain CSS scroll snap and a small script served from this
+site (`static/js/front-carousel.js`, loaded `defer` from
+`templates/elements/item--front_page.html`). Previous and next buttons, one
+dot per slide named by its caption, a counter read aloud, swipe through the
+strip's own scroll snap, the arrow keys, Home and End on the strip or a
+slide's link. No autoplay. With scripting off it is a row that scrolls
+sideways with the next slide peeking in. Reduced motion jumps instead of
+gliding. The ends use `aria-disabled` so the focus that pressed a button
+stays on it. The images stay `loading="lazy"` in the HTML and the script
+loads them all once the strip is near the window.
+
+**The gate.** `scripts/front-check.mjs`, run by `npm run front` wherever it
+already ran (CI, `scripts/check-all.sh`, `deploy/k3s/gate.sh`):
+- 4 to 12 slides on each of `/` and `/it/`, the same number on both;
+- each slide one `<figure>` with one raster image under
+  `/static/screenshots/` (never `.svg`, never `/static/art/`), all distinct,
+  no `srcset` or `<source>`, loading lazily, linked to its own file;
+- non empty alt text, and a caption of at most 8 words;
+- slide 1 differs between `/` and `/it/`;
+- a `data-carousel` element and a `data-carousel-track` strip for the script;
+- `/why` and `/it/why` open with Jeremy's paragraphs, compared as plain text
+  (the typographic apostrophe the site sets reads as the plain one).
+
+Tests: `scripts/test/front.test.mjs` (the rules, and the shipped config
+against them), `scripts/test/carousel.test.mjs` (the script in Chromium: a
+ninth slide added to config alone becomes a ninth slide, buttons, dots, keys,
+swipe, focus, reduced motion, scripting off), and `scripts/test/shipped-config.mjs`
+(reads the shipped config for both).
+
+**The Italian opener.** Verbatim as given, with one term changed to the word
+the rest of `/it/why` uses for the same thing: "come vengono memorizzati i
+contenuti" became "come vengono conservati i contenuti", since the page says
+an item "è conservato in una sola riga" and its fields "sono conservati in una
+colonna JSONB". The English and Italian apostrophes are written `&#8217;` as
+elsewhere in the copy.
+
+**The critic loop.** Six rounds of three fresh critics (real and safe, wow,
+legibility and craft), then a closing round. Rounds 1 to 4 each had must fix
+items (the Travel slide, a repeated hero photo, a counter that counted through
+every slide it passed, a focus ring clipped by the strip, focus dropped at the
+ends, and the arrow keys moving the strip away from a focused link); rounds 5
+and 6 were clean, so the loop stopped at round 6 of at most 8. The closing
+round applied the agreed polish and a fresh Lane A pass on the changed slides
+was clean. The whole record is in `docs/screenshots/c36-loop.md`.
