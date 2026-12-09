@@ -2432,9 +2432,10 @@ Nothing else in that post changed.
 **Checks.** `scripts/check-all.sh` against `./scripts/run.sh --fresh --proxy`:
 all 16 gates pass. No tests changed.
 
-**Review site.** Deployed from `35f4738` with `deploy/k3s/apply.sh`, pinned to
-`kw3.pozza`; the diff was the image tag only. `deploy/k3s/gate.sh` passed all
-eleven gates. In this session `kubectl`, Python and Chromium could not reach
+**Review site.** Deployed with `deploy/k3s/apply.sh` from the branch head
+before the merge, and again from `main` after it, pinned to `kw3.pozza`; each
+diff was the image tag only. After each rollout, and at least 90 seconds
+later, `deploy/k3s/gate.sh` passed all eleven gates. In this session `kubectl`, Python and Chromium could not reach
 the LAN directly, so `kubectl` went through a loopback relay container to the
 API server and the browser gates through a tinyproxy container on loopback
 (`PLAYWRIGHT_PROXY`). A plain TCP forwarder is not enough for the browser
