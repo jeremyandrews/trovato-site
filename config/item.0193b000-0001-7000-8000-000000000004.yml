@@ -1,0 +1,21 @@
+id: '0193b000-0001-7000-8000-000000000004'
+type: news
+title: Trovato 0.106.0
+language: en
+status: 1
+created: 1796515200
+changed: 1796515200
+fields:
+  body:
+    value: |
+      <p>Trovato 0.106.0 (Trovato is a content management system written in Rust) lets one install serve many blogs. Each blog is found by its hostname and keeps its own items, comments, menus, files, caches, search and feeds, and each renders with its own theme and its own compiled stylesheet. A single site install works as it did before.</p>
+      <p>A site moving from an older system can now bring its history. <code>trovato import</code> carries items with their revisions, comments, URL aliases, redirects, users and files, and each keeps its original id and dates. An account may have no email address, and search matches word prefixes again.</p>
+      <p>Groups arrive: group types, joining and leaving, join requests and invitations, with group access applied in search, the REST API and the sitemap. Item access is still one rule. A single function decides it, every query that lists what a visitor may see is tested against that function, and a Lean model of it carries machine checked proofs of six of its guarantees.</p>
+      <p>Running a site takes less outside help. Uploads can live in an S3 compatible bucket, a site can sit behind a CDN that it purges, cron runs on its own timer, and visitors can sign in through OpenID Connect and OAuth2 providers. In the admin, every listing filters, sorts and pages the same way, and admin search has a command palette.</p>
+      <p>The plugin runtime moves to Wasmtime 51.0.1, which clears fourteen RustSec advisories. The release also closes holes of Trovato&#8217;s own: an item alias that could act as an open redirect, account recovery steps that never checked their CSRF token, unpublished media that anonymous visitors could open, and image alt text that could add an attribute to the <code>&lt;img&gt;</code> tag.</p>
+      <p>A plugin built for 0.105 loads on 0.106 without rebuilding. Two changes still reach it. A plain <code>Grant</code> from <code>tap_item_access</code> no longer opens an unpublished item (a plugin that means to open drafts returns the new <code>GrantUnpublished</code>), and a grant of anything but <code>view</code> to a visitor who is not signed in now counts for nothing. Read UPGRADING.md before moving a live site, because deleting an account now deletes its items, comments and files.</p>
+      <p>This site runs on 0.106.0. The full list of changes is in the <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/CHANGELOG.md">CHANGELOG</a>, and the upgrade notes are in <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/UPGRADING.md">UPGRADING.md</a>.</p>
+    format: filtered_html
+  summary:
+    value: One install now serves many blogs, each with its own theme, and a site coming from an older system can bring its history with it.
+    format: plain_text

@@ -2410,3 +2410,40 @@ with it on the in-browser widget replaces them), `c17-blog-post-breadcrumb-1440.
 `c17-docs-breadcrumb-1440.png`, and `c17-front-full-1440.png` and
 `c17-it-front-full-1440.png` at full height, each ending with the footer and
 no Comments block.
+
+## C35: news post Trovato 0.106.0
+
+**The post.** `config/item.0193b000-0001-7000-8000-000000000004.yml`, a `news`
+item titled "Trovato 0.106.0", English, published, `created` and `changed`
+`1796515200` (2026-12-06 00:00 UTC, the release day), as the 0.101.0 post does.
+Body `filtered_html`, summary `plain_text`, both as given. Every sentence was
+checked against `CHANGELOG.md` and `UPGRADING.md` at kernel tag `v0.106.0`
+before it went in; none is contradicted there.
+
+**The alias.** `config/url_alias.0193b000-0004-7000-8000-000000000025.yml`
+maps `/news/trovato-0-106-0` to the item. 25 is the next id after the highest
+in the `0004-7000` series; the gaps at 3 and 5 were left alone.
+
+**The count.** "This site runs on a released Trovato" now says 36 URL aliases
+(was 35) and 22 content items (was 21), the numbers
+`the_config_inventory_in_the_news_post_matches_config` derives from `config/`.
+Nothing else in that post changed.
+
+**Checks.** `scripts/check-all.sh` against `./scripts/run.sh --fresh --proxy`:
+all 16 gates pass. No tests changed.
+
+**Review site.** Deployed with `deploy/k3s/apply.sh` from the branch head
+before the merge, and again from `main` after it, pinned to `kw3.pozza`; each
+diff was the image tag only. After each rollout, and at least 90 seconds
+later, `deploy/k3s/gate.sh` passed all eleven gates. In this session `kubectl`, Python and Chromium could not reach
+the LAN directly, so `kubectl` went through a loopback relay container to the
+API server and the browser gates through a tinyproxy container on loopback
+(`PLAYWRIGHT_PROXY`). A plain TCP forwarder is not enough for the browser
+gates: Playwright's request API tunnels with CONNECT, and the ingress answers
+that with 404. The rendered text of the post's seven paragraphs matches the
+body exactly; `/news` and the front page's recent posts list it first; the
+sitemap lists it.
+
+**Screenshots.** Against the review site: `docs/screenshots/c35/news-1440.png`,
+`docs/screenshots/c35/post-1440-full.png` and
+`docs/screenshots/c35/post-390-full.png` at full height.
