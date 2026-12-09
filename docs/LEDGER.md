@@ -2528,9 +2528,12 @@ already ran (CI, `scripts/check-all.sh`, `deploy/k3s/gate.sh`):
   no `srcset` or `<source>`, loading lazily, linked to its own file;
 - non empty alt text, and a caption of at most 8 words;
 - slide 1 differs between `/` and `/it/`;
-- a `data-carousel` element and a `data-carousel-track` strip for the script;
-- `/why` and `/it/why` open with Jeremy's paragraphs, compared as plain text
-  (the typographic apostrophe the site sets reads as the plain one).
+- a `data-carousel` element and a `data-carousel-track` strip for the script,
+  every slide a direct `<figure>` of that strip and nothing else in it;
+- each slide's first link wraps its image and points at it;
+- the page loads `/static/js/front-carousel.js` exactly once;
+- `/why` and `/it/why` open with Jeremy's paragraphs, compared character for
+  character once tags and entities are read as text.
 
 Tests: `scripts/test/front.test.mjs` (the rules, and the shipped config
 against them), `scripts/test/carousel.test.mjs` (the script in Chromium: a
@@ -2542,8 +2545,7 @@ swipe, focus, reduced motion, scripting off), and `scripts/test/shipped-config.m
 the rest of `/it/why` uses for the same thing: "come vengono memorizzati i
 contenuti" became "come vengono conservati i contenuti", since the page says
 an item "è conservato in una sola riga" and its fields "sono conservati in una
-colonna JSONB". The English and Italian apostrophes are written `&#8217;` as
-elsewhere in the copy.
+colonna JSONB". The apostrophes are the plain ones, as given.
 
 **The critic loop.** Six rounds of three fresh critics (real and safe, wow,
 legibility and craft), then a closing round. Rounds 1 to 4 each had must fix
@@ -2562,7 +2564,7 @@ element or strip and both `/why` openers as the old paragraph; the new
 `front.test.mjs` on `main`'s config failed the same three ways.
 
 **Review site.** Deployed with `deploy/k3s/apply.sh` from the branch head
-(image `07576ae`), every pod still pinned to `kw3.pozza`. More than 90
+before the merge (first image `07576ae`, then again from the final head), every pod still pinned to `kw3.pozza`. More than 90
 seconds after the rollout, `deploy/k3s/gate.sh` passed all eleven gates. On it,
 `/` and `/it/` each show six slides; every slide image answers 200 with
 `Content-Type: image/webp`; `/why` and `/it/why` open with the new paragraphs.
