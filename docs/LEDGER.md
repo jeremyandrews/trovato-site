@@ -2514,8 +2514,11 @@ strip's own scroll snap, the arrow keys, Home and End on the strip or a
 slide's link. No autoplay. With scripting off it is a row that scrolls
 sideways with the next slide peeking in. Reduced motion jumps instead of
 gliding. The ends use `aria-disabled` so the focus that pressed a button
-stays on it. The images stay `loading="lazy"` in the HTML and the script
-loads them all once the strip is near the window.
+stays on it. The images stay `loading="lazy"` in the HTML. The script
+fetches ahead only the slides beside the one showing, and a jump starts
+fetching its target before the strip moves, so on a slow network the target
+may still be arriving when the strip gets there. If the strip is swiped away
+from a slide's link that has focus, focus follows to the slide now showing.
 
 **The gate.** `scripts/front-check.mjs`, run by `npm run front` wherever it
 already ran (CI, `scripts/check-all.sh`, `deploy/k3s/gate.sh`):

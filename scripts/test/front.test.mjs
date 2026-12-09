@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { shippedGallery, shippedWhy, ninthSlideGallery } from "./shipped-config.mjs";
+import { gallerySlides as slidesOf } from "../front-check.mjs";
 import {
   frontPageProblems, galleryImages, galleryProblems, gallerySlides, crossPageProblems,
   whyOpenerProblems, firstParagraph, WHY_OPENERS, plainText,
@@ -40,7 +41,7 @@ function page(extra = "", lang = "en", galleryHtml = gallery(lang)) {
 ${galleryHtml}
 ${extra}
 <section class="front-listing"><h2>Recent posts</h2></section>
-</main></body></html>`;
+</main><script src="/static/js/front-carousel.js" defer></script></body></html>`;
 }
 
 test("a correct front page has no problems, the header tagline included", () => {
@@ -309,9 +310,12 @@ test("the old /why opener, a changed word or a missing paragraph fails", () => {
     "Instead of creating a new database table for each new field, Trovato picks a different storage model.</p></div></article></main>";
   assert.match(whyOpenerProblems(old, "en").join(), /the first paragraph is "Trovato is a content management system written in Rust\./);
   const served = (text) => `<main><article><h1>Why</h1><div class="prose"><p>${text}</p><p>Next.</p></div></article></main>`;
-  // As the kernel serves it: the apostrophes typographic, the rest the same.
-  assert.deepEqual(whyOpenerProblems(served(WHY_OPENERS.en.replaceAll("'", "\u2019")), "en"), []);
-  assert.deepEqual(whyOpenerProblems(served(WHY_OPENERS.it.replaceAll("'", "&#8217;")), "it"), []);
+  // Character for character: an apostrophe set typographically is not the
+  // paragraph as given; one written as a reference still is.
+  assert.deepEqual(whyOpenerProblems(served(WHY_OPENERS.en), "en"), []);
+  assert.deepEqual(whyOpenerProblems(served(WHY_OPENERS.it.replaceAll("'", "&#39;")), "it"), []);
+  assert.notDeepEqual(whyOpenerProblems(served(WHY_OPENERS.en.replaceAll("'", "\u2019")), "en"), []);
+  assert.notDeepEqual(whyOpenerProblems(served(WHY_OPENERS.it.replaceAll("'", "&#8217;")), "it"), []);
   assert.notDeepEqual(whyOpenerProblems(served(WHY_OPENERS.en.replace("twenty", "thirty")), "en"), []);
   assert.notDeepEqual(whyOpenerProblems(served(WHY_OPENERS.en), "it"), []);
   assert.notDeepEqual(whyOpenerProblems("<main><h1>Why</h1></main>", "en"), []);
@@ -320,4 +324,52 @@ test("the old /why opener, a changed word or a missing paragraph fails", () => {
 
 test("plain text decodes references and drops tags", () => {
   assert.equal(plainText("<b>A</b>&#8217;s &amp; &lt;b&gt; &#x41;"), "A\u2019s & <b> A");
+});
+
+// The carousel reads only the strip's own <figure> children, so the gate
+// counts slides there: an empty strip beside valid figures shows nothing.
+test("slides outside the strip, or wrapped inside it, fail", () => {
+  const s = (f) => `/static/screenshots/${f}.webp`;
+  const figures = ["a", "b", "c", "d", "e", "f"].map((f) => slide(s(f))).join("");
+  const empty = `<section class="front-gallery"><h2>x</h2><div class="carousel" data-carousel>` +
+    `<div class="carousel__track" data-carousel-track tabindex="0"></div>${figures}</div></section>`;
+  assert.match(galleryProblems(empty).join("\n"), /6 slide\(s\) sit outside the data-carousel-track strip/);
+  const wrapped = carousel(`<div>${figures}</div>`);
+  assert.notDeepEqual(galleryProblems(wrapped), []);
+  const extra = carousel(figures + "<p>more</p>");
+  assert.match(galleryProblems(extra).join(), /holds something other than <figure> slides/);
+  assert.deepEqual(galleryProblems(carousel(figures)), []);
+});
+
+// Clicking the screenshot opens it: the first link wraps the image. A link
+// to the file in the caption, with the image bare, opens nothing on click.
+test("a slide whose image is not inside its first link fails", () => {
+  const s = (f) => `/static/screenshots/${f}.webp`;
+  const rest = [s("b"), s("c"), s("d")].map((src) => slide(src)).join("");
+  const bare = `<figure><img src="${s("a")}" loading="lazy" alt="A site"><figcaption><a href="${s("a")}">A site, its home page</a></figcaption></figure>`;
+  assert.match(galleryProblems(carousel(bare + rest)).join(), /slide 1 .* does not link its own image/);
+  const first = `<figure><a href="/elsewhere">x</a><a href="${s("a")}"><img src="${s("a")}" loading="lazy" alt="A site"></a><figcaption>A site</figcaption></figure>`;
+  assert.match(galleryProblems(carousel(first + rest)).join(), /slide 1 .* does not link its own image/);
+});
+
+// The template's script tag is what makes the strip a carousel.
+test("a front page that does not load the carousel script, or loads it twice, fails", () => {
+  const without = page().replace('<script src="/static/js/front-carousel.js" defer></script>', "");
+  assert.match(frontPageProblems(without, "en").join(), /front-carousel\.js is loaded 0 time\(s\), expected 1/);
+  const twice = page().replace("</body>", '<script src="/static/js/front-carousel.js"></script></body>');
+  assert.match(frontPageProblems(twice, "en").join(), /loaded 2 time\(s\)/);
+});
+
+// The nine slide fixture holds whatever the config ships, four to twelve
+// slides, ordinary names included: a ninth or twelfth real slide added to
+// the config does not break the tests that use it.
+test("the nine slide fixture works for any shipped count from four to twelve", () => {
+  const s = (f) => `/static/screenshots/${f}.webp`;
+  for (const n of [4, 6, 8, 9, 12]) {
+    const shipped = carousel(Array.from({ length: n }, (_, i) => slide(s(`site-${i + 1}`))).join(""));
+    const nine = ninthSlideGallery("en", shipped);
+    assert.equal(slidesOf(nine).length, 9, `${n} shipped`);
+    assert.deepEqual(galleryProblems(nine), [], `${n} shipped`);
+    assert.equal(galleryImages(nine)[8], "/static/screenshots/added-9.webp", `${n} shipped`);
+  }
 });

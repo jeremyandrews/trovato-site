@@ -55,14 +55,11 @@
     root.classList.add("carousel--ready");
 
     // The images load lazily, as the gate requires, so a visitor who stays
-    // at the top of the page downloads none. Once the strip is near the
-    // window they all load, so a jump never lands on an empty box.
-    const images = slides.map((s) => s.querySelector("img")).filter(Boolean);
-    new IntersectionObserver((entries, observer) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      for (const img of images) img.loading = "eager";
-      observer.disconnect();
-    }, { rootMargin: "400px 0px" }).observe(track);
+    // at the top of the page downloads none. Only the slides next to the one
+    // showing are fetched ahead, and a jump starts fetching its target before
+    // the strip moves, so the whole gallery is never pulled for one look.
+    const images = slides.map((s) => s.querySelector("img"));
+    const load = (i) => { const img = images[i]; if (img && img.loading !== "eager") img.loading = "eager"; };
 
     // One tab stop per carousel for the slides: the link of the slide that
     // is showing. The others are reached with the buttons, dots and keys.
@@ -78,6 +75,13 @@
       prev.setAttribute("aria-disabled", String(i === 0));
       next.setAttribute("aria-disabled", String(i === slides.length - 1));
       links.forEach((a, j) => { if (a) a.tabIndex = j === i ? 0 : -1; });
+      // If a slide's link had focus and the strip was swiped or scrolled
+      // away from it, focus follows to the slide now showing: left behind
+      // it would sit on a slide out of sight with tabindex -1.
+      const active = document.activeElement;
+      if (active && active !== links[i] && links.includes(active)) links[i]?.focus({ preventScroll: true });
+      load(i - 1);
+      load(i + 1);
       dotButtons.forEach((d, j) => {
         if (j === i) d.setAttribute("aria-current", "true");
         else d.removeAttribute("aria-current");
@@ -107,6 +111,7 @@
     const go = (i) => {
       const target = Math.max(0, Math.min(slides.length - 1, i));
       heading = target;
+      load(target);
       show(target);
       track.scrollTo({
         left: slides[target].offsetLeft - slides[0].offsetLeft,

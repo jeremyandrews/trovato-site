@@ -148,7 +148,7 @@ The polish the lanes agreed on, applied:
 - Slide 1's captions name the site: "trovato.rs, this site in Italian" and "trovato.rs, questo sito in inglese" (Lane A, rounds 2 to 6).
 - puro-chinese's caption says "its home page in Chinese" (Lane A, rounds 3 to 5).
 - puro-photos alt text says only the living room photos show their captions (Lane A, rounds 2 to 6); ritrovo-conferences alt text says "online only" where it said "format" (Lane A, round 1).
-- The images switch to eager loading once the strip is within 400 pixels of the window, so a jump never lands on an empty box, while the served HTML keeps `loading="lazy"` as the gate requires (Lane C, rounds 1, 4 and 6).
+- The slides beside the one showing load ahead, and a jump starts loading its target before the strip moves, so the target is on its way when the strip arrives (on a slow network it may still be loading), while slides far from the one showing wait and the served HTML keeps `loading="lazy"` as the gate requires (Lane C, rounds 1, 4 and 6).
 - With scripting off the next slide peeks in at 92 percent, under `@media (scripting: none)` so the width never changes when the script arrives (Lane C, every round).
 - The button hover colour applies only where there is a real hover (Lane C, rounds 2 to 5).
 - Only the showing slide's link is a tab stop, and each dot is named by its slide's caption (Lane C, rounds 2, 4 and 6); the dot's CSS comment now gives its real 24 by 44 size (Lane C, round 5).

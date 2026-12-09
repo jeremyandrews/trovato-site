@@ -29,19 +29,24 @@ export function shippedWhy(lang) {
 }
 
 /**
- * The shipped gallery in `lang`, grown to nine slides the way a person adds
- * one: by copying the last `<figure>` in the config and changing its file.
- * Nothing else changes, which is the point.
+ * A gallery of exactly nine slides whose ninth was added the way a person
+ * adds one: by copying the last `<figure>` in the config and changing its
+ * file to `/static/screenshots/added-9.webp`. The first eight come from the
+ * shipped gallery in `lang` (or from `html`), cut to eight if it has more,
+ * or padded the same way if it has fewer, so the fixture holds whatever
+ * number of slides the config ships, four to twelve.
  */
-export function ninthSlideGallery(lang) {
-  const html = shippedGallery(lang);
+export function ninthSlideGallery(lang, html = shippedGallery(lang)) {
   const slides = gallerySlides(html);
-  const last = slides[slides.length - 1];
-  const lastSrc = last.match(/\ssrc="([^"]*)"/)[1];
-  let added = "";
-  for (let n = slides.length + 1; n <= 9; n++) {
-    added += "\n" + last.replaceAll(lastSrc, `/static/screenshots/added-${n}.webp`);
-  }
-  const close = html.lastIndexOf("</figure>") + "</figure>".length;
-  return html.slice(0, close) + added + html.slice(close);
+  const first = html.indexOf(slides[0]);
+  const end = html.lastIndexOf(slides[slides.length - 1]) + slides[slides.length - 1].length;
+  const kept = slides.slice(0, 8);
+  const copy = (n) => {
+    const last = kept[kept.length - 1];
+    const src = last.match(/\ssrc="([^"]*)"/)[1];
+    return last.replaceAll(src, `/static/screenshots/added-${n}.webp`);
+  };
+  while (kept.length < 8) kept.push(copy(kept.length + 1));
+  kept.push(copy(9));
+  return html.slice(0, first) + kept.join("\n") + html.slice(end);
 }

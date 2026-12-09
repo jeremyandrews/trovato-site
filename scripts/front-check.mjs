@@ -52,6 +52,7 @@ const PARTS = [
 // and a caption; /static/js/front-carousel.js finds the slides itself. So the
 // count is a range, not a number: adding a slide is a config edit, and only a
 // gallery too thin to show range or too long to page through fails.
+const CAROUSEL_SCRIPT = /<script\b[^>]*\ssrc\s*=\s*["']?\/static\/js\/front-carousel\.js["'\s>]/gi;
 export const GALLERY_MIN = 4;
 export const GALLERY_MAX = 12;
 export const CAPTION_MAX_WORDS = 8;
@@ -116,6 +117,21 @@ export function galleryProblems(html) {
   }
   if (section && !/\sdata-carousel[\s>=]/.test(section)) problems.push("the gallery has no data-carousel element for the carousel script to find");
   if (section && !/\sdata-carousel-track[\s>=]/.test(section)) problems.push("the gallery has no data-carousel-track strip holding the slides");
+  // The script reads the strip's own <figure> children and nothing else, so
+  // a figure anywhere else in the section is a slide the gate would count
+  // and the carousel would never show. A figure holds no <div>, so the
+  // strip's content runs from its opening tag to the first </div> after it,
+  // and every figure must sit in that span with nothing wrapping it.
+  const open = section.match(/<[a-z]+\b[^>]*\sdata-carousel-track(?=[\s>=])[^>]*>/i);
+  if (open) {
+    const start = open.index + open[0].length;
+    const close = section.indexOf("</div>", start);
+    const strip = section.slice(start, close < 0 ? undefined : close);
+    const inStrip = strip.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi, "");
+    const direct = (strip.match(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi) ?? []).length;
+    if (direct !== slides.length) problems.push(`${slides.length - direct} slide(s) sit outside the data-carousel-track strip, where the carousel never shows them`);
+    if (/<[a-z]/i.test(inStrip)) problems.push("the data-carousel-track strip holds something other than <figure> slides");
+  }
   // A <source> or a srcset can make the browser show a file the src rule
   // never saw, so neither is allowed in the gallery.
   if (/<source\b/i.test(section)) problems.push("the gallery has a <source> element; every image is one <img src>");
@@ -143,9 +159,13 @@ export function galleryProblems(html) {
     const src = attr(imgs[0], "src");
     const alt = attr(imgs[0], "alt");
     if (alt === null || plainText(alt) === "") problems.push(`slide ${n} (${src}) has no alt text`);
-    // Each slide opens its full image.
-    const hrefs = (slide.match(/<a\b[^>]*>/gi) ?? []).map((a) => attr(a, "href"));
-    if (!hrefs.includes(src)) problems.push(`slide ${n} (${src}) does not link its own image`);
+    // Each slide opens its full image: the slide's first link wraps the
+    // image and points at it. The first link is also the one the carousel
+    // makes the slide's tab stop, so it has to be the image's.
+    const link = slide.match(/<a\b[^>]*>([\s\S]*?)<\/a>/i);
+    if (!link || attr(link[0].match(/<a\b[^>]*>/i)[0], "href") !== src || !/<img\b/i.test(link[1])) {
+      problems.push(`slide ${n} (${src}) does not link its own image: its first link must wrap the image and point at it`);
+    }
     const caption = slide.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i);
     const text = caption ? plainText(caption[1]) : "";
     if (text === "") problems.push(`slide ${n} (${src}) has no caption`);
@@ -181,7 +201,7 @@ export function crossPageProblems(enHtml, itHtml) {
 // The first paragraph of /why and /it/why, as Jeremy wrote them on
 // 2026-12-09 (C36). A reader new to Trovato meets what it is, why Rust, and
 // what it keeps from Drupal before any word about storage. Compared as plain
-// text, with the typographic apostrophe the site sets read as the plain one.
+// text, character for character: the config writes them exactly as given.
 export const WHY_OPENERS = {
   en: "Trovato is a content management system inspired by Drupal, the open source CMS that has run large websites for more than twenty years. It is written in Rust, a language whose compiler rejects the memory safety bugs behind many security holes. The same compiler checks every change to Trovato's Rust code, today and years from now, and catches many mistakes before they ship. Trovato keeps Drupal's way of building a site from content types, modules (Trovato calls them plugins) and listings, and modernizes them, starting with how content is stored.",
   it: "Trovato è un sistema di gestione dei contenuti ispirato a Drupal, il CMS open source che da più di vent'anni fa funzionare grandi siti web. È scritto in Rust, un linguaggio il cui compilatore rifiuta gli errori di sicurezza della memoria all'origine di molte falle di sicurezza. Lo stesso compilatore controlla ogni modifica al codice Rust di Trovato, oggi e tra molti anni, e intercetta molti errori prima che arrivino in produzione. Trovato mantiene il modo di Drupal di costruire un sito a partire da tipi di contenuto, moduli (Trovato li chiama plugin) ed elenchi, e li modernizza, a cominciare da come vengono conservati i contenuti.",
@@ -192,7 +212,7 @@ export function firstParagraph(html) {
   const start = html.indexOf("<main");
   const main = start < 0 ? html : html.slice(start);
   const m = main.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
-  return m ? plainText(m[1]).replace(/’/g, "'") : null;
+  return m ? plainText(m[1]) : null;
 }
 
 /** What is wrong with the opener of /why (lang "en") or /it/why (lang "it"); empty is good. */
@@ -255,6 +275,11 @@ export function frontPageProblems(html, lang) {
   }
 
   problems.push(...galleryProblems(main));
+
+  // The script that makes the strip a carousel. Without it the gallery is a
+  // bare scrolling row and every check above still passes.
+  const scripts = count(html, CAROUSEL_SCRIPT);
+  if (scripts !== 1) problems.push(`the carousel script /static/js/front-carousel.js is loaded ${scripts} time(s), expected 1`);
 
   return problems;
 }

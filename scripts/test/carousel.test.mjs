@@ -242,22 +242,50 @@ test("from a slide's link the arrow keys carry focus to the slide now showing", 
   }
 });
 
-// The closing round's polish: the images load once the strip is near, so a
-// jump never lands on an empty box; the showing slide's link is the only
-// slide tab stop; each dot is named by its slide's caption; and with the
-// script on, the slide still fills the strip.
-test("the closing polish: eager once near, one slide tab stop, dots named by caption", { timeout: 120_000 }, async () => {
+// The closing round's polish: the slides beside the one showing load ahead
+// and a jump starts loading its target, while slides far from where the
+// visitor is stay lazy; the showing slide's link is the only slide tab stop;
+// each dot is named by its slide's caption.
+test("the closing polish: neighbours load ahead, distant slides wait, one slide tab stop, dots named by caption", { timeout: 120_000 }, async () => {
   const browser = await chromium.launch(LAUNCH);
   try {
     const { context, page } = await open(browser);
-    await page.waitForFunction(() => [...document.querySelectorAll("[data-carousel-track] img")].every((i) => i.loading === "eager"));
+    const eager = () => page.evaluate(() => [...document.querySelectorAll("[data-carousel-track] img")].map((i) => i.loading === "eager"));
+    await page.waitForFunction(() => document.querySelector(".carousel__counter")?.textContent === "1 of 9");
+    assert.deepEqual(await eager(), [false, true, false, false, false, false, false, false, false]);
     const tabbable = await page.evaluate(() => [...document.querySelectorAll("[data-carousel-track] figure a")].map((a) => a.tabIndex));
     assert.deepEqual(tabbable, [0, -1, -1, -1, -1, -1, -1, -1, -1]);
     await page.locator(".carousel__next").click();
     await page.waitForFunction(() => document.querySelector(".carousel__counter").textContent === "2 of 9");
     assert.equal(await page.evaluate(() => [...document.querySelectorAll("[data-carousel-track] figure a")].findIndex((a) => a.tabIndex === 0)), 1);
+    assert.deepEqual(await eager(), [true, true, true, false, false, false, false, false, false]);
+    // A jump to slide 7 loads it and its two neighbours, and nothing between.
+    await page.locator(".carousel__dot").nth(6).click();
+    await page.waitForFunction(() => document.querySelector(".carousel__counter").textContent === "7 of 9");
+    assert.deepEqual(await eager(), [true, true, true, false, false, true, true, true, false]);
     const caption = (await page.locator("[data-carousel-track] figcaption").nth(1).textContent()).trim();
     assert.equal(await page.locator(".carousel__dot").nth(1).getAttribute("aria-label"), `Go to image 2: ${caption}`);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+// A swipe or a trackpad scroll moves the strip without a key; a slide link
+// that had focus must not be left on a slide out of sight.
+test("when the strip is scrolled away from a focused slide link, focus follows to the slide now showing", { timeout: 120_000 }, async () => {
+  const browser = await chromium.launch(LAUNCH);
+  try {
+    const { context, page } = await open(browser);
+    await page.locator("[data-carousel-track] > figure a").first().focus();
+    await page.evaluate(() => {
+      const track = document.querySelector("[data-carousel-track]");
+      const [a, b] = track.querySelectorAll(":scope > figure");
+      track.scrollLeft = b.offsetLeft - a.offsetLeft;
+    });
+    await page.waitForFunction(() => document.querySelector(".carousel__counter").textContent === "2 of 9");
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), await page.locator("[data-carousel-track] > figure a").nth(1).getAttribute("href"));
+    assert.equal(await page.evaluate(() => document.activeElement.tabIndex), 0);
     await context.close();
   } finally {
     await browser.close();

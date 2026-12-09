@@ -520,8 +520,8 @@ button.site-nav__logout {
 
 /* One column on a phone (the scroll-snap gallery below is the only strip on
    this page; the claims stack instead, so they stay readable at 360px). Two
-   on a tablet, four across on a wide screen: the breakpoints match the ones
-   `.carousel__track` and `.front-hero` already use. */
+   on a tablet, four across on a wide screen, at 48rem and 60rem; 60rem is
+   also where `.front-hero` goes to two columns. */
 .front-features {
     display: grid;
     gap: var(--space-4);
