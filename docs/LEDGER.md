@@ -2550,3 +2550,25 @@ ends, and the arrow keys moving the strip away from a focused link); rounds 5
 and 6 were clean, so the loop stopped at round 6 of at most 8. The closing
 round applied the agreed polish and a fresh Lane A pass on the changed slides
 was clean. The whole record is in `docs/screenshots/c36-loop.md`.
+
+**Checks.** `npm test` (all pass), and `scripts/check-all.sh` against
+`./scripts/run.sh --fresh --proxy`: all 16 gates pass. The changed gate fails
+on `main` as it was (`84ce27f`): `npm run front` against the review site,
+then still on `main`, reported both galleries without a `data-carousel`
+element or strip and both `/why` openers as the old paragraph; the new
+`front.test.mjs` on `main`'s config failed the same three ways.
+
+**Review site.** Deployed with `deploy/k3s/apply.sh` from the branch head
+(image `07576ae`), every pod still pinned to `kw3.pozza`. More than 90
+seconds after the rollout, `deploy/k3s/gate.sh` passed all eleven gates. On it,
+`/` and `/it/` each show six slides; every slide image answers 200 with
+`Content-Type: image/webp`; `/why` and `/it/why` open with the new paragraphs.
+`kubectl`, `curl` and Chromium reached the LAN directly in this session, so no
+relay was needed.
+
+**Screenshots**, against the review site, in `docs/screenshots/`:
+`c36-front-carousel-1440.png`, `c36-it-front-carousel-1440.png`,
+`c36-front-carousel-390.png`, `c36-it-front-carousel-390.png`,
+`c36-front-carousel-next-1440.png` and `c36-it-front-carousel-next-1440.png`
+(slide 2 after one press of next), `c36-why-1440.png` and
+`c36-it-why-1440.png`.
