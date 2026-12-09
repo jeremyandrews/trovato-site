@@ -1,5 +1,6 @@
 // The front page, in English and Italian, prints each of its parts once and
-// none of its own source.
+// none of its own source; and /why and /it/why open with the paragraph
+// Jeremy wrote for them.
 //
 //   npm run front
 //
@@ -11,9 +12,9 @@
 // redirect from `/it/` to `/` is a failure and not the English page checked
 // twice. The two ledes must also differ: the Italian page is a translation.
 // So must the first gallery image, which shows the front page in the other
-// language.
+// language, and both galleries show the same number of slides.
 import { BASE } from "./pages.mjs";
-import { frontPageProblems, ledeOf, crossPageProblems } from "./front-check.mjs";
+import { frontPageProblems, ledeOf, crossPageProblems, whyOpenerProblems } from "./front-check.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 
 async function get(url) {
@@ -58,6 +59,19 @@ if (pages.en && pages.it) {
   for (const p of crossPageProblems(pages.en, pages.it)) {
     failed++;
     console.log(`FAIL  ${p}`);
+  }
+}
+for (const [path, lang] of [["/why", "en"], ["/it/why", "it"]]) {
+  const response = await get(BASE + path);
+  const problems = response.status === 200
+    ? whyOpenerProblems(await response.text(), lang)
+    : [`status ${response.status}`];
+  if (problems.length === 0) {
+    console.log(`ok    ${path} opener`);
+  } else {
+    failed++;
+    console.log(`FAIL  ${path} opener`);
+    for (const p of problems) console.log(`      ${p}`);
   }
 }
 if (failed) process.exit(1);

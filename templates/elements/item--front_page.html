@@ -69,4 +69,9 @@
    order: everything below the hero except the listing. #}
 {{ item.fields.proof | safe }} {# SAFE: see above. #}
 
+{# The gallery in `proof` is a strip of `<figure>` slides; this script turns it
+   into a carousel and finds the slides itself, so adding one is a config edit.
+   With no script the strip still scrolls sideways. #}
+<script src="/static/js/front-carousel.js" defer></script>
+
 {{ plugin_output | safe }} {# SAFE: the site plugin's listing, sanitized where it is built. #}

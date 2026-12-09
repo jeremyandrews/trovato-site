@@ -520,8 +520,8 @@ button.site-nav__logout {
 
 /* One column on a phone (the scroll-snap gallery below is the only strip on
    this page; the claims stack instead, so they stay readable at 360px). Two
-   on a tablet, four across on a wide screen: the breakpoints match the ones
-   `.front-gallery__grid` and `.front-hero` already use. */
+   on a tablet, four across on a wide screen, at 48rem and 60rem; 60rem is
+   also where `.front-hero` goes to two columns. */
 .front-features {
     display: grid;
     gap: var(--space-4);
@@ -599,62 +599,172 @@ button.site-nav__logout {
     margin-bottom: var(--space-5);
 }
 
-/* Narrow: a scroll-snap strip, so three screenshots do not become three
-   screens of page. The strip scrolls inside its own box; the document never
-   scrolls sideways, which is the invariant scripts/shoot.mjs measures. */
-.front-gallery__grid {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: min(85%, 24rem);
+/* The gallery is a carousel of real screenshots of sites built on Trovato,
+   never drawings; scripts/front-check.mjs fails the build if one comes back.
+   Each slide is a `<figure>` in the config, and /static/js/front-carousel.js
+   finds them itself, so a slide is added in config alone.
+
+   With no script the strip is a row that scrolls sideways inside its own box,
+   with the browser's scrollbar showing that it does; the document never
+   scrolls sideways, which is the invariant scripts/shoot.mjs measures. The
+   script adds the buttons, the dots and the counter, and marks the carousel
+   ready, which hides the scrollbar the buttons now stand in for. Swiping is
+   the strip's own scroll snap. */
+.carousel__track {
+    display: flex;
     gap: var(--space-4);
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--space-4);
+    scroll-behavior: smooth;
     padding-bottom: var(--space-2);
+    border-radius: var(--radius-lg);
 }
 
-.front-gallery__grid > figure {
-    scroll-snap-align: center;
+.carousel--ready .carousel__track {
+    scrollbar-width: none;
+    padding-bottom: 0;
+}
+
+.carousel--ready .carousel__track::-webkit-scrollbar {
+    display: none;
+}
+
+.carousel__track > figure {
+    flex: 0 0 100%;
+    min-width: 0;
     margin: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
 }
 
-@media (min-width: 48rem) {
-    .front-gallery__grid {
-        grid-auto-flow: row;
-        grid-auto-columns: auto;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        overflow-x: visible;
-        scroll-snap-type: none;
+/* With scripting off there are no buttons, and a phone shows no scrollbar
+   until the row moves, so the next slide peeks in at the edge to say there
+   is more. Only then: with the script on the slide fills the strip, and a
+   width that changed as the script arrived would shift the layout. */
+@media (scripting: none) {
+    .carousel__track > figure {
+        flex-basis: 92%;
     }
 }
 
-@media (min-width: 60rem) {
-    .front-gallery__grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-/* The gallery is four real screenshots of a running Trovato, never drawings;
-   scripts/front-check.mjs fails the build if one comes back. Each card crops
-   to the same 16 by 11 ratio from the top, so every screenshot is composed
-   with its point in that top part; the anchor around the image opens the
-   whole file. */
-.front-gallery__grid img {
+/* Every slide is captured at the same viewport and zoom, so every file has the
+   same 16 by 10 shape; the ratio holds the box before the image arrives, and
+   cover keeps a later slide of another shape from stretching. The link around
+   the image opens the whole file. */
+.carousel__track img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
 }
 
-.front-gallery__grid figcaption {
+/* The link around each image is a block the size of the image, and its focus
+   ring is drawn inside it: the strip scrolls, so it clips anything outside
+   its box, and a ring drawn outside the link was there but never seen. */
+.carousel__track > figure > a {
+    display: block;
+    border-radius: var(--radius-lg);
+}
+
+.carousel__track > figure > a:focus-visible {
+    outline-offset: -3px;
+}
+
+.carousel__track figcaption {
     color: var(--text-muted);
     font-size: var(--text-sm);
     margin-top: var(--space-2);
     padding-inline: var(--space-2);
+}
+
+.carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.carousel__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--border-control);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Only where there is a real hover: on a touch screen a tapped button would
+   keep the hover colour and look pressed. */
+@media (hover: hover) {
+    .carousel__button:hover:not([aria-disabled="true"]) {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+}
+
+.carousel__button[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.carousel__dots {
+    display: flex;
+    gap: var(--space-1);
+}
+
+/* A dot is a 24 by 44 pixel target holding a small mark, easy to hit without
+   looking heavy; on a phone the dots give way to the counter. */
+.carousel__dot {
+    min-width: 1.5rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+}
+
+.carousel__dot::before {
+    content: "";
+    display: block;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-inline: auto;
+    border: 1px solid var(--border-control);
+    border-radius: 50%;
+}
+
+.carousel__dot[aria-current="true"]::before {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.carousel__counter {
+    margin: 0;
+    min-width: 4.5rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+/* On a phone the dots give way to the counter, so the row never wraps. */
+@media (max-width: 30rem) {
+    .carousel__dots {
+        display: none;
+    }
 }
 
 /* ── Recent posts, as cards ──────────────────────────────────────────────── */
