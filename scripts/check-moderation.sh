@@ -125,11 +125,11 @@ rc "${work}/item.html" -b "$jar" "${BASE}${item_path}" || fail "could not load t
 csrf="$(token_from "${work}/item.html" _csrf)"
 [ -n "$csrf" ] || fail "the comment form was not offered to a logged-in account"
 
-item_id="$(grep -o 'action="/api/item/[0-9a-f-]*/comments"' "${work}/item.html" \
-    | head -1 | sed 's|.*/api/item/||;s|/comments"||')"
+item_id="$(grep -o 'action="/api/v1/item/[0-9a-f-]*/comments"' "${work}/item.html" \
+    | head -1 | sed 's|.*/api/v1/item/||;s|/comments"||')"
 [ -n "$item_id" ] || fail "could not find the comment form's target item"
 
-rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/api/item/${item_id}/comments" \
+rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/api/v1/item/${item_id}/comments" \
     --data-urlencode "_csrf=${csrf}" \
     --data-urlencode "body=${MARKER}" || fail "could not post the comment"
 
@@ -145,7 +145,7 @@ header_csrf="$(grep -o '<meta name="csrf-token" content="[^"]*"' "${work}/item.h
 [ -n "$header_csrf" ] || fail "the item page carries no csrf-token meta tag"
 for attempt in 1 2 3 4; do
     front_status="$(curl -sS -o "${work}/front-post.json" -w '%{http_code}' -b "$jar" -X POST \
-        "${BASE}/api/item/${front_id}/comments" \
+        "${BASE}/api/v1/item/${front_id}/comments" \
         -H 'Content-Type: application/json' -H "X-CSRF-Token: ${header_csrf}" \
         -d '{"body":"front page probe"}' || echo 000)"
     [ "$front_status" = "429" ] && [ "$attempt" -lt 4 ] || break

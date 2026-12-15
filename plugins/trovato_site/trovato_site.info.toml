@@ -12,7 +12,7 @@ implements = [
     "tap_item_view",
     "tap_perm",
     "tap_menu",
-    "tap_api",
+    "tap_page",
     "tap_cron",
 ]
 weight = 0

@@ -67,7 +67,7 @@
     {% endif %}
 
     {% if can_comment %}
-    <form class="comment-form" method="post" action="/api/item/{{ item_id }}/comments">
+    <form class="comment-form" method="post" action="/api/v1/item/{{ item_id }}/comments">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
         <div class="form-group">
             <label for="comment-body"><span class="l10n" lang="en">Leave a comment</span><span class="l10n" lang="it">Lasciate un commento</span></label>

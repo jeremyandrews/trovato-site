@@ -543,13 +543,13 @@ const LLMS_PATH: &str = "/llms.txt";
 #[plugin_tap]
 pub fn tap_menu() -> Vec<MenuRoute> {
     vec![
-        MenuRoute::api("GET", SITEMAP_PATH, "sitemap")
+        MenuRoute::route("GET", SITEMAP_PATH, "sitemap")
             .title("Sitemap")
             .permission("access content"),
-        MenuRoute::api("GET", RAW_DOC_PATH, "doc_raw")
+        MenuRoute::route("GET", RAW_DOC_PATH, "doc_raw")
             .title("Markdown source")
             .permission("access content"),
-        MenuRoute::api("GET", LLMS_PATH, "llms")
+        MenuRoute::route("GET", LLMS_PATH, "llms")
             .title("llms.txt")
             .permission("access content"),
     ]
@@ -557,7 +557,7 @@ pub fn tap_menu() -> Vec<MenuRoute> {
 
 /// Serve whichever route was asked for.
 #[plugin_tap]
-pub fn tap_api(request: ApiRequest) -> ApiResponse {
+pub fn tap_page(request: ApiRequest) -> ApiResponse {
     match request.callback.as_str() {
         "sitemap" => generated(sitemap(), "application/xml; charset=utf-8"),
         "doc_raw" => match request.params.get("slug").map(String::as_str) {
@@ -1876,7 +1876,7 @@ mod tests {
             false,
         );
         request.params.insert("slug".into(), "../secrets".into());
-        assert_eq!(__inner_tap_api(request).status, 404);
+        assert_eq!(__inner_tap_page(request).status, 404);
     }
 
     #[test]
@@ -1898,7 +1898,7 @@ mod tests {
 
     #[test]
     fn the_sitemap_route_answers_its_callback() {
-        let response = __inner_tap_api(ApiRequest::new(
+        let response = __inner_tap_page(ApiRequest::new(
             "sitemap",
             "GET",
             SITEMAP_PATH,
@@ -2095,7 +2095,7 @@ mod tests {
 
     #[test]
     fn an_unknown_callback_is_a_404_not_a_500() {
-        let response = __inner_tap_api(ApiRequest::new(
+        let response = __inner_tap_page(ApiRequest::new(
             "no-such-thing",
             "GET",
             "/whatever",
