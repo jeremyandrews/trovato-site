@@ -151,3 +151,23 @@ fn every_ai_stage_and_analytics_is_off() {
         );
     }
 }
+
+/// A page of server results links its neighbours with the request's own query
+/// (`pager_query`, from the kernel), which keeps `engine=server`. A link
+/// written from `q` alone sends page 2 to the in-browser search, which with
+/// JavaScript off sends the reader back to page 1.
+#[test]
+fn the_pager_keeps_the_request_query() {
+    let site = read("templates/search.html");
+    let pager = element(&site, "<nav class=\"search-pagination\"", "</nav>")
+        .expect("templates/search.html has a search pager");
+    assert_eq!(
+        pager.matches("/search?{{ pager_query }}&amp;page=").count(),
+        2,
+        "both pager links keep the request's query:\n{pager}"
+    );
+    assert!(
+        !pager.contains("q={{ query"),
+        "a pager link is written from q alone:\n{pager}"
+    );
+}

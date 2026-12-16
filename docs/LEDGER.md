@@ -2690,6 +2690,19 @@ and the browser gates reached the LAN through a local forward proxy
 (`PLAYWRIGHT_PROXY`), since Chromium could not reach it directly from this
 session.
 
+**Review.** A fresh reviewer read the branch. Fixed from it:
+- The search pager wrote its links from `q` alone, so with JavaScript off page
+  2 went to the in-browser search and back to page 1 (B284). It now uses the
+  kernel's `pager_query`, which keeps `engine=server`; tested in
+  `checks/tests/search_template.rs`.
+- The front page tile printed the row's `href` with `| safe`, so an alias
+  holding a quote could end the attribute. It now escapes the attribute's
+  characters itself, and the tile is one of the templates
+  `checks/tests/listing_templates.rs` renders with a hostile alias.
+Left as found: the news post's count of the `docs/` files (72) was already
+stale on `main` and is copy; and `checks/tests/drupal.rs` now passes the
+allowed pages' translation files whole, as it passes their item files.
+
 **Parity.** The main content of every page in the old sitemap, plus `/learn`,
 `/search`, `/contact`, the account pages, `/about` and
 `/authors/jeremy-andrews`, in English and under `/it/` (138 addresses), was

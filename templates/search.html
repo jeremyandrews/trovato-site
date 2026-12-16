@@ -74,10 +74,14 @@
         </ul>
 
         {% if total_pages > 1 %}
+        {# `pager_query` is the request's own query string without `page`, so
+           a page served by the server (`engine=server`) links to the next page
+           served the same way. Without it, page 2 goes to the in-browser
+           search, which with JavaScript off sends the reader back to page 1. #}
         <nav class="search-pagination" aria-label="Search results">
-            {% if has_prev %}<a href="/search?q={{ query | urlencode }}&amp;page={{ prev_page }}">Previous</a>{% endif %}
+            {% if has_prev %}<a href="/search?{{ pager_query }}&amp;page={{ prev_page }}">Previous</a>{% endif %}
             <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
-            {% if has_next %}<a href="/search?q={{ query | urlencode }}&amp;page={{ next_page }}">Next</a>{% endif %}
+            {% if has_next %}<a href="/search?{{ pager_query }}&amp;page={{ next_page }}">Next</a>{% endif %}
         </nav>
         {% endif %}
         {% else %}
