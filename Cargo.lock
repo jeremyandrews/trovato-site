@@ -874,20 +874,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "trovato-money"
+version = "0.107.0"
+source = "git+https://github.com/jeremyandrews/trovato?rev=51bb44c2fad7b1371346ddd12d2e74501d4a5bf5#51bb44c2fad7b1371346ddd12d2e74501d4a5bf5"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "trovato-sdk"
-version = "0.106.0"
-source = "git+https://github.com/jeremyandrews/trovato?rev=c151a776fc1a34b4d17b9e20d7afabfff62f358d#c151a776fc1a34b4d17b9e20d7afabfff62f358d"
+version = "0.107.0"
+source = "git+https://github.com/jeremyandrews/trovato?rev=51bb44c2fad7b1371346ddd12d2e74501d4a5bf5#51bb44c2fad7b1371346ddd12d2e74501d4a5bf5"
 dependencies = [
  "serde",
  "serde_json",
+ "trovato-money",
  "trovato-sdk-macros",
  "uuid",
 ]
 
 [[package]]
 name = "trovato-sdk-macros"
-version = "0.106.0"
-source = "git+https://github.com/jeremyandrews/trovato?rev=c151a776fc1a34b4d17b9e20d7afabfff62f358d#c151a776fc1a34b4d17b9e20d7afabfff62f358d"
+version = "0.107.0"
+source = "git+https://github.com/jeremyandrews/trovato?rev=51bb44c2fad7b1371346ddd12d2e74501d4a5bf5#51bb44c2fad7b1371346ddd12d2e74501d4a5bf5"
 dependencies = [
  "proc-macro2",
  "quote",

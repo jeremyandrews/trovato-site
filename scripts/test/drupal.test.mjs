@@ -102,3 +102,12 @@ test("a redirect is resolved to the absolute URL of its next hop", () => {
   // And that hop is then held to the origin like any other request.
   assert.equal(requestVerdict(redirectTarget(302, "https://www.drupal.org/", from), "document", "http://127.0.0.1:3080"), "off-origin");
 });
+
+test("the Design Overview may name it, at its addresses only", () => {
+  for (const path of ["/learn/design-overview", "/it/learn/design-overview"]) {
+    assert.deepEqual(drupalProblems(path, "Design Overview", "the leading systems (Drupal 10 and 11, WordPress)"), []);
+  }
+  for (const path of ["/learn/design-architecture", "/learn/design-overview-2"]) {
+    assert.notDeepEqual(drupalProblems(path, "Design", "Drupal 10 and 11"), []);
+  }
+});

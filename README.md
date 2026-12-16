@@ -20,10 +20,10 @@ only thing that would change is the remote.
 ## Pinned kernel release
 
 <!-- kernel-release:begin -->
-The site is built against Trovato `0.106.0` (tag `v0.106.0`, commit
-`c151a776`): the SDK is pinned to that commit, the plugin declares
-`api_version = "0.106"`, and the stack runs
-`ghcr.io/jeremyandrews/trovato:0.106.0`.
+The site is built against Trovato `0.107.0` (tag `v0.107.0`, commit
+`51bb44c2`): the SDK is pinned to that commit, the plugin declares
+`api_version = "0.107"`, and the stack runs
+`ghcr.io/jeremyandrews/trovato:0.107.0`.
 <!-- kernel-release:end -->
 
 That block is generated, and so is every other place in this repository that names

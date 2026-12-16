@@ -1,13 +1,17 @@
 //! The site describes Trovato in its own terms: no file in `config/` names
-//! Drupal, except two pages.
+//! Drupal, except two pages and one mirrored document.
 //!
 //! The first is `/why`, item `0193b000-0003-7000-8000-000000000001`, which says
 //! where the content model came from: in English in its own item file and in
 //! Italian as its entry in the translations variable. The second is the
 //! Jeremy Andrews page, item `0193b000-0003-7000-8000-000000000009`, because
 //! Drupal is part of his story: its own item file, and its translations entry
-//! if it ever has one. Both are named by exact item id. Everything else, the
-//! mirrored docs in `config/docs/` included, is read whole. `scripts/drupal.mjs`
+//! if it ever has one. Both are named by exact item id. The document is the
+//! kernel's Design Overview (`/learn/design-overview`), mirrored as the kernel
+//! wrote it: since 0.107.0 it lists Drupal among the systems each design
+//! decision is surveyed against. It is named by exact id too, under `docs/`.
+//! Everything else, the rest of the mirrored docs in `config/docs/` included,
+//! is read whole. `scripts/drupal.mjs`
 //! makes the same claim about the pages a running site serves; this is the half
 //! that needs no site.
 //!
@@ -27,6 +31,9 @@ const ABOUT: &str = "0193b000-0003-7000-8000-000000000009";
 
 /// The items allowed to name Drupal, by exact id.
 const ALLOWED: [&str; 2] = [WHY, ABOUT];
+
+/// The kernel's Design Overview in the docs mirror (`/learn/design-overview`).
+const DESIGN_OVERVIEW: &str = "1a933f0c-15ec-5522-902f-8790e46d16a1";
 
 /// The variable that carries every translation, `/it/why` among them.
 const TRANSLATIONS: &str = "variable.plugin.trovato_site.site_translations.yml";
@@ -193,7 +200,9 @@ fn translations_without_allowed(text: &str) -> String {
 /// The text of a file with the allowed pages taken out: nothing for their item
 /// files, by exact name, and the translations variable without their entries.
 fn without_allowed(name: &str, text: &str) -> String {
-    if ALLOWED.iter().any(|id| name == format!("item.{id}.yml")) {
+    if ALLOWED.iter().any(|id| name == format!("item.{id}.yml"))
+        || name == format!("docs/item.{DESIGN_OVERVIEW}.yml")
+    {
         return String::new();
     }
     if name == TRANSLATIONS {
@@ -255,7 +264,7 @@ fn no_config_names_drupal_outside_why() {
     }
     assert!(
         found.is_empty(),
-        "\n{} mention(s) of Drupal outside /why and the Jeremy Andrews page:\n{}\n",
+        "\n{} mention(s) of Drupal outside /why, the Jeremy Andrews page and the Design Overview:\n{}\n",
         found.len(),
         found.join("\n")
     );
@@ -276,6 +285,28 @@ fn why_still_names_it_in_both_languages() {
     let doc: serde_json::Value = serde_yml::from_str(&text).unwrap();
     let it = doc["value"][WHY].to_string().to_lowercase();
     assert!(it.contains("drupal"), "/it/why no longer names Drupal");
+}
+
+#[test]
+fn the_design_overview_still_names_it() {
+    // Its exception is for the kernel's own list of surveyed systems. If a later
+    // mirror drops the word, the exception is hiding nothing and should go.
+    let text =
+        std::fs::read_to_string(config_dir().join(format!("docs/item.{DESIGN_OVERVIEW}.yml")))
+            .unwrap();
+    assert!(
+        text.to_lowercase().contains("drupal"),
+        "the Design Overview no longer names Drupal"
+    );
+    assert!(
+        without_allowed(&format!("docs/item.{DESIGN_OVERVIEW}.yml"), "Drupal").is_empty(),
+        "the Design Overview is the exception"
+    );
+    assert_eq!(
+        without_allowed(&format!("item.{DESIGN_OVERVIEW}.yml"), "Drupal"),
+        "Drupal",
+        "only at its place in the mirror"
+    );
 }
 
 #[test]

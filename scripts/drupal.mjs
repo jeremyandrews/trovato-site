@@ -6,6 +6,8 @@
 // Drupal: /why, which says where the content model came from, with its Italian
 // translation at /it/why, and the Jeremy Andrews page (/about and
 // /authors/jeremy-andrews, with their /it/ addresses), which tells his story.
+// So may one mirrored document, the kernel's Design Overview at
+// /learn/design-overview and /it/learn/design-overview, as the kernel wrote it.
 // This reads every other page and fails on any that names it, in the text a
 // reader sees or in the page <title>.
 //
@@ -117,4 +119,4 @@ if (problems.length) {
   for (const p of problems) console.log(`  ${p}`);
   process.exit(1);
 }
-console.log(`\nPASS  ${toRead.length} pages, no Drupal outside /why and the Jeremy Andrews page`);
+console.log(`\nPASS  ${toRead.length} pages, no Drupal outside /why, the Jeremy Andrews page and the Design Overview`);

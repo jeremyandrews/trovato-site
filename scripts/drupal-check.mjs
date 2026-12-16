@@ -4,14 +4,19 @@
 // The rule: the site describes Trovato in its own terms. Two pages may name
 // Drupal. /why says where the content model came from, in English and in
 // Italian. The Jeremy Andrews page tells his story, and Drupal is a large part
-// of it. Every other page, the /learn mirror of the kernel's documents
-// included, must not: not in its text and not in its <title>.
+// of it. One mirrored document may too: the kernel's Design Overview, which
+// since 0.107.0 lists Drupal among the systems each design decision is
+// surveyed against, mirrored as the kernel wrote it. Every other page, the
+// rest of the /learn mirror included, must not: not in its text and not in
+// its <title>.
 
 // The addresses allowed to name it, each exact: /why and its Italian
 // translation, and every address the Jeremy Andrews page (item
 // 0193b000-0003-7000-8000-000000000009) answers at, in English and under /it/.
 // It has two aliases, /about (the canonical one) and /authors/jeremy-andrews.
 // It has no Italian translation, so its /it/ addresses show the English text.
+// Then the Design Overview (item 1a933f0c-15ec-5522-902f-8790e46d16a1) at its
+// one alias and the Italian address of it.
 export const ALLOWED = new Set([
   "/why",
   "/it/why",
@@ -19,6 +24,8 @@ export const ALLOWED = new Set([
   "/it/about",
   "/authors/jeremy-andrews",
   "/it/authors/jeremy-andrews",
+  "/learn/design-overview",
+  "/it/learn/design-overview",
 ]);
 
 const WORD = /drupal/i;

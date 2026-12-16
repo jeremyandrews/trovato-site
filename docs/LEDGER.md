@@ -16,11 +16,11 @@ that starts cold reads this file and continues from the first unmet gate.
 
 | Fact | Value |
 |---|---|
-| Kernel release | `v0.106.0` (commit `c151a776fc1a34b4d17b9e20d7afabfff62f358d`), since C27 |
-| Kernel image | `ghcr.io/jeremyandrews/trovato:0.106.0` (local image id `a92fee41d15a`) |
-| Plugin `api_version` | `0.106` |
-| Previous release | `v0.105.0` (commit `61f72a130fe51d8e02f68b1aa81230d74c63f761`), until C27; `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
-| Documentation mirror | `v0.106.0` since C27 (kernel `main` at `b3b2c0c2` from C21, `25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
+| Kernel release | `v0.107.0` (commit `51bb44c2fad7b1371346ddd12d2e74501d4a5bf5`), since C37 |
+| Kernel image | `ghcr.io/jeremyandrews/trovato:0.107.0` (index digest `sha256:8c468af110b4ec0b97c78c92cf7595ece456ea60f878a4cbcaf52231279c0d62`) |
+| Plugin `api_version` | `0.107` |
+| Previous release | `v0.106.0` (commit `c151a776fc1a34b4d17b9e20d7afabfff62f358d`), until C37; `v0.105.0` (commit `61f72a130fe51d8e02f68b1aa81230d74c63f761`), until C27; `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
+| Documentation mirror | `v0.107.0` since C37 (`v0.106.0` from C27, kernel `main` at `b3b2c0c2` from C21, `25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
 | Compose project | `trovato-site` |
 | Site port (local) | `127.0.0.1:3080` |
 | Proxy port (local, Phase 8) | `127.0.0.1:8443` |
@@ -2577,3 +2577,20 @@ relay was needed.
 `c36-front-carousel-next-1440.png` and `c36-it-front-carousel-next-1440.png`
 (slide 2 after one press of next), `c36-why-1440.png` and
 `c36-it-why-1440.png`.
+
+## C37 — adopt kernel 0.107.0
+
+The pin moves to `v0.107.0` with `scripts/sync-kernel-release.sh --set-version 0.107.0`, and
+the documentation mirror is regenerated at that tag (37 documents, 85 images).
+
+- Kernel 0.107 removes `tap_api` (B419e). The sitemap, the markdown source and `/llms.txt`
+  are page routes: `MenuRoute::route` and `tap_page`, with the same `ApiRequest` and
+  `ApiResponse`.
+- It removes the unversioned `/api/...` paths. The comment form and
+  `scripts/check-moderation.sh` post to `/api/v1/item/{id}/comments`.
+- The kernel's Design Overview now names Drupal in its list of systems each design decision is
+  surveyed against. It is mirrored as written and is the third exception in
+  `checks/tests/drupal.rs` and `scripts/drupal-check.mjs`, by exact item id and address, with a
+  test that fails once it stops naming it.
+- Why now: trovato.rs is to run as a site of the hosted network on AWS, whose image carries
+  this plugin from `deploy/hosted/catalogue.toml`, and a 0.106 manifest does not load there.
