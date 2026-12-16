@@ -1,0 +1,14 @@
+# The Italian translation of Search that understands.
+# Read by config import (item_translation), which stores it in the kernel's
+# translation table. Each field keeps the shape the item itself stores.
+{
+  "item_id": "0193b000-0003-7000-8000-000000000015",
+  "language": "it",
+  "title": "Una ricerca che capisce",
+  "fields": {
+    "body": {
+      "value": "<p>Digitate nel campo di ricerca e i risultati compaiono nel browser all&#8217;istante, costruiti da un indice delle pagine pubblicate del sito; quella prima lista non fa mai un giro di andata e ritorno verso il server.</p>\n\n<p>Sopra a questo: il kernel può ampliare la vostra ricerca con termini collegati e trasmettere in streaming una breve sintesi scritta di ciò che ha trovato, entrambe le cose affidate al fornitore di IA che configurate. La ricerca funziona anche con JavaScript disattivato: la stessa richiesta viene inviata al server e torna come una normale pagina di risultati.</p>\n\n<p><a href=\"/learn/design-search\">L&#8217;architettura della ricerca</a> ha il progetto completo in quattro fasi.</p>",
+      "format": "filtered_html"
+    }
+  }
+}

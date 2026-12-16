@@ -7,7 +7,7 @@
 # row beside it, and re-exporting reproduces this file.
 #
 # `plugin: trovato_blog` is kept: the query still belongs to the plugin that
-# declares the content type. Claiming it for trovato_site would make an export
+# declares the content type. Claiming it for core would make an export
 # filtered by plugin miss it.
 query_id: blog_listing
 label: Blog

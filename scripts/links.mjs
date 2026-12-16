@@ -18,7 +18,10 @@ import { retryAfterMs } from "./ratelimit.mjs";
 const LISTINGS = ["/learn", "/news", "/blog", "/blog/archive"];
 const DOCS_PAGE = "/learn/tutorial-01-hello-trovato";
 // A word in a blog post and a documentation page, so the search has results.
-const SEARCHES = [["/search?q=downtime", "en"], ["/it/search?q=downtime", "it"]];
+// `engine=server`, because since kernel 0.107.0 (B284) a page that the
+// in-browser search serves carries no server results at all; this is the page
+// a reader with JavaScript off is sent on to.
+const SEARCHES = [["/search?q=downtime&engine=server", "en"], ["/it/search?q=downtime&engine=server", "it"]];
 
 async function get(url) {
   for (let attempt = 0; attempt < 3; attempt++) {

@@ -35,12 +35,13 @@ services:
 
   # The site.
   #
-  # PLUGINS_DIR, TEMPLATES_DIR and STATIC_DIR are colon-separated search paths.
-  # The image's own directory comes first and the site's overlay second, so the
-  # site wins every name collision and inherits everything it does not override.
-  # This is the whole mechanism by which the site is an external application.
+  # TEMPLATES_DIR and STATIC_DIR are colon-separated search paths. The image's
+  # own directory comes first and the site's second, so the site wins every name
+  # collision and inherits everything it does not override. This, and the config
+  # import, is the whole mechanism by which the site is an external application.
+  # The site has no plugin of its own, so PLUGINS_DIR is the image's alone.
   site:
-    image: ghcr.io/jeremyandrews/trovato:${TROVATO_VERSION:-0.106.0}
+    image: ghcr.io/jeremyandrews/trovato:${TROVATO_VERSION:-0.107.0}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${SITE_PORT:-3080}:3000"
@@ -83,12 +84,11 @@ services:
       ${AI_API_KEY_ENV:-AI_API_KEY}: ${AI_API_KEY:-}
       RUST_LOG: ${RUST_LOG:-info,tower_http=info,sqlx=warn}
       CRON_KEY: ${CRON_KEY:-local-development-cron-key}
-      PLUGINS_DIR: /app/plugins:/site/plugins
+      PLUGINS_DIR: /app/plugins
       TEMPLATES_DIR: /app/templates:/site/templates
       STATIC_DIR: /app/static:/site/static
       UPLOADS_DIR: /site-uploads
     volumes:
-      - ./overlay/plugins:/site/plugins:ro
       - ./templates:/site/templates:ro
       - ./static:/site/static:ro
       - ./config:/site/config:ro

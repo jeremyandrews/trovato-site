@@ -6,8 +6,8 @@
 #   ./scripts/run.sh --proxy  also start the front proxy, on PROXY_PORT (8081)
 #
 # The proxy is what production runs in front of the kernel: it serves /static
-# itself, sets Cache-Control on HTML, and maps /sitemap.xml onto the one the site
-# generates. Without it the site is complete and none of those three are true.
+# itself and sets Cache-Control on HTML. Without it the site is complete and
+# neither of those is true.
 #
 # Everything it touches is scoped to the compose project named below. It never
 # runs a global docker prune and never removes anything it did not create.
@@ -28,12 +28,8 @@ ADMIN_PASS="${ADMIN_PASS:-trovato-local-admin}"
 SITE_NAME="${SITE_NAME:-Trovato}"
 SITE_SLOGAN="${SITE_SLOGAN:-A content management system written in Rust.}"
 
-# The plugins the site turns on. Every one of them already ships in the kernel
-# image; the site enables what exists rather than rebuilding it. `trovato_site`
-# is the only one this repository builds.
-SITE_PLUGINS=(
-    trovato_site
-)
+# The plugins the site turns on. Every one of them ships in the kernel image;
+# the site enables what exists and builds no plugin of its own.
 IMAGE_PLUGINS=(
     trovato_blog
     trovato_seo
@@ -100,8 +96,6 @@ if [ "${1:-}" = "--fresh" ] || [ "${2:-}" = "--fresh" ]; then
     dc down -v --remove-orphans
 fi
 
-./scripts/build-overlay.sh
-
 echo "==> Starting the stack"
 dc up -d --wait site
 
@@ -109,7 +103,7 @@ echo "==> Waiting for the site to answer"
 wait_for_site
 
 echo "==> Installing plugins"
-for name in "${IMAGE_PLUGINS[@]}" "${SITE_PLUGINS[@]}"; do
+for name in "${IMAGE_PLUGINS[@]}"; do
     in_site ./trovato plugin install "$name" >/dev/null 2>&1 \
         || in_site ./trovato plugin enable "$name" >/dev/null 2>&1 \
         || echo "    WARNING: could not enable ${name}"
@@ -118,7 +112,7 @@ done
 
 # A plugin's content types are registered when the kernel loads it, so the
 # server has to come back up after the install before config import can
-# reference `news` or `front_page`.
+# reference `blog` or `media`.
 echo "==> Restarting the site so the new plugins are loaded"
 dc restart site >/dev/null
 wait_for_site
@@ -130,7 +124,8 @@ echo "==> Importing the site config"
 in_site ./trovato config import /site/config
 
 # `config import` reads one directory and does not recurse, so the generated
-# documentation set is its own import. Same precedent as the kernel tutorial's
+# documentation set, with the redirects from the old markdown addresses, is its
+# own import. Same precedent as the kernel tutorial's
 # seed-italian/ directory, and it keeps 36 machine-written files out of the
 # directory a person edits by hand.
 echo "==> Importing the mirrored documentation"
@@ -147,9 +142,8 @@ dc restart site >/dev/null
 wait_for_site
 
 # One cron tick, so the site is complete when this command finishes rather than
-# a minute later. The cron container runs every 60 seconds from here on; what
-# this first tick does is bring the translations across from configuration into
-# the kernel's translation table, which is the site plugin's tap_cron.
+# a minute later. The cron container runs every 60 seconds from here on. The
+# translations need no tick: config import stores them.
 echo "==> Running cron once"
 curl -fsS -o /dev/null -m 30 -X POST "${BASE}/cron/${CRON_KEY:-local-development-cron-key}" || true
 

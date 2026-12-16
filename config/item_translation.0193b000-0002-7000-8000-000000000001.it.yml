@@ -1,0 +1,14 @@
+# The Italian translation of Twenty fields, one row.
+# Read by config import (item_translation), which stores it in the kernel's
+# translation table. Each field keeps the shape the item itself stores.
+{
+  "item_id": "0193b000-0002-7000-8000-000000000001",
+  "language": "it",
+  "title": "Venti campi, una riga",
+  "fields": {
+    "field_body": {
+      "value": "<p>Trovato è un sistema di gestione dei contenuti scritto in Rust. In Trovato chi costruisce un sito definisce un tipo di contenuto, un genere di contenuto come un articolo, aggiungendogli dei campi. Non serve scrivere codice. Trovato chiama item un singolo contenuto.</p>\n<p>Ogni item è una riga nel database. Alcune cose che ogni item ha, come il titolo e l&#8217;autore, sono colonne normali. Ogni altro campo sta in una sola colonna JSONB (il tipo JSON di PostgreSQL). Venti campi sono quindi venti chiavi in quella colonna, e caricare l&#8217;item è una sola query su indice. Aggiungere un campo a un tipo di contenuto non cambia lo schema del database. Trovato conserva anche ogni versione salvata di un item come una revisione a cui potete tornare: ogni salvataggio dall&#8217;editor o dall&#8217;item API (le funzioni di Trovato per leggere e scrivere contenuti) ne scrive una. E sui tipi di contenuto scelti dal sito, un editor può salvare una bozza che i visitatori non vedono finché non viene pubblicata.</p>\n",
+      "format": "filtered_html"
+    }
+  }
+}

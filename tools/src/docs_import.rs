@@ -8,6 +8,16 @@
 //! output is committed, so a deploy imports it like any other config and
 //! production needs nothing from the machine that ran this.
 //!
+//! Besides each page's item and alias it writes three things the site serves
+//! about its documentation:
+//!
+//! - each page's markdown source, as `static/docs/raw/<slug>.md`, which the
+//!   kernel's static handler serves as text and the page links to;
+//! - a 301 from the address that markdown used to have, `/learn/raw/<slug>`,
+//!   as a `redirect` row for the kernel's redirects plugin;
+//! - `config/variable.llms_txt.yml`, the text the kernel serves at
+//!   `/llms.txt`, which lists every page and its markdown.
+//!
 //! Images too: a document that shows a screenshot references it relative to its
 //! own directory (`images/part-01/installer-welcome.png`), and the mirror is
 //! not a mirror if those pixels stay behind in the kernel repository. Every
@@ -42,7 +52,14 @@ use docs::Doc;
 /// kernel's main branch. Every document and every image comes from this one
 /// ref, so the site shows one consistent snapshot. Written from `docs_ref` in
 /// `kernel-release.toml` by `scripts/sync-kernel-release.sh`; edit it there.
-const REF: &str = "v0.106.0";
+const REF: &str = "c151a776fc1a34b4d17b9e20d7afabfff62f358d";
+
+/// The release tag that names `REF`, when `REF` is the commit of a release;
+/// empty otherwise. The documents are still fetched at `REF`, but a reader is
+/// told the release, and the links name it. Written from `docs_ref_release`
+/// in `kernel-release.toml` by `scripts/sync-kernel-release.sh`, which checks
+/// that the tag names that commit; edit it there.
+const REF_RELEASE: &str = "v0.106.0";
 
 const REPO: &str = "jeremyandrews/trovato";
 
@@ -52,6 +69,10 @@ const REPO: &str = "jeremyandrews/trovato";
 /// machine and in every database, and re-importing updates a row rather than
 /// adding one beside it. Randomly generated once, then fixed forever.
 const NAMESPACE: uuid::Uuid = uuid::uuid!("0193b000-0006-7000-8000-000000000000");
+
+/// Where every absolute URL in `/llms.txt` starts. The review deployment
+/// rewrites it to its own origin (`deploy/k3s/lib.sh`).
+const BASE_URL: &str = "https://trovato.rs";
 
 /// The live stage.
 const LIVE_STAGE: &str = "0193a5a0-0000-7000-8000-000000000001";
@@ -69,6 +90,7 @@ fn main() -> std::process::ExitCode {
     let root = repo_root();
 
     let config_dir = root.join("config/docs");
+    let raw_dir = root.join("static/docs/raw");
 
     let mut fetched: BTreeMap<&'static str, String> = BTreeMap::new();
     for doc in docs::all() {
@@ -142,7 +164,14 @@ fn main() -> std::process::ExitCode {
             config_dir.join(format!("url_alias.{}.yml", alias_id(doc.slug))),
             alias_yaml(doc),
         );
+        files.insert(
+            config_dir.join(format!("redirect.{}.yml", redirect_id(doc.slug))),
+            redirect_yaml(doc),
+        );
+        files.insert(raw_dir.join(format!("{}.md", doc.slug)), markdown.clone());
     }
+
+    files.insert(root.join("config/variable.llms_txt.yml"), llms_txt_yaml());
 
     let images_dir = root.join("static/docs/images");
     let mut images: BTreeMap<PathBuf, Vec<u8>> = BTreeMap::new();
@@ -161,7 +190,7 @@ fn main() -> std::process::ExitCode {
     }
 
     files.insert(
-        root.join("config/gather_query.trovato_site.docs_index.yml"),
+        root.join("config/gather_query.site.docs_index.yml"),
         docs_index_query(),
     );
     // `canonical_url` on a gather query only creates the redirect from
@@ -173,8 +202,11 @@ fn main() -> std::process::ExitCode {
         index_alias(),
     );
 
-    let mut changed = write_all(&files, check_only);
-    changed.extend(write_all_bytes(&images, check_only));
+    // Every file that could not be written or removed. A run with any fails,
+    // so a half written import is never mistaken for a finished one.
+    let mut failures: Vec<String> = Vec::new();
+    let mut changed = write_all(&files, check_only, &mut failures);
+    changed.extend(write_all_bytes(&images, check_only, &mut failures));
 
     // Anything left over from a document that used to be mirrored and is not any
     // more. A generator that only writes leaves the site serving pages that its
@@ -182,12 +214,13 @@ fn main() -> std::process::ExitCode {
     // recursively, so a screenshot the documentation stopped showing does not
     // stay published.
     let mut stale = find_stale(&config_dir, &files);
+    stale.extend(find_stale(&raw_dir, &files));
     stale.extend(find_stale_images(&images_dir, &images));
     stale.sort();
     for path in &stale {
         println!("  stale: {}", relative(&root, path));
-        if !check_only {
-            let _ = std::fs::remove_file(path);
+        if !check_only && let Err(e) = std::fs::remove_file(path) {
+            failures.push(format!("could not remove {}: {e}", path.display()));
         }
     }
 
@@ -202,6 +235,14 @@ fn main() -> std::process::ExitCode {
         changed.len(),
         stale.len()
     );
+
+    if !failures.is_empty() {
+        eprintln!("\nthe import is incomplete:");
+        for failure in &failures {
+            eprintln!("  {failure}");
+        }
+        return std::process::ExitCode::FAILURE;
+    }
 
     if check_only && (!changed.is_empty() || !stale.is_empty()) {
         eprintln!("\nthe import is not up to date. Run it and commit the result:");
@@ -246,26 +287,38 @@ fn raw_url(source: &str) -> String {
 
 /// Where a reader edits it.
 fn edit_url(source: &str) -> String {
-    format!("https://github.com/{REPO}/blob/{REF}/{source}")
+    format!("https://github.com/{REPO}/blob/{}/{source}", shown_ref())
 }
 
-/// Whether the ref is a commit rather than a release tag.
+/// The ref as links and words name it: the release that carries `REF` when
+/// there is one, otherwise `REF` itself.
+fn shown_ref() -> &'static str {
+    if REF_RELEASE.is_empty() {
+        REF
+    } else {
+        REF_RELEASE
+    }
+}
+
+/// Whether the ref shown is a commit rather than a release tag.
 fn ref_is_commit() -> bool {
-    REF.len() == 40 && REF.chars().all(|c| c.is_ascii_hexdigit())
+    let r = shown_ref();
+    r.len() == 40 && r.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// The ref as a reader sees it: the release, or the commit on main.
 fn ref_in_words() -> String {
+    let r = shown_ref();
     if ref_is_commit() {
-        format!("commit {} on its main branch", &REF[..8])
+        format!("commit {} on its main branch", &r[..8])
     } else {
-        format!("release {REF}")
+        format!("release {r}")
     }
 }
 
 /// The same, in Italian, for the description on `/it/learn`.
 fn ref_in_words_it() -> String {
-    ref_in_words_it_for(REF)
+    ref_in_words_it_for(shown_ref())
 }
 
 /// `ref_in_words_it` for any ref: a commit by its first eight characters, a
@@ -334,8 +387,11 @@ fn resolve_link(from: &str, link: &str) -> Option<String> {
     // A section link keeps its section on GitHub too, which renders a heading
     // with the same anchor the Markdown names.
     Some(match fragment {
-        Some(f) => format!("https://github.com/{REPO}/blob/{REF}/{joined}#{f}"),
-        None => format!("https://github.com/{REPO}/blob/{REF}/{joined}"),
+        Some(f) => format!(
+            "https://github.com/{REPO}/blob/{}/{joined}#{f}",
+            shown_ref()
+        ),
+        None => format!("https://github.com/{REPO}/blob/{}/{joined}", shown_ref()),
     })
 }
 
@@ -418,10 +474,12 @@ fn item_yaml(
     next: Option<&Doc>,
 ) -> String {
     let mut fields = serde_json::Map::new();
-    fields.insert("html".into(), serde_json::Value::String(html.to_string()));
+    // In `full_html`, which keeps `class` on every tag, so the highlighting
+    // survives. The markdown is not a field: it is written beside the item as
+    // a static file, `raw_url`.
     fields.insert(
-        "markdown".into(),
-        serde_json::Value::String(markdown.to_string()),
+        "html".into(),
+        serde_json::json!({ "value": html, "format": "full_html" }),
     );
     fields.insert(
         "source_path".into(),
@@ -433,7 +491,7 @@ fn item_yaml(
     );
     fields.insert(
         "raw_url".into(),
-        serde_json::Value::String(format!("/learn/raw/{}", doc.slug)),
+        serde_json::Value::String(raw_path(doc.slug)),
     );
     fields.insert(
         "section".into(),
@@ -523,8 +581,9 @@ fn item_yaml(
     let body = serde_yml::to_string(&item).unwrap_or_default();
     format!(
         "# Generated by `cargo run -p tools --bin docs-import`. Do not edit.\n\
-         # Mirrored from {REPO} {source} at {REF}.\n{body}",
-        source = doc.source
+         # Mirrored from {REPO} {source} at {at}.\n{body}",
+        source = doc.source,
+        at = shown_ref()
     )
 }
 
@@ -551,12 +610,111 @@ fn alias_yaml(doc: &Doc) -> String {
     format!("# Generated by `cargo run -p tools --bin docs-import`. Do not edit.\n{body}")
 }
 
+/// Where a page's markdown is served: a static file the importer writes.
+fn raw_path(slug: &str) -> String {
+    format!("/static/docs/raw/{slug}.md")
+}
+
+fn redirect_id(slug: &str) -> uuid::Uuid {
+    uuid::Uuid::new_v5(&NAMESPACE, format!("redirect:raw:{slug}").as_bytes())
+}
+
+/// A 301 from the address a page's markdown had until the site plugin was
+/// removed, `/learn/raw/<slug>`, to the static file that replaced it.
+fn redirect_yaml(doc: &Doc) -> String {
+    let redirect = serde_json::json!({
+        "id": redirect_id(doc.slug).to_string(),
+        "source": format!("/learn/raw/{}", doc.slug),
+        "destination": raw_path(doc.slug),
+        "status_code": 301,
+        "language": "en",
+        "created": GENERATED_AT,
+    });
+    let body = serde_yml::to_string(&redirect).unwrap_or_default();
+    format!("# Generated by `cargo run -p tools --bin docs-import`. Do not edit.\n{body}")
+}
+
+/// `config/variable.llms_txt.yml`: the text the kernel serves at `/llms.txt`.
+fn llms_txt_yaml() -> String {
+    let docs: Vec<(String, String)> = docs::all()
+        .iter()
+        .map(|d| (d.title.to_string(), d.slug.to_string()))
+        .collect();
+    let variable = serde_json::json!({ "key": "llms_txt", "value": llms_txt(&docs) });
+    let body = serde_yml::to_string(&variable).unwrap_or_default();
+    format!(
+        "# Generated by `cargo run -p tools --bin docs-import`. Do not edit.\n\
+         #\n\
+         # The site described for something that reads rather than browses, in the\n\
+         # llms.txt convention: a title, a summary, then linked sections. The\n\
+         # kernel serves it at /llms.txt as text/plain. The document list is the\n\
+         # importer's own manifest, so it cannot name a page that is not mirrored.\n\
+         {body}"
+    )
+}
+
+/// The llms.txt text, listing `docs` as (title, slug) pairs in reading order.
+fn llms_txt(docs: &[(String, String)]) -> String {
+    let mut out = String::from("# Trovato\n\n");
+    out.push_str(
+        "> A content management system written in Rust. Content is one row per item, with \
+         all its fields in one JSONB column rather than a table per field; plugins are \
+         WebAssembly modules that reach only what they declare; queries are built with \
+         Gather, a type-safe query engine.\n\n",
+    );
+    out.push_str(
+        "This file lists the site's documentation and the markdown each page was rendered \
+         from. Each \"markdown at\" link below is the source text, unrendered.\n\n",
+    );
+
+    out.push_str("## Documentation\n\n");
+    for (title, slug) in docs {
+        out.push_str(&format!(
+            "- [{title}]({BASE_URL}/learn/{slug}): markdown at {BASE_URL}{}\n",
+            raw_path(slug),
+        ));
+    }
+
+    out.push_str("\n## The site\n\n");
+    for (path, description) in [
+        (
+            "/why",
+            "The architecture argument, at length, including what is not done.",
+        ),
+        (
+            "/get-started",
+            "Running Trovato, with Docker or from source.",
+        ),
+        (
+            "/rust",
+            "The stack by name, the pinned toolchain, and how to write a plugin.",
+        ),
+        (
+            "/community",
+            "Contributing, the code of conduct, and how Trovato is built.",
+        ),
+        (
+            "/accessibility",
+            "What is tested, how, and what is known to be missing.",
+        ),
+        ("/blog", "Longer pieces about how Trovato works."),
+        ("/news", "Releases and changes."),
+    ] {
+        out.push_str(&format!("- [{path}]({BASE_URL}{path}): {description}\n"));
+    }
+
+    out.push_str("\n## Source\n\n");
+    out.push_str("- [The kernel](https://github.com/jeremyandrews/trovato)\n");
+    out.push_str("- [This website](https://github.com/jeremyandrews/trovato-site)\n");
+    out
+}
+
 /// The listing behind `/learn`.
 ///
 /// The Italian description rides in `display.header`. A gather query has one
 /// `description` and no per language copy of it on the pinned kernel, and the
 /// kernel never renders `display.header` itself: only the site's own
-/// `gather/query--trovato_site.docs_index.html` reads it, and prints it with
+/// `gather/query--site.docs_index.html` reads it, and prints it with
 /// `lang="it"` beside the English one.
 fn docs_index_query() -> String {
     let at = ref_in_words();
@@ -578,7 +736,7 @@ fn docs_index_query() -> String {
          #\n\
          # `display.header` holds the Italian description, which /it/learn prints.\n\
          # The kernel never renders it; only the site's docs index template does.\n\
-         query_id: trovato_site.docs_index\n\
+         query_id: site.docs_index\n\
          label: Learn\n\
          description: The Trovato documentation, copied from Trovato’s repository at {at}.{newer}\n\
          definition:\n\
@@ -604,7 +762,7 @@ fn docs_index_query() -> String {
          \x20   enabled: false\n\
          \x20   show_count: false\n\
          \x20   style: full\n\
-         plugin: trovato_site\n"
+         plugin: core\n"
     )
 }
 
@@ -616,7 +774,7 @@ fn index_alias_id() -> uuid::Uuid {
 fn index_alias() -> String {
     let alias = serde_json::json!({
         "id": index_alias_id().to_string(),
-        "source": "/gather/trovato_site.docs_index",
+        "source": "/gather/site.docs_index",
         "alias": "/learn",
         "language": "en",
         "stage_id": LIVE_STAGE,
@@ -644,7 +802,11 @@ fn order_of(slug: &str) -> usize {
 }
 
 /// Write every file whose content would change, and return those paths.
-fn write_all(files: &BTreeMap<PathBuf, String>, check_only: bool) -> Vec<PathBuf> {
+fn write_all(
+    files: &BTreeMap<PathBuf, String>,
+    check_only: bool,
+    failures: &mut Vec<String>,
+) -> Vec<PathBuf> {
     let mut changed = Vec::new();
     for (path, content) in files {
         let current = std::fs::read_to_string(path).ok();
@@ -659,14 +821,18 @@ fn write_all(files: &BTreeMap<PathBuf, String>, check_only: bool) -> Vec<PathBuf
             let _ = std::fs::create_dir_all(parent);
         }
         if let Err(e) = std::fs::write(path, content) {
-            eprintln!("could not write {}: {e}", path.display());
+            failures.push(format!("could not write {}: {e}", path.display()));
         }
     }
     changed
 }
 
 /// Write every image whose bytes would change, and return those paths.
-fn write_all_bytes(files: &BTreeMap<PathBuf, Vec<u8>>, check_only: bool) -> Vec<PathBuf> {
+fn write_all_bytes(
+    files: &BTreeMap<PathBuf, Vec<u8>>,
+    check_only: bool,
+    failures: &mut Vec<String>,
+) -> Vec<PathBuf> {
     let mut changed = Vec::new();
     for (path, content) in files {
         let current = std::fs::read(path).ok();
@@ -681,7 +847,7 @@ fn write_all_bytes(files: &BTreeMap<PathBuf, Vec<u8>>, check_only: bool) -> Vec<
             let _ = std::fs::create_dir_all(parent);
         }
         if let Err(e) = std::fs::write(path, content) {
-            eprintln!("could not write {}: {e}", path.display());
+            failures.push(format!("could not write {}: {e}", path.display()));
         }
     }
     changed
@@ -743,11 +909,12 @@ fn relative(root: &Path, path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        REF, REPO, docs_index_query, join, ref_in_words_it, ref_in_words_it_for, resolve_link,
+        REPO, docs_index_query, join, ref_in_words_it, ref_in_words_it_for, resolve_link,
+        shown_ref, write_all,
     };
 
     fn github(path: &str) -> String {
-        format!("https://github.com/{REPO}/blob/{REF}/{path}")
+        format!("https://github.com/{REPO}/blob/{}/{path}", shown_ref())
     }
 
     #[test]
@@ -831,6 +998,30 @@ mod tests {
         assert!(it.contains("La documentazione di Trovato"), "{it}");
         assert!(it.contains(&ref_in_words_it()), "{it}");
         assert!(!it.contains(" the "), "English in the Italian line: {it}");
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn a_file_that_cannot_be_written_is_a_failure() {
+        let dir = std::env::temp_dir().join(format!("docs-import-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a scratch directory");
+        // A plain file where a directory has to be: nothing can be written under it.
+        let blocker = dir.join("raw");
+        std::fs::write(&blocker, "a file, not a directory").expect("the blocking file");
+        let mut files = std::collections::BTreeMap::new();
+        files.insert(blocker.join("install.md"), "text".to_string());
+        files.insert(dir.join("ok.md"), "text".to_string());
+        let mut failures = Vec::new();
+        let changed = write_all(&files, false, &mut failures);
+        assert_eq!(changed.len(), 2);
+        assert_eq!(failures.len(), 1, "{failures:?}");
+        assert!(failures[0].contains("install.md"), "{failures:?}");
+        assert_eq!(
+            std::fs::read_to_string(dir.join("ok.md")).ok().as_deref(),
+            Some("text")
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

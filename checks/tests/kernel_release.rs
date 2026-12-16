@@ -1,18 +1,15 @@
-//! The pinned Trovato release is declared in eleven places. This is the test that
-//! keeps every copy equal to the one that is authored.
+//! The pinned Trovato release is declared in several places. This is the test
+//! that keeps every copy equal to the one that is authored.
 //!
 //! `kernel-release.toml` is the authored one. Everything else is written from it
-//! by `scripts/sync-kernel-release.sh`: the `rev` on the SDK dependency, which
-//! cargo insists on as a literal; the plugin's `api_version`, which the kernel
-//! refuses at load if it exceeds its own; the image tag in the environment files
+//! by `scripts/sync-kernel-release.sh`: the image tag in the environment files
 //! and in the `${TROVATO_VERSION:-…}` fallbacks that make the documented commands
-//! work without an exported variable; the ref the docs importer mirrors from,
-//! authored beside the pin as `docs_ref`; and the generated blocks in
-//! `README.md` and `static/brand/PROVENANCE.md`.
+//! work without an exported variable; the review image's base; the ref the docs
+//! importer mirrors from, authored beside the pin as `docs_ref`; and the
+//! generated blocks in `README.md` and `static/brand/PROVENANCE.md`.
 //!
-//! A disagreement here is not cosmetic. The site would build its plugin against
-//! one kernel and run it on another, and the failure surfaces as a plugin refused
-//! at load, long after the edit that caused it.
+//! A disagreement here is not cosmetic. The local stack, the review image and
+//! the documentation would each describe a different kernel.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::path::Path;
@@ -51,24 +48,10 @@ fn docs_ref() -> String {
     field("docs_ref")
 }
 
-/// The plugin API version, which is the release's major and minor.
-fn api_version() -> String {
-    let v = version();
-    let (major_minor, _patch) = v
-        .rsplit_once('.')
-        .unwrap_or_else(|| panic!("{v} is a three part version"));
-    major_minor.to_string()
-}
-
 /// Every place that must agree, as (file, the string it has to contain).
 fn expectations() -> Vec<(&'static str, String)> {
     let v = version();
     vec![
-        ("Cargo.toml", format!("rev = \"{}\"", rev())),
-        (
-            "plugins/trovato_site/trovato_site.info.toml",
-            format!("api_version = \"{}\"", api_version()),
-        ),
         (".env.example", format!("TROVATO_VERSION={v}")),
         (".env.production.example", format!("TROVATO_VERSION={v}")),
         ("docker-compose.yml", format!("${{TROVATO_VERSION:-{v}}}")),
@@ -83,6 +66,13 @@ fn expectations() -> Vec<(&'static str, String)> {
         (
             "tools/src/docs_import.rs",
             format!("const REF: &str = \"{}\";", docs_ref()),
+        ),
+        (
+            "tools/src/docs_import.rs",
+            format!(
+                "const REF_RELEASE: &str = \"{}\";",
+                field("docs_ref_release")
+            ),
         ),
     ]
 }
@@ -128,11 +118,11 @@ fn the_generated_documentation_blocks_name_the_pinned_release() {
         );
     }
     // The README block carries the derived values too, so that a reader who never
-    // opens kernel-release.toml still sees the api_version the plugin declares.
+    // opens kernel-release.toml still sees the tag, the commit and the image.
     let readme = generated_block("README.md");
     for expected in [
         format!("v{v}"),
-        format!("api_version = \"{}\"", api_version()),
+        format!("`{}`", &rev()[..8]),
         format!("ghcr.io/jeremyandrews/trovato:{v}"),
     ] {
         assert!(
@@ -143,9 +133,8 @@ fn the_generated_documentation_blocks_name_the_pinned_release() {
     }
 }
 
-/// The rev is a forty character hex commit, not a tag or a branch. A branch name
-/// here would build a different kernel on different days and the lockfile would
-/// be the only record of which.
+/// The rev is a forty character hex commit, not a tag or a branch: the record of
+/// exactly which kernel the tag named when the pin moved.
 #[test]
 fn the_pinned_rev_is_a_commit() {
     let rev = rev();
@@ -182,5 +171,33 @@ fn the_docs_ref_is_the_release_tag_or_a_commit_for_this_pin() {
         "docs_ref is the commit {docs_ref}, chosen while the pin was {chosen_for}, \
          but the pin is now {version}; set docs_ref to {tag} or choose a commit again \
          and update docs_ref_for"
+    );
+}
+
+/// A release named for the docs commit is a release tag, and only beside a
+/// commit: a tag ref names its release already. That the tag names that very
+/// commit needs the network, so scripts/sync-kernel-release.sh checks it.
+#[test]
+fn the_docs_ref_release_is_empty_or_a_tag_beside_a_commit() {
+    let release = field("docs_ref_release");
+    if release.is_empty() {
+        return;
+    }
+    let docs_ref = docs_ref();
+    assert!(
+        docs_ref.len() == 40 && docs_ref.chars().all(|c| c.is_ascii_hexdigit()),
+        "docs_ref_release {release} is set, but docs_ref {docs_ref} is not a commit"
+    );
+    let parts: Vec<&str> = release
+        .strip_prefix('v')
+        .unwrap_or_default()
+        .split('.')
+        .collect();
+    assert!(
+        parts.len() == 3
+            && parts
+                .iter()
+                .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit())),
+        "docs_ref_release {release} is not a release tag like v0.106.0"
     );
 }

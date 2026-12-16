@@ -1,16 +1,20 @@
 // What this repository ships, read from its own config, for the tests: the
 // front page gallery and the /why body, in English (the item) and Italian
-// (the translations variable). Not a test file itself.
-import { readFileSync } from "node:fs";
+// (its item_translation file). Not a test file itself.
+import { readdirSync, readFileSync } from "node:fs";
 import { gallerySlides } from "../front-check.mjs";
+import { siteTranslations } from "../italian-check.mjs";
 
 const root = new URL("../../config/", import.meta.url);
 
-// The variable's value is a JSON object written after `value:`; read it as
-// JSON, so the tests do not depend on how the file is laid out.
 function translations() {
-  const text = readFileSync(new URL("variable.plugin.trovato_site.site_translations.yml", root), "utf8");
-  return JSON.parse(text.slice(text.indexOf("{", text.search(/^value:/m))));
+  return siteTranslations(
+    new Map(
+      readdirSync(root)
+        .filter((f) => f.startsWith("item_translation.") && f.endsWith(".yml"))
+        .map((f) => [f, readFileSync(new URL(f, root), "utf8")]),
+    ),
+  );
 }
 
 /** The front page's `proof` field in `lang` ("en" or "it"), the gallery in it. */

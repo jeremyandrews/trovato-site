@@ -13,9 +13,7 @@
 #    else, so an HTML page arrives with no caching policy at all and every cache
 #    between here and the reader invents one.
 #
-# 3. Terminate TLS and serve /sitemap.xml, which the kernel serves with relative
-#    <loc> values that the sitemap protocol does not permit. Both are configured
-#    in the site block below.
+# 3. Terminate TLS, configured in the production entry point.
 #
 # How the site is served lives in shared.caddy, imported below. This file is the
 # local entry point: one address, no certificate, no redirect. The production

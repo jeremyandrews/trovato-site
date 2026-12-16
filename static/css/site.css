@@ -136,6 +136,12 @@ th {
     font-weight: var(--weight-semibold);
 }
 
+/* A mirrored table's column alignment. The docs importer writes it as a class,
+   because the kernel's policy drops an inline style. */
+th.align-left, td.align-left { text-align: left; }
+th.align-right, td.align-right { text-align: right; }
+th.align-center, td.align-center { text-align: center; }
+
 /* ── Focus ───────────────────────────────────────────────────────────────── */
 
 :focus-visible {
@@ -769,6 +775,13 @@ button.site-nav__logout {
 
 /* ── Recent posts, as cards ──────────────────────────────────────────────── */
 
+/* The listing is a gather tile. The kernel wraps every tile in its label as an
+   `h3`; the listing carries its own `h2`, in both languages, so the label is
+   not shown. */
+.tile--front_listing > .tile__title {
+    display: none;
+}
+
 .front-listing {
     border-top: 1px solid var(--border);
     padding-top: var(--space-6);
@@ -784,8 +797,8 @@ button.site-nav__logout {
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
-/* The card is the plugin's markup restyled: the site does not own that HTML,
-   so everything here hangs off the classes it already emits. The dot in the
+/* Each post is a card, from the listing tile's template,
+   templates/elements/tile--gather_query--front_listing.html. The dot in the
    corner is the brand's found-dot, quiet until the card is hovered. */
 .front-listing__item {
     position: relative;

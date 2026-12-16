@@ -200,7 +200,7 @@ export function headingProblems(snap, expected = null) {
 }
 
 // The heading and description each language must show, from the text of
-// config/gather_query.trovato_site.docs_index.yml: the label and the
+// config/gather_query.site.docs_index.yml: the label and the
 // description in English; "Impara" and `display.header` in Italian.
 export function expectedHeadings(yaml) {
   const field = (re) => yaml.match(re)?.[1]?.trim() ?? null;

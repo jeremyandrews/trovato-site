@@ -5,7 +5,7 @@ path: /learn
 title: Learn
 weight: 20
 hidden: false
-plugin: trovato_site
+plugin: core
 stage_id: 0193a5a0-0000-7000-8000-000000000001
 created: 1785542400
 changed: 1785542400

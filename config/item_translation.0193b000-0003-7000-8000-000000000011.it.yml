@@ -1,0 +1,14 @@
+# The Italian translation of Fast at any scale.
+# Read by config import (item_translation), which stores it in the kernel's
+# translation table. Each field keeps the shape the item itself stores.
+{
+  "item_id": "0193b000-0003-7000-8000-000000000011",
+  "language": "it",
+  "title": "Veloce a ogni scala",
+  "fields": {
+    "body": {
+      "value": "<p>Trovato è scritto in Rust dall&#8217;inizio alla fine: il kernel, i plugin e Gather, il motore di query che costruisce i vostri elenchi, sono tutti Rust.</p>\n\n<p>Ogni contenuto, chiamato item, è una riga in PostgreSQL, con tutti i campi in un&#8217;unica colonna JSONB. Caricare un item per una pagina è una sola lettura, quali che siano i suoi campi:</p>\n\n<pre><code>SELECT title, fields FROM item WHERE id = $1;</code></pre>\n\n<p>Aggiungere un campo non cambia nulla nel modo in cui funziona quella lettura.</p>\n\n<p>I plugin girano compilati in WebAssembly dentro il kernel invece che come servizi separati, quindi una pagina costruita da più plugin si genera comunque in un solo processo, con una sola richiesta. Il progetto regge a dieci pagine, e regge a dieci milioni.</p>\n\n<p><a href=\"/learn/design-architecture\">L&#8217;architettura</a> approfondisce il resto.</p>",
+      "format": "filtered_html"
+    }
+  }
+}

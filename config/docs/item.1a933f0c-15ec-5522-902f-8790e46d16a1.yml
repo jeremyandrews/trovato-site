@@ -4,132 +4,68 @@ changed: 1785542400
 created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/Design-Overview.md
-  html: |
-    <span id="trovato-design-overview"></span>
-    <p>Trovato is a content management system written in Rust. It keeps content in PostgreSQL as JSONB, runs every feature as a sandboxed WebAssembly plugin, and holds no state in the server process, so any number of instances can run behind a load balancer. This page is the entry point to the design records: it says what the parts are and why they are shaped as they are, and it points to the document that goes deeper.</p>
-    <p>The code is at https://github.com/jeremyandrews/trovato. The kernel enables and plugins implement, so a feature that only its own routes depend on is a plugin and not a kernel service.</p>
-    <h2 id="the-core-model">The core model</h2>
-    <p>Everything is an item. A blog post, a page and a product listing are items. Each item has an item type, and any type can carry extra fields. Gather is the query engine that lists items by filter, sort and relationship, without writing SQL. Plugins extend the system through taps, which are named points where the kernel calls into them. A site is built from item types, gathers, tiles, categories and plugins, mostly without new code.</p>
-    <h2 id="the-stack">The stack</h2>
-    <table><thead><tr><th>Layer</th><th>Technology</th><th>Role</th></tr></thead><tbody>
-    <tr><td>HTTP</td><td>Axum on Tokio, with Tower middleware</td><td>Routing, sessions, security headers, rate limits</td></tr>
-    <tr><td>Database</td><td>PostgreSQL through SQLx</td><td>Items as JSONB, users, configuration, search vectors</td></tr>
-    <tr><td>Query building</td><td>SeaQuery</td><td>Parameterized SQL for Gather and the plugin database API</td></tr>
-    <tr><td>Cache and sessions</td><td>Redis, with moka in process</td><td>Shared cache with tag invalidation, sessions and locks. Plugin job queues are in PostgreSQL</td></tr>
-    <tr><td>Plugins</td><td>Wasmtime</td><td>Sandboxed modules loaded at run time, one instance per call from a pooling allocator</td></tr>
-    <tr><td>Templates</td><td>Tera</td><td>Renders the render tree, with theme templates layered over the kernel's</td></tr>
-    <tr><td>Files</td><td>Local disk or S3 compatible storage</td><td>Chosen by configuration behind one storage trait</td></tr>
-    <tr><td>Identifiers</td><td>UUIDv7</td><td>Time ordered primary keys</td></tr>
-    <tr><td>Observability</td><td>Gander request telemetry, Prometheus metrics, tracing</td><td>Per request spans, <code>/metrics</code>, structured logs</td></tr>
-    </tbody></table>
-    <h2 id="design-rules">Design rules</h2>
-    <ol>
-    <li>The server process holds no persistent state. Everything lives in PostgreSQL or Redis, so instances scale out without session affinity. The default file storage writes to a local directory, so several servers need a shared volume or S3 compatible storage for uploads.</li>
-    <li>Plugins are untrusted. They reach the kernel only through the host interfaces their manifest lists, defined in <code>crates/wit/kernel.wit</code>. The structured database API builds the SQL in the kernel. Only a plugin that declares <code>raw_sql</code> in its manifest sends SQL text, and the kernel parses it first.</li>
-    <li>Plugins do not return HTML strings. They return structured render elements as JSON. The kernel draws them through Tera templates. A plugin that returns a raw HTML string is trusted to have escaped its own output.</li>
-    <li>The plugin contract (the WIT surface, <code>trovato-sdk</code>, the manifest and the error codes) changes only by addition before 1.0. See <a href="/learn/design-versioning">Versioning</a>.</li>
-    </ol>
-    <h2 id="what-the-kernel-does">What the kernel does</h2>
-    <ul>
-    <li>Serves HTTP, sessions and authentication, and resolves menu routes to plugin handlers.</li>
-    <li>Loads plugins, checks their manifests and dispatches taps in weight order.</li>
-    <li>Stores items, revisions, item types, categories and users, and applies stages so a set of changes can be reviewed and published together.</li>
-    <li>Builds the render tree, runs the form alter tap and renders pages and forms.</li>
-    <li>Runs cron, queues and timers for plugin work, and serves files from the chosen storage.</li>
-    <li>Indexes content for search, using PostgreSQL full text search and a Pagefind export.</li>
-    <li>Routes AI requests to configured providers under permissions and budgets.</li>
-    </ul>
-    <h2 id="design-documents">Design documents</h2>
-    <table><thead><tr><th>Document</th><th>Covers</th></tr></thead><tbody>
-    <tr><td><a href="/learn/design-architecture">Architecture</a></td><td>Components, the stack in detail, the database schema</td></tr>
-    <tr><td><a href="/learn/design-content-model">Content model</a></td><td>Items, fields, revisions, stages, categories</td></tr>
-    <tr><td><a href="/learn/design-query-engine">Gather query engine</a></td><td>How Gather builds and runs queries</td></tr>
-    <tr><td><a href="/learn/design-plugin-system">Plugin and tap system</a></td><td>Loading, the sandbox, taps, the host boundary</td></tr>
-    <tr><td><a href="/learn/design-plugin-sdk">Plugin SDK</a></td><td>The types, macros and host functions a plugin builds against</td></tr>
-    <tr><td><a href="/learn/design-render-theme">Render tree, forms and themes</a></td><td>Render elements, the Form API, theming</td></tr>
-    <tr><td><a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/display.md">Display layer</a></td><td>Spreads, lenses and looks: how gathers, items and fields are shown (design)</td></tr>
-    <tr><td><a href="/learn/design-web-layer">Web layer</a></td><td>Routing, middleware, sessions, authentication</td></tr>
-    <tr><td><a href="/learn/design-infrastructure">Infrastructure</a></td><td>Files, cron, caching, error handling</td></tr>
-    <tr><td><a href="/learn/design-search">Search architecture</a></td><td>Full text search, the Pagefind export, the index pipeline</td></tr>
-    <tr><td><a href="/learn/design-ai">AI integration</a></td><td>Providers, budgets, the request tap, assistant features</td></tr>
-    <tr><td><a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/privacy-and-consent.md">Privacy and consent</a></td><td>Cookies, consent, privacy notices and user rights for a site and a hosted network, from primary legal sources, and the plan that builds them</td></tr>
-    <tr><td><a href="/learn/design-versioning">Versioning</a></td><td>One version for everything, the compatibility rule</td></tr>
-    <tr><td><a href="/learn/design-terminology">Terminology</a></td><td>The glossary of Trovato's words</td></tr>
-    </tbody></table>
-    <p>Other design records in this folder cover single topics, such as <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/themes.md">themes</a>, <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/stage-workflow.md">stage workflow</a>, <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/mail-queue.md">mail queue</a> and <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/upgrades-and-probes.md">upgrades and probes</a>.</p>
-    <h2 id="roadmap">Roadmap</h2>
-    <p>What is planned for 1.0 and after is in <a href="/learn/roadmap">ROADMAP.md</a>.</p>
-  markdown: |
-    # Trovato design overview
-
-    Trovato is a content management system written in Rust. It keeps content in PostgreSQL as JSONB, runs every feature as a sandboxed WebAssembly plugin, and holds no state in the server process, so any number of instances can run behind a load balancer. This page is the entry point to the design records: it says what the parts are and why they are shaped as they are, and it points to the document that goes deeper.
-
-    The code is at https://github.com/jeremyandrews/trovato. The kernel enables and plugins implement, so a feature that only its own routes depend on is a plugin and not a kernel service.
-
-    ## The core model
-
-    Everything is an item. A blog post, a page and a product listing are items. Each item has an item type, and any type can carry extra fields. Gather is the query engine that lists items by filter, sort and relationship, without writing SQL. Plugins extend the system through taps, which are named points where the kernel calls into them. A site is built from item types, gathers, tiles, categories and plugins, mostly without new code.
-
-    ## The stack
-
-    | Layer | Technology | Role |
-    |-------|-----------|------|
-    | HTTP | Axum on Tokio, with Tower middleware | Routing, sessions, security headers, rate limits |
-    | Database | PostgreSQL through SQLx | Items as JSONB, users, configuration, search vectors |
-    | Query building | SeaQuery | Parameterized SQL for Gather and the plugin database API |
-    | Cache and sessions | Redis, with moka in process | Shared cache with tag invalidation, sessions and locks. Plugin job queues are in PostgreSQL |
-    | Plugins | Wasmtime | Sandboxed modules loaded at run time, one instance per call from a pooling allocator |
-    | Templates | Tera | Renders the render tree, with theme templates layered over the kernel's |
-    | Files | Local disk or S3 compatible storage | Chosen by configuration behind one storage trait |
-    | Identifiers | UUIDv7 | Time ordered primary keys |
-    | Observability | Gander request telemetry, Prometheus metrics, tracing | Per request spans, `/metrics`, structured logs |
-
-    ## Design rules
-
-    1. The server process holds no persistent state. Everything lives in PostgreSQL or Redis, so instances scale out without session affinity. The default file storage writes to a local directory, so several servers need a shared volume or S3 compatible storage for uploads.
-    2. Plugins are untrusted. They reach the kernel only through the host interfaces their manifest lists, defined in `crates/wit/kernel.wit`. The structured database API builds the SQL in the kernel. Only a plugin that declares `raw_sql` in its manifest sends SQL text, and the kernel parses it first.
-    3. Plugins do not return HTML strings. They return structured render elements as JSON. The kernel draws them through Tera templates. A plugin that returns a raw HTML string is trusted to have escaped its own output.
-    4. The plugin contract (the WIT surface, `trovato-sdk`, the manifest and the error codes) changes only by addition before 1.0. See [Versioning](Versioning.md).
-
-    ## What the kernel does
-
-    - Serves HTTP, sessions and authentication, and resolves menu routes to plugin handlers.
-    - Loads plugins, checks their manifests and dispatches taps in weight order.
-    - Stores items, revisions, item types, categories and users, and applies stages so a set of changes can be reviewed and published together.
-    - Builds the render tree, runs the form alter tap and renders pages and forms.
-    - Runs cron, queues and timers for plugin work, and serves files from the chosen storage.
-    - Indexes content for search, using PostgreSQL full text search and a Pagefind export.
-    - Routes AI requests to configured providers under permissions and budgets.
-
-    ## Design documents
-
-    | Document | Covers |
-    |----------|--------|
-    | [Architecture](Architecture.md) | Components, the stack in detail, the database schema |
-    | [Content model](Design-Content-Model.md) | Items, fields, revisions, stages, categories |
-    | [Gather query engine](Design-Query-Engine.md) | How Gather builds and runs queries |
-    | [Plugin and tap system](Design-Plugin-System.md) | Loading, the sandbox, taps, the host boundary |
-    | [Plugin SDK](Design-Plugin-SDK.md) | The types, macros and host functions a plugin builds against |
-    | [Render tree, forms and themes](Design-Render-Theme.md) | Render elements, the Form API, theming |
-    | [Display layer](display.md) | Spreads, lenses and looks: how gathers, items and fields are shown (design) |
-    | [Web layer](Design-Web-Layer.md) | Routing, middleware, sessions, authentication |
-    | [Infrastructure](Design-Infrastructure.md) | Files, cron, caching, error handling |
-    | [Search architecture](search-architecture.md) | Full text search, the Pagefind export, the index pipeline |
-    | [AI integration](ai-integration.md) | Providers, budgets, the request tap, assistant features |
-    | [Privacy and consent](privacy-and-consent.md) | Cookies, consent, privacy notices and user rights for a site and a hosted network, from primary legal sources, and the plan that builds them |
-    | [Versioning](Versioning.md) | One version for everything, the compatibility rule |
-    | [Terminology](Terminology.md) | The glossary of Trovato's words |
-
-    Other design records in this folder cover single topics, such as [themes](themes.md), [stage workflow](stage-workflow.md), [mail queue](mail-queue.md) and [upgrades and probes](upgrades-and-probes.md).
-
-    ## Roadmap
-
-    What is planned for 1.0 and after is in [ROADMAP.md](../../ROADMAP.md).
+  html:
+    format: full_html
+    value: |
+      <span id="trovato-design-overview"></span>
+      <p>Trovato is a content management system written in Rust. It keeps content in PostgreSQL as JSONB, runs every feature as a sandboxed WebAssembly plugin, and holds no state in the server process, so any number of instances can run behind a load balancer. This page is the entry point to the design records: it says what the parts are and why they are shaped as they are, and it points to the document that goes deeper.</p>
+      <p>The code is at https://github.com/jeremyandrews/trovato. The kernel enables and plugins implement, so a feature that only its own routes depend on is a plugin and not a kernel service.</p>
+      <h2 id="the-core-model">The core model</h2>
+      <p>Everything is an item. A blog post, a page and a product listing are items. Each item has an item type, and any type can carry extra fields. Gather is the query engine that lists items by filter, sort and relationship, without writing SQL. Plugins extend the system through taps, which are named points where the kernel calls into them. A site is built from item types, gathers, tiles, categories and plugins, mostly without new code.</p>
+      <h2 id="the-stack">The stack</h2>
+      <table><thead><tr><th>Layer</th><th>Technology</th><th>Role</th></tr></thead><tbody>
+      <tr><td>HTTP</td><td>Axum on Tokio, with Tower middleware</td><td>Routing, sessions, security headers, rate limits</td></tr>
+      <tr><td>Database</td><td>PostgreSQL through SQLx</td><td>Items as JSONB, users, configuration, search vectors</td></tr>
+      <tr><td>Query building</td><td>SeaQuery</td><td>Parameterized SQL for Gather and the plugin database API</td></tr>
+      <tr><td>Cache and sessions</td><td>Redis, with moka in process</td><td>Shared cache with tag invalidation, sessions and locks. Plugin job queues are in PostgreSQL</td></tr>
+      <tr><td>Plugins</td><td>Wasmtime</td><td>Sandboxed modules loaded at run time, one instance per call from a pooling allocator</td></tr>
+      <tr><td>Templates</td><td>Tera</td><td>Renders the render tree, with theme templates layered over the kernel's</td></tr>
+      <tr><td>Files</td><td>Local disk or S3 compatible storage</td><td>Chosen by configuration behind one storage trait</td></tr>
+      <tr><td>Identifiers</td><td>UUIDv7</td><td>Time ordered primary keys</td></tr>
+      <tr><td>Observability</td><td>Gander request telemetry, Prometheus metrics, tracing</td><td>Per request spans, <code>/metrics</code>, structured logs</td></tr>
+      </tbody></table>
+      <h2 id="design-rules">Design rules</h2>
+      <ol>
+      <li>The server process holds no persistent state. Everything lives in PostgreSQL or Redis, so instances scale out without session affinity. The default file storage writes to a local directory, so several servers need a shared volume or S3 compatible storage for uploads.</li>
+      <li>Plugins are untrusted. They reach the kernel only through the host interfaces their manifest lists, defined in <code>crates/wit/kernel.wit</code>. The structured database API builds the SQL in the kernel. Only a plugin that declares <code>raw_sql</code> in its manifest sends SQL text, and the kernel parses it first.</li>
+      <li>Plugins do not return HTML strings. They return structured render elements as JSON. The kernel draws them through Tera templates. A plugin that returns a raw HTML string is trusted to have escaped its own output.</li>
+      <li>The plugin contract (the WIT surface, <code>trovato-sdk</code>, the manifest and the error codes) changes only by addition before 1.0. See <a href="/learn/design-versioning">Versioning</a>.</li>
+      </ol>
+      <h2 id="what-the-kernel-does">What the kernel does</h2>
+      <ul>
+      <li>Serves HTTP, sessions and authentication, and resolves menu routes to plugin handlers.</li>
+      <li>Loads plugins, checks their manifests and dispatches taps in weight order.</li>
+      <li>Stores items, revisions, item types, categories and users, and applies stages so a set of changes can be reviewed and published together.</li>
+      <li>Builds the render tree, runs the form alter tap and renders pages and forms.</li>
+      <li>Runs cron, queues and timers for plugin work, and serves files from the chosen storage.</li>
+      <li>Indexes content for search, using PostgreSQL full text search and a Pagefind export.</li>
+      <li>Routes AI requests to configured providers under permissions and budgets.</li>
+      </ul>
+      <h2 id="design-documents">Design documents</h2>
+      <table><thead><tr><th>Document</th><th>Covers</th></tr></thead><tbody>
+      <tr><td><a href="/learn/design-architecture">Architecture</a></td><td>Components, the stack in detail, the database schema</td></tr>
+      <tr><td><a href="/learn/design-content-model">Content model</a></td><td>Items, fields, revisions, stages, categories</td></tr>
+      <tr><td><a href="/learn/design-query-engine">Gather query engine</a></td><td>How Gather builds and runs queries</td></tr>
+      <tr><td><a href="/learn/design-plugin-system">Plugin and tap system</a></td><td>Loading, the sandbox, taps, the host boundary</td></tr>
+      <tr><td><a href="/learn/design-plugin-sdk">Plugin SDK</a></td><td>The types, macros and host functions a plugin builds against</td></tr>
+      <tr><td><a href="/learn/design-render-theme">Render tree, forms and themes</a></td><td>Render elements, the Form API, theming</td></tr>
+      <tr><td><a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/display.md">Display layer</a></td><td>Spreads, lenses and looks: how gathers, items and fields are shown (design)</td></tr>
+      <tr><td><a href="/learn/design-web-layer">Web layer</a></td><td>Routing, middleware, sessions, authentication</td></tr>
+      <tr><td><a href="/learn/design-infrastructure">Infrastructure</a></td><td>Files, cron, caching, error handling</td></tr>
+      <tr><td><a href="/learn/design-search">Search architecture</a></td><td>Full text search, the Pagefind export, the index pipeline</td></tr>
+      <tr><td><a href="/learn/design-ai">AI integration</a></td><td>Providers, budgets, the request tap, assistant features</td></tr>
+      <tr><td><a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/privacy-and-consent.md">Privacy and consent</a></td><td>Cookies, consent, privacy notices and user rights for a site and a hosted network, from primary legal sources, and the plan that builds them</td></tr>
+      <tr><td><a href="/learn/design-versioning">Versioning</a></td><td>One version for everything, the compatibility rule</td></tr>
+      <tr><td><a href="/learn/design-terminology">Terminology</a></td><td>The glossary of Trovato's words</td></tr>
+      </tbody></table>
+      <p>Other design records in this folder cover single topics, such as <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/themes.md">themes</a>, <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/stage-workflow.md">stage workflow</a>, <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/mail-queue.md">mail queue</a> and <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/upgrades-and-probes.md">upgrades and probes</a>.</p>
+      <h2 id="roadmap">Roadmap</h2>
+      <p>What is planned for 1.0 and after is in <a href="/learn/roadmap">ROADMAP.md</a>.</p>
   next_path: /learn/design-architecture
   next_title: Architecture
   prev_path: /learn/api-reference
   prev_title: API reference
-  raw_url: /learn/raw/design-overview
+  raw_url: /static/docs/raw/design-overview.md
   reading_minutes: 4
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'

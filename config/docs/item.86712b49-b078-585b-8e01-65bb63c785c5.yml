@@ -4,629 +4,278 @@ changed: 1785542400
 created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/tutorial/part-01-hello-trovato.md
-  html: |
-    <span id="part-1-hello-trovato"></span>
-    <p>By the end of this part you have a Trovato site running on your machine, a
-    <code>conference</code> content type you built yourself, three conferences, and a page at
-    <code>/conferences</code> that lists them, soonest first, each at a readable address like
-    <code>/conferences/rustconf-2027</code>. It is small, but it is the whole shape of a
-    Trovato site: a content type, items, a listing and URLs. Every later part adds
-    to it.</p>
-    <p>This tutorial builds <strong>Ritrovo</strong>, a site that lists technology conferences. In
-    Part 2 you swap your hand-built pieces for Ritrovo's real ones, so building
-    them by hand first is how you learn what they are.</p>
-    <table><tbody>
-    <tr><td style="text-align: left">You need</td><td style="text-align: left">Docker, a web browser, and (from Part 2) a Rust toolchain</td></tr>
-    <tr><td style="text-align: left">Kernel</td><td style="text-align: left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
-    <tr><td style="text-align: left">Ritrovo</td><td style="text-align: left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code> (from Part 2)</td></tr>
-    <tr><td style="text-align: left">Time</td><td style="text-align: left">about 30 minutes</td></tr>
-    </tbody></table>
-    <p>The kernel image is the nightly build of the kernel's <code>main</code> branch at commit
-    <code>cad74d6</code>. The tutorial runs that image and nothing else, so what you see
-    matches what the text says. Ritrovo's <code>kernel-release.toml</code> names an older
-    nightly, <code>nightly-3a3572d</code>. This one is newer, fixes several forms the later
-    parts use, and can import Ritrovo's Italian interface strings (Part 7).
-    Ritrovo's plugins are built for kernel API 0.106, and this kernel serves 0.106,
-    so they load on it unchanged.</p>
-    <h2 id="step-1-run-the-kernel">Step 1: Run the kernel</h2>
-    <p>Trovato needs PostgreSQL and Redis. You run all three in Docker, on one network
-    so they can find each other by name.</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> network create ritrovo</span>
+  html:
+    format: full_html
+    value: |
+      <span id="part-1-hello-trovato"></span>
+      <p>By the end of this part you have a Trovato site running on your machine, a
+      <code>conference</code> content type you built yourself, three conferences, and a page at
+      <code>/conferences</code> that lists them, soonest first, each at a readable address like
+      <code>/conferences/rustconf-2027</code>. It is small, but it is the whole shape of a
+      Trovato site: a content type, items, a listing and URLs. Every later part adds
+      to it.</p>
+      <p>This tutorial builds <strong>Ritrovo</strong>, a site that lists technology conferences. In
+      Part 2 you swap your hand-built pieces for Ritrovo's real ones, so building
+      them by hand first is how you learn what they are.</p>
+      <table><tbody>
+      <tr><td class="align-left">You need</td><td class="align-left">Docker, a web browser, and (from Part 2) a Rust toolchain</td></tr>
+      <tr><td class="align-left">Kernel</td><td class="align-left"><code>ghcr.io/jeremyandrews/trovato:nightly-cad74d6</code></td></tr>
+      <tr><td class="align-left">Ritrovo</td><td class="align-left"><code>jeremyandrews/ritrovo</code> at <code>f48b9a10ea42b81746d2665500c578d8345ec7a1</code> (from Part 2)</td></tr>
+      <tr><td class="align-left">Time</td><td class="align-left">about 30 minutes</td></tr>
+      </tbody></table>
+      <p>The kernel image is the nightly build of the kernel's <code>main</code> branch at commit
+      <code>cad74d6</code>. The tutorial runs that image and nothing else, so what you see
+      matches what the text says. Ritrovo's <code>kernel-release.toml</code> names an older
+      nightly, <code>nightly-3a3572d</code>. This one is newer, fixes several forms the later
+      parts use, and can import Ritrovo's Italian interface strings (Part 7).
+      Ritrovo's plugins are built for kernel API 0.106, and this kernel serves 0.106,
+      so they load on it unchanged.</p>
+      <h2 id="step-1-run-the-kernel">Step 1: Run the kernel</h2>
+      <p>Trovato needs PostgreSQL and Redis. You run all three in Docker, on one network
+      so they can find each other by name.</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> network create ritrovo</span>
 
-    <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-postgres<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> POSTGRES_USER=trovato<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>e</span> POSTGRES_PASSWORD=trovato<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>e</span> POSTGRES_DB=ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-pg:/var/lib/postgresql/data <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span>  pgvector/pgvector:pg16</span>
+      <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-postgres<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> POSTGRES_USER=trovato<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>e</span> POSTGRES_PASSWORD=trovato<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>e</span> POSTGRES_DB=ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>v</span> ritrovo-pg:/var/lib/postgresql/data <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span>  pgvector/pgvector:pg16</span>
 
-    <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-redis<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo redis:7-alpine</span>
-    </span></code></pre></figure>
-    <p>The Postgres image is plain Postgres 16 with the <code>pgvector</code> extension. Ritrovo
-    uses it in Part 9 to find similar conferences, and it costs nothing until then.</p>
-    <p>Give Postgres a few seconds to create its database, then start the kernel:</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-kernel<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> 3000:3000 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> DATABASE_URL=postgres://trovato:trovato@ritrovo-postgres:5432/ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> REDIS_URL=redis://ritrovo-redis:6379/0 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> CRON_KEY=tutorial-cron-key <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> COOKIE_SECURE=never <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
-    </span>  ghcr.io/jeremyandrews/trovato:nightly-cad74d6</span>
-    </span></code></pre></figure>
-    <p>Each setting is an environment variable:</p>
-    <ul>
-    <li><code>DATABASE_URL</code> and <code>REDIS_URL</code> point at the two containers you started.</li>
-    <li><code>CRON_KEY</code> is the secret in the URL that lets something outside the site
-    run its scheduled tasks. The kernel also runs them itself, as Part 2 shows.</li>
-    <li><code>COOKIE_SECURE=never</code> lets the session cookie travel over plain <code>http://</code>.
-    The kernel marks the cookie <code>Secure</code> by default. Chrome and Firefox make an
-    exception for <code>localhost</code>. Safari does not, and no browser does for another
-    host name or a LAN address. This line keeps sign-in working in every
-    browser. It stays on your machine; Part 8 says to drop it only for a
-    site served over HTTPS.</li>
-    </ul>
-    <p>On its first start the kernel creates its tables. Check that it is up:</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/health</span>
-    </span></code></pre></figure>
-    <p>You should see <code>{"status":"healthy"}</code> within a few seconds. If <code>curl</code> says the
-    connection was reset or the server sent an empty reply, the kernel is still
-    starting: try again. If it never
-    answers, <code>docker logs ritrovo-kernel</code> shows why. The usual cause is starting
-    the kernel before Postgres was ready; <code>docker restart ritrovo-kernel</code> fixes it.</p>
-    <h3 id="the-installer">The installer</h3>
-    <p>Open <a href="http://localhost:3000">http://localhost:3000</a>. A new site sends every request to the installer.</p>
-    <p><img src="/static/docs/images/part-01/installer-welcome.png" alt="The installer&#39;s first screen, with PostgreSQL, Redis and the migrations checked" /></p>
-    <ol>
-    <li><strong>Welcome</strong> checks the database, Redis and the migrations. Click
-    <strong>Continue</strong>.</li>
-    <li><strong>Create Admin Account</strong>: username <code>admin</code>, an email address such as
-    <code>admin@ritrovo.example</code>, and a password of at least 12 characters, typed
-    again under <strong>Confirm Password</strong>. This tutorial uses <code>ritrovo-tutorial-pw</code>.
-    Click <strong>Create Admin Account</strong>.</li>
-    <li><strong>Site Configuration</strong>: Site Name <code>Ritrovo</code>, Site Slogan
-    <code>Conferences worth the trip</code>, and a Site Email such as
-    <code>site@ritrovo.example</code>. Click <strong>Save and Continue</strong>.</li>
-    <li><strong>Installation Complete.</strong></li>
-    </ol>
-    <p>The installer does not sign you in. Go to <a href="http://localhost:3000/user/login">http://localhost:3000/user/login</a>
-    and sign in as <code>admin</code>.</p>
-    <p>The <strong>Admin</strong> pages live under <code>/admin</code>. The dashboard there shows your recent
-    items, anything waiting for review, and whether scheduled tasks are running.
-    Press <code>/</code> on any admin page, outside a text field, or click <strong>Quick search</strong>, to
-    find a screen by name. Your preferences (<code>/admin/preferences</code>) can add
-    Control+K (Command+K on a Mac).</p>
-    <p>The dashboard's <strong>Recent errors</strong> panel already lists
-    <code>JWT_SECRET is not configured; OAuth2 disabled</code>. The bundled OAuth2 plugin needs
-    a signing secret and has none yet. Nothing in this tutorial uses OAuth2. Part 8
-    sets the secret, and from then on the kernel stops logging it.</p>
-    <h2 id="step-2-a-content-type">Step 2: A content type</h2>
-    <p>Every piece of content in Trovato is an <strong>item</strong>. An item has a <strong>content
-    type</strong>, and the type says which fields the item has. A fresh site has a few
-    types already (Basic Page, Blog Post, Media). Ritrovo needs a <code>conference</code> type.
-    Pages, the bundled blog and menus need no code at all; <a href="/learn/building-your-first-site">Building your first
-    site</a> covers them.</p>
-    <p>Go to <strong>Structure &gt; Content types</strong> (<code>/admin/structure/types</code>) and click
-    <strong>Add content type</strong>. Fill in:</p>
-    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
-    <tr><td style="text-align: left">Name</td><td style="text-align: left"><code>Conference</code></td></tr>
-    <tr><td style="text-align: left">Machine name</td><td style="text-align: left"><code>conference</code></td></tr>
-    <tr><td style="text-align: left">Description</td><td style="text-align: left"><code>A tech conference or meetup event</code></td></tr>
-    <tr><td style="text-align: left">Title field label</td><td style="text-align: left"><code>Conference Name</code></td></tr>
-    <tr><td style="text-align: left">Published by default</td><td style="text-align: left">checked</td></tr>
-    </tbody></table>
-    <p>Leave the rest as it is and click <strong>Save content type</strong>.</p>
-    <h3 id="fields">Fields</h3>
-    <p>Click <strong>Manage fields of Conference</strong>
-    (<code>/admin/structure/types/conference/fields</code>). The table lists the built-in
-    Title. Below it is <strong>Add a new field</strong>. Add these nine fields, one at a time:
-    type the label, set the machine name, choose the type, click <strong>Add field</strong>.</p>
-    <table><thead><tr><th style="text-align: left">Label</th><th style="text-align: left">Machine name</th><th style="text-align: left">Type</th></tr></thead><tbody>
-    <tr><td style="text-align: left">Website URL</td><td style="text-align: left"><code>field_url</code></td><td style="text-align: left">Text (plain)</td></tr>
-    <tr><td style="text-align: left">Start Date</td><td style="text-align: left"><code>field_start_date</code></td><td style="text-align: left">Date</td></tr>
-    <tr><td style="text-align: left">End Date</td><td style="text-align: left"><code>field_end_date</code></td><td style="text-align: left">Date</td></tr>
-    <tr><td style="text-align: left">City</td><td style="text-align: left"><code>field_city</code></td><td style="text-align: left">Text (plain)</td></tr>
-    <tr><td style="text-align: left">Country</td><td style="text-align: left"><code>field_country</code></td><td style="text-align: left">Text (plain)</td></tr>
-    <tr><td style="text-align: left">Online</td><td style="text-align: left"><code>field_online</code></td><td style="text-align: left">Boolean</td></tr>
-    <tr><td style="text-align: left">CFP URL</td><td style="text-align: left"><code>field_cfp_url</code></td><td style="text-align: left">Text (plain)</td></tr>
-    <tr><td style="text-align: left">CFP End Date</td><td style="text-align: left"><code>field_cfp_end_date</code></td><td style="text-align: left">Date</td></tr>
-    <tr><td style="text-align: left">Summary</td><td style="text-align: left"><code>field_summary</code></td><td style="text-align: left">Text (long)</td></tr>
-    </tbody></table>
-    <p>The machine name fills itself in from the label. For Website URL it suggests
-    <code>field_website_url</code>: change it to <code>field_url</code>. The other eight suggestions are
-    already right. (A CFP is a call for papers, the window in which a conference
-    takes talk proposals.)</p>
-    <p>In Part 2 you import Ritrovo's own <code>conference</code> type over this one. It uses
-    exactly these machine names, so the conferences you are about to type keep their
-    values. A machine name and a field's type cannot change once the field exists.</p>
-    <p>Two fields need more. Click <strong>Edit Start Date</strong>, check <strong>Required</strong> and
-    <strong>Filterable and sortable</strong>, and save. Then edit End Date and check
-    <strong>Required</strong>.</p>
-    <p><strong>Filterable and sortable</strong> builds a database index on the field. Your listing
-    in Step 4 sorts on the start date, and with thousands of conferences in Part 2
-    the index is what keeps that sort fast. Turn it on only for fields you filter
-    or sort on: every index costs a little on every save. A field you never mark
-    is also indexed once a gather filters or sorts on it, and saving the field's
-    form sets it on or off for good.</p>
-    <p><img src="/static/docs/images/part-01/field-management.png" alt="The conference type&#39;s fields, with Start Date required and indexed" /></p>
-    <p>The add-field list has no File or rich text kind. Those fields come from
-    configuration, which Part 2 imports.</p>
-    <h2 id="step-3-three-conferences">Step 3: Three conferences</h2>
-    <p>Go to <strong>Content &gt; Add content</strong> (<code>/admin/content/add</code>) and choose
-    <strong>Conference</strong>. The kernel builds the form from the fields you defined: date
-    pickers for the dates, a checkbox for Online, a text area with a format
-    selector for Summary.</p>
-    <p><img src="/static/docs/images/part-01/content-add-form.png" alt="The form for a new conference" /></p>
-    <p>Create three conferences. Leave a field empty when the table has no value for
-    it, and keep <strong>Published</strong> checked.</p>
-    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">RustConf 2027</th><th style="text-align: left">EuroRust 2027</th><th style="text-align: left">WasmCon Online 2027</th></tr></thead><tbody>
-    <tr><td style="text-align: left">Conference Name</td><td style="text-align: left"><code>RustConf 2027</code></td><td style="text-align: left"><code>EuroRust 2027</code></td><td style="text-align: left"><code>WasmCon Online 2027</code></td></tr>
-    <tr><td style="text-align: left">Website URL</td><td style="text-align: left"><code>https://rustconf.com</code></td><td style="text-align: left"><code>https://eurorust.eu</code></td><td style="text-align: left"><code>https://wasmcon.dev</code></td></tr>
-    <tr><td style="text-align: left">Start Date</td><td style="text-align: left">2027-09-08</td><td style="text-align: left">2027-10-14</td><td style="text-align: left">2027-07-21</td></tr>
-    <tr><td style="text-align: left">End Date</td><td style="text-align: left">2027-09-10</td><td style="text-align: left">2027-10-15</td><td style="text-align: left">2027-07-22</td></tr>
-    <tr><td style="text-align: left">City</td><td style="text-align: left"><code>Portland</code></td><td style="text-align: left"><code>Paris</code></td><td style="text-align: left"></td></tr>
-    <tr><td style="text-align: left">Country</td><td style="text-align: left"><code>United States</code></td><td style="text-align: left"><code>France</code></td><td style="text-align: left"></td></tr>
-    <tr><td style="text-align: left">Online</td><td style="text-align: left"></td><td style="text-align: left"></td><td style="text-align: left">checked</td></tr>
-    <tr><td style="text-align: left">CFP URL</td><td style="text-align: left"><code>https://rustconf.com/cfp</code></td><td style="text-align: left"></td><td style="text-align: left"></td></tr>
-    <tr><td style="text-align: left">CFP End Date</td><td style="text-align: left">2027-05-15</td><td style="text-align: left"></td><td style="text-align: left"></td></tr>
-    <tr><td style="text-align: left">Summary</td><td style="text-align: left"><code>The official Rust conference.</code></td><td style="text-align: left"><code>Rust in Europe, two days of talks.</code></td><td style="text-align: left"><code>WebAssembly toolchains, runtimes and the component model.</code></td></tr>
-    </tbody></table>
-    <p>After each <strong>Save</strong> you land on the content list with a message like
-    <code>Done: Conference RustConf 2027 has been created.</code></p>
-    <p>Click a title in the list to open its edit form, then the <strong>View</strong> tab to open
-    the item. Every item has an address of the form <code>/item/{id}</code>, where the id is a
-    UUID. With no template of its own, the item page shows each field, most with its
-    label. Part 3 gives conferences a proper page.</p>
-    <p>The same item is JSON at <code>/api/v1/item/{id}</code>. Copy the id from the address bar:</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/api/v1/item/YOUR-ITEM-ID</span>
-    </span></code></pre></figure>
-    <p>The answer has the item's <code>title</code>, <code>status</code>, <code>created</code> and <code>changed</code> (Unix
-    timestamps), and its field values under <code>fields</code>, keyed by machine name.</p>
-    <h2 id="step-4-a-gather">Step 4: A gather</h2>
-    <p>You have conferences, but no page that lists them. A <strong>gather</strong> is a stored
-    query: which items, filtered how, sorted how, shown how. The kernel turns it
-    into SQL, adds a pager, and renders the result.</p>
-    <p>Go to <strong>Structure &gt; Gathers</strong> (<code>/admin/gather</code>) and click <strong>Create query</strong>.</p>
-    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
-    <tr><td style="text-align: left">Query ID</td><td style="text-align: left"><code>upcoming_conferences</code></td></tr>
-    <tr><td style="text-align: left">Label</td><td style="text-align: left"><code>Upcoming Conferences</code></td></tr>
-    <tr><td style="text-align: left">Description</td><td style="text-align: left"><code>Published conferences, soonest first</code></td></tr>
-    <tr><td style="text-align: left">Base table</td><td style="text-align: left">Content</td></tr>
-    </tbody></table>
-    <p>Click <strong>Add filter</strong> three times and fill in each row:</p>
-    <table><thead><tr><th style="text-align: left">Field name</th><th style="text-align: left">Operator</th><th style="text-align: left">Value</th></tr></thead><tbody>
-    <tr><td style="text-align: left"><code>type</code></td><td style="text-align: left">Equals</td><td style="text-align: left"><code>conference</code></td></tr>
-    <tr><td style="text-align: left"><code>status</code></td><td style="text-align: left">Equals</td><td style="text-align: left"><code>1</code></td></tr>
-    <tr><td style="text-align: left"><code>fields.field_start_date</code></td><td style="text-align: left">Greater than</td><td style="text-align: left"><code>current_date</code></td></tr>
-    </tbody></table>
-    <p><code>fields.</code> reaches into an item's fields by machine name. <code>current_date</code> is not
-    text: the kernel replaces it with today's date when the query runs. With
-    Greater than, a conference leaves the listing on the day it starts. The form has
-    no "greater or equal"; Ritrovo's own gather, which you import in Part 2, sets
-    it in configuration.</p>
-    <p>Click <strong>Add sort</strong>: field <code>fields.field_start_date</code>, direction Ascending.</p>
-    <p>Under <strong>Display configuration</strong> set:</p>
-    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
-    <tr><td style="text-align: left">Format</td><td style="text-align: left">List of items</td></tr>
-    <tr><td style="text-align: left">Items per page</td><td style="text-align: left"><code>25</code></td></tr>
-    <tr><td style="text-align: left">Empty text</td><td style="text-align: left"><code>No conferences found.</code></td></tr>
-    <tr><td style="text-align: left">Canonical URL</td><td style="text-align: left"><code>/conferences</code></td></tr>
-    </tbody></table>
-    <p>Click <strong>Load preview</strong> to see the rows the query finds, then <strong>Create query</strong>.</p>
-    <p><img src="/static/docs/images/part-01/gather-form.png" alt="The gather form with three filters and a sort" /></p>
-    <p>Every gather is served at <code>/gather/{query_id}</code>. Saving one with a canonical URL
-    also adds a permanent redirect from that address to the canonical one, and
-    points the gather's pager links and filter form there too:</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code} %{redirect_url}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/gather/upcoming_conferences</span>
-    </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">301 http://localhost:3000/conferences
-    </code></pre></figure>
-    <p>Nothing answers at <code>/conferences</code> yet, so the redirect lands on a 404 for the
-    moment. A URL alias fixes it.</p>
-    <h3 id="the-alias">The alias</h3>
-    <p>Go to <strong>Structure &gt; URL aliases</strong> (<code>/admin/structure/aliases</code>), click
-    <strong>Add URL alias</strong>, and fill in:</p>
-    <table><thead><tr><th style="text-align: left">Field</th><th style="text-align: left">Value</th></tr></thead><tbody>
-    <tr><td style="text-align: left">Source path</td><td style="text-align: left"><code>/gather/upcoming_conferences</code></td></tr>
-    <tr><td style="text-align: left">Alias path</td><td style="text-align: left"><code>/conferences</code></td></tr>
-    </tbody></table>
-    <p>Click <strong>Create alias</strong>, then open <a href="http://localhost:3000/conferences">http://localhost:3000/conferences</a>.</p>
-    <p><img src="/static/docs/images/part-01/conferences-listing.png" alt="Three conferences listed at /conferences, soonest first" /></p>
-    <p>WasmCon (July) comes first, then RustConf (September), then EuroRust (October).
-    The date under each title is the day you created the item, not its start date.
-    Each row links to its item. If the page is empty, check the three filters: a
-    typo in <code>fields.field_start_date</code> matches nothing.</p>
-    <p>An alias is a row that maps a public path to an internal one. The kernel looks
-    up a request for <code>/conferences</code>, rewrites it to <code>/gather/upcoming_conferences</code>,
-    and handles it as if you had asked for that. The same mechanism gives items
-    their readable addresses in the next step.</p>
-    <p>The gather is also JSON:</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/api/v1/query/upcoming_conferences/execute</span>
-    </span></code></pre></figure>
-    <h2 id="step-5-readable-addresses">Step 5: Readable addresses</h2>
-    <p><code>/item/01a224a9-671d-…</code> is not an address anyone will share. <strong>Pathauto</strong>
-    gives every new item an alias built from a pattern.</p>
-    <p>Go to <strong>Structure &gt; URL alias patterns</strong> (<code>/admin/config/pathauto</code>). In the
-    Conference row, enter:</p>
-    <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">conferences/[title]
-    </code></pre></figure>
-    <p>Click <strong>Save configuration</strong>. The pattern applies to items saved from now on.
-    Your three conferences already exist, so click <strong>Regenerate aliases for
-    Conference</strong>, then confirm. The screen reports
-    <code>Done: 3 aliases created or updated for 'conference'.</code></p>
-    <p><img src="/static/docs/images/part-01/pathauto.png" alt="The URL alias patterns screen with the conference pattern" /></p>
-    <p>Pathauto lowercases <code>[title]</code> and turns anything that is not a letter or digit
-    into a hyphen:</p>
-    <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/rustconf-2027</span>
-    <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/eurorust-2027</span>
-    <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/wasmcon-online-2027</span>
-    </span></code></pre></figure>
-    <p>Each prints <code>200</code>.</p>
-    <p>Open <code>/conferences</code> again: three conferences, soonest first, each linking to its
-    readable address.</p>
-    <p><img src="/static/docs/images/part-01/conferences-final.png" alt="The same three conferences at /conferences, soonest first" /></p>
-    <blockquote>
-    <p><strong>Do it this way.</strong> Pick machine names once and keep them: a field's name is
-    its key in every item, every gather and every template
-    (<a href="/learn/tutorial-10-best-practices#content-types">Part 10: content types</a>). Index the
-    fields you filter or sort on, and no others.</p>
-    </blockquote>
-    <p><a href="/learn/tutorial-02-importer">Part 2</a> builds Ritrovo from source, imports its
-    real configuration over what you built here, and fills the site with thousands
-    of conferences.</p>
-  markdown: |
-    # Part 1: Hello, Trovato
-
-    By the end of this part you have a Trovato site running on your machine, a
-    `conference` content type you built yourself, three conferences, and a page at
-    `/conferences` that lists them, soonest first, each at a readable address like
-    `/conferences/rustconf-2027`. It is small, but it is the whole shape of a
-    Trovato site: a content type, items, a listing and URLs. Every later part adds
-    to it.
-
-    This tutorial builds **Ritrovo**, a site that lists technology conferences. In
-    Part 2 you swap your hand-built pieces for Ritrovo's real ones, so building
-    them by hand first is how you learn what they are.
-
-    | | |
-    | :- | :- |
-    | You need | Docker, a web browser, and (from Part 2) a Rust toolchain |
-    | Kernel | `ghcr.io/jeremyandrews/trovato:nightly-cad74d6` |
-    | Ritrovo | `jeremyandrews/ritrovo` at `f48b9a10ea42b81746d2665500c578d8345ec7a1` (from Part 2) |
-    | Time | about 30 minutes |
-
-    The kernel image is the nightly build of the kernel's `main` branch at commit
-    `cad74d6`. The tutorial runs that image and nothing else, so what you see
-    matches what the text says. Ritrovo's `kernel-release.toml` names an older
-    nightly, `nightly-3a3572d`. This one is newer, fixes several forms the later
-    parts use, and can import Ritrovo's Italian interface strings (Part 7).
-    Ritrovo's plugins are built for kernel API 0.106, and this kernel serves 0.106,
-    so they load on it unchanged.
-
-    ## Step 1: Run the kernel
-
-    Trovato needs PostgreSQL and Redis. You run all three in Docker, on one network
-    so they can find each other by name.
-
-    ```bash
-    docker network create ritrovo
-
-    docker run -d --name ritrovo-postgres --network ritrovo \
-      -e POSTGRES_USER=trovato -e POSTGRES_PASSWORD=trovato -e POSTGRES_DB=ritrovo \
-      -v ritrovo-pg:/var/lib/postgresql/data \
-      pgvector/pgvector:pg16
-
-    docker run -d --name ritrovo-redis --network ritrovo redis:7-alpine
-    ```
-
-    The Postgres image is plain Postgres 16 with the `pgvector` extension. Ritrovo
-    uses it in Part 9 to find similar conferences, and it costs nothing until then.
-
-    Give Postgres a few seconds to create its database, then start the kernel:
-
-    ```bash
-    docker run -d --name ritrovo-kernel --network ritrovo -p 3000:3000 \
-      -e DATABASE_URL=postgres://trovato:trovato@ritrovo-postgres:5432/ritrovo \
-      -e REDIS_URL=redis://ritrovo-redis:6379/0 \
-      -e CRON_KEY=tutorial-cron-key \
-      -e COOKIE_SECURE=never \
-      ghcr.io/jeremyandrews/trovato:nightly-cad74d6
-    ```
-
-    Each setting is an environment variable:
-
-    - `DATABASE_URL` and `REDIS_URL` point at the two containers you started.
-    - `CRON_KEY` is the secret in the URL that lets something outside the site
-      run its scheduled tasks. The kernel also runs them itself, as Part 2 shows.
-    - `COOKIE_SECURE=never` lets the session cookie travel over plain `http://`.
-      The kernel marks the cookie `Secure` by default. Chrome and Firefox make an
-      exception for `localhost`. Safari does not, and no browser does for another
+      <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-redis<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo redis:7-alpine</span>
+      </span></code></pre></figure>
+      <p>The Postgres image is plain Postgres 16 with the <code>pgvector</code> extension. Ritrovo
+      uses it in Part 9 to find similar conferences, and it costs nothing until then.</p>
+      <p>Give Postgres a few seconds to create its database, then start the kernel:</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">docker</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> run<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>d</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>name</span> ritrovo-kernel<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> --</span>network</span> ritrovo<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>p</span> 3000:3000 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> DATABASE_URL=postgres://trovato:trovato@ritrovo-postgres:5432/ritrovo <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> REDIS_URL=redis://ritrovo-redis:6379/0 <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> CRON_KEY=tutorial-cron-key <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell">  -</span>e</span> COOKIE_SECURE=never <span class="tok-punctuation tok-separator tok-continuation tok-line tok-shell">\
+      </span>  ghcr.io/jeremyandrews/trovato:nightly-cad74d6</span>
+      </span></code></pre></figure>
+      <p>Each setting is an environment variable:</p>
+      <ul>
+      <li><code>DATABASE_URL</code> and <code>REDIS_URL</code> point at the two containers you started.</li>
+      <li><code>CRON_KEY</code> is the secret in the URL that lets something outside the site
+      run its scheduled tasks. The kernel also runs them itself, as Part 2 shows.</li>
+      <li><code>COOKIE_SECURE=never</code> lets the session cookie travel over plain <code>http://</code>.
+      The kernel marks the cookie <code>Secure</code> by default. Chrome and Firefox make an
+      exception for <code>localhost</code>. Safari does not, and no browser does for another
       host name or a LAN address. This line keeps sign-in working in every
       browser. It stays on your machine; Part 8 says to drop it only for a
-      site served over HTTPS.
-
-    On its first start the kernel creates its tables. Check that it is up:
-
-    ```bash
-    curl http://localhost:3000/health
-    ```
-
-    You should see `{"status":"healthy"}` within a few seconds. If `curl` says the
-    connection was reset or the server sent an empty reply, the kernel is still
-    starting: try again. If it never
-    answers, `docker logs ritrovo-kernel` shows why. The usual cause is starting
-    the kernel before Postgres was ready; `docker restart ritrovo-kernel` fixes it.
-
-    ### The installer
-
-    Open <http://localhost:3000>. A new site sends every request to the installer.
-
-    ![The installer's first screen, with PostgreSQL, Redis and the migrations checked](images/part-01/installer-welcome.png)
-
-    1. **Welcome** checks the database, Redis and the migrations. Click
-       **Continue**.
-    2. **Create Admin Account**: username `admin`, an email address such as
-       `admin@ritrovo.example`, and a password of at least 12 characters, typed
-       again under **Confirm Password**. This tutorial uses `ritrovo-tutorial-pw`.
-       Click **Create Admin Account**.
-    3. **Site Configuration**: Site Name `Ritrovo`, Site Slogan
-       `Conferences worth the trip`, and a Site Email such as
-       `site@ritrovo.example`. Click **Save and Continue**.
-    4. **Installation Complete.**
-
-    The installer does not sign you in. Go to <http://localhost:3000/user/login>
-    and sign in as `admin`.
-
-    The **Admin** pages live under `/admin`. The dashboard there shows your recent
-    items, anything waiting for review, and whether scheduled tasks are running.
-    Press `/` on any admin page, outside a text field, or click **Quick search**, to
-    find a screen by name. Your preferences (`/admin/preferences`) can add
-    Control+K (Command+K on a Mac).
-
-    The dashboard's **Recent errors** panel already lists
-    `JWT_SECRET is not configured; OAuth2 disabled`. The bundled OAuth2 plugin needs
-    a signing secret and has none yet. Nothing in this tutorial uses OAuth2. Part 8
-    sets the secret, and from then on the kernel stops logging it.
-
-    ## Step 2: A content type
-
-    Every piece of content in Trovato is an **item**. An item has a **content
-    type**, and the type says which fields the item has. A fresh site has a few
-    types already (Basic Page, Blog Post, Media). Ritrovo needs a `conference` type.
-    Pages, the bundled blog and menus need no code at all; [Building your first
-    site](../building-your-first-site.md) covers them.
-
-    Go to **Structure > Content types** (`/admin/structure/types`) and click
-    **Add content type**. Fill in:
-
-    | Field | Value |
-    | :- | :- |
-    | Name | `Conference` |
-    | Machine name | `conference` |
-    | Description | `A tech conference or meetup event` |
-    | Title field label | `Conference Name` |
-    | Published by default | checked |
-
-    Leave the rest as it is and click **Save content type**.
-
-    ### Fields
-
-    Click **Manage fields of Conference**
-    (`/admin/structure/types/conference/fields`). The table lists the built-in
-    Title. Below it is **Add a new field**. Add these nine fields, one at a time:
-    type the label, set the machine name, choose the type, click **Add field**.
-
-    | Label | Machine name | Type |
-    | :- | :- | :- |
-    | Website URL | `field_url` | Text (plain) |
-    | Start Date | `field_start_date` | Date |
-    | End Date | `field_end_date` | Date |
-    | City | `field_city` | Text (plain) |
-    | Country | `field_country` | Text (plain) |
-    | Online | `field_online` | Boolean |
-    | CFP URL | `field_cfp_url` | Text (plain) |
-    | CFP End Date | `field_cfp_end_date` | Date |
-    | Summary | `field_summary` | Text (long) |
-
-    The machine name fills itself in from the label. For Website URL it suggests
-    `field_website_url`: change it to `field_url`. The other eight suggestions are
-    already right. (A CFP is a call for papers, the window in which a conference
-    takes talk proposals.)
-
-    In Part 2 you import Ritrovo's own `conference` type over this one. It uses
-    exactly these machine names, so the conferences you are about to type keep their
-    values. A machine name and a field's type cannot change once the field exists.
-
-    Two fields need more. Click **Edit Start Date**, check **Required** and
-    **Filterable and sortable**, and save. Then edit End Date and check
-    **Required**.
-
-    **Filterable and sortable** builds a database index on the field. Your listing
-    in Step 4 sorts on the start date, and with thousands of conferences in Part 2
-    the index is what keeps that sort fast. Turn it on only for fields you filter
-    or sort on: every index costs a little on every save. A field you never mark
-    is also indexed once a gather filters or sorts on it, and saving the field's
-    form sets it on or off for good.
-
-    ![The conference type's fields, with Start Date required and indexed](images/part-01/field-management.png)
-
-    The add-field list has no File or rich text kind. Those fields come from
-    configuration, which Part 2 imports.
-
-    ## Step 3: Three conferences
-
-    Go to **Content > Add content** (`/admin/content/add`) and choose
-    **Conference**. The kernel builds the form from the fields you defined: date
-    pickers for the dates, a checkbox for Online, a text area with a format
-    selector for Summary.
-
-    ![The form for a new conference](images/part-01/content-add-form.png)
-
-    Create three conferences. Leave a field empty when the table has no value for
-    it, and keep **Published** checked.
-
-    | Field | RustConf 2027 | EuroRust 2027 | WasmCon Online 2027 |
-    | :- | :- | :- | :- |
-    | Conference Name | `RustConf 2027` | `EuroRust 2027` | `WasmCon Online 2027` |
-    | Website URL | `https://rustconf.com` | `https://eurorust.eu` | `https://wasmcon.dev` |
-    | Start Date | 2027-09-08 | 2027-10-14 | 2027-07-21 |
-    | End Date | 2027-09-10 | 2027-10-15 | 2027-07-22 |
-    | City | `Portland` | `Paris` | |
-    | Country | `United States` | `France` | |
-    | Online | | | checked |
-    | CFP URL | `https://rustconf.com/cfp` | | |
-    | CFP End Date | 2027-05-15 | | |
-    | Summary | `The official Rust conference.` | `Rust in Europe, two days of talks.` | `WebAssembly toolchains, runtimes and the component model.` |
-
-    After each **Save** you land on the content list with a message like
-    `Done: Conference RustConf 2027 has been created.`
-
-    Click a title in the list to open its edit form, then the **View** tab to open
-    the item. Every item has an address of the form `/item/{id}`, where the id is a
-    UUID. With no template of its own, the item page shows each field, most with its
-    label. Part 3 gives conferences a proper page.
-
-    The same item is JSON at `/api/v1/item/{id}`. Copy the id from the address bar:
-
-    ```bash
-    curl http://localhost:3000/api/v1/item/YOUR-ITEM-ID
-    ```
-
-    The answer has the item's `title`, `status`, `created` and `changed` (Unix
-    timestamps), and its field values under `fields`, keyed by machine name.
-
-    ## Step 4: A gather
-
-    You have conferences, but no page that lists them. A **gather** is a stored
-    query: which items, filtered how, sorted how, shown how. The kernel turns it
-    into SQL, adds a pager, and renders the result.
-
-    Go to **Structure > Gathers** (`/admin/gather`) and click **Create query**.
-
-    | Field | Value |
-    | :- | :- |
-    | Query ID | `upcoming_conferences` |
-    | Label | `Upcoming Conferences` |
-    | Description | `Published conferences, soonest first` |
-    | Base table | Content |
-
-    Click **Add filter** three times and fill in each row:
-
-    | Field name | Operator | Value |
-    | :- | :- | :- |
-    | `type` | Equals | `conference` |
-    | `status` | Equals | `1` |
-    | `fields.field_start_date` | Greater than | `current_date` |
-
-    `fields.` reaches into an item's fields by machine name. `current_date` is not
-    text: the kernel replaces it with today's date when the query runs. With
-    Greater than, a conference leaves the listing on the day it starts. The form has
-    no "greater or equal"; Ritrovo's own gather, which you import in Part 2, sets
-    it in configuration.
-
-    Click **Add sort**: field `fields.field_start_date`, direction Ascending.
-
-    Under **Display configuration** set:
-
-    | Field | Value |
-    | :- | :- |
-    | Format | List of items |
-    | Items per page | `25` |
-    | Empty text | `No conferences found.` |
-    | Canonical URL | `/conferences` |
-
-    Click **Load preview** to see the rows the query finds, then **Create query**.
-
-    ![The gather form with three filters and a sort](images/part-01/gather-form.png)
-
-    Every gather is served at `/gather/{query_id}`. Saving one with a canonical URL
-    also adds a permanent redirect from that address to the canonical one, and
-    points the gather's pager links and filter form there too:
-
-    ```bash
-    curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:3000/gather/upcoming_conferences
-    ```
-
-    ```text
-    301 http://localhost:3000/conferences
-    ```
-
-    Nothing answers at `/conferences` yet, so the redirect lands on a 404 for the
-    moment. A URL alias fixes it.
-
-    ### The alias
-
-    Go to **Structure > URL aliases** (`/admin/structure/aliases`), click
-    **Add URL alias**, and fill in:
-
-    | Field | Value |
-    | :- | :- |
-    | Source path | `/gather/upcoming_conferences` |
-    | Alias path | `/conferences` |
-
-    Click **Create alias**, then open <http://localhost:3000/conferences>.
-
-    ![Three conferences listed at /conferences, soonest first](images/part-01/conferences-listing.png)
-
-    WasmCon (July) comes first, then RustConf (September), then EuroRust (October).
-    The date under each title is the day you created the item, not its start date.
-    Each row links to its item. If the page is empty, check the three filters: a
-    typo in `fields.field_start_date` matches nothing.
-
-    An alias is a row that maps a public path to an internal one. The kernel looks
-    up a request for `/conferences`, rewrites it to `/gather/upcoming_conferences`,
-    and handles it as if you had asked for that. The same mechanism gives items
-    their readable addresses in the next step.
-
-    The gather is also JSON:
-
-    ```bash
-    curl http://localhost:3000/api/v1/query/upcoming_conferences/execute
-    ```
-
-    ## Step 5: Readable addresses
-
-    `/item/01a224a9-671d-…` is not an address anyone will share. **Pathauto**
-    gives every new item an alias built from a pattern.
-
-    Go to **Structure > URL alias patterns** (`/admin/config/pathauto`). In the
-    Conference row, enter:
-
-    ```text
-    conferences/[title]
-    ```
-
-    Click **Save configuration**. The pattern applies to items saved from now on.
-    Your three conferences already exist, so click **Regenerate aliases for
-    Conference**, then confirm. The screen reports
-    `Done: 3 aliases created or updated for 'conference'.`
-
-    ![The URL alias patterns screen with the conference pattern](images/part-01/pathauto.png)
-
-    Pathauto lowercases `[title]` and turns anything that is not a letter or digit
-    into a hyphen:
-
-    ```bash
-    curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/conferences/rustconf-2027
-    curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/conferences/eurorust-2027
-    curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/conferences/wasmcon-online-2027
-    ```
-
-    Each prints `200`.
-
-    Open `/conferences` again: three conferences, soonest first, each linking to its
-    readable address.
-
-    ![The same three conferences at /conferences, soonest first](images/part-01/conferences-final.png)
-
-    > **Do it this way.** Pick machine names once and keep them: a field's name is
-    > its key in every item, every gather and every template
-    > ([Part 10: content types](part-10-best-practices.md#content-types)). Index the
-    > fields you filter or sort on, and no others.
-
-    [Part 2](part-02-ritrovo-importer.md) builds Ritrovo from source, imports its
-    real configuration over what you built here, and fills the site with thousands
-    of conferences.
+      site served over HTTPS.</li>
+      </ul>
+      <p>On its first start the kernel creates its tables. Check that it is up:</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/health</span>
+      </span></code></pre></figure>
+      <p>You should see <code>{"status":"healthy"}</code> within a few seconds. If <code>curl</code> says the
+      connection was reset or the server sent an empty reply, the kernel is still
+      starting: try again. If it never
+      answers, <code>docker logs ritrovo-kernel</code> shows why. The usual cause is starting
+      the kernel before Postgres was ready; <code>docker restart ritrovo-kernel</code> fixes it.</p>
+      <h3 id="the-installer">The installer</h3>
+      <p>Open <a href="http://localhost:3000">http://localhost:3000</a>. A new site sends every request to the installer.</p>
+      <p><img src="/static/docs/images/part-01/installer-welcome.png" alt="The installer&#39;s first screen, with PostgreSQL, Redis and the migrations checked" /></p>
+      <ol>
+      <li><strong>Welcome</strong> checks the database, Redis and the migrations. Click
+      <strong>Continue</strong>.</li>
+      <li><strong>Create Admin Account</strong>: username <code>admin</code>, an email address such as
+      <code>admin@ritrovo.example</code>, and a password of at least 12 characters, typed
+      again under <strong>Confirm Password</strong>. This tutorial uses <code>ritrovo-tutorial-pw</code>.
+      Click <strong>Create Admin Account</strong>.</li>
+      <li><strong>Site Configuration</strong>: Site Name <code>Ritrovo</code>, Site Slogan
+      <code>Conferences worth the trip</code>, and a Site Email such as
+      <code>site@ritrovo.example</code>. Click <strong>Save and Continue</strong>.</li>
+      <li><strong>Installation Complete.</strong></li>
+      </ol>
+      <p>The installer does not sign you in. Go to <a href="http://localhost:3000/user/login">http://localhost:3000/user/login</a>
+      and sign in as <code>admin</code>.</p>
+      <p>The <strong>Admin</strong> pages live under <code>/admin</code>. The dashboard there shows your recent
+      items, anything waiting for review, and whether scheduled tasks are running.
+      Press <code>/</code> on any admin page, outside a text field, or click <strong>Quick search</strong>, to
+      find a screen by name. Your preferences (<code>/admin/preferences</code>) can add
+      Control+K (Command+K on a Mac).</p>
+      <p>The dashboard's <strong>Recent errors</strong> panel already lists
+      <code>JWT_SECRET is not configured; OAuth2 disabled</code>. The bundled OAuth2 plugin needs
+      a signing secret and has none yet. Nothing in this tutorial uses OAuth2. Part 8
+      sets the secret, and from then on the kernel stops logging it.</p>
+      <h2 id="step-2-a-content-type">Step 2: A content type</h2>
+      <p>Every piece of content in Trovato is an <strong>item</strong>. An item has a <strong>content
+      type</strong>, and the type says which fields the item has. A fresh site has a few
+      types already (Basic Page, Blog Post, Media). Ritrovo needs a <code>conference</code> type.
+      Pages, the bundled blog and menus need no code at all; <a href="/learn/building-your-first-site">Building your first
+      site</a> covers them.</p>
+      <p>Go to <strong>Structure &gt; Content types</strong> (<code>/admin/structure/types</code>) and click
+      <strong>Add content type</strong>. Fill in:</p>
+      <table><thead><tr><th class="align-left">Field</th><th class="align-left">Value</th></tr></thead><tbody>
+      <tr><td class="align-left">Name</td><td class="align-left"><code>Conference</code></td></tr>
+      <tr><td class="align-left">Machine name</td><td class="align-left"><code>conference</code></td></tr>
+      <tr><td class="align-left">Description</td><td class="align-left"><code>A tech conference or meetup event</code></td></tr>
+      <tr><td class="align-left">Title field label</td><td class="align-left"><code>Conference Name</code></td></tr>
+      <tr><td class="align-left">Published by default</td><td class="align-left">checked</td></tr>
+      </tbody></table>
+      <p>Leave the rest as it is and click <strong>Save content type</strong>.</p>
+      <h3 id="fields">Fields</h3>
+      <p>Click <strong>Manage fields of Conference</strong>
+      (<code>/admin/structure/types/conference/fields</code>). The table lists the built-in
+      Title. Below it is <strong>Add a new field</strong>. Add these nine fields, one at a time:
+      type the label, set the machine name, choose the type, click <strong>Add field</strong>.</p>
+      <table><thead><tr><th class="align-left">Label</th><th class="align-left">Machine name</th><th class="align-left">Type</th></tr></thead><tbody>
+      <tr><td class="align-left">Website URL</td><td class="align-left"><code>field_url</code></td><td class="align-left">Text (plain)</td></tr>
+      <tr><td class="align-left">Start Date</td><td class="align-left"><code>field_start_date</code></td><td class="align-left">Date</td></tr>
+      <tr><td class="align-left">End Date</td><td class="align-left"><code>field_end_date</code></td><td class="align-left">Date</td></tr>
+      <tr><td class="align-left">City</td><td class="align-left"><code>field_city</code></td><td class="align-left">Text (plain)</td></tr>
+      <tr><td class="align-left">Country</td><td class="align-left"><code>field_country</code></td><td class="align-left">Text (plain)</td></tr>
+      <tr><td class="align-left">Online</td><td class="align-left"><code>field_online</code></td><td class="align-left">Boolean</td></tr>
+      <tr><td class="align-left">CFP URL</td><td class="align-left"><code>field_cfp_url</code></td><td class="align-left">Text (plain)</td></tr>
+      <tr><td class="align-left">CFP End Date</td><td class="align-left"><code>field_cfp_end_date</code></td><td class="align-left">Date</td></tr>
+      <tr><td class="align-left">Summary</td><td class="align-left"><code>field_summary</code></td><td class="align-left">Text (long)</td></tr>
+      </tbody></table>
+      <p>The machine name fills itself in from the label. For Website URL it suggests
+      <code>field_website_url</code>: change it to <code>field_url</code>. The other eight suggestions are
+      already right. (A CFP is a call for papers, the window in which a conference
+      takes talk proposals.)</p>
+      <p>In Part 2 you import Ritrovo's own <code>conference</code> type over this one. It uses
+      exactly these machine names, so the conferences you are about to type keep their
+      values. A machine name and a field's type cannot change once the field exists.</p>
+      <p>Two fields need more. Click <strong>Edit Start Date</strong>, check <strong>Required</strong> and
+      <strong>Filterable and sortable</strong>, and save. Then edit End Date and check
+      <strong>Required</strong>.</p>
+      <p><strong>Filterable and sortable</strong> builds a database index on the field. Your listing
+      in Step 4 sorts on the start date, and with thousands of conferences in Part 2
+      the index is what keeps that sort fast. Turn it on only for fields you filter
+      or sort on: every index costs a little on every save. A field you never mark
+      is also indexed once a gather filters or sorts on it, and saving the field's
+      form sets it on or off for good.</p>
+      <p><img src="/static/docs/images/part-01/field-management.png" alt="The conference type&#39;s fields, with Start Date required and indexed" /></p>
+      <p>The add-field list has no File or rich text kind. Those fields come from
+      configuration, which Part 2 imports.</p>
+      <h2 id="step-3-three-conferences">Step 3: Three conferences</h2>
+      <p>Go to <strong>Content &gt; Add content</strong> (<code>/admin/content/add</code>) and choose
+      <strong>Conference</strong>. The kernel builds the form from the fields you defined: date
+      pickers for the dates, a checkbox for Online, a text area with a format
+      selector for Summary.</p>
+      <p><img src="/static/docs/images/part-01/content-add-form.png" alt="The form for a new conference" /></p>
+      <p>Create three conferences. Leave a field empty when the table has no value for
+      it, and keep <strong>Published</strong> checked.</p>
+      <table><thead><tr><th class="align-left">Field</th><th class="align-left">RustConf 2027</th><th class="align-left">EuroRust 2027</th><th class="align-left">WasmCon Online 2027</th></tr></thead><tbody>
+      <tr><td class="align-left">Conference Name</td><td class="align-left"><code>RustConf 2027</code></td><td class="align-left"><code>EuroRust 2027</code></td><td class="align-left"><code>WasmCon Online 2027</code></td></tr>
+      <tr><td class="align-left">Website URL</td><td class="align-left"><code>https://rustconf.com</code></td><td class="align-left"><code>https://eurorust.eu</code></td><td class="align-left"><code>https://wasmcon.dev</code></td></tr>
+      <tr><td class="align-left">Start Date</td><td class="align-left">2027-09-08</td><td class="align-left">2027-10-14</td><td class="align-left">2027-07-21</td></tr>
+      <tr><td class="align-left">End Date</td><td class="align-left">2027-09-10</td><td class="align-left">2027-10-15</td><td class="align-left">2027-07-22</td></tr>
+      <tr><td class="align-left">City</td><td class="align-left"><code>Portland</code></td><td class="align-left"><code>Paris</code></td><td class="align-left"></td></tr>
+      <tr><td class="align-left">Country</td><td class="align-left"><code>United States</code></td><td class="align-left"><code>France</code></td><td class="align-left"></td></tr>
+      <tr><td class="align-left">Online</td><td class="align-left"></td><td class="align-left"></td><td class="align-left">checked</td></tr>
+      <tr><td class="align-left">CFP URL</td><td class="align-left"><code>https://rustconf.com/cfp</code></td><td class="align-left"></td><td class="align-left"></td></tr>
+      <tr><td class="align-left">CFP End Date</td><td class="align-left">2027-05-15</td><td class="align-left"></td><td class="align-left"></td></tr>
+      <tr><td class="align-left">Summary</td><td class="align-left"><code>The official Rust conference.</code></td><td class="align-left"><code>Rust in Europe, two days of talks.</code></td><td class="align-left"><code>WebAssembly toolchains, runtimes and the component model.</code></td></tr>
+      </tbody></table>
+      <p>After each <strong>Save</strong> you land on the content list with a message like
+      <code>Done: Conference RustConf 2027 has been created.</code></p>
+      <p>Click a title in the list to open its edit form, then the <strong>View</strong> tab to open
+      the item. Every item has an address of the form <code>/item/{id}</code>, where the id is a
+      UUID. With no template of its own, the item page shows each field, most with its
+      label. Part 3 gives conferences a proper page.</p>
+      <p>The same item is JSON at <code>/api/v1/item/{id}</code>. Copy the id from the address bar:</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/api/v1/item/YOUR-ITEM-ID</span>
+      </span></code></pre></figure>
+      <p>The answer has the item's <code>title</code>, <code>status</code>, <code>created</code> and <code>changed</code> (Unix
+      timestamps), and its field values under <code>fields</code>, keyed by machine name.</p>
+      <h2 id="step-4-a-gather">Step 4: A gather</h2>
+      <p>You have conferences, but no page that lists them. A <strong>gather</strong> is a stored
+      query: which items, filtered how, sorted how, shown how. The kernel turns it
+      into SQL, adds a pager, and renders the result.</p>
+      <p>Go to <strong>Structure &gt; Gathers</strong> (<code>/admin/gather</code>) and click <strong>Create query</strong>.</p>
+      <table><thead><tr><th class="align-left">Field</th><th class="align-left">Value</th></tr></thead><tbody>
+      <tr><td class="align-left">Query ID</td><td class="align-left"><code>upcoming_conferences</code></td></tr>
+      <tr><td class="align-left">Label</td><td class="align-left"><code>Upcoming Conferences</code></td></tr>
+      <tr><td class="align-left">Description</td><td class="align-left"><code>Published conferences, soonest first</code></td></tr>
+      <tr><td class="align-left">Base table</td><td class="align-left">Content</td></tr>
+      </tbody></table>
+      <p>Click <strong>Add filter</strong> three times and fill in each row:</p>
+      <table><thead><tr><th class="align-left">Field name</th><th class="align-left">Operator</th><th class="align-left">Value</th></tr></thead><tbody>
+      <tr><td class="align-left"><code>type</code></td><td class="align-left">Equals</td><td class="align-left"><code>conference</code></td></tr>
+      <tr><td class="align-left"><code>status</code></td><td class="align-left">Equals</td><td class="align-left"><code>1</code></td></tr>
+      <tr><td class="align-left"><code>fields.field_start_date</code></td><td class="align-left">Greater than</td><td class="align-left"><code>current_date</code></td></tr>
+      </tbody></table>
+      <p><code>fields.</code> reaches into an item's fields by machine name. <code>current_date</code> is not
+      text: the kernel replaces it with today's date when the query runs. With
+      Greater than, a conference leaves the listing on the day it starts. The form has
+      no "greater or equal"; Ritrovo's own gather, which you import in Part 2, sets
+      it in configuration.</p>
+      <p>Click <strong>Add sort</strong>: field <code>fields.field_start_date</code>, direction Ascending.</p>
+      <p>Under <strong>Display configuration</strong> set:</p>
+      <table><thead><tr><th class="align-left">Field</th><th class="align-left">Value</th></tr></thead><tbody>
+      <tr><td class="align-left">Format</td><td class="align-left">List of items</td></tr>
+      <tr><td class="align-left">Items per page</td><td class="align-left"><code>25</code></td></tr>
+      <tr><td class="align-left">Empty text</td><td class="align-left"><code>No conferences found.</code></td></tr>
+      <tr><td class="align-left">Canonical URL</td><td class="align-left"><code>/conferences</code></td></tr>
+      </tbody></table>
+      <p>Click <strong>Load preview</strong> to see the rows the query finds, then <strong>Create query</strong>.</p>
+      <p><img src="/static/docs/images/part-01/gather-form.png" alt="The gather form with three filters and a sort" /></p>
+      <p>Every gather is served at <code>/gather/{query_id}</code>. Saving one with a canonical URL
+      also adds a permanent redirect from that address to the canonical one, and
+      points the gather's pager links and filter form there too:</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code} %{redirect_url}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/gather/upcoming_conferences</span>
+      </span></code></pre></figure><figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">301 http://localhost:3000/conferences
+      </code></pre></figure>
+      <p>Nothing answers at <code>/conferences</code> yet, so the redirect lands on a 404 for the
+      moment. A URL alias fixes it.</p>
+      <h3 id="the-alias">The alias</h3>
+      <p>Go to <strong>Structure &gt; URL aliases</strong> (<code>/admin/structure/aliases</code>), click
+      <strong>Add URL alias</strong>, and fill in:</p>
+      <table><thead><tr><th class="align-left">Field</th><th class="align-left">Value</th></tr></thead><tbody>
+      <tr><td class="align-left">Source path</td><td class="align-left"><code>/gather/upcoming_conferences</code></td></tr>
+      <tr><td class="align-left">Alias path</td><td class="align-left"><code>/conferences</code></td></tr>
+      </tbody></table>
+      <p>Click <strong>Create alias</strong>, then open <a href="http://localhost:3000/conferences">http://localhost:3000/conferences</a>.</p>
+      <p><img src="/static/docs/images/part-01/conferences-listing.png" alt="Three conferences listed at /conferences, soonest first" /></p>
+      <p>WasmCon (July) comes first, then RustConf (September), then EuroRust (October).
+      The date under each title is the day you created the item, not its start date.
+      Each row links to its item. If the page is empty, check the three filters: a
+      typo in <code>fields.field_start_date</code> matches nothing.</p>
+      <p>An alias is a row that maps a public path to an internal one. The kernel looks
+      up a request for <code>/conferences</code>, rewrites it to <code>/gather/upcoming_conferences</code>,
+      and handles it as if you had asked for that. The same mechanism gives items
+      their readable addresses in the next step.</p>
+      <p>The gather is also JSON:</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"> http://localhost:3000/api/v1/query/upcoming_conferences/execute</span>
+      </span></code></pre></figure>
+      <h2 id="step-5-readable-addresses">Step 5: Readable addresses</h2>
+      <p><code>/item/01a224a9-671d-…</code> is not an address anyone will share. <strong>Pathauto</strong>
+      gives every new item an alias built from a pattern.</p>
+      <p>Go to <strong>Structure &gt; URL alias patterns</strong> (<code>/admin/config/pathauto</code>). In the
+      Conference row, enter:</p>
+      <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">conferences/[title]
+      </code></pre></figure>
+      <p>Click <strong>Save configuration</strong>. The pattern applies to items saved from now on.
+      Your three conferences already exist, so click <strong>Regenerate aliases for
+      Conference</strong>, then confirm. The screen reports
+      <code>Done: 3 aliases created or updated for 'conference'.</code></p>
+      <p><img src="/static/docs/images/part-01/pathauto.png" alt="The URL alias patterns screen with the conference pattern" /></p>
+      <p>Pathauto lowercases <code>[title]</code> and turns anything that is not a letter or digit
+      into a hyphen:</p>
+      <figure class="code"><figcaption class="code__lang">bash</figcaption><pre class="code__body" tabindex="0" aria-label="bash code"><code class="language-bash"><span class="tok-source tok-shell tok-bash"><span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/rustconf-2027</span>
+      <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/eurorust-2027</span>
+      <span class="tok-meta tok-function-call tok-shell"><span class="tok-variable tok-function tok-shell">curl</span></span><span class="tok-meta tok-function-call tok-arguments tok-shell"><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>s</span><span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>o</span> /dev/null<span class="tok-variable tok-parameter tok-option tok-shell"><span class="tok-punctuation tok-definition tok-parameter tok-shell"> -</span>w</span> <span class="tok-string tok-quoted tok-single tok-shell"><span class="tok-punctuation tok-definition tok-string tok-begin tok-shell">&#39;</span>%{http_code}\n<span class="tok-punctuation tok-definition tok-string tok-end tok-shell">&#39;</span></span> http://localhost:3000/conferences/wasmcon-online-2027</span>
+      </span></code></pre></figure>
+      <p>Each prints <code>200</code>.</p>
+      <p>Open <code>/conferences</code> again: three conferences, soonest first, each linking to its
+      readable address.</p>
+      <p><img src="/static/docs/images/part-01/conferences-final.png" alt="The same three conferences at /conferences, soonest first" /></p>
+      <blockquote>
+      <p><strong>Do it this way.</strong> Pick machine names once and keep them: a field's name is
+      its key in every item, every gather and every template
+      (<a href="/learn/tutorial-10-best-practices#content-types">Part 10: content types</a>). Index the
+      fields you filter or sort on, and no others.</p>
+      </blockquote>
+      <p><a href="/learn/tutorial-02-importer">Part 2</a> builds Ritrovo from source, imports its
+      real configuration over what you built here, and fills the site with thousands
+      of conferences.</p>
   next_path: /learn/tutorial-02-importer
   next_title: 'Part 2: Ritrovo arrives'
   prev_path: /learn/docker-development
   prev_title: Developing with Docker
-  raw_url: /learn/raw/tutorial-01-hello-trovato
+  raw_url: /static/docs/raw/tutorial-01-hello-trovato.md
   reading_minutes: 9
   section: The tutorial
   section_blurb: 'Ten parts: nine build one real site from an empty database, and the last gathers the practices behind it.'

@@ -16,11 +16,11 @@ that starts cold reads this file and continues from the first unmet gate.
 
 | Fact | Value |
 |---|---|
-| Kernel release | `v0.106.0` (commit `c151a776fc1a34b4d17b9e20d7afabfff62f358d`), since C27 |
-| Kernel image | `ghcr.io/jeremyandrews/trovato:0.106.0` (local image id `a92fee41d15a`) |
-| Plugin `api_version` | `0.106` |
-| Previous release | `v0.105.0` (commit `61f72a130fe51d8e02f68b1aa81230d74c63f761`), until C27; `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
-| Documentation mirror | `v0.106.0` since C27 (kernel `main` at `b3b2c0c2` from C21, `25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
+| Kernel release | `v0.107.0` (commit `51bb44c2fad7b1371346ddd12d2e74501d4a5bf5`), since C39 |
+| Kernel image | `ghcr.io/jeremyandrews/trovato:0.107.0` |
+| Site plugin | None since C39. Until C39 the site ran `trovato_site` (`api_version` `0.106`) |
+| Previous release | `v0.106.0` (commit `c151a776fc1a34b4d17b9e20d7afabfff62f358d`), from C27 until C39; `v0.105.0` (commit `61f72a130fe51d8e02f68b1aa81230d74c63f761`), until C27; `v0.102.0` (commit `20baa121810b5c656b3f80028335770069fab5e0`), until Gate 14; `v0.101.0` (commit `5304a68`) until Gate 11 |
+| Documentation mirror | `v0.106.0` since C27, kept at C39 (see the C39 entry) (kernel `main` at `b3b2c0c2` from C21, `25e12179` from C15, `v0.105.0` before), `docs_ref` in `kernel-release.toml`, written into `REF` in `tools/src/docs_import.rs` by `scripts/sync-kernel-release.sh` |
 | Compose project | `trovato-site` |
 | Site port (local) | `127.0.0.1:3080` |
 | Proxy port (local, Phase 8) | `127.0.0.1:8443` |
@@ -2577,3 +2577,173 @@ relay was needed.
 `c36-front-carousel-next-1440.png` and `c36-it-front-carousel-next-1440.png`
 (slide 2 after one press of next), `c36-why-1440.png` and
 `c36-it-why-1440.png`.
+
+## C39: trovato.rs on stock Trovato, the site plugin removed
+
+The site now runs on the stock kernel image with no plugin of its own. Kernel
+0.107.0 is the first release with B597 (a content type declared in config gets
+its permissions from its name) and B598 (`/llms.txt` served from a config
+variable), and with those the plugin had nothing left to do that config could
+not do.
+
+**The pin bump.** `scripts/sync-kernel-release.sh --set-version 0.107.0`
+(tag `v0.107.0`, commit `51bb44c2`), then the stack from destroyed volumes.
+What the bump broke, and the one line reason for each fix:
+
+- The plugin no longer built against the 0.107.0 SDK (`MenuRoute::api` is
+  gone) and the kernel now reserves `/llms.txt`. No fix: the plugin is removed.
+- The documentation mirror at `v0.107.0` names Drupal
+  (`docs/design/Design-Overview.md`, line 24), which the site allows only on
+  `/why` and the Jeremy Andrews page. Fix: `docs_ref` stays at the `v0.106.0`
+  commit (`c151a776`), noted in `kernel-release.toml`. The pin rules allow only
+  the pin's own tag or a commit, and the importer took any commit to be newer
+  than every release, so `/learn` said "No release carries this text yet" and
+  the GitHub links named the hash. A new `docs_ref_release = "v0.106.0"` names
+  the release that carries the commit; the sync script checks the tag against
+  GitHub, a test checks its form, and the site says "release v0.106.0" with
+  links on the tag, as before.
+- Search (B284) renders one engine per request, and in pagefind mode the
+  context has no `total`, so `/search?q=...` answered 500. Fix:
+  `templates/search.html` branches on `engine`, as the kernel's template does.
+  The links gate asks for `&engine=server`, where the server results are, and
+  the shoot gate waits for the Scolta results with no server fallback drawn.
+- `style-src` lost `'unsafe-inline'` (B134b), so the browser dropped the
+  `style="text-align: ..."` the docs importer wrote on table cells and logged a
+  console error for each. Fix: the importer writes `class="align-left"` and so
+  on, styled in `site.css`.
+- The comment route moved to `/api/v1/item/{id}/comments`, and the site's own
+  form posted the legacy `_csrf` to `/api/item/...`, which now answers 404. Fix:
+  `elements/comments.html` prints the kernel's `{{ comment_form | safe }}`, and
+  `scripts/check-moderation.sh` posts that form's `_token` and
+  `_form_build_id`.
+- The crawl gate's raw document rule named `/learn/raw/`. Fix: it names
+  `/static/docs/raw/<slug>.md`, where the raw markdown now lives.
+- The Drupal gate read `/sitemap.xml` as a list of pages, and the kernel's is
+  an index of two sitemaps, so it read 2 addresses from it instead of the
+  pages. Fix: it follows the index (`isSitemapIndex`, tested in
+  `scripts/test/drupal.test.mjs`) and now reads 138 addresses.
+
+**The plugin's six jobs, and where each went.**
+
+1. Content types. `news`, `docs` and `front_page` are
+   `config/item_type.<name>.yml` with `plugin: core`, so B597 derives their
+   permissions. The `docs` field `html` is a long text field holding
+   `{value, format: full_html}`; `item--docs.html` prints `html.value`.
+2. The front page listing. `config/gather_query.site.front_listing.yml` holds
+   the plugin's `listing_definition` as it was. A `gather_query` tile
+   (`config/tile.0193b000-0008-7000-8000-000000000001.yml`, region `sidebar`,
+   shown only on `front_page` items) runs it in the page's language, so `/it/`
+   gets the Italian titles. The front page template prints `sidebar_tiles`
+   where `plugin_output` was, and `elements/tile--gather_query--front_listing.html`
+   draws the same list the plugin drew. The kernel's tile heading is hidden in
+   `site.css`, since the list has its own bilingual heading.
+3. Sitemap. The kernel's chunked `/sitemap.xml`. The proxy rewrite is gone.
+4. `/llms.txt` and raw markdown. `config/variable.llms_txt.yml` (B598), written
+   by the docs importer with the plugin's text. The raw markdown is static files
+   under `static/docs/raw/`, also written by the importer.
+5. Front page comments. `comment_mode: hidden` on the front page item's YAML.
+6. Translations. Twelve `config/item_translation.<id>.it.yml` files. The
+   `site_translations` variable is deleted, and so is `site_base_url`.
+
+The gathers the plugin owned were renamed from `trovato_site.*` to `site.*`
+and every config file the plugin owned now says `plugin: core`.
+
+**Redirects.** The kernel's redirect table is config, so the importer writes
+one `config/docs/redirect.<id>.yml` per document: 37 permanent redirects from
+`/learn/raw/<slug>` to `/static/docs/raw/<slug>.md`. The markdown is served as
+`text/markdown; charset=utf-8` by the kernel, and the proxy sets the same.
+
+**Removed.** `plugins/`, the workspace member, the wasm target, the overlay
+build (`scripts/build-overlay.sh`, the Dockerfile copy, the compose mount), the
+manifest checks, and the `api_version` derivation in the sync script.
+
+**One copy change.** The news post "This site runs on a released Trovato" says
+"5 Gather queries" where it said 4, because the existing test
+`the_config_inventory_in_the_news_post_matches_config` counts them. Its
+paragraph about `trovato_site` is left as written.
+
+**Tests that went with the plugin.** The plugin's own 61 unit tests in
+`plugins/trovato_site/src/lib.rs`; `the_manifest_in_the_news_post_matches_the_manifest`
+in `checks/tests/content.rs`; the manifest reads in
+`the_plugin_post_describes_the_manifest_the_plugin_has`; `api_version()` and the
+plugin manifest expectations in `checks/tests/kernel_release.rs`;
+`the_translations_are_read_as_yaml_whatever_their_layout` in
+`checks/tests/drupal.rs`, replaced by `only_the_allowed_pages_translation_files_are_allowed`.
+Every other changed test reads the new file layout and checks what it checked
+before.
+
+**Checks.** `cargo test --all`, `npm test`, `docs-import --check`, and
+`scripts/check-all.sh` against `./scripts/run.sh --fresh --proxy`: all 16
+gates pass.
+
+**The review site.** It is an install that ran the plugin, so two things were
+left from it, and `docs/DEPLOY.md` now has both as a one time step. The old
+gathers `trovato_site.news_listing`, `trovato_site.blog_archive` and
+`trovato_site.docs_index` still held the news feed path, and the first import
+refused `site.news_listing`; they were deleted at `/admin/gather` with the
+kernel's own Delete form. Config import also keeps the owner an existing
+content type has, so `news`, `docs` and `front_page` still said
+`trovato_site` and the round trip gate failed; one `UPDATE item_type` set them
+to `core`. A fresh install needs neither. Deployed with `deploy/k3s/apply.sh`,
+pods still pinned to `kw3.pozza`, and `deploy/k3s/gate.sh` passed all eleven
+gates. `kubectl` reached the API server through a loopback relay container,
+and the browser gates reached the LAN through a local forward proxy
+(`PLAYWRIGHT_PROXY`), since Chromium could not reach it directly from this
+session.
+
+**Later fixes on the branch.**
+- The search pager wrote its links from `q` alone, so with JavaScript off page
+  2 went to the in-browser search and back to page 1 (B284). It now uses the
+  kernel's `pager_query`, which keeps `engine=server`; tested in
+  `checks/tests/search_template.rs`.
+- The front page tile printed the row's `href` with `| safe`, so an alias
+  holding a quote could end the attribute. It now escapes the attribute's
+  characters itself, and the tile is one of the templates
+  `checks/tests/listing_templates.rs` renders with a hostile alias.
+- The docs importer printed a file it could not write, or a stale file it could
+  not remove, and still exited 0. Now any such failure fails the run
+  (`a_file_that_cannot_be_written_is_a_failure`).
+- The Drupal gate reads each sitemap once, however the index names them, and
+  holds the sitemap to the config: every page with an English alias listed,
+  every loc absolute, no page twice, and `/` listed (tested in
+  `scripts/test/drupal.test.mjs`).
+- The crawl asks every old `/learn/raw/<slug>` without following it and wants a
+  301 to `/static/docs/raw/<slug>.md`, the slugs taken from the docs aliases
+  (`scripts/raw-redirect-check.mjs`, tested in
+  `scripts/test/raw-redirect.test.mjs`).
+- `why_still_names_it_in_both_languages` reads the Italian translation's title
+  and fields again, not its whole file, so a comment cannot satisfy it.
+- A translation file is comment lines and one JSON object, the shape the
+  browser gates read. `checks::item_translations` now refuses any other shape,
+  so the test suite says so before a gate fails on it.
+- `docs/DEPLOY.md`: refreshing the mirror imports `/site/config` as well as
+  `/site/config/docs`, since the importer writes `/llms.txt` and the `/learn`
+  gather into `config/`.
+Left as found: the news post's count of the `docs/` files (72) was already
+stale on `main` and is copy; `checks/tests/drupal.rs` passes the allowed pages'
+translation files whole, as it passes their item files; the Italian search
+pager links to `/search` without `/it`, as it did on `main`.
+
+**Parity.** The main content of every page in the old sitemap, plus `/learn`,
+`/search`, `/contact`, the account pages, `/about` and
+`/authors/jeremy-andrews`, in English and under `/it/` (138 addresses), was
+fetched from `main` and from this branch, each on a fresh stack, and the text
+compared. 130 are the same. The rest:
+- `/` and `/it/`: the kernel's tile heading "Recent posts", hidden by
+  `site.css`; the list's own bilingual heading shows as before. On `/it/` the
+  five links now carry the `/it/` prefix the kernel puts on a row's URL.
+- `/about/photo` and `/it/about/photo`: the kernel's own media page lists the
+  file before the alt text on 0.107.0. The site has no template for it.
+- `/news/this-site-runs-on-a-released-trovato`, both languages: the one copy
+  change, 4 to 5 Gather queries.
+- `/search`, both languages: the hidden no JavaScript form is not in the
+  in-browser search page any more. With JavaScript on, neither page shows it;
+  with JavaScript off, the page now goes on to `&engine=server`, which shows
+  the same form. Both looked the same as before in a browser.
+
+**Screenshots**, against the review site, in `docs/screenshots/`:
+`c39-front-1440.png`, `c39-front-390.png`, `c39-it-front-1440.png`,
+`c39-it-front-390.png`, `c39-learn-design-query-engine-1440.png` and
+`c39-news-1440.png`, each beside its baseline in `c39-contact-sheet.png`. Each
+is the same size as its baseline, and fewer than one pixel differs on any of
+them.

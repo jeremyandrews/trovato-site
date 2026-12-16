@@ -108,10 +108,27 @@ export function italianProblems(snap, expected, translated = new Map()) {
   return problems;
 }
 
+/// Every translation the site ships, as item id, then language, then
+/// `{title, fields}`, from `files`: a Map of each
+/// `item_translation.<item>.<language>.yml` file name to its text. The files
+/// are comment lines and then one JSON object, which is YAML too.
+export function siteTranslations(files) {
+  const out = {};
+  for (const [name, text] of files) {
+    const json = text.split("\n").filter((l) => !l.startsWith("#")).join("\n");
+    const t = JSON.parse(json);
+    if (name !== `item_translation.${t.item_id}.${t.language}.yml`) {
+      throw new Error(`${name} holds ${t.item_id} in ${t.language}`);
+    }
+    (out[t.item_id] ??= {})[t.language] = { title: t.title, fields: t.fields };
+  }
+  return out;
+}
+
 /// English title to Italian title for every translated blog post and news
 /// item, from the site's translations and the items' own config.
 ///
-///   translations: the parsed `value` of the translations variable
+///   translations: what `siteTranslations` returns
 ///   items: Map of item id to its config file's text
 export function translatedTitles(translations, items) {
   const titles = new Map();

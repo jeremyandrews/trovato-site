@@ -36,7 +36,6 @@ IMAGE_PLUGINS=(
     trovato_media
     trovato_image_styles
 )
-SITE_PLUGINS=(trovato_site)
 
 k() { kubectl -n "$NS" "$@"; }
 
@@ -108,17 +107,19 @@ require_enabled() {
     fi
 }
 
-# Points the site plugin's base URL at the origin it is actually served from.
-# The plugin builds the sitemap and llms.txt from this variable, not from
-# SITE_URL, which it cannot read; left at the production value, every link in
-# them would send a reader of the review site to trovato.rs.
-set_plugin_base_url() {
+# Points every link in the llms.txt text at the origin the site is actually
+# served from. The text is written for https://trovato.rs by the docs importer;
+# left at that, every link in it would send a reader of the review site to
+# trovato.rs. Fails unless the file names the production origin and, after,
+# names only the new one.
+set_llms_base_url() {
     local config_dir="$1" base="$2"
-    local file="$config_dir/variable.plugin.trovato_site.site_base_url.yml"
+    local file="$config_dir/variable.llms_txt.yml"
     [ -f "$file" ] || { echo "missing $file" >&2; return 1; }
-    sed "s|^value: .*\$|value: ${base}|" "$file" > "$file.new"
+    grep -q "https://trovato.rs/" "$file" || { echo "$file names no https://trovato.rs/ link" >&2; return 1; }
+    sed "s|https://trovato\.rs/|${base}/|g" "$file" > "$file.new"
     mv "$file.new" "$file"
-    grep -qx "value: ${base}" "$file"
+    ! grep -q "https://trovato.rs/" "$file" && grep -q "${base}/learn/" "$file"
 }
 
 # The run.sh install sequence. Needs ADMIN_PASS and CRON_KEY set.
@@ -133,7 +134,7 @@ populate() {
     echo "==> Installing plugins"
     local before after name
     before="$(plugin_states)"
-    for name in "${IMAGE_PLUGINS[@]}" "${SITE_PLUGINS[@]}"; do
+    for name in "${IMAGE_PLUGINS[@]}"; do
         in_site ./trovato plugin install "$name" >/dev/null 2>&1 \
             || in_site ./trovato plugin enable "$name" >/dev/null 2>&1 \
             || true
@@ -143,7 +144,7 @@ populate() {
     in_site ./trovato plugin migrate >/dev/null \
         || { echo "plugin migrate failed" >&2; return 1; }
     after="$(plugin_states)"
-    printf '%s\n' "$after" | require_enabled "${IMAGE_PLUGINS[@]}" "${SITE_PLUGINS[@]}" || return 1
+    printf '%s\n' "$after" | require_enabled "${IMAGE_PLUGINS[@]}" || return 1
 
     # A plugin's content types register when the kernel loads it, so a change
     # to the set of enabled plugins needs a restart before config import.
@@ -208,8 +209,8 @@ populate() {
     done
     echo "    the search index is served"
 
-    # The cron tick is what copies the Italian overlays into place, so a site
-    # that came up without them is not a finished deployment.
+    # Config import stores the Italian translations, so a site that came up
+    # without them is not a finished deployment.
     echo "==> Checking the Italian pages"
     local page
     page="$(in_site curl -fsS -m 30 http://127.0.0.1:3000/it/why)" \

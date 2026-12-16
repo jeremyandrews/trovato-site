@@ -1,5 +1,6 @@
-//! The four listing templates link each row at the `url` the kernel gives it,
-//! escaped for the attribute it sits in.
+//! The four listing templates, and the front page's recent posts tile, link
+//! each row at the `url` the kernel gives it, escaped for the attribute it sits
+//! in.
 //!
 //! The kernel gives every Gather row a `url`: the item's alias, else
 //! `/item/{id}`. An alias is free text, and the kernel allows an `&` in one, so
@@ -11,11 +12,12 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-const TEMPLATES: [&str; 4] = [
-    "gather/query--trovato_site.docs_index.html",
-    "gather/query--trovato_site.news_listing.html",
+const TEMPLATES: [&str; 5] = [
+    "gather/query--site.docs_index.html",
+    "gather/query--site.news_listing.html",
     "gather/query--blog_listing.html",
-    "gather/query--trovato_site.blog_archive.html",
+    "gather/query--site.blog_archive.html",
+    "elements/tile--gather_query--front_listing.html",
 ];
 
 const ID: &str = "0193b000-0001-7000-8000-000000000003";
@@ -35,6 +37,9 @@ fn render(template: &str, row: serde_json::Value) -> String {
     tera.add_template_file(&path, Some(template))
         .unwrap_or_else(|e| panic!("{template} parses: {e:?}"));
     tera.register_filter("format_date", format_date);
+    // Tera's built in `date`, which this crate's Tera is built without; the
+    // front page tile uses it.
+    tera.register_filter("date", format_date);
     let mut context = tera::Context::new();
     context.insert(
         "query",
@@ -50,6 +55,7 @@ fn row(url: Option<&str>) -> serde_json::Value {
     let mut row = serde_json::json!({
         "id": ID,
         "title": "A post",
+        "type": "news",
         "created": 1_785_542_400,
         "fields": { "section": "Start here" },
     });
@@ -98,7 +104,7 @@ fn a_quote_or_an_ampersand_in_an_alias_stays_inside_the_href() {
 
 // ── The documentation index ──────────────────────────────────────────────────
 
-const DOCS_INDEX: &str = "gather/query--trovato_site.docs_index.html";
+const DOCS_INDEX: &str = "gather/query--site.docs_index.html";
 
 fn render_rows(template: &str, rows: serde_json::Value) -> String {
     let mut tera = tera::Tera::default();

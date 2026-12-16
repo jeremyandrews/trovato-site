@@ -1,0 +1,56 @@
+# The front page's listing of recent posts: the five newest published blog
+# posts and news items. Shown by a gather tile
+# (tile.0193b000-0008-7000-8000-000000000001.yml), which runs it on the server
+# for the viewer, in the language the page is served in, so /it/ lists the
+# Italian titles. No canonical_url: the listing has no page of its own.
+query_id: site.front_listing
+label: Recent posts
+description: The newest published blog posts and news items, for the front page.
+definition:
+  base_table: item
+  fields:
+  - field_name: id
+    label: null
+    table_alias: null
+  - field_name: title
+    label: null
+    table_alias: null
+  - field_name: type
+    label: null
+    table_alias: null
+  - field_name: created
+    label: null
+    table_alias: null
+  filters:
+  - exposed: false
+    exposed_label: null
+    field: status
+    operator: equals
+    value: 1
+  - exposed: false
+    exposed_label: null
+    field: type
+    operator: in
+    value:
+    - blog
+    - news
+  includes: {}
+  item_type: null
+  relationships: []
+  sorts:
+  - direction: desc
+    field: created
+    nulls: null
+  stage_aware: true
+display:
+  canonical_url: null
+  empty_text: null
+  footer: null
+  format: list
+  header: null
+  items_per_page: 5
+  pager:
+    enabled: false
+    show_count: false
+    style: full
+plugin: core

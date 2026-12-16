@@ -1,0 +1,22 @@
+# The site front page. Its body carries the hero copy, and the item file adds
+# `proof`, which elements/item--front_page.html places itself. The listing of
+# recent posts is a gather tile (tile.0193b000-0008-7000-8000-000000000001.yml)
+# that the front page template prints.
+#
+# The type exists only in config. Its permissions, and an author's own edit and
+# delete, are derived from its name by the kernel (B597).
+type: front_page
+label: Front Page
+description: The site front page. Its body carries the copy; the listing of recent posts is a gather tile the front page template prints.
+has_title: true
+title_label: Title
+plugin: core
+settings:
+  fields:
+  - cardinality: 1
+    field_name: body
+    field_type: TextLong
+    label: Body
+    personal_data: false
+    required: true
+    settings: {}

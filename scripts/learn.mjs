@@ -46,7 +46,7 @@ if (EXPECTED.length === 0) {
 
 // The heading and description each page must show, from the same config.
 const HEADINGS = expectedHeadings(
-  readFileSync(new URL("../config/gather_query.trovato_site.docs_index.yml", import.meta.url), "utf8"),
+  readFileSync(new URL("../config/gather_query.site.docs_index.yml", import.meta.url), "utf8"),
 );
 for (const [lang, h] of Object.entries(HEADINGS)) {
   if (!h.heading || !h.description) {

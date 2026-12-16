@@ -1,0 +1,185 @@
+# Trovato AI integration
+
+AI is a kernel service that plugins and kernel features share, not a feature of one plugin. The kernel holds the provider list, the API keys, the budgets and the one code path that talks to a provider, so a key never reaches a WASM sandbox, a budget covers every caller, and swapping a provider is one settings change. Features sit on top: the kernel's search stages, chat endpoint, writing assistant and AI Assistant, and the `trovato_ai` plugin's field rules and form buttons.
+
+The design reuses what exists instead of adding a parallel system. A tap that enriches an item before save is the automator. A host function is the provider interface. Gather and the search backends supply retrieval. The permission system says who may use AI, and the rate limiter and budget tables say how much.
+
+## Providers
+
+### Configuration
+
+Providers live in `site_config` under `ai_providers`, with the default provider per operation under `ai_defaults`. An administrator edits them at `/admin/system/ai-providers`, which also tests a connection. A provider record holds:
+
+| Field | Meaning |
+|---|---|
+| `id`, `label` | A UUID and a name for the screens |
+| `protocol` | `openai_compatible` or `anthropic` |
+| `base_url` | The API root, such as `https://api.openai.com/v1` |
+| `api_key_env` | The name of the environment variable that holds the key |
+| `models` | One model name per operation the provider serves |
+| `rate_limit_rpm` | Requests a minute for this provider across all servers, 0 for unlimited |
+| `enabled` | A disabled provider is never resolved |
+
+The operations are `chat`, `embedding`, `image_generation`, `speech_to_text`, `text_to_speech` and `moderation`. The kernel sends only chat and embedding. A request for any other operation fails with `ERR_AI_OPERATION_UNSUPPORTED`, so a plugin never gets a plausible answer from the wrong endpoint. Embeddings need the `openai_compatible` protocol, because the kernel posts them to `{base_url}/embeddings`.
+
+A request names a provider, or takes the default for its operation. A request may override the model.
+
+### Keys never leave the kernel
+
+The database holds the name of an environment variable, never the key. The kernel reads the variable when it sends a request. The name must be uppercase letters, digits and underscores, and a list of process variables that hold other secrets (the database and Redis URLs, session and encryption secrets, cloud credentials) cannot be used. The admin screen shows only whether the variable is set. A plugin cannot read it, and the response a plugin receives never carries it.
+
+### Where requests may go
+
+A base URL must use `http` or `https`. The kernel refuses addresses that are private, loopback or link local, `localhost` names and cloud metadata hosts, and the HTTP client refuses a connection to any name that resolves to such an address. The refusal applies at send time. So a model served on the same machine or a private network is not reachable today, and a local model needs a public address. [../BACKLOG.md](../BACKLOG.md) tracks the policy.
+
+### Timeouts and failure handling
+
+Timeouts live in `ai_timeouts` and are read per call. The defaults are 10 seconds for a call made on behalf of a web request and 90 for a background call. A per operation or per provider value overrides them, and every value is clamped between 1 and 150 seconds, the plugin background deadline. Each operation has a circuit breaker on each server. It opens after five failures inside a window of 120 seconds by default, and the window is configurable per operation. Breakers are per server on purpose, so no AI call pays a Redis round trip for them.
+
+## The send path
+
+Every kernel call to a provider goes through `AiProviderService`: `chat_once`, `chat_stream` and `embed_with`. Search expansion and summaries, the sentiment classifier, the writing assistant, the AI Assistant, the chat endpoint, embedding jobs and a plugin's `ai-request` all share it. `ai_tools.rs` holds the one copy of each protocol's request body and response parser, including tool calls. The path:
+
+1. checks the base URL;
+2. checks the caller's budget;
+3. resolves the timeout and the breaker;
+4. sends the request;
+5. writes a row to `ai_usage_log`, with the tokens the provider reported and a cost estimate when the model is priced.
+
+A caller is an `AiCaller`: a signed-in person, an anonymous visitor, a plugin's background work, or the kernel itself. The caller picks the timeout plane and the budget. The kernel's own work, such as embedding an item, is not held to a budget.
+
+## The `ai-request` host function
+
+`ai-api` is the only way a plugin reaches a provider. The manifest lists `ai-api` in `host_interfaces`. The plugin passes an `AiRequest` (operation, optional provider id and model, messages or an `input` string for embeddings, and options for max tokens, temperature, top p and stop sequences) and receives an `AiResponse` (content, model, token usage, latency, finish reason and cost estimate), or a negative error code from `docs/plugin-error-codes.md`.
+
+Two separate authorization planes apply.
+
+- A request made while serving a person needs the `use ai` permission, and for chat, embeddings or image generation also `use ai chat`, `use ai embeddings` or `use ai image generation`. Denial is `ERR_AI_PERMISSION_DENIED`.
+- A request made from cron or a queue worker has no person behind it. It is allowed when the plugin declared the `ai_background` capability, and the permission plane is not consulted. Denial is `ERR_AI_BACKGROUND_DENIED`.
+
+After authorization the host resolves the provider (`ERR_AI_NO_PROVIDER` when none), applies the provider's requests per minute limit in Redis (`ERR_AI_RATE_LIMITED`), and sends through the common path, where a budget refusal is `ERR_AI_BUDGET_EXCEEDED`.
+
+## Permissions
+
+The kernel declares these permissions: `use ai` (the base permission for any AI operation), `use ai chat`, `use ai assistant`, `use ai embeddings`, `use ai image generation`, `configure ai` (providers, defaults, budgets, chat and assistant settings) and `view ai usage` (the usage dashboard). `use ai assistant` composes with `use ai` and with the scope's own permission. All three are required, and an administrator passes without them. A migration grants `use ai` to the roles that may search, so an ordinary visitor gets search expansion and summaries.
+
+## Budgets and pricing
+
+`AiTokenBudgetService` meters usage from `ai_usage_log` against limits stored in `site_config` under `ai_token_budgets`:
+
+- A period: daily, weekly or monthly, resetting at 00:00 UTC (weekly on Monday, monthly on the first).
+- Per provider and per role token limits, with 0 meaning unlimited. A person's limit is the highest among their roles, and a per user override stored in the user's `data` replaces it. Anonymous visitors share one site level cap, the limit of the anonymous role. Without a configured limit they share 100,000 tokens per budget period.
+- Per provider and per plugin token limits for background calls, and optional per plugin currency limits.
+- An action when a limit is reached: `deny` (the default) refuses with `ERR_AI_BUDGET_EXCEEDED`, and `warn` allows the call and logs a warning. `queue` is accepted but treated as `deny`.
+
+Prices live in `site_config` under `ai_pricing`, per model, per 1,000 input and output tokens. No price is built in. A model with no price is logged with no cost, and the log warns once per call so a currency cap that reads zero can be explained. The cost is priced on the model that was requested, because a provider may report a dated alias. `/admin/system/ai-budgets` shows usage by provider and by user and edits the budgets and the per user overrides (`view ai usage` to read, `configure ai` to change).
+
+The `ai_usage_log` table records the person (null for background and kernel calls, the nil id for an anonymous visitor), the calling plugin or `kernel_*` source, the provider, operation, model, prompt, completion and total tokens, latency, finish reason, status, a denial reason and the cost estimate.
+
+## What the kernel builds on it
+
+### Search stages
+
+Query expansion, summaries and follow-ups are kernel routes under `/api/v1/search`, switched on and off in the search settings. See [search-architecture.md](search-architecture.md#the-ai-stages).
+
+### The chat endpoint
+
+`POST /api/v1/chat` streams an answer over Server-Sent Events. It needs `use ai` and `use ai chat`, a CSRF header and a signed-in user. It is a kernel route because a stream cannot cross the WASM boundary.
+
+SSE is the transport because a chat is a request that returns a stream of tokens, one direction, over plain HTTP that every proxy and CDN already handles, and every major provider streams that way.
+
+The settings are one JSON value under `ai_chat_config`, edited at `/admin/system/ai-chat`: the system prompt (with `{site_name}`), whether retrieval is on, how many results to retrieve (5) and their minimum rank, the turns of history to keep (5), a limit of requests per user per hour (20, shared across servers through Redis) and the maximum tokens of an answer (1,024). A message is at most 4,096 characters. History lives in the user's session. Before it answers, the endpoint resolves the default Chat provider and checks the user's budget.
+
+Retrieval uses the PostgreSQL search with the viewer's own visibility. Each hit is loaded and passed through the item and field access seam before any text reaches the prompt, so the chatbot cannot quote what the viewer may not read. A chat Tile (`chat` type, `static/js/chat-widget.js`) places the widget in any slot.
+
+### The writing assistant
+
+`POST /api/v1/ai/assist` rewrites, expands, shortens, translates or changes the tone of a text (up to 1,000 tokens), for `use ai` and `use ai chat`. It has its own rate limit bucket, `ai_assist`, 10 a minute. The `trovato_ai` plugin adds the buttons that call it.
+
+### The AI Assistant
+
+The AI Assistant is a conversation scoped to one thing being configured, where every write is a proposal that a person applies. A plugin declares scopes with `tap_assistant_scopes`, describes the thing with `tap_assistant_context` and answers the model's tool calls with `tap_assistant_tool`. The kernel collects scopes once at boot. A turn is a loop of complete model calls. A read tool runs at once. A write tool is run only in a mode that changes nothing, and becomes a stored proposal in `tool_proposal`, the store every surface's proposals share ([tools.md](tools.md)). A write tool runs for real only when a person applies the proposal, from its card or from `/admin/proposals`, after reading it. So a model cannot change anything, whatever it says it did, and the kernel does not rely on the prompt for that.
+
+Four limits bound a turn: the provider timeout, an overall wall clock of three times that, a cap on tool calls per message, and per conversation caps on messages and tokens. The last two make a conversation read only, and Start over is the way out. The conversations are the `ai_conversation` table and the proposals are rows of `tool_proposal`. The pages are `/ai/assistant/{scope}` and the settings are at `/admin/system/ai-assistant`. A plugin author's guide is [../plugin-development.md](../plugin-development.md#letting-an-assistant-configure-your-plugin).
+
+### Tools and MCP
+
+A tool is one named operation, declared once with its input and output schemas, effect and permission, in the registry at `crates/kernel/src/tools/`. `GET /api/v1/tools` lists the tools a caller may use, and `POST /api/v1/tools/{name}` calls one. One invoker runs every tool and writes a `tool_invocation` audit row. The MCP server is the `trovato-mcp` binary in `crates/mcp-server`. It speaks MCP over stdio, authenticates with an API token, and projects the same registry, so a client such as an editor or desktop assistant sees exactly what the token's user may do. It is not a plugin. See [tools.md](tools.md).
+
+## The `trovato_ai` plugin
+
+The plugin brings AI into the editing workflow. It declares `tap_perm`, `tap_menu`, `tap_item_presave`, `tap_form_alter` and `tap_chat_actions`, and asks for the `ai-api`, `logging`, `user-api` and `variables` host interfaces. It is not enabled by default.
+
+### Field rules
+
+`tap_item_presave` runs the field rules for an item's type before the item is saved, for a user who holds `use ai`. A rule names a source field, a target field and a prompt with `{field_name}` placeholders. Rules run in ascending `weight` order, so one rule's output can feed the next. Each rule makes one chat `ai-request` of up to 500 tokens, and the reply replaces the target field in the item being saved.
+
+The rules are the plugin variable `field_rules`, stored under the site config key `plugin.trovato_ai.field_rules`. The value is a JSON object with a `rules` list, or a bare list. A site ships it in a config set as `variable.plugin.trovato_ai.field_rules.yml`:
+
+```yaml
+key: plugin.trovato_ai.field_rules
+value:
+  rules:
+    - item_type: conference
+      source_field: field_description
+      target_field: field_summary
+      operation: chat
+      prompt: "Summarize this conference description in 2-3 sentences: {field_description}"
+      behavior: fill_if_empty
+      weight: 10
+```
+
+| Setting | What it does today |
+|---|---|
+| `behavior` | `fill_if_empty` (the default) skips a rule whose target already has a value. `always_update` always writes. `suggest` is skipped and produces nothing |
+| `operation` | Only `chat` is supported |
+| `trigger` | Read but not evaluated. Rules run on every save |
+| `weight` | Ascending order of execution |
+
+An unset or empty variable means no rules, and a value that does not parse is logged at `warn` and ignored. Rules are edited by config import. There is no field rules screen.
+
+A rule's output lands in the save a person made. The plugin does not publish anything on its own and does not change stage. Whatever stage and status the editor was saving is what the enriched item has.
+
+### Form assist
+
+`tap_form_alter` adds an "AI Assist" button after each text field of an item form, for users with `use ai chat`, and attaches the `ai_assist` library. The script `static/js/ai-assist.js` calls the writing assistant endpoint.
+
+### Chat actions
+
+`tap_chat_actions` is declared and the plugin answers it, but the kernel never dispatches it. The AI Assistant replaced it. The declaration stays so no manifest that names it stops loading.
+
+## Embeddings and semantic search
+
+Keyword search with query expansion is the default. Embeddings are the option for sites whose content does not share vocabulary with its readers.
+
+### Storage
+
+pgvector is optional. The migration creates the `vector` extension when the server offers it and creates `item_embeddings` only when the type exists, so a site without pgvector runs everything else. When the extension is absent, embedding and semantic gathers switch off with a startup warning.
+
+`item_embeddings` holds one row per item, field name and model: the item id, the field name, the model name, the dimensions, and a `vector` column with no fixed dimension. Rows cascade when the item is deleted. The kernel embeds one text per item, its title plus its text field values with markup stripped, so there is one vector per item.
+
+The `VectorStore` trait (`store_embedding`, `similarity_search`, `delete_embeddings`, `mark_stale`, `is_available`) is what `PgVectorStore` implements. `similarity_search` filters on the model and orders by cosine distance.
+
+### Embedding on save
+
+Saving an item does not call a provider. It records the item as `pending` in `item_embed_status` and enqueues a kernel owned job on the plugin queue under the reserved name `__kernel_embed`, carrying a hash of the embeddable text. The queue drain embeds with a width of 4. A job whose hash no longer matches the item is dropped as stale. The status moves to `indexed` or `failed` with the error, so a failure is visible and never swallowed. A type listed in the embed policy (`embed_policy` in `site_config`, edited on `/admin/config/search`) embeds synchronously on save instead. An item is findable by text as soon as it is saved, and by similarity once its job has run.
+
+### Changing the model
+
+Each row carries the model that made it, and every read filters on the active embedding model, so a vector from an old model is never compared with a new one. `GET /admin/embed/status` counts items by state. `POST /admin/embed/backfill` enqueues jobs, in a bounded batch, for every item that has no embedding under the active model, which is how a model change re-embeds the site. Old rows are not deleted by this.
+
+### The gather filter
+
+The `SemanticSimilarity` filter in a gather embeds its text, runs a similarity search for up to `semantic_search_max` candidates (500 by default), and rewrites itself to a list of matching item ids. The rest of the gather composes over those candidates, so stage, access and exposed filters all still apply, and the result is ordered by similarity unless the gather sorts. When anything is missing (pgvector, an embedding provider, a successful embedding, or any match) the filter matches nothing and the gather does not fail.
+
+## Why these choices
+
+- **Kernel, not plugin, for providers and keys.** The key and the budget are security and cost controls. A WASM plugin that held them could leak or exceed them.
+- **One send path.** Before it existed, each feature carried its own request builder and parser, and they disagreed on details such as token counts and tool calls.
+- **Environment variables for keys.** The database holds a name, so a database copy or a config export never carries a secret.
+- **MCP as its own binary.** MCP exposes Trovato to outside AI tools. It shares the tool registry and the access rules of the user whose token it holds, and needs no plugin.
+- **Humans apply changes.** A model proposes. A person applies. The AI Assistant enforces this in the route structure, and field rules run only inside a save a person made.
+
+## Not built yet
+
+An approximate vector index for large corpora has a ROADMAP.md entry ("An approximate vector index"). Until then, similarity search compares vectors exactly.

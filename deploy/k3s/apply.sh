@@ -39,28 +39,18 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/trovato-k3s.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 # ── Build ───────────────────────────────────────────────────────────────────
-# scripts/build-overlay.sh copies the wasm from ./target, which is not where it
-# lands when CARGO_TARGET_DIR points elsewhere, and writes overlay/ into the
-# tree. So the same build runs here and the overlay is assembled in the staging
-# directory instead.
-echo "==> Building the site plugin for wasm32-wasip1"
-cargo build --release --target wasm32-wasip1 -p trovato_site
-target_dir="${CARGO_TARGET_DIR:-$repo_root/target}"
-
+# The site builds no plugin: the image is the kernel's with the site's
+# templates, static files and config copied on.
 echo "==> Staging the image context"
 ctx="$work/context"
-mkdir -p "$ctx/plugins/trovato_site"
-cp plugins/trovato_site/trovato_site.info.toml "$ctx/plugins/trovato_site/"
-cp "$target_dir/wasm32-wasip1/release/trovato_site.wasm" "$ctx/plugins/trovato_site/"
-if [ -d plugins/trovato_site/migrations ]; then
-    cp -R plugins/trovato_site/migrations "$ctx/plugins/trovato_site/"
-fi
+mkdir -p "$ctx"
 # A snapshot, so the image is one consistent state of the tree even while
 # somebody is editing it.
 for d in templates static config; do cp -R "$d" "$ctx/$d"; done
-# The image's copy of the plugin's base URL names the origin this deployment is
-# served from, so its sitemap and llms.txt link within the review site.
-set_plugin_base_url "$ctx/config" "http://${SITE_HOST}"
+# The image's copy of the llms.txt text names the origin this deployment is
+# served from, so its links stay within the review site. The sitemap takes its
+# origin from SITE_URL.
+set_llms_base_url "$ctx/config" "http://${SITE_HOST}"
 cp "$here/Dockerfile" "$ctx/Dockerfile"
 
 sha="$(git rev-parse --short HEAD)"

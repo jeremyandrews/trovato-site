@@ -23,11 +23,19 @@
    then rendered with an empty `<header>` while every other page kept its
    own. Tera resolves a nested block overridden from a grandchild by dropping
    its siblings in the parent, and the failure is silent. One level of
-   inheritance per block, and the problem does not arise. #}
+   inheritance per block, and the problem does not arise.
+
+   Overriding `content` also drops page.html's sidebar, so this template
+   prints the sidebar region itself, after the item: that is where the
+   `front_listing` gather tile, the listing of recent posts, sits. The tile is
+   shown only beside a front_page item, so no other page carries it. #}
 {% extends "page.html" %}
 
 {% block content %}
 <div class="front">
-    {{ content | safe }} {# SAFE: kernel render pipeline output plus tap_item_view output, both sanitized upstream #}
+    {{ content | safe }} {# SAFE: kernel render pipeline output, sanitized upstream #}
+    {% if sidebar_tiles is defined and sidebar_tiles %}
+    {{ sidebar_tiles | safe }} {# SAFE: kernel tile render pipeline output #}
+    {% endif %}
 </div>
 {% endblock %}

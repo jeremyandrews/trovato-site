@@ -9,6 +9,10 @@
 // This reads every other page and fails on any that names it, in the text a
 // reader sees or in the page <title>.
 //
+// It also holds the sitemap to the config: every page with an English alias in
+// config/ or config/docs/ listed under one of its aliases, every loc absolute,
+// no page listed twice, and the front page listed.
+//
 // The pages: every path in /sitemap.xml, the listings the sitemap leaves out
 // (the front page, /news, /blog, /blog/archive, /learn and the author page,
 // which carry teasers of other pages), the plugin pages (search, contact and
@@ -24,7 +28,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 import {
-  sitemapPaths, docsPaths, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
+  sitemapPaths, readSitemaps, aliasSources, sitemapInventoryProblems, docsPaths, addresses, drupalProblems,
+  statusProblem, requestVerdict, redirectTarget,
 } from "./drupal-check.mjs";
 
 const DOCS_DIR = new URL("../config/docs/", import.meta.url);
@@ -77,12 +82,23 @@ async function fetchPage(path) {
   return page.goto(origin + path, { waitUntil: "domcontentloaded" });
 }
 
-const sitemap = await fetchPage("/sitemap.xml");
-const sitemapText = sitemap ? await sitemap.text() : "";
-const listed = sitemapPaths(sitemapText);
-if (sitemap?.status() !== 200 || listed.length === 0) {
-  problems.push(`/sitemap.xml answered ${sitemap?.status() ?? "nothing"} with ${listed.length} pages`);
+// The kernel's /sitemap.xml is an index: the pages are in the sitemaps it
+// names, and each of those is read once. Its pages are held to the config's
+// own inventory: every page with an English alias listed, absolute, once.
+async function fetchText(path) {
+  const response = await fetchPage(path);
+  return { status: response?.status() ?? 0, text: response ? await response.text() : "" };
 }
+const sitemap = await readSitemaps(fetchText);
+problems.push(...sitemap.problems);
+const aliasFiles = [new URL("../config/", import.meta.url), DOCS_DIR].flatMap((dir) =>
+  readdirSync(dir)
+    .filter((f) => f.startsWith("url_alias."))
+    .map((f) => readFileSync(new URL(f, dir), "utf8")),
+);
+problems.push(...sitemapInventoryProblems(sitemap.locs, aliasSources(aliasFiles)));
+const listed = [...new Set(sitemap.locs.flatMap((loc) => sitemapPaths(`<loc>${loc}</loc>`)))];
+if (listed.length === 0) problems.push("/sitemap.xml lists no pages");
 if (docs.length === 0) problems.push("config/docs declares no docs pages");
 
 const LISTINGS = ["/", "/news", "/blog", "/blog/archive", "/learn", "/authors/jeremy-andrews"];

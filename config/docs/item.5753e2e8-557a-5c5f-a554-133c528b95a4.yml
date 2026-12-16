@@ -4,350 +4,157 @@ changed: 1785542400
 created: 1785542400
 fields:
   edit_url: https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/design/Design-Plugin-System.md
-  html: |
-    <span id="trovato-design-plugin-and-tap-system"></span>
-    <p>The kernel runs every plugin as a WebAssembly module and reaches it through taps, named entry points that a plugin exports and the kernel calls. This part of the design explains how modules are loaded, isolated and called, and why each call gets a fresh instance. The plugin author's side (crate, macros, types) is in <a href="/learn/design-plugin-sdk">Plugin SDK Specification</a>.</p>
-    <h2 id="why-webassembly">Why WebAssembly</h2>
-    <p>The requirement is that an operator can enable or disable a plugin without recompiling the kernel. Rust offers three routes.</p>
-    <ol>
-    <li><strong>Dynamic libraries.</strong> Rust has no stable ABI, so a plugin built with one compiler version may not load into a kernel built with another.</li>
-    <li><strong>A scripting language.</strong> This works, but plugins would no longer be Rust and would lose its type system.</li>
-    <li><strong>WebAssembly.</strong> A plugin compiles to a <code>.wasm</code> file, loads at runtime, and runs in a sandbox. Any language that targets WebAssembly can write one.</li>
-    </ol>
-    <p>WebAssembly is the one route that gives runtime loading, a security boundary and near native speed together. The kernel uses Wasmtime as the runtime.</p>
-    <h2 id="core-modules-not-components">Core modules, not components</h2>
-    <p>Plugins are core modules built for <code>wasm32-wasip1</code>. The kernel does not use the component model or generated bindings.</p>
-    <ul>
-    <li><strong>The contract.</strong> <code>crates/wit/kernel.wit</code> lists every host interface and every tap. It is the written contract. The kernel does not generate code from it.</li>
-    <li><strong>Host functions.</strong> The kernel registers each host function by hand on a Wasmtime <code>Linker</code> under an import module named <code>trovato:kernel/&lt;interface&gt;</code>, for example <code>trovato:kernel/logging</code>. The SDK declares the matching <code>extern "C"</code> imports. Arguments are pointers and lengths into the plugin's linear memory, and most functions pass JSON strings.</li>
-    <li><strong>Tap exports.</strong> The kernel looks up an export whose name is the tap name in snake case, such as <code>tap_item_view</code>. The WIT file writes the same name in kebab case, <code>tap-item-view</code>. A test checks that the WIT export list and the kernel's <code>KNOWN_TAPS</code> list agree under that substitution, so the two cannot drift apart.</li>
-    <li><strong>Async host calls.</strong> Host functions are async on the Wasmtime side. A guest sees a blocking call while the host suspends the guest's stack and awaits the database or network future. No thread is blocked and nothing waits on a separate pool.</li>
-    </ul>
-    <h2 id="loading-plugins">Loading plugins</h2>
-    <p>Plugins live in <code>plugins/&lt;name&gt;/</code>, or in any directory on the configured search path. Each holds a manifest and a compiled module.</p>
-    <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">plugins/
-      trovato_blog/
-        trovato_blog.info.toml    manifest
-        trovato_blog.wasm         compiled module
-    </code></pre></figure>
-    <p>At startup the kernel does the following.</p>
-    <ol>
-    <li>It scans each directory on the search path for one <code>*.info.toml</code> per plugin and parses it. A plugin name found in two directories resolves to the later directory, and the kernel logs the shadowing.</li>
-    <li>It reads the set of enabled plugins from the <code>plugin_status</code> table.</li>
-    <li>It compiles each enabled plugin's <code>.wasm</code> file to a Wasmtime <code>Module</code>, once, on blocking threads so compilation runs in parallel. A plugin that fails to parse or compile is recorded in the runtime's load errors and skipped. The rest still load.</li>
-    <li>For each plugin it builds a <code>Linker</code> that exposes only the host interfaces the manifest declares, then keeps the <code>Linker</code> for every later call.</li>
-    <li>It builds the tap registry from the loaded plugins.</li>
-    </ol>
-    <h3 id="the-manifest">The manifest</h3>
-    <p>The manifest is <code>&lt;name&gt;.info.toml</code>. The parser is <code>PluginInfo</code> in <code>crates/kernel/src/plugin/info_parser.rs</code>.</p>
-    <table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><code>name</code>, <code>description</code>, <code>version</code></td><td>Required. The name must match the directory and file names.</td></tr>
-    <tr><td><code>api_version</code></td><td><code>MAJOR.MINOR</code> of the plugin API the plugin was built for. It defaults to the kernel's own.</td></tr>
-    <tr><td><code>default_enabled</code></td><td>Whether the plugin is enabled on first install. Defaults to true.</td></tr>
-    <tr><td><code>dependencies</code></td><td>Plugins that must be installed first.</td></tr>
-    <tr><td><code>[taps]</code></td><td><code>implements</code> lists the taps the plugin exports. <code>weight</code> orders it among other implementers. <code>options</code> is reserved and has no fields.</td></tr>
-    <tr><td><code>[migrations]</code></td><td><code>files</code> lists SQL files, and <code>depends_on</code> orders them against other plugins.</td></tr>
-    <tr><td><code>[capabilities]</code></td><td>What the plugin may reach. See below.</td></tr>
-    <tr><td><code>record_types</code>, <code>config</code>, <code>vocabulary_owners</code></td><td>Declarations the kernel reads for lightweight record types, configuration export and import, and owned vocabularies.</td></tr>
-    </tbody></table>
-    <p>The parser rejects an unknown tap name, an unknown host interface name and a malformed <code>api_version</code>. At install and enable time the kernel requires the plugin's API major version to equal the kernel's and the minor version to be no greater than the kernel's.</p>
-    <h3 id="capabilities">Capabilities</h3>
-    <p>A plugin has no host access unless its manifest asks for it. The <code>[capabilities]</code> table has these keys: <code>host_interfaces</code>, <code>db_tables</code>, <code>raw_sql</code>, <code>ai_background</code>, <code>item_background</code>, <code>mail_users</code>, <code>user_directory</code>, <code>http_max_transfer</code> and <code>public_functions</code>. <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/plugin-capabilities.md">plugin-capabilities.md</a> describes each one.</p>
-    <ul>
-    <li><strong><code>host_interfaces</code></strong> is the deny list inverted. The plugin's <code>Linker</code> offers only the named interfaces. A manifest with no <code>[capabilities]</code> table gets none of them. At load time the kernel reads the module's import section and refuses a plugin that imports an interface it did not declare. The failure names the plugin and the interface instead of surfacing as a trap in the middle of a request.</li>
-    <li><strong><code>db_tables</code> and <code>raw_sql</code></strong> scope the <code>db</code> interface. Structured calls reach only the tables the plugin's own migrations create plus the tables listed in <code>db_tables</code>, and never a protected table such as users, roles or tokens. Raw SQL needs <code>raw_sql = true</code>, and the kernel parses each statement before running it.</li>
-    <li><strong>The remaining keys</strong> gate single host functions: a background call to the AI or item interfaces, mail to a named user, the user directory, the streaming HTTP transfer ceiling, and the functions another plugin may <code>invoke</code>.</li>
-    </ul>
-    <p>The host interfaces a manifest may name are <code>ai-api</code>, <code>cache-api</code>, <code>crypto-api</code>, <code>db</code>, <code>http</code>, <code>item-api</code>, <code>logging</code>, <code>mail</code>, <code>plugin-api</code>, <code>query</code>, <code>queue</code>, <code>request-context</code>, <code>text-format</code>, <code>timer</code>, <code>user-api</code>, <code>variables</code> and <code>vocabulary</code>.</p>
-    <h3 id="status-dependencies-and-install">Status, dependencies and install</h3>
-    <p>Whether a plugin is installed and enabled is a row in <code>plugin_status</code>. <code>trovato plugin install</code> checks API compatibility, requires every dependency to be installed already, copies the compiled module into place, runs the plugin's migrations, and marks it enabled. <code>trovato plugin enable</code>, <code>disable</code>, <code>list</code> and <code>migrate</code> manage it afterwards.</p>
-    <p><code>dependencies</code> is checked at install and orders migrations. It does not order tap dispatch, which uses weight.</p>
-    <p><code>tap_install</code> runs once per plugin. The first server to start after the install claims it in <code>plugin_status</code> and dispatches it in a background task, with services attached so the plugin can use <code>item-api</code> and <code>query</code>. If several servers start together, only the one whose claim lands runs the tap. <code>tap_enable</code>, <code>tap_disable</code> and <code>tap_uninstall</code> are declared in the contract and are not dispatched.</p>
-    <h2 id="the-tap-registry">The tap registry</h2>
-    <p>The tap registry maps each tap name to the plugins that implement it. It is built once at startup from the loaded plugins' <code>[taps] implements</code> lists. Each list is sorted by the plugin's <code>weight</code>, lowest first. Plugins with equal weight have no defined order, so a tap's result must not depend on how two same-weight plugins are arranged.</p>
-    <h2 id="calling-a-tap">Calling a tap</h2>
-    <h3 id="a-fresh-instance-for-every-call">A fresh instance for every call</h3>
-    <p>Wasmtime's <code>Store</code> is neither <code>Send</code> nor <code>Sync</code>, so one store per plugin cannot serve concurrent requests. Sharing it behind a lock would let only one request run taps at a time.</p>
-    <p>The kernel instead compiles each plugin once, which is shareable, and builds a new <code>Store</code> and a new instance for every tap call. The engine uses the pooling allocator, so instantiation is cheap, and the store is dropped when the call returns.</p>
-    <p>This has consequences plugin authors need to know.</p>
-    <ul>
-    <li>A plugin's linear memory and globals reset on every call. Nothing carries over from one tap call to the next, even inside one request and even between two taps of the same plugin.</li>
-    <li>Instances of different plugins never share memory. Plugins communicate through the database or through <code>invoke</code>. Request context keys are namespaced by plugin name, so one plugin cannot read another's entries.</li>
-    <li>State that must outlive a call goes to the database, the cache or a host function.</li>
-    </ul>
-    <h3 id="the-call-protocol">The call protocol</h3>
-    <p>The dispatcher, in <code>crates/kernel/src/tap/dispatcher.rs</code>, runs one function, <code>instantiate_and_call_export</code>, for every tap and every plugin to plugin call.</p>
-    <ol>
-    <li>It creates a <code>PluginState</code> holding the request state, the plugin's name, its database policy, its capability flags and a resource limiter. It builds a <code>Store</code> around it.</li>
-    <li>It sets the epoch deadline and, when fuel metering is enabled, the fuel budget.</li>
-    <li>It instantiates the module with the plugin's own <code>Linker</code>.</li>
-    <li>It resolves the export. A missing export is reported as its own kind of failure, and the dispatcher logs it and moves on.</li>
-    <li>It writes the input JSON into the plugin's memory. A plugin built against the current SDK exports an allocator, <code>__trovato_alloc</code>, and the host asks it for scratch space. A plugin built before that change gets the older protocol, which writes at offset zero and caps input at 64 KiB.</li>
-    <li>It calls the export with a pointer and a length. The export returns one 64 bit value holding the output pointer in the high half and the length in the low half. A negative length marks an error, which only the queue worker reads.</li>
-    <li>It reads the output, up to 8 MiB in either direction, and returns it as a string.</li>
-    </ol>
-    <p>Every call is a tracing span named <code>plugin.tap</code> and feeds the tap duration metric.</p>
-    <h3 id="input-and-output-are-json">Input and output are JSON</h3>
-    <p>Every tap takes its whole input as one JSON string and returns one JSON string. The kernel serializes an item once, hands the same text to each implementing plugin, and parses what comes back. <code>tap_item_view</code> receives the full item. <code>tap_item_access</code> receives the item's identity, the operation and the user's permissions.</p>
-    <p>The WIT file records the benchmark behind this choice. The Phase 0 benchmarks, kept in <code>benchmarks/phase0</code>, compared passing a full item as JSON with passing a handle and reading fields through host calls. The WIT header reports full serialization as 1.2 to 1.6 times faster, because one copy across the boundary beats many small host calls. The design therefore has one data mode, and no handle API exists.</p>
-    <h3 id="several-plugins-on-one-tap">Several plugins on one tap</h3>
-    <p><code>TapDispatcher::dispatch</code> calls the implementing plugins one after another in weight order. Each plugin gets the same input and its own fresh instance. Plugin B does not see changes made by plugin A. The kernel collects the outputs, and how it combines them depends on the tap.</p>
-    <table><thead><tr><th>Tap</th><th>How outputs combine</th></tr></thead><tbody>
-    <tr><td><code>tap_item_view</code></td><td>Each output is HTML or a render tree, and the kernel appends them in weight order.</td></tr>
-    <tr><td><code>tap_item_access</code></td><td>A <code>Deny</code> from any plugin denies. Otherwise a <code>Grant</code> allows, except that a <code>Grant</code> of anything but <code>view</code> to a user who is not signed in is ignored. All <code>Neutral</code> falls through to the role permissions.</td></tr>
-    <tr><td><code>tap_item_presave</code></td><td>Returned <code>fields</code> merge into the write, and the last plugin wins for each field.</td></tr>
-    <tr><td><code>tap_item_insert</code>, <code>tap_item_update</code>, <code>tap_item_delete</code></td><td>Notifications. The kernel does not read the output, and a failure cannot stop the write.</td></tr>
-    <tr><td><code>tap_menu</code>, <code>tap_perm</code>, <code>tap_admin_nav</code></td><td>The kernel reads each plugin's list once at startup and merges them.</td></tr>
-    </tbody></table>
-    <p>A plugin that traps or runs out of budget is logged and skipped. The other plugins still run.</p>
-    <p>A plugin that handles a write tap may itself save an item. The nested write fires its taps for every plugin except those already handling a write around it, and a write nested four deep is refused. The <code>item-api</code> interface documents the error codes.</p>
-    <h3 id="the-request-state">The request state</h3>
-    <p><code>RequestState</code> in <code>crates/kernel/src/tap/request_state.rs</code> describes the request a call serves. It holds no <code>Store</code> and no instance.</p>
-    <table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody>
-    <tr><td><code>user</code></td><td>The user's id, whether they are signed in, their permissions, and a marker for the kernel's background principal used by cron and the queue.</td></tr>
-    <tr><td><code>context</code></td><td>A per-request key and value map behind the <code>request-context</code> interface.</td></tr>
-    <tr><td>services</td><td>Shared services such as the database pool, the cache, and the item and gather services. A call made with no services attached, such as the startup <code>tap_menu</code> call, gets none.</td></tr>
-    <tr><td><code>invocation_depth</code></td><td>How deep a chain of <code>invoke</code> calls has gone. Only the kernel sets it.</td></tr>
-    <tr><td><code>read_stages</code></td><td>The stages a read draws on. A plugin cannot set it. Live is the default.</td></tr>
-    <tr><td><code>language</code></td><td>The language the page is rendered in, where known.</td></tr>
-    </tbody></table>
-    <p>The dispatcher gives each call its own copy. A plugin to plugin call receives a clone of its caller's state with the depth raised by one.</p>
-    <p>Plugins are stage transparent. The kernel decides which stages a read uses, and <code>get-item</code>, <code>query-items</code> and <code>query</code> apply them without the plugin naming one.</p>
-    <p>The <code>request-context</code> keys are namespaced by plugin name, so a plugin reads back only what it set itself during the same request. The <code>cache-api</code> keys are namespaced the same way and stored in the shared Redis cache with a five minute default lifetime. Tags are prefixed with the plugin name too.</p>
-    <h2 id="limits-on-a-call">Limits on a call</h2>
-    <p>The kernel bounds what one call can use. The limits live in <code>crates/kernel/src/plugin/limits.rs</code>, and the environment variables that tune them are read in <code>crates/kernel/src/config.rs</code>.</p>
-    <table><thead><tr><th>Bound</th><th>Default</th></tr></thead><tbody>
-    <tr><td>Linear memory per store</td><td>64 MiB, enforced by a resource limiter that fails the call with a trap naming the plugin. The pooling allocator's slab is the same size and acts as a backstop.</td></tr>
-    <tr><td>Table elements per store</td><td>10,000</td></tr>
-    <tr><td>Instances per store</td><td>1</td></tr>
-    <tr><td>Guest CPU time, request taps</td><td>10 seconds, measured with Wasmtime epochs that a background thread advances once a second</td></tr>
-    <tr><td>Guest CPU time, background taps</td><td>150 seconds. <code>tap_install</code>, <code>tap_cron</code>, <code>tap_queue_worker</code>, <code>tap_queue_info</code> and <code>tap_timer</code> count as background.</td></tr>
-    <tr><td>Wall clock ceiling</td><td>120 seconds for a request tap and 900 seconds for a background tap</td></tr>
-    <tr><td>Fuel</td><td>Off by default. It can be enabled with a per-store budget.</td></tr>
-    <tr><td>Input and output size</td><td>8 MiB for a plugin built against the current SDK</td></tr>
-    </tbody></table>
-    <p>Time spent waiting inside host functions is credited back to the epoch budget, so a slow provider is not billed as a runaway loop. The wall clock ceiling bounds that credit, so a plugin looping over slow host calls is still cut off. The log records whether CPU or wall time ended a call.</p>
-    <h2 id="plugin-to-plugin-calls">Plugin to plugin calls</h2>
-    <p>Most communication between plugins goes through taps and shared database state. For the cases where a synchronous call is needed, the <code>plugin-api</code> interface has two functions.</p>
-    <figure class="code"><figcaption class="code__lang">wit</figcaption><pre class="code__body" tabindex="0" aria-label="wit code"><code class="language-wit">invoke: func(plugin-name: string, function-name: string, payload: string)
-        -&gt; result&lt;string, string&gt;;
-    plugin-exists: func(plugin-name: string) -&gt; bool;
-    </code></pre></figure>
-    <p><code>invoke</code> runs an exported function of another plugin and returns its result as a string. <code>plugin-exists</code> says whether a plugin is installed and enabled.</p>
-    <ul>
-    <li><strong>Consent.</strong> The callee lists the functions it exposes in <code>public_functions</code> under <code>[capabilities]</code>. A function not on the list cannot be reached, and a plugin with no list exposes nothing.</li>
-    <li><strong>Isolation.</strong> The target runs in its own fresh instance and its own store, with a clone of the caller's request state. It sees the same user, so it makes its own permission checks.</li>
-    <li><strong>Bounds.</strong> A chain may go eight frames deep, and a payload or result may be at most 1 MiB. The call uses the request tap deadline.</li>
-    <li><strong>Errors.</strong> The error string begins with a stable prefix: <code>target-not-found</code>, <code>permission-denied</code>, <code>function-not-exported</code>, <code>target-errored</code>, <code>payload-too-large</code> or <code>recursion-limit-exceeded</code>. A plugin branches on the prefix and treats the rest as detail.</li>
-    </ul>
-    <h2 id="declared-and-not-dispatched">Declared and not dispatched</h2>
-    <p>The contract names some taps the kernel never calls. A manifest may list them and loads without complaint.</p>
-    <table><thead><tr><th>Tap</th><th>State</th></tr></thead><tbody>
-    <tr><td><code>tap_theme</code>, <code>tap_preprocess_item</code></td><td>Not dispatched, for reasons recorded in <a href="/learn/known-issues">KNOWN-ISSUES.md</a>. <a href="/learn/roadmap">ROADMAP.md</a> mentions them in the section on the contact form and the plugin surfaces it needed. A plugin page reaches the theme through the <code>theme</code> field of its <code>tap_api</code> response instead.</td></tr>
-    <tr><td><code>tap_item_view_alter</code>, <code>tap_categories_term_insert</code>, <code>tap_categories_term_update</code>, <code>tap_categories_term_delete</code>, <code>tap_user_export</code></td><td>Declared in the WIT and not dispatched. ROADMAP.md has no entry for them.</td></tr>
-    <tr><td><code>tap_enable</code>, <code>tap_disable</code>, <code>tap_uninstall</code></td><td>Declared and not dispatched. ROADMAP.md has no entry for them.</td></tr>
-    <tr><td><code>tap_ai_request</code>, <code>tap_chat_actions</code></td><td>Declared and not dispatched. The three <code>tap_assistant_*</code> taps replace <code>tap_chat_actions</code>.</td></tr>
-    </tbody></table>
-  markdown: |
-    # Trovato Design: Plugin and Tap System
-
-    The kernel runs every plugin as a WebAssembly module and reaches it through taps, named entry points that a plugin exports and the kernel calls. This part of the design explains how modules are loaded, isolated and called, and why each call gets a fresh instance. The plugin author's side (crate, macros, types) is in [Plugin SDK Specification](Design-Plugin-SDK.md).
-
-    ## Why WebAssembly
-
-    The requirement is that an operator can enable or disable a plugin without recompiling the kernel. Rust offers three routes.
-
-    1. **Dynamic libraries.** Rust has no stable ABI, so a plugin built with one compiler version may not load into a kernel built with another.
-    2. **A scripting language.** This works, but plugins would no longer be Rust and would lose its type system.
-    3. **WebAssembly.** A plugin compiles to a `.wasm` file, loads at runtime, and runs in a sandbox. Any language that targets WebAssembly can write one.
-
-    WebAssembly is the one route that gives runtime loading, a security boundary and near native speed together. The kernel uses Wasmtime as the runtime.
-
-    ## Core modules, not components
-
-    Plugins are core modules built for `wasm32-wasip1`. The kernel does not use the component model or generated bindings.
-
-    - **The contract.** `crates/wit/kernel.wit` lists every host interface and every tap. It is the written contract. The kernel does not generate code from it.
-    - **Host functions.** The kernel registers each host function by hand on a Wasmtime `Linker` under an import module named `trovato:kernel/<interface>`, for example `trovato:kernel/logging`. The SDK declares the matching `extern "C"` imports. Arguments are pointers and lengths into the plugin's linear memory, and most functions pass JSON strings.
-    - **Tap exports.** The kernel looks up an export whose name is the tap name in snake case, such as `tap_item_view`. The WIT file writes the same name in kebab case, `tap-item-view`. A test checks that the WIT export list and the kernel's `KNOWN_TAPS` list agree under that substitution, so the two cannot drift apart.
-    - **Async host calls.** Host functions are async on the Wasmtime side. A guest sees a blocking call while the host suspends the guest's stack and awaits the database or network future. No thread is blocked and nothing waits on a separate pool.
-
-    ## Loading plugins
-
-    Plugins live in `plugins/<name>/`, or in any directory on the configured search path. Each holds a manifest and a compiled module.
-
-    ```text
-    plugins/
-      trovato_blog/
-        trovato_blog.info.toml    manifest
-        trovato_blog.wasm         compiled module
-    ```
-
-    At startup the kernel does the following.
-
-    1. It scans each directory on the search path for one `*.info.toml` per plugin and parses it. A plugin name found in two directories resolves to the later directory, and the kernel logs the shadowing.
-    2. It reads the set of enabled plugins from the `plugin_status` table.
-    3. It compiles each enabled plugin's `.wasm` file to a Wasmtime `Module`, once, on blocking threads so compilation runs in parallel. A plugin that fails to parse or compile is recorded in the runtime's load errors and skipped. The rest still load.
-    4. For each plugin it builds a `Linker` that exposes only the host interfaces the manifest declares, then keeps the `Linker` for every later call.
-    5. It builds the tap registry from the loaded plugins.
-
-    ### The manifest
-
-    The manifest is `<name>.info.toml`. The parser is `PluginInfo` in `crates/kernel/src/plugin/info_parser.rs`.
-
-    | Key | Meaning |
-    |-----|---------|
-    | `name`, `description`, `version` | Required. The name must match the directory and file names. |
-    | `api_version` | `MAJOR.MINOR` of the plugin API the plugin was built for. It defaults to the kernel's own. |
-    | `default_enabled` | Whether the plugin is enabled on first install. Defaults to true. |
-    | `dependencies` | Plugins that must be installed first. |
-    | `[taps]` | `implements` lists the taps the plugin exports. `weight` orders it among other implementers. `options` is reserved and has no fields. |
-    | `[migrations]` | `files` lists SQL files, and `depends_on` orders them against other plugins. |
-    | `[capabilities]` | What the plugin may reach. See below. |
-    | `record_types`, `config`, `vocabulary_owners` | Declarations the kernel reads for lightweight record types, configuration export and import, and owned vocabularies. |
-
-    The parser rejects an unknown tap name, an unknown host interface name and a malformed `api_version`. At install and enable time the kernel requires the plugin's API major version to equal the kernel's and the minor version to be no greater than the kernel's.
-
-    ### Capabilities
-
-    A plugin has no host access unless its manifest asks for it. The `[capabilities]` table has these keys: `host_interfaces`, `db_tables`, `raw_sql`, `ai_background`, `item_background`, `mail_users`, `user_directory`, `http_max_transfer` and `public_functions`. [plugin-capabilities.md](../plugin-capabilities.md) describes each one.
-
-    - **`host_interfaces`** is the deny list inverted. The plugin's `Linker` offers only the named interfaces. A manifest with no `[capabilities]` table gets none of them. At load time the kernel reads the module's import section and refuses a plugin that imports an interface it did not declare. The failure names the plugin and the interface instead of surfacing as a trap in the middle of a request.
-    - **`db_tables` and `raw_sql`** scope the `db` interface. Structured calls reach only the tables the plugin's own migrations create plus the tables listed in `db_tables`, and never a protected table such as users, roles or tokens. Raw SQL needs `raw_sql = true`, and the kernel parses each statement before running it.
-    - **The remaining keys** gate single host functions: a background call to the AI or item interfaces, mail to a named user, the user directory, the streaming HTTP transfer ceiling, and the functions another plugin may `invoke`.
-
-    The host interfaces a manifest may name are `ai-api`, `cache-api`, `crypto-api`, `db`, `http`, `item-api`, `logging`, `mail`, `plugin-api`, `query`, `queue`, `request-context`, `text-format`, `timer`, `user-api`, `variables` and `vocabulary`.
-
-    ### Status, dependencies and install
-
-    Whether a plugin is installed and enabled is a row in `plugin_status`. `trovato plugin install` checks API compatibility, requires every dependency to be installed already, copies the compiled module into place, runs the plugin's migrations, and marks it enabled. `trovato plugin enable`, `disable`, `list` and `migrate` manage it afterwards.
-
-    `dependencies` is checked at install and orders migrations. It does not order tap dispatch, which uses weight.
-
-    `tap_install` runs once per plugin. The first server to start after the install claims it in `plugin_status` and dispatches it in a background task, with services attached so the plugin can use `item-api` and `query`. If several servers start together, only the one whose claim lands runs the tap. `tap_enable`, `tap_disable` and `tap_uninstall` are declared in the contract and are not dispatched.
-
-    ## The tap registry
-
-    The tap registry maps each tap name to the plugins that implement it. It is built once at startup from the loaded plugins' `[taps] implements` lists. Each list is sorted by the plugin's `weight`, lowest first. Plugins with equal weight have no defined order, so a tap's result must not depend on how two same-weight plugins are arranged.
-
-    ## Calling a tap
-
-    ### A fresh instance for every call
-
-    Wasmtime's `Store` is neither `Send` nor `Sync`, so one store per plugin cannot serve concurrent requests. Sharing it behind a lock would let only one request run taps at a time.
-
-    The kernel instead compiles each plugin once, which is shareable, and builds a new `Store` and a new instance for every tap call. The engine uses the pooling allocator, so instantiation is cheap, and the store is dropped when the call returns.
-
-    This has consequences plugin authors need to know.
-
-    - A plugin's linear memory and globals reset on every call. Nothing carries over from one tap call to the next, even inside one request and even between two taps of the same plugin.
-    - Instances of different plugins never share memory. Plugins communicate through the database or through `invoke`. Request context keys are namespaced by plugin name, so one plugin cannot read another's entries.
-    - State that must outlive a call goes to the database, the cache or a host function.
-
-    ### The call protocol
-
-    The dispatcher, in `crates/kernel/src/tap/dispatcher.rs`, runs one function, `instantiate_and_call_export`, for every tap and every plugin to plugin call.
-
-    1. It creates a `PluginState` holding the request state, the plugin's name, its database policy, its capability flags and a resource limiter. It builds a `Store` around it.
-    2. It sets the epoch deadline and, when fuel metering is enabled, the fuel budget.
-    3. It instantiates the module with the plugin's own `Linker`.
-    4. It resolves the export. A missing export is reported as its own kind of failure, and the dispatcher logs it and moves on.
-    5. It writes the input JSON into the plugin's memory. A plugin built against the current SDK exports an allocator, `__trovato_alloc`, and the host asks it for scratch space. A plugin built before that change gets the older protocol, which writes at offset zero and caps input at 64 KiB.
-    6. It calls the export with a pointer and a length. The export returns one 64 bit value holding the output pointer in the high half and the length in the low half. A negative length marks an error, which only the queue worker reads.
-    7. It reads the output, up to 8 MiB in either direction, and returns it as a string.
-
-    Every call is a tracing span named `plugin.tap` and feeds the tap duration metric.
-
-    ### Input and output are JSON
-
-    Every tap takes its whole input as one JSON string and returns one JSON string. The kernel serializes an item once, hands the same text to each implementing plugin, and parses what comes back. `tap_item_view` receives the full item. `tap_item_access` receives the item's identity, the operation and the user's permissions.
-
-    The WIT file records the benchmark behind this choice. The Phase 0 benchmarks, kept in `benchmarks/phase0`, compared passing a full item as JSON with passing a handle and reading fields through host calls. The WIT header reports full serialization as 1.2 to 1.6 times faster, because one copy across the boundary beats many small host calls. The design therefore has one data mode, and no handle API exists.
-
-    ### Several plugins on one tap
-
-    `TapDispatcher::dispatch` calls the implementing plugins one after another in weight order. Each plugin gets the same input and its own fresh instance. Plugin B does not see changes made by plugin A. The kernel collects the outputs, and how it combines them depends on the tap.
-
-    | Tap | How outputs combine |
-    |-----|---------------------|
-    | `tap_item_view` | Each output is HTML or a render tree, and the kernel appends them in weight order. |
-    | `tap_item_access` | A `Deny` from any plugin denies. Otherwise a `Grant` allows, except that a `Grant` of anything but `view` to a user who is not signed in is ignored. All `Neutral` falls through to the role permissions. |
-    | `tap_item_presave` | Returned `fields` merge into the write, and the last plugin wins for each field. |
-    | `tap_item_insert`, `tap_item_update`, `tap_item_delete` | Notifications. The kernel does not read the output, and a failure cannot stop the write. |
-    | `tap_menu`, `tap_perm`, `tap_admin_nav` | The kernel reads each plugin's list once at startup and merges them. |
-
-    A plugin that traps or runs out of budget is logged and skipped. The other plugins still run.
-
-    A plugin that handles a write tap may itself save an item. The nested write fires its taps for every plugin except those already handling a write around it, and a write nested four deep is refused. The `item-api` interface documents the error codes.
-
-    ### The request state
-
-    `RequestState` in `crates/kernel/src/tap/request_state.rs` describes the request a call serves. It holds no `Store` and no instance.
-
-    | Field | Purpose |
-    |-------|---------|
-    | `user` | The user's id, whether they are signed in, their permissions, and a marker for the kernel's background principal used by cron and the queue. |
-    | `context` | A per-request key and value map behind the `request-context` interface. |
-    | services | Shared services such as the database pool, the cache, and the item and gather services. A call made with no services attached, such as the startup `tap_menu` call, gets none. |
-    | `invocation_depth` | How deep a chain of `invoke` calls has gone. Only the kernel sets it. |
-    | `read_stages` | The stages a read draws on. A plugin cannot set it. Live is the default. |
-    | `language` | The language the page is rendered in, where known. |
-
-    The dispatcher gives each call its own copy. A plugin to plugin call receives a clone of its caller's state with the depth raised by one.
-
-    Plugins are stage transparent. The kernel decides which stages a read uses, and `get-item`, `query-items` and `query` apply them without the plugin naming one.
-
-    The `request-context` keys are namespaced by plugin name, so a plugin reads back only what it set itself during the same request. The `cache-api` keys are namespaced the same way and stored in the shared Redis cache with a five minute default lifetime. Tags are prefixed with the plugin name too.
-
-    ## Limits on a call
-
-    The kernel bounds what one call can use. The limits live in `crates/kernel/src/plugin/limits.rs`, and the environment variables that tune them are read in `crates/kernel/src/config.rs`.
-
-    | Bound | Default |
-    |-------|---------|
-    | Linear memory per store | 64 MiB, enforced by a resource limiter that fails the call with a trap naming the plugin. The pooling allocator's slab is the same size and acts as a backstop. |
-    | Table elements per store | 10,000 |
-    | Instances per store | 1 |
-    | Guest CPU time, request taps | 10 seconds, measured with Wasmtime epochs that a background thread advances once a second |
-    | Guest CPU time, background taps | 150 seconds. `tap_install`, `tap_cron`, `tap_queue_worker`, `tap_queue_info` and `tap_timer` count as background. |
-    | Wall clock ceiling | 120 seconds for a request tap and 900 seconds for a background tap |
-    | Fuel | Off by default. It can be enabled with a per-store budget. |
-    | Input and output size | 8 MiB for a plugin built against the current SDK |
-
-    Time spent waiting inside host functions is credited back to the epoch budget, so a slow provider is not billed as a runaway loop. The wall clock ceiling bounds that credit, so a plugin looping over slow host calls is still cut off. The log records whether CPU or wall time ended a call.
-
-    ## Plugin to plugin calls
-
-    Most communication between plugins goes through taps and shared database state. For the cases where a synchronous call is needed, the `plugin-api` interface has two functions.
-
-    ```wit
-    invoke: func(plugin-name: string, function-name: string, payload: string)
-        -> result<string, string>;
-    plugin-exists: func(plugin-name: string) -> bool;
-    ```
-
-    `invoke` runs an exported function of another plugin and returns its result as a string. `plugin-exists` says whether a plugin is installed and enabled.
-
-    - **Consent.** The callee lists the functions it exposes in `public_functions` under `[capabilities]`. A function not on the list cannot be reached, and a plugin with no list exposes nothing.
-    - **Isolation.** The target runs in its own fresh instance and its own store, with a clone of the caller's request state. It sees the same user, so it makes its own permission checks.
-    - **Bounds.** A chain may go eight frames deep, and a payload or result may be at most 1 MiB. The call uses the request tap deadline.
-    - **Errors.** The error string begins with a stable prefix: `target-not-found`, `permission-denied`, `function-not-exported`, `target-errored`, `payload-too-large` or `recursion-limit-exceeded`. A plugin branches on the prefix and treats the rest as detail.
-
-    ## Declared and not dispatched
-
-    The contract names some taps the kernel never calls. A manifest may list them and loads without complaint.
-
-    | Tap | State |
-    |-----|-------|
-    | `tap_theme`, `tap_preprocess_item` | Not dispatched, for reasons recorded in [KNOWN-ISSUES.md](../../KNOWN-ISSUES.md). [ROADMAP.md](../../ROADMAP.md) mentions them in the section on the contact form and the plugin surfaces it needed. A plugin page reaches the theme through the `theme` field of its `tap_api` response instead. |
-    | `tap_item_view_alter`, `tap_categories_term_insert`, `tap_categories_term_update`, `tap_categories_term_delete`, `tap_user_export` | Declared in the WIT and not dispatched. ROADMAP.md has no entry for them. |
-    | `tap_enable`, `tap_disable`, `tap_uninstall` | Declared and not dispatched. ROADMAP.md has no entry for them. |
-    | `tap_ai_request`, `tap_chat_actions` | Declared and not dispatched. The three `tap_assistant_*` taps replace `tap_chat_actions`. |
+  html:
+    format: full_html
+    value: |
+      <span id="trovato-design-plugin-and-tap-system"></span>
+      <p>The kernel runs every plugin as a WebAssembly module and reaches it through taps, named entry points that a plugin exports and the kernel calls. This part of the design explains how modules are loaded, isolated and called, and why each call gets a fresh instance. The plugin author's side (crate, macros, types) is in <a href="/learn/design-plugin-sdk">Plugin SDK Specification</a>.</p>
+      <h2 id="why-webassembly">Why WebAssembly</h2>
+      <p>The requirement is that an operator can enable or disable a plugin without recompiling the kernel. Rust offers three routes.</p>
+      <ol>
+      <li><strong>Dynamic libraries.</strong> Rust has no stable ABI, so a plugin built with one compiler version may not load into a kernel built with another.</li>
+      <li><strong>A scripting language.</strong> This works, but plugins would no longer be Rust and would lose its type system.</li>
+      <li><strong>WebAssembly.</strong> A plugin compiles to a <code>.wasm</code> file, loads at runtime, and runs in a sandbox. Any language that targets WebAssembly can write one.</li>
+      </ol>
+      <p>WebAssembly is the one route that gives runtime loading, a security boundary and near native speed together. The kernel uses Wasmtime as the runtime.</p>
+      <h2 id="core-modules-not-components">Core modules, not components</h2>
+      <p>Plugins are core modules built for <code>wasm32-wasip1</code>. The kernel does not use the component model or generated bindings.</p>
+      <ul>
+      <li><strong>The contract.</strong> <code>crates/wit/kernel.wit</code> lists every host interface and every tap. It is the written contract. The kernel does not generate code from it.</li>
+      <li><strong>Host functions.</strong> The kernel registers each host function by hand on a Wasmtime <code>Linker</code> under an import module named <code>trovato:kernel/&lt;interface&gt;</code>, for example <code>trovato:kernel/logging</code>. The SDK declares the matching <code>extern "C"</code> imports. Arguments are pointers and lengths into the plugin's linear memory, and most functions pass JSON strings.</li>
+      <li><strong>Tap exports.</strong> The kernel looks up an export whose name is the tap name in snake case, such as <code>tap_item_view</code>. The WIT file writes the same name in kebab case, <code>tap-item-view</code>. A test checks that the WIT export list and the kernel's <code>KNOWN_TAPS</code> list agree under that substitution, so the two cannot drift apart.</li>
+      <li><strong>Async host calls.</strong> Host functions are async on the Wasmtime side. A guest sees a blocking call while the host suspends the guest's stack and awaits the database or network future. No thread is blocked and nothing waits on a separate pool.</li>
+      </ul>
+      <h2 id="loading-plugins">Loading plugins</h2>
+      <p>Plugins live in <code>plugins/&lt;name&gt;/</code>, or in any directory on the configured search path. Each holds a manifest and a compiled module.</p>
+      <figure class="code"><figcaption class="code__lang">text</figcaption><pre class="code__body" tabindex="0" aria-label="text code"><code class="language-text">plugins/
+        trovato_blog/
+          trovato_blog.info.toml    manifest
+          trovato_blog.wasm         compiled module
+      </code></pre></figure>
+      <p>At startup the kernel does the following.</p>
+      <ol>
+      <li>It scans each directory on the search path for one <code>*.info.toml</code> per plugin and parses it. A plugin name found in two directories resolves to the later directory, and the kernel logs the shadowing.</li>
+      <li>It reads the set of enabled plugins from the <code>plugin_status</code> table.</li>
+      <li>It compiles each enabled plugin's <code>.wasm</code> file to a Wasmtime <code>Module</code>, once, on blocking threads so compilation runs in parallel. A plugin that fails to parse or compile is recorded in the runtime's load errors and skipped. The rest still load.</li>
+      <li>For each plugin it builds a <code>Linker</code> that exposes only the host interfaces the manifest declares, then keeps the <code>Linker</code> for every later call.</li>
+      <li>It builds the tap registry from the loaded plugins.</li>
+      </ol>
+      <h3 id="the-manifest">The manifest</h3>
+      <p>The manifest is <code>&lt;name&gt;.info.toml</code>. The parser is <code>PluginInfo</code> in <code>crates/kernel/src/plugin/info_parser.rs</code>.</p>
+      <table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><code>name</code>, <code>description</code>, <code>version</code></td><td>Required. The name must match the directory and file names.</td></tr>
+      <tr><td><code>api_version</code></td><td><code>MAJOR.MINOR</code> of the plugin API the plugin was built for. It defaults to the kernel's own.</td></tr>
+      <tr><td><code>default_enabled</code></td><td>Whether the plugin is enabled on first install. Defaults to true.</td></tr>
+      <tr><td><code>dependencies</code></td><td>Plugins that must be installed first.</td></tr>
+      <tr><td><code>[taps]</code></td><td><code>implements</code> lists the taps the plugin exports. <code>weight</code> orders it among other implementers. <code>options</code> is reserved and has no fields.</td></tr>
+      <tr><td><code>[migrations]</code></td><td><code>files</code> lists SQL files, and <code>depends_on</code> orders them against other plugins.</td></tr>
+      <tr><td><code>[capabilities]</code></td><td>What the plugin may reach. See below.</td></tr>
+      <tr><td><code>record_types</code>, <code>config</code>, <code>vocabulary_owners</code></td><td>Declarations the kernel reads for lightweight record types, configuration export and import, and owned vocabularies.</td></tr>
+      </tbody></table>
+      <p>The parser rejects an unknown tap name, an unknown host interface name and a malformed <code>api_version</code>. At install and enable time the kernel requires the plugin's API major version to equal the kernel's and the minor version to be no greater than the kernel's.</p>
+      <h3 id="capabilities">Capabilities</h3>
+      <p>A plugin has no host access unless its manifest asks for it. The <code>[capabilities]</code> table has these keys: <code>host_interfaces</code>, <code>db_tables</code>, <code>raw_sql</code>, <code>ai_background</code>, <code>item_background</code>, <code>mail_users</code>, <code>user_directory</code>, <code>http_max_transfer</code> and <code>public_functions</code>. <a href="https://github.com/jeremyandrews/trovato/blob/v0.106.0/docs/plugin-capabilities.md">plugin-capabilities.md</a> describes each one.</p>
+      <ul>
+      <li><strong><code>host_interfaces</code></strong> is the deny list inverted. The plugin's <code>Linker</code> offers only the named interfaces. A manifest with no <code>[capabilities]</code> table gets none of them. At load time the kernel reads the module's import section and refuses a plugin that imports an interface it did not declare. The failure names the plugin and the interface instead of surfacing as a trap in the middle of a request.</li>
+      <li><strong><code>db_tables</code> and <code>raw_sql</code></strong> scope the <code>db</code> interface. Structured calls reach only the tables the plugin's own migrations create plus the tables listed in <code>db_tables</code>, and never a protected table such as users, roles or tokens. Raw SQL needs <code>raw_sql = true</code>, and the kernel parses each statement before running it.</li>
+      <li><strong>The remaining keys</strong> gate single host functions: a background call to the AI or item interfaces, mail to a named user, the user directory, the streaming HTTP transfer ceiling, and the functions another plugin may <code>invoke</code>.</li>
+      </ul>
+      <p>The host interfaces a manifest may name are <code>ai-api</code>, <code>cache-api</code>, <code>crypto-api</code>, <code>db</code>, <code>http</code>, <code>item-api</code>, <code>logging</code>, <code>mail</code>, <code>plugin-api</code>, <code>query</code>, <code>queue</code>, <code>request-context</code>, <code>text-format</code>, <code>timer</code>, <code>user-api</code>, <code>variables</code> and <code>vocabulary</code>.</p>
+      <h3 id="status-dependencies-and-install">Status, dependencies and install</h3>
+      <p>Whether a plugin is installed and enabled is a row in <code>plugin_status</code>. <code>trovato plugin install</code> checks API compatibility, requires every dependency to be installed already, copies the compiled module into place, runs the plugin's migrations, and marks it enabled. <code>trovato plugin enable</code>, <code>disable</code>, <code>list</code> and <code>migrate</code> manage it afterwards.</p>
+      <p><code>dependencies</code> is checked at install and orders migrations. It does not order tap dispatch, which uses weight.</p>
+      <p><code>tap_install</code> runs once per plugin. The first server to start after the install claims it in <code>plugin_status</code> and dispatches it in a background task, with services attached so the plugin can use <code>item-api</code> and <code>query</code>. If several servers start together, only the one whose claim lands runs the tap. <code>tap_enable</code>, <code>tap_disable</code> and <code>tap_uninstall</code> are declared in the contract and are not dispatched.</p>
+      <h2 id="the-tap-registry">The tap registry</h2>
+      <p>The tap registry maps each tap name to the plugins that implement it. It is built once at startup from the loaded plugins' <code>[taps] implements</code> lists. Each list is sorted by the plugin's <code>weight</code>, lowest first. Plugins with equal weight have no defined order, so a tap's result must not depend on how two same-weight plugins are arranged.</p>
+      <h2 id="calling-a-tap">Calling a tap</h2>
+      <h3 id="a-fresh-instance-for-every-call">A fresh instance for every call</h3>
+      <p>Wasmtime's <code>Store</code> is neither <code>Send</code> nor <code>Sync</code>, so one store per plugin cannot serve concurrent requests. Sharing it behind a lock would let only one request run taps at a time.</p>
+      <p>The kernel instead compiles each plugin once, which is shareable, and builds a new <code>Store</code> and a new instance for every tap call. The engine uses the pooling allocator, so instantiation is cheap, and the store is dropped when the call returns.</p>
+      <p>This has consequences plugin authors need to know.</p>
+      <ul>
+      <li>A plugin's linear memory and globals reset on every call. Nothing carries over from one tap call to the next, even inside one request and even between two taps of the same plugin.</li>
+      <li>Instances of different plugins never share memory. Plugins communicate through the database or through <code>invoke</code>. Request context keys are namespaced by plugin name, so one plugin cannot read another's entries.</li>
+      <li>State that must outlive a call goes to the database, the cache or a host function.</li>
+      </ul>
+      <h3 id="the-call-protocol">The call protocol</h3>
+      <p>The dispatcher, in <code>crates/kernel/src/tap/dispatcher.rs</code>, runs one function, <code>instantiate_and_call_export</code>, for every tap and every plugin to plugin call.</p>
+      <ol>
+      <li>It creates a <code>PluginState</code> holding the request state, the plugin's name, its database policy, its capability flags and a resource limiter. It builds a <code>Store</code> around it.</li>
+      <li>It sets the epoch deadline and, when fuel metering is enabled, the fuel budget.</li>
+      <li>It instantiates the module with the plugin's own <code>Linker</code>.</li>
+      <li>It resolves the export. A missing export is reported as its own kind of failure, and the dispatcher logs it and moves on.</li>
+      <li>It writes the input JSON into the plugin's memory. A plugin built against the current SDK exports an allocator, <code>__trovato_alloc</code>, and the host asks it for scratch space. A plugin built before that change gets the older protocol, which writes at offset zero and caps input at 64 KiB.</li>
+      <li>It calls the export with a pointer and a length. The export returns one 64 bit value holding the output pointer in the high half and the length in the low half. A negative length marks an error, which only the queue worker reads.</li>
+      <li>It reads the output, up to 8 MiB in either direction, and returns it as a string.</li>
+      </ol>
+      <p>Every call is a tracing span named <code>plugin.tap</code> and feeds the tap duration metric.</p>
+      <h3 id="input-and-output-are-json">Input and output are JSON</h3>
+      <p>Every tap takes its whole input as one JSON string and returns one JSON string. The kernel serializes an item once, hands the same text to each implementing plugin, and parses what comes back. <code>tap_item_view</code> receives the full item. <code>tap_item_access</code> receives the item's identity, the operation and the user's permissions.</p>
+      <p>The WIT file records the benchmark behind this choice. The Phase 0 benchmarks, kept in <code>benchmarks/phase0</code>, compared passing a full item as JSON with passing a handle and reading fields through host calls. The WIT header reports full serialization as 1.2 to 1.6 times faster, because one copy across the boundary beats many small host calls. The design therefore has one data mode, and no handle API exists.</p>
+      <h3 id="several-plugins-on-one-tap">Several plugins on one tap</h3>
+      <p><code>TapDispatcher::dispatch</code> calls the implementing plugins one after another in weight order. Each plugin gets the same input and its own fresh instance. Plugin B does not see changes made by plugin A. The kernel collects the outputs, and how it combines them depends on the tap.</p>
+      <table><thead><tr><th>Tap</th><th>How outputs combine</th></tr></thead><tbody>
+      <tr><td><code>tap_item_view</code></td><td>Each output is HTML or a render tree, and the kernel appends them in weight order.</td></tr>
+      <tr><td><code>tap_item_access</code></td><td>A <code>Deny</code> from any plugin denies. Otherwise a <code>Grant</code> allows, except that a <code>Grant</code> of anything but <code>view</code> to a user who is not signed in is ignored. All <code>Neutral</code> falls through to the role permissions.</td></tr>
+      <tr><td><code>tap_item_presave</code></td><td>Returned <code>fields</code> merge into the write, and the last plugin wins for each field.</td></tr>
+      <tr><td><code>tap_item_insert</code>, <code>tap_item_update</code>, <code>tap_item_delete</code></td><td>Notifications. The kernel does not read the output, and a failure cannot stop the write.</td></tr>
+      <tr><td><code>tap_menu</code>, <code>tap_perm</code>, <code>tap_admin_nav</code></td><td>The kernel reads each plugin's list once at startup and merges them.</td></tr>
+      </tbody></table>
+      <p>A plugin that traps or runs out of budget is logged and skipped. The other plugins still run.</p>
+      <p>A plugin that handles a write tap may itself save an item. The nested write fires its taps for every plugin except those already handling a write around it, and a write nested four deep is refused. The <code>item-api</code> interface documents the error codes.</p>
+      <h3 id="the-request-state">The request state</h3>
+      <p><code>RequestState</code> in <code>crates/kernel/src/tap/request_state.rs</code> describes the request a call serves. It holds no <code>Store</code> and no instance.</p>
+      <table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody>
+      <tr><td><code>user</code></td><td>The user's id, whether they are signed in, their permissions, and a marker for the kernel's background principal used by cron and the queue.</td></tr>
+      <tr><td><code>context</code></td><td>A per-request key and value map behind the <code>request-context</code> interface.</td></tr>
+      <tr><td>services</td><td>Shared services such as the database pool, the cache, and the item and gather services. A call made with no services attached, such as the startup <code>tap_menu</code> call, gets none.</td></tr>
+      <tr><td><code>invocation_depth</code></td><td>How deep a chain of <code>invoke</code> calls has gone. Only the kernel sets it.</td></tr>
+      <tr><td><code>read_stages</code></td><td>The stages a read draws on. A plugin cannot set it. Live is the default.</td></tr>
+      <tr><td><code>language</code></td><td>The language the page is rendered in, where known.</td></tr>
+      </tbody></table>
+      <p>The dispatcher gives each call its own copy. A plugin to plugin call receives a clone of its caller's state with the depth raised by one.</p>
+      <p>Plugins are stage transparent. The kernel decides which stages a read uses, and <code>get-item</code>, <code>query-items</code> and <code>query</code> apply them without the plugin naming one.</p>
+      <p>The <code>request-context</code> keys are namespaced by plugin name, so a plugin reads back only what it set itself during the same request. The <code>cache-api</code> keys are namespaced the same way and stored in the shared Redis cache with a five minute default lifetime. Tags are prefixed with the plugin name too.</p>
+      <h2 id="limits-on-a-call">Limits on a call</h2>
+      <p>The kernel bounds what one call can use. The limits live in <code>crates/kernel/src/plugin/limits.rs</code>, and the environment variables that tune them are read in <code>crates/kernel/src/config.rs</code>.</p>
+      <table><thead><tr><th>Bound</th><th>Default</th></tr></thead><tbody>
+      <tr><td>Linear memory per store</td><td>64 MiB, enforced by a resource limiter that fails the call with a trap naming the plugin. The pooling allocator's slab is the same size and acts as a backstop.</td></tr>
+      <tr><td>Table elements per store</td><td>10,000</td></tr>
+      <tr><td>Instances per store</td><td>1</td></tr>
+      <tr><td>Guest CPU time, request taps</td><td>10 seconds, measured with Wasmtime epochs that a background thread advances once a second</td></tr>
+      <tr><td>Guest CPU time, background taps</td><td>150 seconds. <code>tap_install</code>, <code>tap_cron</code>, <code>tap_queue_worker</code>, <code>tap_queue_info</code> and <code>tap_timer</code> count as background.</td></tr>
+      <tr><td>Wall clock ceiling</td><td>120 seconds for a request tap and 900 seconds for a background tap</td></tr>
+      <tr><td>Fuel</td><td>Off by default. It can be enabled with a per-store budget.</td></tr>
+      <tr><td>Input and output size</td><td>8 MiB for a plugin built against the current SDK</td></tr>
+      </tbody></table>
+      <p>Time spent waiting inside host functions is credited back to the epoch budget, so a slow provider is not billed as a runaway loop. The wall clock ceiling bounds that credit, so a plugin looping over slow host calls is still cut off. The log records whether CPU or wall time ended a call.</p>
+      <h2 id="plugin-to-plugin-calls">Plugin to plugin calls</h2>
+      <p>Most communication between plugins goes through taps and shared database state. For the cases where a synchronous call is needed, the <code>plugin-api</code> interface has two functions.</p>
+      <figure class="code"><figcaption class="code__lang">wit</figcaption><pre class="code__body" tabindex="0" aria-label="wit code"><code class="language-wit">invoke: func(plugin-name: string, function-name: string, payload: string)
+          -&gt; result&lt;string, string&gt;;
+      plugin-exists: func(plugin-name: string) -&gt; bool;
+      </code></pre></figure>
+      <p><code>invoke</code> runs an exported function of another plugin and returns its result as a string. <code>plugin-exists</code> says whether a plugin is installed and enabled.</p>
+      <ul>
+      <li><strong>Consent.</strong> The callee lists the functions it exposes in <code>public_functions</code> under <code>[capabilities]</code>. A function not on the list cannot be reached, and a plugin with no list exposes nothing.</li>
+      <li><strong>Isolation.</strong> The target runs in its own fresh instance and its own store, with a clone of the caller's request state. It sees the same user, so it makes its own permission checks.</li>
+      <li><strong>Bounds.</strong> A chain may go eight frames deep, and a payload or result may be at most 1 MiB. The call uses the request tap deadline.</li>
+      <li><strong>Errors.</strong> The error string begins with a stable prefix: <code>target-not-found</code>, <code>permission-denied</code>, <code>function-not-exported</code>, <code>target-errored</code>, <code>payload-too-large</code> or <code>recursion-limit-exceeded</code>. A plugin branches on the prefix and treats the rest as detail.</li>
+      </ul>
+      <h2 id="declared-and-not-dispatched">Declared and not dispatched</h2>
+      <p>The contract names some taps the kernel never calls. A manifest may list them and loads without complaint.</p>
+      <table><thead><tr><th>Tap</th><th>State</th></tr></thead><tbody>
+      <tr><td><code>tap_theme</code>, <code>tap_preprocess_item</code></td><td>Not dispatched, for reasons recorded in <a href="/learn/known-issues">KNOWN-ISSUES.md</a>. <a href="/learn/roadmap">ROADMAP.md</a> mentions them in the section on the contact form and the plugin surfaces it needed. A plugin page reaches the theme through the <code>theme</code> field of its <code>tap_api</code> response instead.</td></tr>
+      <tr><td><code>tap_item_view_alter</code>, <code>tap_categories_term_insert</code>, <code>tap_categories_term_update</code>, <code>tap_categories_term_delete</code>, <code>tap_user_export</code></td><td>Declared in the WIT and not dispatched. ROADMAP.md has no entry for them.</td></tr>
+      <tr><td><code>tap_enable</code>, <code>tap_disable</code>, <code>tap_uninstall</code></td><td>Declared and not dispatched. ROADMAP.md has no entry for them.</td></tr>
+      <tr><td><code>tap_ai_request</code>, <code>tap_chat_actions</code></td><td>Declared and not dispatched. The three <code>tap_assistant_*</code> taps replace <code>tap_chat_actions</code>.</td></tr>
+      </tbody></table>
   next_path: /learn/design-plugin-sdk
   next_title: The plugin SDK
   prev_path: /learn/design-query-engine
   prev_title: Gather, the query engine
-  raw_url: /learn/raw/design-plugin-system
+  raw_url: /static/docs/raw/design-plugin-system.md
   reading_minutes: 12
   section: How it works
   section_blurb: 'The design documents: what each part does and why it is shaped that way.'

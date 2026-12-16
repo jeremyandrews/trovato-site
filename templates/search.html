@@ -6,13 +6,23 @@
 
    The widget's markup and classes carry a product name that belongs to Tag1.
    None of it appears in anything a reader sees, and this page calls the feature
-   search. #}
+   search.
+
+   One engine per request, as the kernel's template has it since 0.107.0
+   (B284): `engine` is "pagefind" when the browser searches, and then the
+   server ran no query and the context has no results, no total and no form;
+   or "server", when the results below are the page and no in-browser search
+   is loaded. With JavaScript off a Pagefind request is sent on to the
+   server's results by the noscript refresh in the head, or the link. #}
 {% extends "page.html" %}
 
 {# The kernel's search stylesheet. static/css/site.css maps its custom
    properties onto the site's tokens. #}
 {% block head %}
 <link rel="stylesheet" href="/static/css/scolta.css">
+{% if engine == "pagefind" %}
+<noscript><meta http-equiv="refresh" content="0; url={{ language_prefix | default(value="") }}/search?q={{ query | urlencode }}&amp;engine=server"></noscript>
+{% endif %}
 {% endblock %}
 
 {% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
@@ -21,14 +31,16 @@
 <div class="search-page">
     <h1>Search</h1>
 
-    {# The in-browser search builds its interface here when JavaScript is on.
-       search-init.js hides the server results below only once the index has
-       loaded; with JavaScript off, or no index built, the server results are
-       the page. #}
+    {# The in-browser search builds its interface here. If it cannot start,
+       search-init.js loads this search again with `engine=server`. #}
+    {% if engine == "pagefind" %}
     <div id="scolta-search"></div>
+    <noscript><p><a href="{{ language_prefix | default(value="") }}/search?q={{ query | urlencode }}&amp;engine=server">Show results without JavaScript</a></p></noscript>
+    {% endif %}
 
-    {# Server-rendered results. Shown on the initial load and whenever the widget
-       is not running, so search works with JavaScript switched off. #}
+    {# Server-rendered results: the page when the server serves the search,
+       which it does with JavaScript off. #}
+    {% if engine != "pagefind" %}
     <div id="search-fallback" class="search-fallback">
         <form action="/search" method="get" class="search-form" role="search" aria-label="Search this site">
             <label class="visually-hidden" for="search-q">Search this site</label>
@@ -62,10 +74,14 @@
         </ul>
 
         {% if total_pages > 1 %}
+        {# `pager_query` is the request's own query string without `page`, so
+           a page served by the server (`engine=server`) links to the next page
+           served the same way. Without it, page 2 goes to the in-browser
+           search, which with JavaScript off sends the reader back to page 1. #}
         <nav class="search-pagination" aria-label="Search results">
-            {% if has_prev %}<a href="/search?q={{ query | urlencode }}&amp;page={{ prev_page }}">Previous</a>{% endif %}
+            {% if has_prev %}<a href="/search?{{ pager_query }}&amp;page={{ prev_page }}">Previous</a>{% endif %}
             <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
-            {% if has_next %}<a href="/search?q={{ query | urlencode }}&amp;page={{ next_page }}">Next</a>{% endif %}
+            {% if has_next %}<a href="/search?{{ pager_query }}&amp;page={{ next_page }}">Next</a>{% endif %}
         </nav>
         {% endif %}
         {% else %}
@@ -73,6 +89,7 @@
         {% endif %}
         {% endif %}
     </div>
+    {% endif %}
 
     <section class="search-explainer prose">
         <h2>What happens when you search</h2>
@@ -87,6 +104,7 @@
 {% endblock %}
 
 {% block scripts %}
+{% if engine == "pagefind" %}
 {# The kernel's search configuration, script and start up, as the pinned
    kernel's templates/search.html writes them (checks/tests/search_template.rs
    holds the two together). The configuration is rendered from the search
@@ -98,4 +116,5 @@
 </script>
 <script src="/static/js/scolta.js"></script>
 <script src="/static/js/search-init.js"></script>
+{% endif %}
 {% endblock %}

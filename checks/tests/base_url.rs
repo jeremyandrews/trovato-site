@@ -1,11 +1,11 @@
 //! The site's base URL is declared twice. This is the test that keeps the two
 //! copies the same.
 //!
-//! The kernel reads `SITE_URL` from the environment; a plugin cannot read the
-//! environment, and reads the `site_base_url` site variable instead. Both feed
-//! absolute URLs — canonicals, Open Graph, feed self-links from one; the sitemap
-//! from the other — so a site whose two copies disagree emits two different
-//! answers to the same question and nothing anywhere complains.
+//! The kernel reads `SITE_URL` from the environment, for canonicals, Open
+//! Graph, feed self links and the sitemap. The text served at `/llms.txt` is
+//! configuration, written by the docs importer with its own `BASE_URL`, so a
+//! site whose two copies disagree emits two different answers to the same
+//! question and nothing anywhere complains.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::path::Path;
@@ -33,18 +33,15 @@ fn compose_default() -> String {
     rest[..rest.find('}').expect("the default is closed")].to_string()
 }
 
-/// The `value:` in the site_base_url config file.
-///
-/// The file is named for the namespaced key, because `variables_get` prefixes
-/// every lookup with the calling plugin's name.
+/// `BASE_URL` in the docs importer, which the llms.txt text is written with.
 fn config_value() -> String {
-    let config = read("config/variable.plugin.trovato_site.site_base_url.yml");
-    config
+    let source = read("tools/src/docs_import.rs");
+    let line = source
         .lines()
-        .map(str::trim)
-        .find_map(|l| l.strip_prefix("value:"))
-        .expect("the file sets a value")
-        .trim()
+        .find(|l| l.starts_with("const BASE_URL: &str = \""))
+        .expect("the docs importer declares BASE_URL");
+    line.trim_start_matches("const BASE_URL: &str = \"")
+        .trim_end_matches("\";")
         .to_string()
 }
 
@@ -53,8 +50,22 @@ fn the_two_copies_of_the_base_url_agree() {
     assert_eq!(
         compose_default(),
         config_value(),
-        "SITE_URL in docker-compose.yml and site_base_url in config/ have drifted apart"
+        "SITE_URL in docker-compose.yml and BASE_URL in the docs importer have drifted apart"
     );
+}
+
+#[test]
+fn every_link_to_the_site_in_llms_txt_starts_with_the_base_url() {
+    let llms = read("config/variable.llms_txt.yml");
+    let base = format!("{}/", config_value());
+    let links: Vec<&str> = llms
+        .split(['(', ' '])
+        .filter(|w| w.starts_with("https://trovato") || w.starts_with("http://"))
+        .collect();
+    assert!(!links.is_empty(), "llms.txt links to no page of the site");
+    for link in links {
+        assert!(link.starts_with(&base), "{link} does not start with {base}");
+    }
 }
 
 #[test]
@@ -64,9 +75,8 @@ fn the_base_url_is_the_domain_this_site_is_for() {
 
 #[test]
 fn the_base_url_has_no_trailing_slash() {
-    // The plugin trims one, and the kernel's resolve_url handles one, but a
-    // value that needs handling on both sides is a value waiting to produce
-    // `https://trovato.rs//news` from whichever side forgets.
+    // The kernel's resolve_url handles one, and the importer does not, so a
+    // trailing slash here produces `https://trovato.rs//learn/...`.
     assert!(!config_value().ends_with('/'));
 }
 

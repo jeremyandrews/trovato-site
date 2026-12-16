@@ -17,6 +17,10 @@
 			# reader who cached one has no way to be told it changed.
 			@long path /static/fonts/* /static/brand/*
 			header @long ?Cache-Control "public, max-age=604800"
+			# The documentation's markdown sources, as text a browser shows, the
+			# type the kernel's own static handler gives them.
+			@markdown path /static/docs/raw/*.md
+			header @markdown Content-Type "text/markdown; charset=utf-8"
 			file_server @present
 			# Not the site's: the kernel image ships its own css and js under the
 			# same prefix, and they are still served from there.
@@ -24,22 +28,11 @@
 		}
 	}
 
-	# ── The sitemap ────────────────────────────────────────────────────────
-	# The kernel owns /sitemap.xml and emits paths where the protocol requires
-	# absolute URLs, and it lists items only. The site serves a correct one, and
-	# a plugin cannot claim the standard path because axum panics on a duplicate
-	# route. So the standard path is mapped here.
-	handle /sitemap.xml {
-		rewrite * /sitemap/pages.xml
-		header ?Cache-Control "public, max-age=3600"
-		reverse_proxy site:3000
-	}
-
 	# ── Documents ──────────────────────────────────────────────────────────
-	# Feeds, robots.txt, llms.txt and the raw markdown behind each documentation
-	# page. All public, none of them personal, and none worth a round trip every
-	# time a reader's aggregator wakes up.
-	@documents path /rss/* /robots.txt /llms.txt /learn/raw/* /sitemap/*
+	# Feeds, robots.txt, llms.txt and the kernel's sitemap: its index and the
+	# documents the index names. All public, none of them personal, and none
+	# worth a round trip every time a reader's aggregator wakes up.
+	@documents path /rss/* /robots.txt /llms.txt /sitemap.xml /sitemap-*.xml
 	handle @documents {
 		header ?Cache-Control "public, max-age=3600"
 		reverse_proxy site:3000

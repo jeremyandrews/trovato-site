@@ -2,20 +2,18 @@
 # Everything else that names the release is written from here by
 # scripts/sync-kernel-release.sh and checked by the test suite.
 #
-# Derived: the tag is "v" plus version; api_version, in the plugin manifest, is
-# the major and minor of version; TROVATO_VERSION and the kernel image tag
-# ghcr.io/jeremyandrews/trovato: are the version itself; and rev is written onto
-# the trovato-sdk dependency line, which cargo requires as a literal.
+# Derived: the tag is "v" plus version; TROVATO_VERSION and the kernel image tag
+# ghcr.io/jeremyandrews/trovato: are the version itself; and rev, the commit the
+# tag names, is recorded in the README's generated block.
 #
 # To move the pin: scripts/sync-kernel-release.sh --set-version X.Y.Z, which
-# resolves the tag to its commit and rewrites every location. Then rebuild the
-# overlay and bring the stack up from destroyed volumes rather than restarting
-# it, because a plugin is read at load.
-version = "0.106.0"
-rev = "c151a776fc1a34b4d17b9e20d7afabfff62f358d"
+# resolves the tag to its commit and rewrites every location. Then bring the
+# stack up from destroyed volumes rather than restarting it.
+version = "0.107.0"
+rev = "51bb44c2fad7b1371346ddd12d2e74501d4a5bf5"
 
 # The kernel revision the documentation under /learn is mirrored from. Not part
-# of the pin: the site's plugin and image still come from the release above.
+# of the pin: the site's image still comes from the release above.
 # Normally "v" plus version. It may instead name an exact forty character commit
 # on the kernel's main branch, when documentation that no release carries yet
 # is worth reviewing on the site. scripts/sync-kernel-release.sh writes it into
@@ -24,5 +22,18 @@ rev = "c151a776fc1a34b4d17b9e20d7afabfff62f358d"
 # docs_ref_for is the version the pin had when a commit was chosen. A commit is
 # allowed only while the pin stays there, so moving the pin by hand and leaving
 # the commit behind fails checks/tests/kernel_release.rs.
-docs_ref = "v0.106.0"
-docs_ref_for = "0.106.0"
+#
+# Now it names the commit of v0.106.0. At v0.107.0 the kernel's
+# docs/design/Design-Overview.md names Drupal in a list of other systems, and
+# the site names Drupal only on /why and the Jeremy Andrews page
+# (checks/tests/drupal.rs). The mirror stays where it was until a kernel commit
+# drops the word again.
+docs_ref = "c151a776fc1a34b4d17b9e20d7afabfff62f358d"
+docs_ref_for = "0.107.0"
+
+# docs_ref_release is the release tag that names the docs_ref commit, when the
+# commit is a release's; empty otherwise. The site then says "release
+# v0.106.0" and its GitHub links name the tag, as they would for a tag ref.
+# scripts/sync-kernel-release.sh checks that the tag names the commit, and
+# --set-version empties it.
+docs_ref_release = "v0.106.0"

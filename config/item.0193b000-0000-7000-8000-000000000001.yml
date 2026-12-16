@@ -2,9 +2,9 @@
 #
 # `body` and `proof` are bare strings, not `{value, format}` field objects, and
 # that is deliberate. The template, elements/item--front_page.html, places them
-# itself from `item.fields`, where it wants them, and prints the plugin's
-# listing from `plugin_output`. That is what lets the page read hero, calls to
-# action, claims, gallery, listing. On the pinned kernel `/` is served by the
+# itself from `item.fields`, where it wants them, and the page template prints
+# the listing of recent posts, a gather tile, after it. That is what lets the
+# page read hero, calls to action, claims, gallery, listing. On the pinned kernel `/` is served by the
 # ordinary item route, which also renders every field into `children` as
 # labelled, escaped text; the template does not print `children`, for exactly
 # that reason.
@@ -30,6 +30,9 @@ type: front_page
 title: trovato
 language: en
 status: 1
+# No thread, no form and no comment accepted on the front page. Config import
+# writes an item's own comment_mode, which wins over its type's.
+comment_mode: hidden
 created: 1785542400
 changed: 1785542400
 fields:

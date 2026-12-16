@@ -4,10 +4,11 @@ The official website for [Trovato](https://github.com/jeremyandrews/trovato), bu
 on a released Trovato kernel with no modification to the kernel itself.
 
 The site is an external application. It adds nothing to the Trovato tree and patches
-nothing there. Everything it contributes — a site plugin, templates, config, static
-assets, seed content — is layered on through `PLUGINS_DIR`, `TEMPLATES_DIR` and
-`STATIC_DIR`, which the kernel reads as colon-separated search paths where a later
-entry wins a name collision.
+nothing there, and it has no plugin of its own. Everything it contributes is
+templates, config, static assets and the generators in `tools/`. Templates and
+static files are layered on through `TEMPLATES_DIR` and `STATIC_DIR`, which the
+kernel reads as colon-separated search paths where a later entry wins a name
+collision; the config goes in through the kernel's config import.
 
 Target domain: **https://trovato.rs**
 
@@ -20,10 +21,9 @@ only thing that would change is the remote.
 ## Pinned kernel release
 
 <!-- kernel-release:begin -->
-The site is built against Trovato `0.106.0` (tag `v0.106.0`, commit
-`c151a776`): the SDK is pinned to that commit, the plugin declares
-`api_version = "0.106"`, and the stack runs
-`ghcr.io/jeremyandrews/trovato:0.106.0`.
+The site is built against Trovato `0.107.0` (tag `v0.107.0`, commit
+`51bb44c2`): the stack runs `ghcr.io/jeremyandrews/trovato:0.107.0`, with
+no plugin of the site's own.
 <!-- kernel-release:end -->
 
 That block is generated, and so is every other place in this repository that names
@@ -35,13 +35,15 @@ by name if any copy disagrees. To move the pin, run the script with
 ## Layout
 
 ```
-plugins/trovato_site/   the site plugin: the `news` content type and site taps
 templates/              template overrides layered over the kernel's
-config/                 the importable site definition (content types, menus, queries, aliases)
+config/                 the importable site definition (content types, translations, menus,
+                        queries, tiles, aliases, llms.txt)
 content/                seed content, importable so a fresh database is not empty
 static/                 brand assets, fonts, the design-token stylesheet,
                         and the illustrations (static/art/, generated)
-scripts/                overlay assembler, demo runner, crawler
+tools/                  the docs importer: config/docs/, static/docs/ and config/variable.llms_txt.yml
+checks/                 cargo test checks over the site's own files
+scripts/                demo runner, crawler and the browser gates
 docs/                   LEDGER.md (build log), DEPLOY.md (production)
 ```
 
@@ -52,9 +54,9 @@ docs/                   LEDGER.md (build log), DEPLOY.md (production)
 ./scripts/run.sh --proxy    # and through the front proxy on :8081
 ```
 
-From nothing: it builds the site plugin, brings up PostgreSQL, Redis, the pinned
-kernel and the cron poker, runs the installer, imports the config and the
-mirrored documentation, and restarts so both are live. `--fresh` destroys this
+From nothing: it brings up PostgreSQL, Redis, the pinned kernel and the cron
+poker, enables the kernel's plugins the site uses, runs the installer, imports
+the config and the mirrored documentation, and restarts so both are live. `--fresh` destroys this
 project's volumes first and starts over.
 
 ## Checking it
@@ -64,7 +66,7 @@ Each of these is a gate, and all of them run in CI on every push, in this order.
 ```
 cargo fmt --all --check           # formatting
 cargo clippy --all-targets -- -D warnings         # lints, warnings denied
-cargo test --all                  # the plugin, the contrast of every token pairing, the content set, no Drupal in config outside /why and the Jeremy Andrews page
+cargo test --all                  # the contrast of every token pairing, the content set, no Drupal in config outside /why and the Jeremy Andrews page
 cargo run -p tools --bin docs-import -- --check   # the documentation mirror matches docs_ref in kernel-release.toml
 npm run crawl                     # every page reachable from the front page, and the language switcher round trip
 npm run drupal                    # no page names Drupal in its text or <title>, except /why, /it/why and the Jeremy Andrews page

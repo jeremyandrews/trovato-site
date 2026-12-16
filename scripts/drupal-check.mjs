@@ -23,6 +23,102 @@ export const ALLOWED = new Set([
 
 const WORD = /drupal/i;
 
+// Whether a sitemap is an index of other sitemaps rather than a list of pages.
+// The kernel's /sitemap.xml is one: it names sitemap-items-N.xml and
+// sitemap-pages.xml, and the pages are in those.
+export function isSitemapIndex(xml) {
+  return /<sitemapindex[\s>]/.test(String(xml));
+}
+
+// Every `<loc>` in a sitemap, as written, with `&amp;` read back as `&`.
+export function sitemapLocs(xml) {
+  return [...String(xml).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replaceAll("&amp;", "&"));
+}
+
+// The path of an absolute URL, or null for anything that is not one.
+function absolutePath(loc) {
+  if (!/^https?:\/\//.test(loc)) return null;
+  try {
+    const url = new URL(loc);
+    return url.pathname + url.search;
+  } catch {
+    return null;
+  }
+}
+
+// Read /sitemap.xml and every sitemap it names, each once, however the index
+// refers to them, so an index that names itself or names a child twice ends.
+// `fetchText(path)` resolves to { status, text }. Returns every page loc, in
+// order and with repeats kept so the inventory can see them, and the
+// problems met on the way.
+export async function readSitemaps(fetchText, start = "/sitemap.xml") {
+  const seen = new Set();
+  const locs = [];
+  const problems = [];
+  const queue = [start];
+  while (queue.length) {
+    const path = queue.shift();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const { status, text } = await fetchText(path);
+    if (status !== 200) {
+      problems.push(`${path} answered ${status}`);
+      continue;
+    }
+    if (!isSitemapIndex(text)) {
+      locs.push(...sitemapLocs(text));
+      continue;
+    }
+    for (const child of sitemapLocs(text)) {
+      const childPath = absolutePath(child);
+      if (childPath === null) problems.push(`${path} names a sitemap that is not an absolute URL: ${child}`);
+      else queue.push(childPath);
+    }
+  }
+  return { locs, problems };
+}
+
+// The English url_alias files, as a map from each source to its aliases. A
+// file is the text of one url_alias YAML file.
+export function aliasSources(files) {
+  const out = new Map();
+  for (const text of files) {
+    const field = (name) => new RegExp(`^${name}:\\s*'?([^'\\s]+)'?\\s*$`, "m").exec(text)?.[1];
+    const source = field("source");
+    const alias = field("alias");
+    if (!source || !alias || field("language") !== "en") continue;
+    if (!out.has(source)) out.set(source, []);
+    out.get(source).push(alias);
+  }
+  return out;
+}
+
+// What is wrong with the pages a sitemap lists: a loc that is not an absolute
+// URL, a page listed twice, the front page not listed exactly once, and a page
+// the config gives an English alias that is listed under none of its aliases.
+export function sitemapInventoryProblems(locs, sources) {
+  const problems = [];
+  const count = new Map();
+  for (const loc of locs) {
+    const path = absolutePath(loc);
+    if (path === null) {
+      problems.push(`sitemap loc is not an absolute URL: ${loc}`);
+      continue;
+    }
+    count.set(path, (count.get(path) ?? 0) + 1);
+  }
+  for (const [path, n] of count) {
+    if (n > 1) problems.push(`sitemap lists ${path} ${n} times`);
+  }
+  if (!count.has("/")) problems.push("sitemap does not list /");
+  for (const [source, aliases] of sources) {
+    if (!aliases.some((a) => count.has(a))) {
+      problems.push(`sitemap lists no address of ${source} (${aliases.join(", ")})`);
+    }
+  }
+  return problems;
+}
+
 // The paths a sitemap lists, in order and without repeats. The sitemap names
 // the host the site is configured for (https://trovato.rs), not the one the
 // check runs against, so only the path is kept.

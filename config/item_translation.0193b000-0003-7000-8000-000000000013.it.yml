@@ -1,0 +1,14 @@
+# The Italian translation of Every language.
+# Read by config import (item_translation), which stores it in the kernel's
+# translation table. Each field keeps the shape the item itself stores.
+{
+  "item_id": "0193b000-0003-7000-8000-000000000013",
+  "language": "it",
+  "title": "Ogni lingua",
+  "fields": {
+    "body": {
+      "value": "<p>Trovato serve ogni pagina, menu ed elenco nelle lingue che il vostro sito pubblica. Una traduzione è una sovrapposizione per lingua: il titolo e i campi che scrivete per una pagina in una seconda lingua stanno accanto all&#8217;originale, e chi legge riceve la versione nella lingua richiesta, con l&#8217;originale come ripiego per tutto ciò che non è ancora tradotto.</p>\n\n<p>I menu seguono la stessa regola: un link nella navigazione principale o nel footer porta alla pagina tradotta quando esiste, e all&#8217;originale altrimenti, così chi legge non finisce mai sulla pagina giusta nella lingua sbagliata. Gli elenchi costruiti con Gather, il motore di query dietro pagine come le notizie e il blog di questo sito, portano la stessa sovrapposizione, quindi anche un elenco filtrato e ordinato si legge nella lingua di chi lo guarda.</p>\n\n<p>Questa pagina e l&#8217;intera prima pagina sono disponibili in inglese e in italiano. <a href=\"/learn/tutorial-07-going-global\">Il tutorial sulle traduzioni</a> mostra come aggiungerne una terza.</p>",
+      "format": "filtered_html"
+    }
+  }
+}
