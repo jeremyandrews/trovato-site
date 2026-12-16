@@ -247,9 +247,10 @@ fn why_still_names_it_in_both_languages() {
         "/why no longer names Drupal"
     );
 
-    let it = std::fs::read_to_string(root.join(format!("item_translation.{WHY}.it.yml")))
-        .unwrap()
-        .to_lowercase();
+    // The translation's own title and fields, read as the import reads them: a
+    // comment in its file is not the page.
+    let translations = checks::item_translations(&root).unwrap();
+    let it = translations[WHY]["it"].to_string().to_lowercase();
     assert!(it.contains("drupal"), "/it/why no longer names Drupal");
 }
 

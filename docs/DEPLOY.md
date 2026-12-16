@@ -335,7 +335,10 @@ both of which drift if forgotten:
   commit on the kernel's main branch. Change it, run
   `scripts/sync-kernel-release.sh` to write it into `REF` in
   `tools/src/docs_import.rs`, run `cargo run -p tools --bin docs-import`, commit
-  the result, deploy, and re-import `/site/config/docs`. CI fails if the mirror
+  the result, deploy, and re-import both directories, `/site/config` and then
+  `/site/config/docs`, as in step 7: the importer also writes `/llms.txt`'s
+  variable and the `/learn` gather into `config/`, and an import does not
+  recurse. Restart the site after. CI fails if the mirror
   and the ref disagree. `--set-version` puts `docs_ref` back to the new tag. A
   commit is allowed only while the pin stays at `docs_ref_for`, the version it
   was chosen under, so a pin moved by hand with the commit left behind fails
@@ -361,19 +364,20 @@ two.
 `config import` validates the whole set before it writes anything: one bad file
 means nothing is written and the run names the file.
 
-**Once, on an install that ran the old `trovato_site` plugin.** Its three gather
-queries were renamed from `trovato_site.*` to `site.*`, and the old rows still
-claim the feed path and addresses, so the first import refuses
-`gather_query.site.news_listing.yml`. Before that import, delete
-`trovato_site.news_listing`, `trovato_site.blog_archive` and
-`trovato_site.docs_index` at `/admin/gather` (each has a Delete button). Config
-import also keeps the owner an existing content type already has, so after the
-import the types `news`, `docs` and `front_page` still name `trovato_site`, and
-an export writes that back. Set them to `core` once:
+**Once, on an install that ran the site's old plugin.** Its three gather
+queries were renamed to `site.news_listing`, `site.blog_archive` and
+`site.docs_index`. The old rows keep the old names, which start with the old
+plugin's name (the C39 entry in `docs/LEDGER.md` lists them), and still claim
+the feed path and addresses, so the first import refuses
+`gather_query.site.news_listing.yml`. Before that import, delete the three old
+rows at `/admin/gather` (each has a Delete button). Config import also keeps
+the owner an existing content type already has, so after the import the types
+`news`, `docs` and `front_page` still name the old plugin, and an export writes
+that back. Set them to `core` once:
 
 ```
 dc exec -T postgres psql -U trovato -d trovato -c \
-  "UPDATE item_type SET plugin = 'core' WHERE type IN ('news', 'docs', 'front_page') AND plugin = 'trovato_site';"
+  "UPDATE item_type SET plugin = 'core' WHERE type IN ('news', 'docs', 'front_page');"
 ```
 
 A new install needs neither step.

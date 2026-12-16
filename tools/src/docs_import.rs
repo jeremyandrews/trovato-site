@@ -202,8 +202,11 @@ fn main() -> std::process::ExitCode {
         index_alias(),
     );
 
-    let mut changed = write_all(&files, check_only);
-    changed.extend(write_all_bytes(&images, check_only));
+    // Every file that could not be written or removed. A run with any fails,
+    // so a half written import is never mistaken for a finished one.
+    let mut failures: Vec<String> = Vec::new();
+    let mut changed = write_all(&files, check_only, &mut failures);
+    changed.extend(write_all_bytes(&images, check_only, &mut failures));
 
     // Anything left over from a document that used to be mirrored and is not any
     // more. A generator that only writes leaves the site serving pages that its
@@ -216,8 +219,8 @@ fn main() -> std::process::ExitCode {
     stale.sort();
     for path in &stale {
         println!("  stale: {}", relative(&root, path));
-        if !check_only {
-            let _ = std::fs::remove_file(path);
+        if !check_only && let Err(e) = std::fs::remove_file(path) {
+            failures.push(format!("could not remove {}: {e}", path.display()));
         }
     }
 
@@ -232,6 +235,14 @@ fn main() -> std::process::ExitCode {
         changed.len(),
         stale.len()
     );
+
+    if !failures.is_empty() {
+        eprintln!("\nthe import is incomplete:");
+        for failure in &failures {
+            eprintln!("  {failure}");
+        }
+        return std::process::ExitCode::FAILURE;
+    }
 
     if check_only && (!changed.is_empty() || !stale.is_empty()) {
         eprintln!("\nthe import is not up to date. Run it and commit the result:");
@@ -791,7 +802,11 @@ fn order_of(slug: &str) -> usize {
 }
 
 /// Write every file whose content would change, and return those paths.
-fn write_all(files: &BTreeMap<PathBuf, String>, check_only: bool) -> Vec<PathBuf> {
+fn write_all(
+    files: &BTreeMap<PathBuf, String>,
+    check_only: bool,
+    failures: &mut Vec<String>,
+) -> Vec<PathBuf> {
     let mut changed = Vec::new();
     for (path, content) in files {
         let current = std::fs::read_to_string(path).ok();
@@ -806,14 +821,18 @@ fn write_all(files: &BTreeMap<PathBuf, String>, check_only: bool) -> Vec<PathBuf
             let _ = std::fs::create_dir_all(parent);
         }
         if let Err(e) = std::fs::write(path, content) {
-            eprintln!("could not write {}: {e}", path.display());
+            failures.push(format!("could not write {}: {e}", path.display()));
         }
     }
     changed
 }
 
 /// Write every image whose bytes would change, and return those paths.
-fn write_all_bytes(files: &BTreeMap<PathBuf, Vec<u8>>, check_only: bool) -> Vec<PathBuf> {
+fn write_all_bytes(
+    files: &BTreeMap<PathBuf, Vec<u8>>,
+    check_only: bool,
+    failures: &mut Vec<String>,
+) -> Vec<PathBuf> {
     let mut changed = Vec::new();
     for (path, content) in files {
         let current = std::fs::read(path).ok();
@@ -828,7 +847,7 @@ fn write_all_bytes(files: &BTreeMap<PathBuf, Vec<u8>>, check_only: bool) -> Vec<
             let _ = std::fs::create_dir_all(parent);
         }
         if let Err(e) = std::fs::write(path, content) {
-            eprintln!("could not write {}: {e}", path.display());
+            failures.push(format!("could not write {}: {e}", path.display()));
         }
     }
     changed
@@ -890,7 +909,8 @@ fn relative(root: &Path, path: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        REPO, docs_index_query, join, ref_in_words_it, ref_in_words_it_for, resolve_link, shown_ref,
+        REPO, docs_index_query, join, ref_in_words_it, ref_in_words_it_for, resolve_link,
+        shown_ref, write_all,
     };
 
     fn github(path: &str) -> String {
@@ -978,6 +998,30 @@ mod tests {
         assert!(it.contains("La documentazione di Trovato"), "{it}");
         assert!(it.contains(&ref_in_words_it()), "{it}");
         assert!(!it.contains(" the "), "English in the Italian line: {it}");
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn a_file_that_cannot_be_written_is_a_failure() {
+        let dir = std::env::temp_dir().join(format!("docs-import-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a scratch directory");
+        // A plain file where a directory has to be: nothing can be written under it.
+        let blocker = dir.join("raw");
+        std::fs::write(&blocker, "a file, not a directory").expect("the blocking file");
+        let mut files = std::collections::BTreeMap::new();
+        files.insert(blocker.join("install.md"), "text".to_string());
+        files.insert(dir.join("ok.md"), "text".to_string());
+        let mut failures = Vec::new();
+        let changed = write_all(&files, false, &mut failures);
+        assert_eq!(changed.len(), 2);
+        assert_eq!(failures.len(), 1, "{failures:?}");
+        assert!(failures[0].contains("install.md"), "{failures:?}");
+        assert_eq!(
+            std::fs::read_to_string(dir.join("ok.md")).ok().as_deref(),
+            Some("text")
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

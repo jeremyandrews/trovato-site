@@ -10,7 +10,9 @@
 // round trip (see the round trip below, which is where the language switcher's
 // coverage lives now); and a photo on the Jeremy Andrews page that is missing,
 // has the wrong alt text, is not its image style's address, or does not come
-// back as the styled JPEG (see photo-check.mjs).
+// back as the styled JPEG (see photo-check.mjs); and an old /learn/raw/<slug>
+// address that does not answer a 301 to /static/docs/raw/<slug>.md (see
+// raw-redirect-check.mjs).
 //
 // The raw-dump check is the reason this exists rather than a link checker. When
 // a Tera template fails to parse, the kernel does not serve an error — it falls
@@ -22,6 +24,9 @@ import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 import { referenceProblem, teaserPagesNotReached, TEASER_PAGES } from "./entities.mjs";
 import { PHOTO_PAGES, photoElementProblems, photoResponseProblems } from "./photo-check.mjs";
+import { docsSlugs, rawAddresses, rawRedirectProblem } from "./raw-redirect-check.mjs";
+import { docsPaths } from "./drupal-check.mjs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const startPaths = ["/", "/llms.txt"];
 if (process.argv.includes("--lang")) {
@@ -315,6 +320,31 @@ for (const url of photoUrls) {
   );
 }
 console.log(`photo: ${photoUrls.size} style address(es) checked on ${PHOTO_PAGES.join(", ")}`);
+
+// The old raw markdown addresses. Each docs page's /learn/raw/<slug> answers a
+// 301 to /static/docs/raw/<slug>.md, asked without following it. The slugs
+// come from the docs aliases, not from the redirect files, so a redirect the
+// import failed to write is missed here.
+const DOCS_DIR = new URL("../config/docs/", import.meta.url);
+const slugs = docsSlugs(
+  docsPaths(
+    readdirSync(DOCS_DIR)
+      .filter((f) => f.startsWith("url_alias."))
+      .map((f) => readFileSync(new URL(f, DOCS_DIR), "utf8")),
+  ),
+);
+if (slugs.length === 0) problems.push("config/docs declares no docs pages, so no raw redirect was checked");
+for (const slug of slugs) {
+  const url = origin + rawAddresses(slug).from;
+  let response = await context.request.get(url, { maxRedirects: 0 });
+  for (let attempt = 0; attempt < 3 && response.status() === 429; attempt++) {
+    await new Promise((r) => setTimeout(r, retryAfterMs(response.headers()["retry-after"]) + 1000));
+    response = await context.request.get(url, { maxRedirects: 0 });
+  }
+  const bad = rawRedirectProblem(slug, response.status(), response.headers()["location"], origin);
+  if (bad) problems.push(bad);
+}
+console.log(`raw: ${slugs.length} old /learn/raw/ address(es) checked for their redirect`);
 
 await browser.close();
 

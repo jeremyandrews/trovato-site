@@ -2678,7 +2678,8 @@ gates pass.
 
 **The review site.** It is an install that ran the plugin, so two things were
 left from it, and `docs/DEPLOY.md` now has both as a one time step. The old
-`trovato_site.*` gathers still held the news feed path, and the first import
+gathers `trovato_site.news_listing`, `trovato_site.blog_archive` and
+`trovato_site.docs_index` still held the news feed path, and the first import
 refused `site.news_listing`; they were deleted at `/admin/gather` with the
 kernel's own Delete form. Config import also keeps the owner an existing
 content type has, so `news`, `docs` and `front_page` still said
@@ -2690,7 +2691,7 @@ and the browser gates reached the LAN through a local forward proxy
 (`PLAYWRIGHT_PROXY`), since Chromium could not reach it directly from this
 session.
 
-**Review.** A fresh reviewer read the branch. Fixed from it:
+**Later fixes on the branch.**
 - The search pager wrote its links from `q` alone, so with JavaScript off page
   2 went to the in-browser search and back to page 1 (B284). It now uses the
   kernel's `pager_query`, which keeps `engine=server`; tested in
@@ -2699,9 +2700,29 @@ session.
   holding a quote could end the attribute. It now escapes the attribute's
   characters itself, and the tile is one of the templates
   `checks/tests/listing_templates.rs` renders with a hostile alias.
+- The docs importer printed a file it could not write, or a stale file it could
+  not remove, and still exited 0. Now any such failure fails the run
+  (`a_file_that_cannot_be_written_is_a_failure`).
+- The Drupal gate reads each sitemap once, however the index names them, and
+  holds the sitemap to the config: every page with an English alias listed,
+  every loc absolute, no page twice, and `/` listed (tested in
+  `scripts/test/drupal.test.mjs`).
+- The crawl asks every old `/learn/raw/<slug>` without following it and wants a
+  301 to `/static/docs/raw/<slug>.md`, the slugs taken from the docs aliases
+  (`scripts/raw-redirect-check.mjs`, tested in
+  `scripts/test/raw-redirect.test.mjs`).
+- `why_still_names_it_in_both_languages` reads the Italian translation's title
+  and fields again, not its whole file, so a comment cannot satisfy it.
+- A translation file is comment lines and one JSON object, the shape the
+  browser gates read. `checks::item_translations` now refuses any other shape,
+  so the test suite says so before a gate fails on it.
+- `docs/DEPLOY.md`: refreshing the mirror imports `/site/config` as well as
+  `/site/config/docs`, since the importer writes `/llms.txt` and the `/learn`
+  gather into `config/`.
 Left as found: the news post's count of the `docs/` files (72) was already
-stale on `main` and is copy; and `checks/tests/drupal.rs` now passes the
-allowed pages' translation files whole, as it passes their item files.
+stale on `main` and is copy; `checks/tests/drupal.rs` passes the allowed pages'
+translation files whole, as it passes their item files; the Italian search
+pager links to `/search` without `/it`, as it did on `main`.
 
 **Parity.** The main content of every page in the old sitemap, plus `/learn`,
 `/search`, `/contact`, the account pages, `/about` and
