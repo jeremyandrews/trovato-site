@@ -359,6 +359,14 @@ two.
 `config import` validates the whole set before it writes anything: one bad file
 means nothing is written and the run names the file.
 
+**Once, on an install that ran the old `trovato_site` plugin.** Its three gather
+queries were renamed from `trovato_site.*` to `site.*`, and the old rows still
+claim the feed path and addresses, so the first import refuses
+`gather_query.site.news_listing.yml`. Before that import, delete
+`trovato_site.news_listing`, `trovato_site.blog_archive` and
+`trovato_site.docs_index` at `/admin/gather` (each has a Delete button). A new
+install has none of them.
+
 ## Things this deployment does deliberately
 
 **The kernel publishes no port.** Only the proxy listens. The kernel believes an
