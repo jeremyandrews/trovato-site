@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  sitemapPaths, docsPaths, italian, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
+  sitemapPaths, isSitemapIndex, docsPaths, italian, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
 } from "../drupal-check.mjs";
 
 test("sitemap paths keep the path and drop the configured host", () => {
@@ -13,6 +13,17 @@ test("sitemap paths keep the path and drop the configured host", () => {
   </urlset>`;
   assert.deepEqual(sitemapPaths(xml), ["/", "/why", "/blog?page=2&x=1"]);
   assert.deepEqual(sitemapPaths(""), []);
+});
+
+test("a sitemap index is told from a list of pages", () => {
+  const index = `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <sitemap><loc>https://trovato.rs/sitemap-items-1.xml</loc></sitemap>
+    <sitemap><loc>https://trovato.rs/sitemap-pages.xml</loc></sitemap>
+  </sitemapindex>`;
+  assert.equal(isSitemapIndex(index), true);
+  assert.deepEqual(sitemapPaths(index), ["/sitemap-items-1.xml", "/sitemap-pages.xml"]);
+  assert.equal(isSitemapIndex(`<?xml version="1.0"?><urlset><url><loc>https://trovato.rs/</loc></url></urlset>`), false);
+  assert.equal(isSitemapIndex(""), false);
 });
 
 test("docs paths come from the aliases under /learn", () => {

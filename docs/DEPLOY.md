@@ -364,8 +364,17 @@ queries were renamed from `trovato_site.*` to `site.*`, and the old rows still
 claim the feed path and addresses, so the first import refuses
 `gather_query.site.news_listing.yml`. Before that import, delete
 `trovato_site.news_listing`, `trovato_site.blog_archive` and
-`trovato_site.docs_index` at `/admin/gather` (each has a Delete button). A new
-install has none of them.
+`trovato_site.docs_index` at `/admin/gather` (each has a Delete button). Config
+import also keeps the owner an existing content type already has, so after the
+import the types `news`, `docs` and `front_page` still name `trovato_site`, and
+an export writes that back. Set them to `core` once:
+
+```
+dc exec -T postgres psql -U trovato -d trovato -c \
+  "UPDATE item_type SET plugin = 'core' WHERE type IN ('news', 'docs', 'front_page') AND plugin = 'trovato_site';"
+```
+
+A new install needs neither step.
 
 ## Things this deployment does deliberately
 

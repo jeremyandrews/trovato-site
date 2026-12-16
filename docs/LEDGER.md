@@ -2612,6 +2612,10 @@ What the bump broke, and the one line reason for each fix:
   `_form_build_id`.
 - The crawl gate's raw document rule named `/learn/raw/`. Fix: it names
   `/static/docs/raw/<slug>.md`, where the raw markdown now lives.
+- The Drupal gate read `/sitemap.xml` as a list of pages, and the kernel's is
+  an index of two sitemaps, so it read 2 addresses from it instead of the
+  pages. Fix: it follows the index (`isSitemapIndex`, tested in
+  `scripts/test/drupal.test.mjs`) and now reads 138 addresses.
 
 **The plugin's six jobs, and where each went.**
 
@@ -2662,6 +2666,20 @@ plugin manifest expectations in `checks/tests/kernel_release.rs`;
 Every other changed test reads the new file layout and checks what it checked
 before.
 
-**Checks.** `cargo test --all`, `npm test` (130 pass), `docs-import --check`,
-and `scripts/check-all.sh` against `./scripts/run.sh --fresh --proxy`: all 16
+**Checks.** `cargo test --all`, `npm test`, `docs-import --check`, and
+`scripts/check-all.sh` against `./scripts/run.sh --fresh --proxy`: all 16
 gates pass.
+
+**The review site.** It is an install that ran the plugin, so two things were
+left from it, and `docs/DEPLOY.md` now has both as a one time step. The old
+`trovato_site.*` gathers still held the news feed path, and the first import
+refused `site.news_listing`; they were deleted at `/admin/gather` with the
+kernel's own Delete form. Config import also keeps the owner an existing
+content type has, so `news`, `docs` and `front_page` still said
+`trovato_site` and the round trip gate failed; one `UPDATE item_type` set them
+to `core`. A fresh install needs neither. Deployed with `deploy/k3s/apply.sh`,
+pods still pinned to `kw3.pozza`, and `deploy/k3s/gate.sh` passed all eleven
+gates. `kubectl` reached the API server through a loopback relay container,
+and the browser gates reached the LAN through a local forward proxy
+(`PLAYWRIGHT_PROXY`), since Chromium could not reach it directly from this
+session.

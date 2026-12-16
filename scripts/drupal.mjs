@@ -24,7 +24,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 import {
-  sitemapPaths, docsPaths, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
+  sitemapPaths, isSitemapIndex, docsPaths, addresses, drupalProblems, statusProblem, requestVerdict, redirectTarget,
 } from "./drupal-check.mjs";
 
 const DOCS_DIR = new URL("../config/docs/", import.meta.url);
@@ -77,12 +77,23 @@ async function fetchPage(path) {
   return page.goto(origin + path, { waitUntil: "domcontentloaded" });
 }
 
-const sitemap = await fetchPage("/sitemap.xml");
-const sitemapText = sitemap ? await sitemap.text() : "";
-const listed = sitemapPaths(sitemapText);
-if (sitemap?.status() !== 200 || listed.length === 0) {
-  problems.push(`/sitemap.xml answered ${sitemap?.status() ?? "nothing"} with ${listed.length} pages`);
+// The kernel's /sitemap.xml is an index: the pages are in the sitemaps it
+// names, and each of those is read in turn.
+async function sitemapPages(path) {
+  const response = await fetchPage(path);
+  const text = response ? await response.text() : "";
+  if (response?.status() !== 200) {
+    problems.push(`${path} answered ${response?.status() ?? "nothing"}`);
+    return [];
+  }
+  if (!isSitemapIndex(text)) return sitemapPaths(text);
+  const pages = [];
+  for (const child of sitemapPaths(text)) pages.push(...(await sitemapPages(child)));
+  return pages;
 }
+
+const listed = [...new Set(await sitemapPages("/sitemap.xml"))];
+if (listed.length === 0) problems.push("/sitemap.xml lists no pages");
 if (docs.length === 0) problems.push("config/docs declares no docs pages");
 
 const LISTINGS = ["/", "/news", "/blog", "/blog/archive", "/learn", "/authors/jeremy-andrews"];

@@ -23,6 +23,13 @@ export const ALLOWED = new Set([
 
 const WORD = /drupal/i;
 
+// Whether a sitemap is an index of other sitemaps rather than a list of pages.
+// The kernel's /sitemap.xml is one: it names sitemap-items-N.xml and
+// sitemap-pages.xml, and the pages are in those.
+export function isSitemapIndex(xml) {
+  return /<sitemapindex[\s>]/.test(String(xml));
+}
+
 // The paths a sitemap lists, in order and without repeats. The sitemap names
 // the host the site is configured for (https://trovato.rs), not the one the
 // check runs against, so only the path is kept.
