@@ -339,7 +339,9 @@ both of which drift if forgotten:
   and the ref disagree. `--set-version` puts `docs_ref` back to the new tag. A
   commit is allowed only while the pin stays at `docs_ref_for`, the version it
   was chosen under, so a pin moved by hand with the commit left behind fails
-  the test suite.
+  the test suite. When the commit is a release's own, `docs_ref_release` names that
+  release's tag, so the site names the release; the sync script checks that the
+  tag names the commit.
 
 ## Changing the site
 

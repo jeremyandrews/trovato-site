@@ -90,7 +90,8 @@ if [ "${1:-}" = "--set-version" ]; then
         -e "s/^version = \".*\"\$/version = \"${new}\"/" \
         -e "s/^rev = \".*\"\$/rev = \"${resolved}\"/" \
         -e "s/^docs_ref = \".*\"\$/docs_ref = \"v${new}\"/" \
-        -e "s/^docs_ref_for = \".*\"\$/docs_ref_for = \"${new}\"/"
+        -e "s/^docs_ref_for = \".*\"\$/docs_ref_for = \"${new}\"/" \
+        -e "s/^docs_ref_release = \".*\"\$/docs_ref_release = \"\"/"
 elif [ -n "${1:-}" ]; then
     die "unknown argument '$1'"
 fi
@@ -101,6 +102,14 @@ rev="$(field rev)"
 [ -n "$rev" ] || die "kernel-release.toml has no rev"
 docs_ref="$(field docs_ref)"
 [ -n "$docs_ref" ] || die "kernel-release.toml has no docs_ref"
+docs_ref_release="$(field docs_ref_release)"
+# A release tag named for the docs commit must name that very commit.
+if [ -n "$docs_ref_release" ]; then
+    tagged="$(git ls-remote https://github.com/jeremyandrews/trovato.git \
+        "refs/tags/${docs_ref_release}^{}" | cut -f 1)"
+    [ "$tagged" = "$docs_ref" ] ||
+        die "docs_ref_release ${docs_ref_release} names ${tagged:-nothing}, not docs_ref ${docs_ref}"
+fi
 
 short="$(printf '%.8s' "$rev")"
 
@@ -124,7 +133,8 @@ rewrite "$root/deploy/k3s/Dockerfile" \
 # The ref the documentation importer mirrors from: the release tag, or an exact
 # kernel commit when docs_ref names one.
 rewrite "$root/tools/src/docs_import.rs" \
-    -e "s/^const REF: &str = \".*\";\$/const REF: \&str = \"${docs_ref}\";/"
+    -e "s/^const REF: &str = \".*\";\$/const REF: \&str = \"${docs_ref}\";/" \
+    -e "s/^const REF_RELEASE: &str = \".*\";\$/const REF_RELEASE: \&str = \"${docs_ref_release}\";/"
 
 readme_block="$(mktemp)"
 cat > "$readme_block" <<BLOCK

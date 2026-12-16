@@ -2595,7 +2595,13 @@ What the bump broke, and the one line reason for each fix:
 - The documentation mirror at `v0.107.0` names Drupal
   (`docs/design/Design-Overview.md`, line 24), which the site allows only on
   `/why` and the Jeremy Andrews page. Fix: `docs_ref` stays at the `v0.106.0`
-  commit (`c151a776`), noted in `kernel-release.toml`.
+  commit (`c151a776`), noted in `kernel-release.toml`. The pin rules allow only
+  the pin's own tag or a commit, and the importer took any commit to be newer
+  than every release, so `/learn` said "No release carries this text yet" and
+  the GitHub links named the hash. A new `docs_ref_release = "v0.106.0"` names
+  the release that carries the commit; the sync script checks the tag against
+  GitHub, a test checks its form, and the site says "release v0.106.0" with
+  links on the tag, as before.
 - Search (B284) renders one engine per request, and in pagefind mode the
   context has no `total`, so `/search?q=...` answered 500. Fix:
   `templates/search.html` branches on `engine`, as the kernel's template does.

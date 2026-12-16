@@ -67,6 +67,13 @@ fn expectations() -> Vec<(&'static str, String)> {
             "tools/src/docs_import.rs",
             format!("const REF: &str = \"{}\";", docs_ref()),
         ),
+        (
+            "tools/src/docs_import.rs",
+            format!(
+                "const REF_RELEASE: &str = \"{}\";",
+                field("docs_ref_release")
+            ),
+        ),
     ]
 }
 
@@ -164,5 +171,33 @@ fn the_docs_ref_is_the_release_tag_or_a_commit_for_this_pin() {
         "docs_ref is the commit {docs_ref}, chosen while the pin was {chosen_for}, \
          but the pin is now {version}; set docs_ref to {tag} or choose a commit again \
          and update docs_ref_for"
+    );
+}
+
+/// A release named for the docs commit is a release tag, and only beside a
+/// commit: a tag ref names its release already. That the tag names that very
+/// commit needs the network, so scripts/sync-kernel-release.sh checks it.
+#[test]
+fn the_docs_ref_release_is_empty_or_a_tag_beside_a_commit() {
+    let release = field("docs_ref_release");
+    if release.is_empty() {
+        return;
+    }
+    let docs_ref = docs_ref();
+    assert!(
+        docs_ref.len() == 40 && docs_ref.chars().all(|c| c.is_ascii_hexdigit()),
+        "docs_ref_release {release} is set, but docs_ref {docs_ref} is not a commit"
+    );
+    let parts: Vec<&str> = release
+        .strip_prefix('v')
+        .unwrap_or_default()
+        .split('.')
+        .collect();
+    assert!(
+        parts.len() == 3
+            && parts
+                .iter()
+                .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit())),
+        "docs_ref_release {release} is not a release tag like v0.106.0"
     );
 }

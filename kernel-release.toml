@@ -30,3 +30,10 @@ rev = "51bb44c2fad7b1371346ddd12d2e74501d4a5bf5"
 # drops the word again.
 docs_ref = "c151a776fc1a34b4d17b9e20d7afabfff62f358d"
 docs_ref_for = "0.107.0"
+
+# docs_ref_release is the release tag that names the docs_ref commit, when the
+# commit is a release's; empty otherwise. The site then says "release
+# v0.106.0" and its GitHub links name the tag, as they would for a tag ref.
+# scripts/sync-kernel-release.sh checks that the tag names the commit, and
+# --set-version empties it.
+docs_ref_release = "v0.106.0"
