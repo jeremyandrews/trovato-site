@@ -1,0 +1,25 @@
+# The front page's listing of recent posts.
+#
+# A gather tile, rendered on the server by the kernel through
+# templates/elements/tile--gather_query--front_listing.html. Shown only on a
+# page showing a front_page item, which is the front page. The front page
+# template prints this region's tiles after the item, where the listing has
+# always been; page.html, which prints the region on every other page, is not
+# used there.
+id: '0193b000-0008-7000-8000-000000000001'
+machine_name: front_listing
+label: Recent posts
+region: sidebar
+tile_type: gather_query
+config:
+  query_id: site.front_listing
+  items: 5
+visibility:
+  item_types:
+  - front_page
+weight: 0
+status: 1
+plugin: core
+stage_id: 0193a5a0-0000-7000-8000-000000000001
+created: 1785542400
+changed: 1785542400

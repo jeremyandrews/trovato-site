@@ -185,11 +185,7 @@ fn every_translated_page_has_an_alias_in_its_own_language() {
     // shaped for, and it is the site's own omission rather than something the
     // kernel does wrong. The asymmetry between the two lookups is recorded as a
     // finding.
-    let path = config_dir().join("variable.plugin.trovato_site.site_translations.yml");
-    let text = std::fs::read_to_string(&path).expect("the translations file is readable");
-    let json = text.split_once("value: ").expect("the file has a value").1;
-    let translations: serde_json::Value =
-        serde_json::from_str(json).expect("the value is valid JSON");
+    let translations = checks::item_translations(&config_dir()).unwrap();
 
     let front_page = "0193b000-0000-7000-8000-000000000001";
     let c = content();
@@ -318,16 +314,9 @@ fn the_copy_uses_no_dash_punctuation() {
 
 #[test]
 fn every_translation_names_an_item_that_exists() {
-    // The translations are a config variable keyed by item id, so nothing checks
-    // the reference. A typo produces a row in `item_translation` that overlays
-    // nothing and is never noticed.
-    let path = config_dir().join("variable.plugin.trovato_site.site_translations.yml");
-    let text = std::fs::read_to_string(&path).expect("the translations file is readable");
-    let json = text
-        .split_once("value: ")
-        .map(|(_, v)| v.to_string())
-        .expect("the file has a value");
-    let value: serde_json::Value = serde_json::from_str(&json).expect("the value is valid JSON");
+    // Config import checks that a translation's item exists, but only when it
+    // runs; this catches a typo in the item id before then.
+    let value = checks::item_translations(&config_dir()).unwrap();
 
     let c = content();
     let mut unknown = Vec::new();
@@ -347,8 +336,8 @@ fn every_translation_names_an_item_that_exists() {
 /// `{value, format}` is what a filtered field carries and what the renderer
 /// looks for. A bare string is what the front page's `body` and `proof` carry on
 /// purpose: the front page template places them itself from `item.fields`, as
-/// HTML, and prints `plugin_output` rather than `children`, where the item
-/// route prints every field again as escaped text.
+/// HTML, and does not print `children`, where the item route prints every
+/// field again as escaped text.
 fn field_shape(field: &serde_json::Value) -> &'static str {
     if field.get("value").and_then(|v| v.as_str()).is_some()
         && field.get("format").and_then(|v| v.as_str()).is_some()
@@ -374,10 +363,7 @@ fn a_translated_field_has_the_shape_the_item_it_overlays_stores() {
     // Checked against each item's own file rather than against a constant,
     // because the front page's fields are deliberately bare strings and the
     // other four pages' are deliberately not.
-    let path = config_dir().join("variable.plugin.trovato_site.site_translations.yml");
-    let text = std::fs::read_to_string(&path).expect("the translations file is readable");
-    let json = text.split_once("value: ").expect("the file has a value").1;
-    let value: serde_json::Value = serde_json::from_str(json).expect("the value is valid JSON");
+    let value = checks::item_translations(&config_dir()).unwrap();
 
     let mut wrong = Vec::new();
     for (item_id, languages) in value.as_object().into_iter().flatten() {
@@ -423,10 +409,7 @@ fn the_translated_pages_are_the_ones_that_were_promised() {
     // overlay and a front-page translation was configuration nothing read. It
     // applies the overlay now and serves the result at `/it/`, which is also the
     // address the switcher and the hreflang alternates name.
-    let path = config_dir().join("variable.plugin.trovato_site.site_translations.yml");
-    let text = std::fs::read_to_string(&path).expect("the translations file is readable");
-    let json = text.split_once("value: ").expect("the file has a value").1;
-    let value: serde_json::Value = serde_json::from_str(json).expect("the value is valid JSON");
+    let value = checks::item_translations(&config_dir()).unwrap();
 
     let count = value.as_object().map_or(0, serde_json::Map::len);
     assert_eq!(count, 12, "expected twelve translated pages, found {count}");
@@ -448,8 +431,9 @@ fn no_translation_hand_builds_its_own_language_links() {
     // real switcher from them, and the menus follow the language — so a page
     // that hand-builds them again is a page whose links will drift out of step
     // with the ones the kernel emits.
-    let path = config_dir().join("variable.plugin.trovato_site.site_translations.yml");
-    let text = std::fs::read_to_string(&path).expect("the translations file is readable");
+    let text = checks::item_translations(&config_dir())
+        .unwrap()
+        .to_string();
     for needle in ["In italiano:", "hreflang="] {
         assert!(
             !text.contains(needle),
@@ -626,66 +610,15 @@ fn the_config_inventory_in_the_news_post_matches_config() {
     }
 }
 
-/// The news post describes the plugin's manifest: its length and what it asks
-/// for. Both are read off the manifest, so the post cannot drift from it again
-/// (it said 42 lines, three tables and the raw-SQL flag long after all three
-/// had gone).
-#[test]
-fn the_manifest_in_the_news_post_matches_the_manifest() {
-    let post =
-        std::fs::read_to_string(config_dir().join("item.0193b000-0001-7000-8000-000000000003.yml"))
-            .unwrap();
-    let manifest = std::fs::read_to_string(
-        config_dir()
-            .join("..")
-            .join("plugins")
-            .join("trovato_site")
-            .join("trovato_site.info.toml"),
-    )
-    .unwrap();
-    let claim = format!("It runs to {} lines", manifest.lines().count());
-    assert!(
-        post.contains(&claim),
-        "the news post does not say \"{claim}\""
-    );
-
-    let interfaces = manifest
-        .lines()
-        .find(|l| l.starts_with("host_interfaces"))
-        .map_or(0, |l| l.matches('"').count() / 2);
-    let words = ["no", "one", "two", "three", "four", "five", "six"];
-    let claim = format!("It names {} host interfaces", words[interfaces]);
-    assert!(
-        post.contains(&claim),
-        "the news post does not say \"{claim}\""
-    );
-    for flag in ["raw_sql", "db_tables"] {
-        assert!(
-            !manifest.lines().any(|l| l.trim_start().starts_with(flag)),
-            "the manifest declares {flag}, and the news post says it does not"
-        );
-    }
-}
-
 /// "What a plugin may reach" says the site's plugin declares no database access
-/// and no raw SQL; the manifest has to agree, and the post must not say the
-/// opposite anywhere.
+/// and no raw SQL, and must not say the opposite anywhere. The site has no
+/// plugin now, so nothing declares either.
 #[test]
 fn the_plugin_post_describes_the_manifest_the_plugin_has() {
     let post =
         std::fs::read_to_string(config_dir().join("item.0193b000-0002-7000-8000-000000000002.yml"))
             .unwrap();
-    let manifest = std::fs::read_to_string(
-        config_dir()
-            .join("..")
-            .join("plugins")
-            .join("trovato_site")
-            .join("trovato_site.info.toml"),
-    )
-    .unwrap();
     assert!(post.contains("This site&#8217;s plugin does not declare it."));
-    assert!(!manifest.contains("raw_sql"));
-    assert!(!manifest.contains("\"db\""));
     for stale in [
         "which this site&#8217;s plugin declares",
         "The SDK has no bindings for it yet",

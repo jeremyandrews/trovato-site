@@ -16,14 +16,13 @@
 
    The fields are placed here rather than by the kernel, because the order
    matters and the kernel cannot produce it. On the pinned kernel, `/` is
-   served by the ordinary item route, which hands this template three things:
-   `item.fields`, the raw fields; `children`, every field rendered as a
-   labelled, escaped `<div class="field">`, with the plugins' output after
-   them; and `plugin_output`, the plugins' output on its own. This template
-   places `item.fields.body` and `item.fields.proof` itself and prints
-   `plugin_output`, which is the site plugin's listing of recent posts and
-   nothing else. It must never print `children`: that would print both
-   fields a second time, as escaped text.
+   served by the ordinary item route, which hands this template
+   `item.fields`, the raw fields, and `children`, every field rendered as a
+   labelled, escaped `<div class="field">`. This template places
+   `item.fields.body` and `item.fields.proof` itself. It must never print
+   `children`: that would print both fields a second time, as escaped text.
+   The listing of recent posts is a gather tile, which the page template,
+   page--item--0193b000-0000-7000-8000-000000000001.html, prints after this.
 
    SAFE on both fields: they are site copy, written in `config/` and reviewed
    in a pull request, in the same position as the mirrored documentation. No
@@ -73,5 +72,3 @@
    into a carousel and finds the slides itself, so adding one is a config edit.
    With no script the strip still scrolls sideways. #}
 <script src="/static/js/front-carousel.js" defer></script>
-
-{{ plugin_output | safe }} {# SAFE: the site plugin's listing, sanitized where it is built. #}

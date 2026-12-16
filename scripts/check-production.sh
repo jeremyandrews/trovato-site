@@ -57,7 +57,7 @@ cat > "$env_file" <<ENVEOF
 SITE_HOST=localhost
 SITE_URL=https://localhost:${HTTPS_PORT}
 ACME_EMAIL=nobody@localhost
-TROVATO_VERSION=${TROVATO_VERSION:-0.106.0}
+TROVATO_VERSION=${TROVATO_VERSION:-0.107.0}
 POSTGRES_USER=trovato
 POSTGRES_DB=trovato
 POSTGRES_PASSWORD=production-check-only
@@ -99,9 +99,6 @@ wait_ready() {
     return 1
 }
 
-echo "==> Building the overlay"
-./scripts/build-overlay.sh >/dev/null
-
 echo "==> Starting the production profile"
 dc up -d --wait site >/dev/null
 dc up -d proxy >/dev/null
@@ -131,7 +128,7 @@ INSTALL_CURL_OPTS=--insecure sh scripts/install-site.sh "$BASE" "$ADMIN_USER" "$
 echo "==> Enabling plugins and importing config"
 for name in trovato_blog trovato_seo trovato_search trovato_contact \
             trovato_scheduled_publishing trovato_redirects trovato_comments \
-            trovato_spam trovato_media trovato_image_styles trovato_site; do
+            trovato_spam trovato_media trovato_image_styles; do
     dc exec -T site ./trovato plugin install "$name" >/dev/null 2>&1 \
         || dc exec -T site ./trovato plugin enable "$name" >/dev/null 2>&1 || true
 done
@@ -174,7 +171,7 @@ case "$(header_of "${BASE}/static/fonts/Inter-Regular.woff2" cache-control)" in
 esac
 
 "${CURL[@]}" "${BASE}/sitemap.xml" | grep -q "<loc>https://" \
-    || fail "/sitemap.xml is not the site's own, or its URLs are not absolute"
+    || fail "/sitemap.xml does not list absolute URLs"
 echo "    /sitemap.xml serves absolute URLs"
 
 redirect="$("${CURL[@]}" -o /dev/null -w '%{http_code} %{redirect_url}' "https://www.localhost:${HTTPS_PORT}/why" 2>/dev/null || echo "skipped")"

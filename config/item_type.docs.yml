@@ -1,0 +1,105 @@
+# A page of the Trovato documentation, mirrored from the kernel repository by
+# `cargo run -p tools --bin docs-import`. Generated: edit the source there.
+#
+# The type exists only in config. Its permissions, and an author's own edit and
+# delete, are derived from its name by the kernel (B597).
+#
+# `html` holds the markdown already rendered and highlighted, stored in the
+# `full_html` format, which keeps `class` on every tag. The item template,
+# elements/item--docs.html, prints it and the navigation fields itself. The
+# markdown source is not a field: the importer writes it to
+# static/docs/raw/<slug>.md, and `raw_url` names that file.
+type: docs
+label: Documentation
+description: 'A page of the Trovato documentation, mirrored from the kernel repository. Generated: edit the source there, not here.'
+has_title: true
+title_label: Title
+plugin: core
+settings:
+  fields:
+  - cardinality: 1
+    field_name: html
+    field_type: TextLong
+    label: Rendered HTML
+    personal_data: false
+    required: true
+    settings: {}
+  - cardinality: 1
+    field_name: source_path
+    field_type:
+      Text:
+        max_length: 255
+    label: Path in the kernel repository
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: edit_url
+    field_type:
+      Text:
+        max_length: 512
+    label: Edit on GitHub
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: raw_url
+    field_type:
+      Text:
+        max_length: 255
+    label: Raw markdown
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: section
+    field_type:
+      Text:
+        max_length: 128
+    label: Section
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: weight
+    field_type: Integer
+    label: Reading order
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: prev_path
+    field_type:
+      Text:
+        max_length: 255
+    label: Previous path
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: prev_title
+    field_type:
+      Text:
+        max_length: 255
+    label: Previous title
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: next_path
+    field_type:
+      Text:
+        max_length: 255
+    label: Next path
+    personal_data: false
+    required: false
+    settings: {}
+  - cardinality: 1
+    field_name: next_title
+    field_type:
+      Text:
+        max_length: 255
+    label: Next title
+    personal_data: false
+    required: false
+    settings: {}

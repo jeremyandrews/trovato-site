@@ -3,6 +3,5 @@
 Cargo.lock.bak
 .env
 .env.production
-/overlay
 /screenshots
 .DS_Store

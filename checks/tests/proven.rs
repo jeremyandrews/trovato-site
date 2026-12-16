@@ -102,10 +102,9 @@ fn a_status_parser_reads_a_row_and_skips_everything_else() {
 /// The English body of /proven and its Italian translation.
 fn proven_text() -> (String, String) {
     let english = read(&format!("config/item.{PROVEN_ITEM}.yml"));
-    let translations = read("config/variable.plugin.trovato_site.site_translations.yml");
-    let json = translations.split_once("value: ").unwrap().1;
-    let value: serde_json::Value = serde_json::from_str(json).unwrap();
-    let italian = value[PROVEN_ITEM]["it"]["fields"]["body"]["value"]
+    let translation = read(&format!("config/item_translation.{PROVEN_ITEM}.it.yml"));
+    let value: serde_json::Value = serde_yml::from_str(&translation).unwrap();
+    let italian = value["fields"]["body"]["value"]
         .as_str()
         .expect("/proven has an Italian body")
         .to_string();

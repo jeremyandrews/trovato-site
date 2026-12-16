@@ -205,3 +205,50 @@ pub fn pairings(css: &str) -> Vec<Pairing> {
 
     out
 }
+
+/// Every translation the site ships, read from its
+/// `item_translation.<item uuid>.<language>.yml` files in `config_dir`, as one
+/// map: item id, then language, then `{title, fields}`. Config import stores
+/// each file in the kernel's translation table.
+///
+/// # Errors
+///
+/// A file that cannot be read, does not parse, or names an item or language
+/// other than its file name says.
+pub fn item_translations(config_dir: &std::path::Path) -> Result<serde_json::Value, String> {
+    let entries = std::fs::read_dir(config_dir).map_err(|e| e.to_string())?;
+    let mut names: Vec<String> = entries
+        .filter_map(Result::ok)
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.starts_with("item_translation.") && n.ends_with(".yml"))
+        .collect();
+    names.sort();
+    let mut out = serde_json::Map::new();
+    for name in names {
+        let text =
+            std::fs::read_to_string(config_dir.join(&name)).map_err(|e| format!("{name}: {e}"))?;
+        let value: serde_json::Value =
+            serde_yml::from_str(&text).map_err(|e| format!("{name}: {e}"))?;
+        let field = |key: &str| {
+            value
+                .get(key)
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_string)
+                .ok_or_else(|| format!("{name}: no {key}"))
+        };
+        let (item, language) = (field("item_id")?, field("language")?);
+        if name != format!("item_translation.{item}.{language}.yml") {
+            return Err(format!("{name}: holds {item} in {language}"));
+        }
+        let entry = serde_json::json!({
+            "title": field("title")?,
+            "fields": value.get("fields").cloned().unwrap_or(serde_json::Value::Null),
+        });
+        out.entry(item)
+            .or_insert_with(|| serde_json::json!({}))
+            .as_object_mut()
+            .ok_or_else(|| format!("{name}: not an object"))?
+            .insert(language, entry);
+    }
+    Ok(serde_json::Value::Object(out))
+}

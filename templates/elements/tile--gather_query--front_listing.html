@@ -1,0 +1,28 @@
+{# The front page's listing of recent posts: the `front_listing` gather tile.
+
+   The kernel runs the gather on the server, for the viewer and in the
+   language the page is served in, so each row's `title` is in that language
+   and its `url` carries the language prefix. `rows` holds at most the tile's
+   five.
+
+   The words the listing adds are printed in English and in Italian, each in a
+   `.l10n` span with its own `lang`, and site.css shows the one that matches
+   `<html lang>`: a tile template is not told the page's language. The kernel
+   wraps this in the tile's own markup, whose `h3` site.css hides, since the
+   `h2` below is the listing's heading. Nothing is printed when there is
+   nothing to list. #}
+{% if rows | length > 0 %}
+<section class="front-listing" aria-labelledby="front-listing-heading">
+<h2 class="front-listing__heading" id="front-listing-heading"><span class="l10n" lang="en">Recent posts</span><span class="l10n" lang="it">Articoli recenti</span></h2>
+<ul class="front-listing__items">
+{% for row in rows %}
+<li class="front-listing__item">
+{# SAFE on the href: a path the kernel built from the item's alias, or the
+   item path. Escaping renders every slash as `&#x2F;`. #}
+<a class="front-listing__link" href="{{ row.url | default(value='/item/' ~ row.id) | safe }}">{{ row.title }}</a>
+<p class="front-listing__meta">{% if row.type == "news" %}<span class="l10n" lang="en">News</span><span class="l10n" lang="it">Notizie</span>{% elif row.type == "blog" %}Blog{% else %}{{ row.type }}{% endif %} &middot; <time datetime="{{ row.created | date(format='%Y-%m-%d') }}">{{ row.created | date(format='%Y-%m-%d') }}</time></p>
+</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}

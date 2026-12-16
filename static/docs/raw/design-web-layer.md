@@ -1,0 +1,270 @@
+# Trovato Design: Web Layer & Sessions
+
+The web layer is an Axum router wrapped in a stack of Tower middleware. Axum
+is built on Tokio and Tower, so each concern (timing, security headers,
+sessions, rate limits, language) is one layer around the routes, and handlers
+take typed extractors for what they need. Sessions live in Redis, and the
+permission model is roles over named permission strings, with one `is_admin`
+column as the escape hatch.
+
+---
+
+## The Web Layer (Axum) and Observability
+
+### Application state
+
+Every handler receives `AppState` (`crates/kernel/src/state.rs`). It is a cheap
+clone of an `Arc` around one inner struct, built once at startup. It holds:
+
+- the PostgreSQL pool and the Redis client;
+- the two tier cache (`CacheLayer`: an in process Moka tier over Redis);
+- the plugin runtime, the tap registry and the tap dispatcher;
+- the menu registry, built from `tap_menu` at startup;
+- the services: items, categories, gather, search, files, forms, tiles, users,
+  roles, aliases, redirects, menu links, stages, comments, mail and the AI
+  services;
+- the `ThemeEngine` ([Design-Render-Theme.md](Design-Render-Theme.md) and
+  [themes.md](themes.md)).
+
+The plugin runtime holds compiled WebAssembly modules, which are `Send` and
+`Sync`. A request gets its own instance state through the tap dispatcher, so
+nothing mutable is shared between requests.
+
+Permissions are not a global map. `PermissionService` (`permissions.rs`) caches
+one entry per user in a Moka cache, holding the user's permission set and role
+names. The entry lives for `CACHE_TTL_PERMISSIONS` seconds (default: the global
+`CACHE_TTL`, 60) and is also invalidated by `RoleService` on every role or
+permission change.
+
+### Gander: request timing
+
+`track_request_timing` (`middleware/query_profiler.rs`) is the outermost
+middleware besides the trace layer, so it measures the whole request. It runs
+the request inside a `RequestProfile` (`telemetry/profile.rs`), a set of
+counters in a task local scope. Every database statement, cache call, plugin
+call, host function call, gather, template render and outgoing HTTP request
+the request makes on its own task passes through a small number of choke
+points that bump those counters. No call site wraps itself.
+
+When the request ends the middleware:
+
+- adds a `Server-Timing` header. Everyone gets `total;dur=N`. The counts and
+  durations go only to whoever `SERVER_TIMING` allows (`admin` by default,
+  `all` or `off` otherwise), because per request counts are a timing oracle;
+- counts the request into the HTTP metrics by route template;
+- logs a request over `QUERY_SLOW_THRESHOLD_MS` (default 100) at WARN with its
+  breakdown, and one over five times that at ERROR;
+- leaves a `RequestProfileSnapshot` in the response extensions, which is how
+  the performance tests read a request's numbers.
+
+Spans use the tracing target `gander` and can be exported over OTLP. With
+export off those callsites are disabled and cost an atomic load. The design of
+the counters, the export and the performance tests is in
+[tracing-and-performance-tests.md](tracing-and-performance-tests.md).
+
+### The middleware stack
+
+`main.rs` builds the router and adds layers. The last layer added runs first.
+A request passes through, outermost first: the trace layer, request timing,
+security headers, CORS, edge cache headers, tenant resolution, the session
+layer, the theme scope, the error page renderer, client address resolution,
+per IP rate limiting, bearer token and API token authentication, the per user
+rate limit, the installation check, the maintenance check, language
+negotiation, the required action gate, session tracking, the audit actor
+scope, and the redirect check. Then the route runs.
+
+Two orderings matter:
+
+- Error pages render inside the session layer, because the themed page needs
+  the viewer's navigation, and outside the other layers, so a rate limit or
+  authentication refusal renders the same way as any other error.
+- Tenant resolution sits outside the session and everything that reads
+  credentials, so a request for an unknown host gets a bare 404 without
+  touching a session.
+
+### Routes
+
+There are three kinds of route.
+
+1. **Static routes.** Each module under `routes/` has a `router()` that
+   `main.rs` merges: the front page, install, login and account pages, admin,
+   items (`/item/{id}`, `/item/add/{type}`, `/item/{id}/edit`,
+   `/item/{id}/revisions`, and others), files, search, health probes
+   (`/health`, `/health/live`, `/health/ready`), metrics, the JSON API and
+   static assets. A unit test fails if a module has a `router()` that nothing
+   mounts.
+2. **Plugin gated routes.** Routes that belong to an in tree plugin, such as
+   categories, comments, translation, image styles, OAuth, the audit log and
+   redirects, are always registered. A per plugin `route_layer` checks at
+   request time that the plugin is enabled and answers 404 when it is not
+   (`routes::gated_plugin_routes`).
+3. **Plugin served routes.** A plugin declares a path, a method, a permission
+   and a callback in `tap_menu`. When the entry's `handler_type` is `api`, the
+   kernel registers an Axum route for it at startup
+   (`routes::plugin_api::build_plugin_api_router`). A request is authorized
+   against the entry's permission, then dispatched to the owning plugin's
+   `tap_api` with the authenticated user. State changing methods need a CSRF
+   token, except when an `Authorization: Bearer` API token authenticated the
+   request, because a browser never attaches that header by itself. Entries
+   that are unusable, such as a missing callback, a relative path or a path
+   that collides with another route, are skipped with a warning. A callback on
+   an entry whose `handler_type` is not `api` is logged at startup, because the
+   kernel never dispatches it.
+
+Gather queries add their own routes the same way, built once from the query
+set (`routes::gather_routes`, `routes::feed`).
+
+### Path aliases
+
+Axum matches a route before layers run, so a layer cannot rewrite the path
+and change which route matches. The router therefore has a fallback
+(`middleware::path_alias_fallback`). A request that matches no route reaches
+it. The fallback strips any language prefix, looks the path up in `url_alias`
+for the viewer's language and stage, and on a hit forwards the request to the
+inner router at the alias's source path, such as `/item/{id}`. Aliases are
+looked up in the viewer's stage first, then in Live. A request whose alias is
+not the item's canonical one is redirected. System paths (`/admin`, `/api`,
+`/static`, `/files`, `/install`, `/user`, `/item`, the health probes and `/`)
+skip the lookup.
+
+### The menu registry
+
+`tap_menu` returns a list of `MenuDefinition` values. `MenuRegistry`
+(`menu/registry.rs`) collects them at startup. It is fixed for the life of the
+process, so a change to the set of enabled plugins shows at the next start.
+
+A definition has a path pattern (a parameter segment is written `:name`, as in
+`/blog/:slug`), a title, a permission (empty means public), a parent path, a
+weight, a visibility flag, a method, a handler type (`page`, `api` or `form`),
+a callback and a local task flag. The registry keeps every registration for
+routing, because `GET /contact` and `POST /contact` share a path. A second
+index keeps one definition per path for navigation and page lookup, and
+prefers the `GET` one. `match_path` tries patterns with fewer parameters
+first. `children_of`, `root_menus_for` and `local_tasks` build the navigation
+trees. Which entries a viewer sees is decided by `nav_entry_for`
+(see "Menus in the Render Context" in [Design-Render-Theme.md](Design-Render-Theme.md)).
+
+Menu entries are global. They are not stage aware.
+
+### Breadcrumbs
+
+The kernel does not build breadcrumbs from the menu parent chain.
+`routes::helpers::breadcrumb_trail` builds them from the page's address: one
+crumb per parent path that is a page the viewer may open (an item alias, a
+gather page, or a plugin `page` route with no parameters). See "Breadcrumbs"
+in [Design-Render-Theme.md](Design-Render-Theme.md). A breadcrumb that follows
+an item's categories is content aware, so it belongs in a plugin, not in the
+framework.
+
+---
+
+## Sessions and Authentication
+
+### Session architecture
+
+Sessions are stored in Redis through `tower-sessions` and
+`tower-sessions-redis-store` (`session.rs`), because they are short lived and
+Redis expires them natively. The Redis connection reconnects after a restart
+and gives up on a stuck command after a bounded time, so a Redis outage does
+not hang requests forever.
+
+The session cookie is named `id`. It is the only cookie the kernel sets: the
+CSRF token, the signed in user and the active stage all live inside the
+session. Its flags are:
+
+| Flag | Value |
+|---|---|
+| `HttpOnly` | Always on. |
+| `Secure` | On by default. `COOKIE_SECURE=never` turns it off for a plain HTTP LAN or development site, and is refused when `SITE_URL` is `https://`. |
+| `SameSite` | `Strict` by default. `COOKIE_SAME_SITE` may relax it to `lax` or `none`. |
+| Expiry | 24 hours of inactivity. |
+
+An operator who relaxes `Secure` or `SameSite` gives up the protection that
+setting provides.
+
+### Stage awareness
+
+A user who holds the `use stages` permission can switch the session to a stage
+with `POST /admin/stage/switch` (CSRF protected). The id is stored in the
+session under `active_stage`, and `GET /admin/stage/current` reads it back. A
+stage that does not exist is refused.
+
+The stage comes from the session and not from the URL, so `/item/{id}` shows
+the stage version to someone working in the stage and the live version to
+everyone else. `routes::helpers::read_stages` is the one decision: a viewer
+without `use stages`, or who names a stage that does not exist, reads Live. A
+viewer in a stage reads that stage with Live beneath it. Path alias lookup,
+search and gathers all use it. The stage model is described in
+[stage-workflow.md](stage-workflow.md).
+
+### The user record
+
+The `User` model (`models/user.rs`) maps the `users` table. The fields the web
+layer relies on:
+
+| Field | Meaning |
+|---|---|
+| `id` | UUID. The anonymous visitor is the row with the nil UUID (`ANONYMOUS_USER_ID`). |
+| `name` | The account name, used to sign in. |
+| `display_name` | The name shown to readers when set. |
+| `pass` | The Argon2id hash, never serialized. Empty for an account with no password. |
+| `mail`, `timezone`, `language` | Contact and preference fields. |
+| `is_admin` | Administrator flag. |
+| `status` | `1` is active. |
+| `created`, `access`, `login` | Timestamps. |
+| `data` | JSON for plugin and kernel extras. |
+
+There is no magic user id that bypasses permission checks. An administrator is
+a user whose `is_admin` column is true, and the first one is created by the
+installer. The anonymous user has its own row, so content authored by a
+deleted account can be reattributed to it.
+
+### Authentication
+
+Passwords are hashed with Argon2id at 64 MiB, 3 iterations and 4 lanes. Sign
+in loads the user by name and verifies the password. When there is no such user,
+the account is blocked or it has no password, the code verifies against a
+dummy hash with the same cost, so the response time does not reveal which
+names exist. Failed attempts feed an account lockout service. A successful
+sign in updates `login` and `access` through `User::touch_login` and
+`User::touch_access`.
+
+Besides the password flow the kernel offers WebAuthn passkeys, OAuth sign in
+through the `trovato_oauth2` plugin, bearer and API tokens for non browser
+clients, and a recovery flow. Their routes live in `routes/auth.rs`,
+`routes/webauthn.rs`, `routes/oauth.rs`, `routes/api_token.rs` and
+`routes/recovery.rs`.
+
+### Permission system
+
+Three tables (migration `20260212000002_create_roles.sql`) hold the model:
+
+| Table | Columns |
+|---|---|
+| `roles` | `id` UUID, `name`, `created` |
+| `role_permissions` | `role_id`, `permission`; primary key on both |
+| `user_roles` | `user_id`, `role_id`; primary key on both |
+
+Two roles are seeded with fixed ids: `anonymous user`
+(`00000000-0000-0000-0000-000000000001`) and `authenticated user`
+(`00000000-0000-0000-0000-000000000002`). The anonymous user row is assigned
+the anonymous role.
+
+`PermissionService::user_has_permission` answers in this order:
+
+1. An administrator (`is_admin`) has every permission.
+2. The anonymous user has only the anonymous role's permissions.
+3. Any other user has the permissions of their assigned roles plus those of
+   `authenticated user`.
+
+The permission set and the role names are loaded together and cached per user
+(see Application state). Permission names are strings. The kernel defines
+its own in `models/role.rs` (`KERNEL_PERMISSIONS`), and plugins declare more
+through `tap_perm`, stored in `plugin_permission`.
+
+A request's viewer is a `UserContext` built from the loaded user and these
+real permissions by one function. Code never builds a context from a literal
+permission list. Templates receive a much smaller view of the viewer; see
+"The Viewer in the Render Context" in
+[Design-Render-Theme.md](Design-Render-Theme.md).
+

@@ -12,10 +12,10 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 const TEMPLATES: [&str; 4] = [
-    "gather/query--trovato_site.docs_index.html",
-    "gather/query--trovato_site.news_listing.html",
+    "gather/query--site.docs_index.html",
+    "gather/query--site.news_listing.html",
     "gather/query--blog_listing.html",
-    "gather/query--trovato_site.blog_archive.html",
+    "gather/query--site.blog_archive.html",
 ];
 
 const ID: &str = "0193b000-0001-7000-8000-000000000003";
@@ -98,7 +98,7 @@ fn a_quote_or_an_ampersand_in_an_alias_stays_inside_the_href() {
 
 // ── The documentation index ──────────────────────────────────────────────────
 
-const DOCS_INDEX: &str = "gather/query--trovato_site.docs_index.html";
+const DOCS_INDEX: &str = "gather/query--site.docs_index.html";
 
 fn render_rows(template: &str, rows: serde_json::Value) -> String {
     let mut tera = tera::Tera::default();

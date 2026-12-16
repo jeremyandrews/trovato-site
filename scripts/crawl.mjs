@@ -48,7 +48,7 @@ const DOCUMENT = [
   /\.xml$/,
   /\.txt$/,
   /^\/llms\.txt$/,
-  /^\/learn\/raw\//,
+  /^\/static\/docs\/raw\/[a-z0-9-]+\.md$/,
   /\.(png|jpe?g|gif|svg|webp|avif|ico|pdf|woff2?)$/i,
 ];
 
@@ -67,9 +67,8 @@ const DOCUMENT = [
 // like from the outside, and the whole reason to write the list down is that the
 // loss would otherwise be indistinguishable from the ordinary case.
 //
-// The five items are the five in
-// config/variable.plugin.trovato_site.site_translations.yml, at both of their
-// reader-facing addresses. Translating a sixth item means adding two lines here,
+// The five items are five of those with a config/item_translation.*.yml file,
+// at both of their reader-facing addresses. Translating a sixth item means adding two lines here,
 // and the gate will say so if you forget.
 //
 // Two page kinds are out of scope on purpose and are not in this list even

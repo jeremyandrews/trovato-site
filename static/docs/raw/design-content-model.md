@@ -1,0 +1,425 @@
+# Trovato Design: Content Model
+
+Content in Trovato is an item: one row with its fields in a single JSONB
+column, a revision row for every save, a stage that says who sees it, and
+category tags that classify it. This page describes how those parts are
+stored and how a save moves through them. The shape follows one choice: keep
+every custom field in one column so that loading an item never joins a table
+per field.
+
+---
+
+## Items and the content type system
+
+### Why fields live in JSONB
+
+A system that lets a site add custom fields to any kind of item needs
+somewhere to put them. A table per field means that loading an item joins
+every table that holds one of its fields, and that cost grows with each field
+a type gains. Trovato stores all custom fields of an item in one JSONB column,
+`item.fields`, so a load is one row read. A GIN index on the column
+(`idx_item_fields`) serves containment queries. Comparisons on a single field
+are served by the field indexes in the [Gather query engine](Design-Query-Engine.md#indexes-for-field-queries).
+
+The trade is the reverse of a table per field. Loading is cheap, and a
+filter or sort on one field needs an expression index, which the kernel builds
+for fields a site marks as filterable.
+
+### Tables
+
+| Table | Holds |
+|---|---|
+| `item_type` | One row per content type: `type` (the machine name, the primary key), `label`, `description`, `has_title`, `title_label`, `plugin` (the plugin that declared it) and `settings` (JSONB). |
+| `item` | One row per item. |
+| `item_revision` | One row per saved version of an item. |
+
+The field definitions of a type are not rows of their own. They are the
+`fields` array inside `item_type.settings`, each entry a `FieldDefinition`
+from `trovato-sdk` (name, `FieldType`, label, required, cardinality and
+settings). A plugin declares them from `tap_item_info`; an administrator edits
+them on the content type screens; `config export` and `config import` carry
+them with the type.
+
+`item` has these columns:
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | UUID | UUIDv7 primary key. |
+| `current_revision_id` | UUID | The revision the row currently shows. |
+| `type` | VARCHAR(32) | References `item_type(type)`. |
+| `title` | VARCHAR(255) | The title. |
+| `author_id` | UUID | References `users(id)`. |
+| `status` | SMALLINT | 0 unpublished, 1 published. |
+| `created`, `changed` | BIGINT | Unix timestamps. |
+| `promote`, `sticky` | SMALLINT | Front page and list placement flags. |
+| `fields` | JSONB | The custom fields. |
+| `search_vector` | tsvector | Full text search column, kept by database triggers. |
+| `stage_id` | UUID | References `category_tag(id)`: the stage the row is on. |
+| `language` | VARCHAR(12) | References `language(id)`, default `en`. |
+| `item_group_id` | UUID | Ties the copies of one logical item together. |
+| `filter_values` | JSONB | A copy of the filterable fields, kept by a trigger. |
+| `comment_mode` | TEXT | A per item override of the type's comment setting. |
+| `retention_days` | INTEGER | A per item retention period. |
+| `tenant_id` | UUID | The blog the row belongs to. |
+
+Beside the GIN indexes there are B-tree indexes on `type`, `author_id`,
+`status`, `created`, `changed`, `stage_id`, `language` and `item_group_id`.
+
+`item_revision` copies `title`, `status` and `fields` for each save, with
+`author_id`, `created`, a `log` message, a `moderation_state` (`draft`,
+`published` or `archived`, set on a moderated type), `change_summary`,
+`ai_generated`, `stage_id` and `tenant_id`. A database trigger refuses every
+update of a revision row. The one exception is that deleting a user may
+replace the revision's `author_id` with the nil UUID, which anonymizes it.
+Revisions are append only, so history cannot be rewritten.
+
+### The Item struct
+
+The kernel's `Item` (`crates/kernel/src/models/item.rs`) maps the columns
+above onto one row, and `ItemRevision` maps a revision row. Neither carries
+revision fields on the item: to see the history, the kernel reads
+`item_revision`. A revert is a new save whose values are an old revision's, so
+history only grows.
+
+### Field storage format
+
+The `fields` object is keyed by field name. A field's `FieldType` decides the
+stored shape, and the one place that knows each shape is
+`content::field_value`. The kinds are `Text`, `TextLong`, `Integer`, `Float`,
+`Boolean`, `RecordReference`, `CategoryReference`, `File`, `Date`, `Email`,
+`Link`, `List`, `Telephone`, `Compound`, `Blocks` and `PageBuilder`.
+`FieldType` is `#[non_exhaustive]`, so a new kind is an addition.
+
+| Kind | Stored as |
+|---|---|
+| `Text`, `Email`, `Date`, `List` | A JSON string. A `List` stores the chosen key. |
+| `TextLong` | A JSON string, or `{"value": "...", "format": "filtered_html"}` when a text format was chosen. |
+| `Integer`, `Float`, `Boolean` | A JSON number or boolean. |
+| `RecordReference` | A UUID string, or an object holding `target_id`. |
+| `CategoryReference(category)` | A JSON array of tag UUID strings, whatever the field's cardinality. |
+| `Link` | `{"uri": "...", "title": "...", "new_tab": true}`, the last two left out when empty. |
+| `Telephone` | `{"value": "as entered", "e164": "+..."}`, `e164` left out when no country prefix is recognisable. |
+| `Compound`, `Blocks` | A JSON array of `{type, weight, data}` sections. |
+| `PageBuilder` | A component tree: `{"root": {...}, "content": [...]}`. |
+
+Readers are tolerant of the older `{"value": ...}` wrapper and of a reference
+written as `{"target_id": ...}`. A save that changes nothing keeps the stored
+value exactly as it was, so what a field holds does not depend on which form
+last saved it.
+
+### Field validation
+
+Validation runs in Rust in the kernel, not in a plugin. It has three layers.
+
+1. **Shape.** `check_json` and `check_value_shape` judge each value against
+   its field type: a number for `Integer`, a permitted text format for
+   `TextLong`, a valid address for `Link`, an allowed key for `List`, digits
+   and separators for `Telephone`.
+2. **Counts and references.** `check_field_values`
+   (`crates/kernel/src/content/field_values.rs`) checks the number of values
+   against the field's `cardinality`, and checks that every value of a
+   `CategoryReference` names a tag of that field's category. One query answers
+   the tag lookup for the whole set.
+3. **Files and pages.** File references are checked and recorded in the same
+   transaction as the save, and page builder content is validated against its
+   component registry.
+
+Every write path reaches the same checks: the admin forms, the item JSON API,
+plugin `save-item`, config import and `trovato import`. They judge writes
+only. A field that a write leaves as it was is not judged again, so an item
+saved before a field's cardinality was lowered stays editable. The refusal
+is `InvalidFieldValues`, which the item API answers with 422 and plugin
+`save-item` answers with `ERR_ITEM_INVALID_FIELDS`.
+
+### Saving an item
+
+`ItemService` (`crates/kernel/src/content/item_service.rs`) is the one path
+for item writes. A create or update runs in this order:
+
+1. Check access for the operation and the gates on the values: `publish
+   content` for a status change, the promotion and authoring gates, and field
+   level write access.
+2. Fire `tap_item_presave` with the title, fields and status. Each plugin may
+   return changed fields, which are merged into the input.
+3. Check the page builder content, owned category references, field values
+   and file references, after presave so that what is stored is what passed.
+4. Write the `item` row and a new `item_revision` row in one transaction, and
+   point `current_revision_id` at the new revision.
+5. Write the URL alias, purge the CDN tags for the item, and fire
+   `tap_item_insert` or `tap_item_update`. These are notifications: a
+   handler's answer is not read and a failure is logged.
+6. Fire `tap_item_update_index` and refresh the item's embedding so search
+   and semantic gather filters see the change.
+7. Drop the item from the cache and write the audit entry.
+
+A plugin whose handler is already running a write is not called again for the
+writes that handler causes, so a plugin cannot re-enter itself through a write tap.
+
+On a moderated type a save over a published item may only add a draft
+revision. Then the item row, its alias, its file references and the search
+index keep the published revision, and the update taps do not fire.
+
+Loading goes through the same service. Items are cached per server in
+memory. A write drops its item from the cache of its own server and bumps the
+`Items` cache generation, which tells every other server to clear its item
+cache; see [cache-invalidation.md](cache-invalidation.md).
+
+### Item Access: One Rule
+
+Whether a viewer may view, update or delete an item is decided in one place:
+`crate::access::decide_item_access` (`crates/kernel/src/access/decide.rs`), a
+pure function over plain facts (`AccessFacts`: the viewer, the item, its
+stage, its groups and the viewer's standing in them, and the plugins'
+`tap_item_access` answers). It reads nothing else, so a later proof model can
+mirror it step for step. `ItemService::check_access` gathers the facts and
+returns its answer; `GroupRules::decide` asks the same function and reports
+which group step, if any, it decided by. There is no second decision
+function.
+
+The decision order, each step a small named function; the first that decides
+is the answer:
+
+1. **Bypass.** The site administrator and the kernel's background principal
+   are allowed everything.
+2. **Stage.** An item whose stage cannot be found is denied. An item on an
+   Internal stage is denied to the anonymous visitor.
+3. **Groups.** An item a group type governs for the operation (it is in a
+   group of such a type, or is such a group) is decided by group rules alone:
+   an active member holds the type's insider roles and their individual
+   roles, anyone else (a pending or invited member included) its outsider
+   roles, and nothing in a private type. `bypass group access` skips this
+   step. Group facts that cannot be read deny.
+4. **Published fast path.** Viewing a published item on a stage that is not
+   Internal is allowed with `access content`. Plugins are not asked, so a
+   plugin cannot deny such an item: unpublish it instead.
+5. **Plugins.** A plugin's Deny denies; otherwise a plugin's Grant allows.
+   A Grant of anything but `view` to a viewer who is not signed in counts as
+   Neutral (B378).
+6. **Roles.** `{op} any content`, `{op} any {type}` and `{op} {type} content`
+   allow on anyone's item; `{op} own content` and `{op} own {type}` on a
+   signed in viewer's own (the anonymous visitor is nobody's author, though
+   their nil id is the author of every config imported item); `view own
+   unpublished content` lets a signed in author view their own unpublished
+   item. Nothing granting is a deny.
+
+`check_access` reads each fact only when the steps before the one that needs
+it have not decided: an administrator costs no read, the stage row is read off
+Live only, the group facts past step 2, and plugins are asked past step 4.
+
+#### The SQL predicates
+
+Listings pre select visible items in SQL. Each is either **exact** (it admits
+exactly what the rule allows, within the listing's own scope) or an **over
+approximation** that a `check_access` pass then narrows. The site rule's SQL
+(`crate::access::sql::site_rule_sql`) is generated from the same table of role
+grants (`ROLE_GRANTS`) step 6 reads; the group predicate
+(`GroupRules::predicate_expr`) from the same group clause table step 3 reads.
+
+| Listing | Predicate | Kind |
+|---|---|---|
+| Search pages, `/api/v1/search`, MCP search, AI chat retrieval | `ItemService::search_visibility` and `SearchVisibility` (`crates/kernel/src/search/mod.rs`) | exact over the requested stages, plugin answers included (below); `filter_search_results` checks each page |
+| MCP `trovato://recent-items` | `ItemService::recent_published_for` | exact over published Live items: the group predicate in the query, which is the whole answer for a caller holding `access content` (the resource requires it); any other caller's rows go through `check_access` |
+| Sitemap | `routes::sitemap::sitemap_item_rows` | exact over published Live items when the anonymous role holds `access content`; otherwise an over approximation, then `check_access` |
+| Pagefind static index | `cron::indexable_documents_for` | over approximation (published Live, group predicate), then `check_access` |
+| Gather | `GatherQueryBuilder::add_access_predicate`, `add_access_columns` | over approximation (group predicate; `status = 1` for an anonymous viewer whose role grants, read from `ROLE_GRANTS`, give nothing beyond the published fast path), then `check_access` |
+| `GET /api/v1/items`, MCP `list_items` | `ItemService::list_filtered` | over approximation of the published items (group predicate), then `check_access` |
+| `GET /api/v1/items/{type}` | `Item::list_of_type` | over approximation (group predicate), then `check_access` |
+| `/api/v1/items/autocomplete` | `ItemService::title_prefix_candidates` | over approximation of the published items (group predicate), then `check_access` |
+| Front page | `Item::list_promoted` | over approximation (published, promoted, Live), then `check_access` |
+| Plugin `query-items` | `Item::list_filtered_on_stages` | over approximation (requested stages), then `check_access` for a user |
+| Dashboard "your content" panel | `routes::admin_dashboard::your_content` | not a visibility predicate: the viewer's own items (`author_id`), each checked for `edit` then `view` before it is linked; its two counts are of the viewer's own items |
+
+Administration listings (`/admin/content`, moderation, reports) are gated by
+administration permissions and are not in this table.
+
+**Plugins.** A plugin's `tap_item_access` answer cannot be written in SQL. The
+over approximations leave it to their `check_access` pass, except that Gather's
+anonymous `status = 1` does not foresee a plugin granting the anonymous
+visitor an unpublished item (no in-tree plugin does). Search asks the plugins
+itself: when a plugin answers the tap, it finds the matching rows a plugin may
+decide (`crate::access::sql::plugin_region_sql`: ungoverned, on a stage the
+viewer may read, not opened by the published fast path), runs the rule over
+each with and without the plugins' answers, and adds the rows a plugin grants
+to both statements and takes out the rows a plugin denies, so its total and
+pages match the check. A search matching more such rows than
+`crate::search::PLUGIN_REGION_LIMIT` leaves them to the per page check.
+
+`crates/kernel/tests/access_agreement_test.rs` holds every row of this table
+but the dashboard to the rule: 2,000 generated items and 30 viewers, the exact
+ones compared for equality and the over approximations for containing every
+item the rule allows. The sitemap and Pagefind are compared on what they
+finally list, which shows they never leave out an item the rule allows; the
+items are of types no plugin answers for.
+`crates/kernel/tests/search_plugin_access_test.rs` holds search's plugin
+answers, a Grant and a Deny, to the check. `crates/kernel/tests/access_properties_test.rs` checks properties of
+the rule itself, and `crates/kernel/tests/fixtures/access_cases.json` holds 20
+hand written cases with their answers.
+
+#### Proven properties
+
+A Lean 4 model of the rule (`verification/Trovato/Access.lean`, B400a) mirrors
+`decide_item_access` step for step, and the Lean kernel proves six properties
+of it (`verification/Trovato/AccessTheorems.lean`): default deny; the anonymous
+visitor never gets an item on an Internal stage; exactly which steps can show an
+unpublished item; a plugin's Deny beats every role grant unless the bypass, the
+stage, group rules or the published fast path decided first; private groups
+hide their content from outsiders, pending and invited members, within the two
+stated limits (a type that does not govern `view`, and a viewer who skips group
+rules; an item that is itself a group is decided by its own type alone, so
+the groups it is listed in do not hide it); and more grants never take access
+away, except that gaining `bypass group access` can deny an item only a group
+allowed. The proofs are about the model. A differential test
+(`crates/kernel/tests/access_lean_differential_test.rs`) holds the Rust function
+to it, comparing the two on generated facts in CI: agreement on every case
+tried, not a proof of equality. [verification/README.md](../../verification/README.md) states each
+property in full and says what to do when either side fails.
+
+---
+
+## Stages and revisions
+
+### Why stages and not a published flag
+
+Revisions give version history. Stages give separate working states: Live, a
+draft stage and a campaign stage can exist at once, each with its own version
+of the same item. That is more than a published flag, and the item table has
+carried a stage from the start so that adding stages did not mean migrating
+the most important table.
+
+### What a stage is
+
+A stage is a category tag in the built in `stages` category, so the stage
+screens reuse the category machinery. `stage_config` adds one row per stage
+tag with the stage's `machine_name`, its `visibility` and whether it
+`is_default`:
+
+| Visibility | Meaning |
+|---|---|
+| `public` | Visible to every visitor. At most one stage, Live, has it. |
+| `internal` | Visible only to people who hold `use stages`. |
+| `accessible` | Reachable by direct address, left out of listings. |
+
+Live is a seeded tag with the fixed id `0193a5a0-0000-7000-8000-000000000001`.
+At most one stage is the default for new content. `item.stage_id` holds the
+stage tag's UUID, and `url_alias`, `menu_link` and `tile` carry a stage the
+same way. Moves between stages follow the `workflow.editorial` variable, and
+the whole transition rule is in [stage-workflow.md](stage-workflow.md).
+
+### How a change is held
+
+Three tables hold what a stage changes, and none of them touches the Live
+row until a publish.
+
+- **A new item** is an `item` row whose `stage_id` is the stage. It is seen
+  only while reading that stage.
+- **An edit to a Live item** is a pending revision. `item_revision.stage_id`
+  names the stage a revision was written in, and `stage_item_revision`
+  (`stage_id`, `item_id`, `revision_id`, `base_revision_id`, `staged_by`,
+  `staged_at`) holds one row per stage and item pointing at the stage's
+  pending revision. `base_revision_id` is the item's current revision when the
+  stage first edited it, which lets a publish see whether Live moved since.
+  The `item` row, its search entry and every cache stay Live's.
+- **A deletion** is a `stage_deletion` row (`stage_id`, `entity_type`,
+  `entity_id`, `deleted_at`, `deleted_by`). The item is not removed until the
+  publish, and discarding the row undoes it. Aliases and menu links record
+  deletions the same way.
+
+`stage_published_revision` records each stage revision that a publish made
+current, with the time and a time ordered `publish_order`, so the history of a
+Live item can include published stage revisions in the order they went live.
+
+A revision holds a title, fields and a status. A save in a stage that would
+change promotion, sticky placement, author or authored on time is therefore
+refused rather than saved without it. The full account is
+[stage-workflow.md section 11](stage-workflow.md#11-an-edit-in-a-stage-is-a-stage-revision-of-the-item-b441).
+
+### Reading a stage
+
+A read in a stage asks for Live plus that stage. Item loads overlay the
+stage's pending revision on the Live row with one primary key lookup on
+`stage_item_revision` (`ItemService::load_in_stage`). A page of items does it
+in one query, and a gather adds one `LEFT JOIN` of the stage's pointers and
+revisions only when it is read in a stage. Live reads add no join and no
+condition, and no cache key contains a stage. Only a holder of `use stages`
+reads a stage; everyone else reads Live. See
+[stage-workflow.md section 8](stage-workflow.md#8-reading-a-stage-b69-part-3).
+
+Search holds one entry per item, Live's. A save in a stage does not reindex
+it, so a search inside a stage finds an item by its Live text.
+
+### Publishing
+
+A publish applies a stage to Live in one transaction. One pure function,
+`stage::plan::plan_publish`, turns a snapshot of the stage and Live into an
+ordered list of steps or a cancel. `stage::execute` loads the snapshot inside
+the publish transaction and carries out only the steps the plan names. The
+steps run in phases: items first (moves, then publishing pending revisions,
+then deletions), then dependents (alias and menu link deletions and moves).
+A new item moves by changing its `stage_id` to Live. A pending revision
+becomes the item's current revision. A deletion removes the item, along with
+the aliases and menu links that pointed at it.
+
+Before any write the plan reports conflicts: another stage holds the same
+logical item (`item_group_id`) or alias, Live changed after the stage's
+version was made, or a staged alias points at an item that will not be on
+Live. The publisher resolves each with Skip, Overwrite or Cancel. A review
+step shows what a publish would change and the publish then runs only if the
+snapshot still matches. If any step fails, the transaction rolls back and the
+stage is unchanged. Caches are invalidated after the commit. See
+[stage-workflow.md section 9](stage-workflow.md#9-publishing-a-stage-b400e).
+
+---
+
+## Categories
+
+### Data model
+
+A category is a named group of tags. The kernel calls them categories and
+tags.
+
+| Table | Holds |
+|---|---|
+| `category` | `id` (VARCHAR(32) machine name, the primary key), `label`, `description`, `hierarchy` (0 flat, 1 single parent, 2 multiple parents), `weight`, and an optional `owner_type` and `owner_id` pair for a vocabulary a plugin owns. |
+| `category_tag` | `id` (UUID), `category_id`, `label`, `description`, `slug` (unique within its category when set), `weight`, `created` and `changed`. |
+| `category_tag_hierarchy` | One row per parent link: `tag_id` and `parent_id`. A root tag has one row with a NULL parent. |
+
+A tag may have more than one parent when its category's `hierarchy` is 2, so
+the hierarchy is a graph rather than a tree. Two categories are seeded, `tags`
+(flat) and `topics` (multiple parents), and the `stages` category holds the
+stage tags. `CategoryService` (`crates/kernel/src/gather/category_service.rs`)
+reads and writes categories and tags, with a cache that is cleared across
+servers by the `Categories` cache generation. Its hierarchy reads, such as
+ancestors, descendants and breadcrumbs, use recursive CTEs over
+`category_tag_hierarchy`.
+
+### Tags on items
+
+A `CategoryReference(category)` field holds tags of one category as a JSON
+array of tag UUID strings:
+
+```json
+{ "field_topics": ["550e8400-e29b-41d4-a716-446655440005", "550e8400-e29b-41d4-a716-446655440012"] }
+```
+
+There is no separate index table. The array is in `item.fields`, and Gather
+filters on it. Every write checks that each value names a tag of the field's
+category and that there are no more values than `cardinality` allows. The
+item page resolves the field into `referenced_tags` (labels, slugs, route
+URLs and ancestors) in two queries.
+
+### Filtering by tag
+
+Gather has four tag operators, all applied to a `CategoryReference` field:
+
+- `has_tag` matches items holding one tag.
+- `has_any_tag` matches items holding any of several tags.
+- `has_all_tags` matches items holding every one of several tags.
+- `has_tag_or_descendants` matches items holding a tag or any tag below it.
+
+The first three test array containment on the field, using the field's
+index when it is marked filterable. The last one runs a recursive CTE over
+`category_tag_hierarchy` from the chosen tag down, and tests whether the
+field contains any tag found. That is the costly one on a large site, and a
+route such as `/topics/{slug}` resolves the slug to a tag and passes it to a
+gather as a filter value. The filter operators and their SQL are in the
+[Gather query engine](Design-Query-Engine.md).

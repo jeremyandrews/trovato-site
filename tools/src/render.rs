@@ -233,9 +233,14 @@ fn slug(text: &str) -> String {
 /// A header row whose cells are all empty is left out. Markdown has no table
 /// without a header, so a key and value table is written with an empty one,
 /// and empty `<th>` cells name nothing for a screen reader.
+///
+/// A column's alignment is a class, not the `style` attribute pulldown_cmark
+/// writes. The kernel's policy allows no inline style, so a browser would drop
+/// the attribute. The classes are styled in `static/css/site.css`.
 fn table(events: &mut Vec<Event>, head_has_content: bool) -> String {
     let mut html = String::new();
     flush(events, &mut html);
+    let html = align_classes(&html);
     if head_has_content {
         return html;
     }
@@ -246,6 +251,16 @@ fn table(events: &mut Vec<Event>, head_has_content: bool) -> String {
         }
         _ => html,
     }
+}
+
+/// Each cell's `style="text-align: ..."` as `class="align-..."`.
+///
+/// Only the writer's own attribute matches. A quote inside a cell's text is
+/// written as `&quot;`, so text never looks like an attribute.
+fn align_classes(html: &str) -> String {
+    html.replace(" style=\"text-align: left\"", " class=\"align-left\"")
+        .replace(" style=\"text-align: right\"", " class=\"align-right\"")
+        .replace(" style=\"text-align: center\"", " class=\"align-center\"")
 }
 
 /// Write the buffered events out as HTML.
@@ -267,19 +282,17 @@ mod tests {
     #[test]
     fn body_cells_are_data_cells() {
         let out = html("| Field | Value |\n| :- | -: |\n| a | b |\n");
-        assert!(
-            out.contains("<th style=\"text-align: left\">Field</th>"),
-            "{out}"
-        );
-        assert!(
-            out.contains("<td style=\"text-align: left\">a</td>"),
-            "{out}"
-        );
-        assert!(
-            out.contains("<td style=\"text-align: right\">b</td>"),
-            "{out}"
-        );
-        assert!(!out.contains("<th style=\"text-align: left\">a"), "{out}");
+        assert!(out.contains("<th class=\"align-left\">Field</th>"), "{out}");
+        assert!(out.contains("<td class=\"align-left\">a</td>"), "{out}");
+        assert!(out.contains("<td class=\"align-right\">b</td>"), "{out}");
+        assert!(!out.contains("<th class=\"align-left\">a"), "{out}");
+    }
+
+    #[test]
+    fn no_cell_carries_an_inline_style() {
+        let out = html("| A | B | C |\n| :- | :-: | -: |\n| a | b | c |\n");
+        assert!(!out.contains("style="), "{out}");
+        assert!(out.contains("<td class=\"align-center\">b</td>"), "{out}");
     }
 
     #[test]

@@ -14,8 +14,9 @@ deploy/k3s/gate.sh crawl roundtrip # any subset
 ```
 
 `apply.sh` is idempotent and is also how content changes are deployed: edit
-`config/`, `templates/` or `static/`, run it again. It builds the plugin, bakes
-the overlay into an image on the pinned kernel (`Dockerfile`), pushes it, prints
+`config/`, `templates/` or `static/`, run it again. It copies the site's
+templates, static files and config into an image on the pinned kernel
+(`Dockerfile`; the site has no plugin to build), pushes it, prints
 `kubectl diff`, applies, waits for the rollout, then does what `scripts/run.sh`
 does: enables the plugins, runs the installer on a fresh database only, imports
 `config/` and `config/docs/` (which overwrites the database copy of each item),
@@ -39,10 +40,10 @@ from inside the pod, fails unless every plugin is enabled, the cron tick
 succeeded and `/it/why` is served in Italian, and checks that `/install/admin`
 answers 404 on the LAN address, which the k3s Caddyfile guarantees.
 
-The image's copy of `plugin.trovato_site.site_base_url` is rewritten to
-`http://<SITE_HOST>` while the image is staged, so the sitemap and llms.txt
-link within the review site rather than to trovato.rs. `config/` itself keeps
-the production value.
+The image's copy of `variable.llms_txt.yml` has its `https://trovato.rs/`
+links rewritten to `http://<SITE_HOST>/` while the image is staged, so
+`/llms.txt` links within the review site rather than to trovato.rs. The sitemap
+takes its origin from `SITE_URL`. `config/` itself keeps the production value.
 
 Environment: `KUBECONFIG` (default `~/.kube/ks1.yaml`), `LB_IP` (default
 `10.20.250.17`), `SITE_HOST` (default `<LB_IP>.nip.io`), `SITE_BASE` for the

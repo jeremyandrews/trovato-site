@@ -17,7 +17,7 @@ import { chromium } from "playwright";
 import { BASE, LAUNCH } from "./pages.mjs";
 import { retryAfterMs } from "./ratelimit.mjs";
 import { readdirSync, readFileSync } from "node:fs";
-import { italianProblems, englishProblems, snapshotInPage, translatedTitles } from "./italian-check.mjs";
+import { italianProblems, englishProblems, siteTranslations, snapshotInPage, translatedTitles } from "./italian-check.mjs";
 
 // The titles are the ones the templates and the translations give: the front
 // page's own title is "trovato" in both languages, a listing's comes from
@@ -42,13 +42,19 @@ const ENGLISH = [
 // Every translated post's English and Italian title, from the config: on /it/
 // a translated post in "Recent posts" must show its Italian one.
 const CONFIG = new URL("../config/", import.meta.url);
-const translationsText = readFileSync(new URL("variable.plugin.trovato_site.site_translations.yml", CONFIG), "utf8");
+const translations = siteTranslations(
+  new Map(
+    readdirSync(CONFIG)
+      .filter((f) => f.startsWith("item_translation.") && f.endsWith(".yml"))
+      .map((f) => [f, readFileSync(new URL(f, CONFIG), "utf8")]),
+  ),
+);
 const items = new Map(
   readdirSync(CONFIG)
     .filter((f) => f.startsWith("item.") && f.endsWith(".yml"))
     .map((f) => [f.slice("item.".length, -".yml".length), readFileSync(new URL(f, CONFIG), "utf8")]),
 );
-const TRANSLATED = translatedTitles(JSON.parse(translationsText.split("value: ")[1]), items);
+const TRANSLATED = translatedTitles(translations, items);
 if (TRANSLATED.size === 0) {
   console.log("FAIL  no translated post in the config to check \"Recent posts\" against");
   process.exit(1);

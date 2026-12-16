@@ -3,10 +3,10 @@
 //!
 //! The first is `/why`, item `0193b000-0003-7000-8000-000000000001`, which says
 //! where the content model came from: in English in its own item file and in
-//! Italian as its entry in the translations variable. The second is the
-//! Jeremy Andrews page, item `0193b000-0003-7000-8000-000000000009`, because
-//! Drupal is part of his story: its own item file, and its translations entry
-//! if it ever has one. Both are named by exact item id. Everything else, the
+//! Italian in its translation file, `item_translation.<id>.it.yml`. The second
+//! is the Jeremy Andrews page, item `0193b000-0003-7000-8000-000000000009`,
+//! because Drupal is part of his story: its own item file, and its translation
+//! files if it ever has any. Both are named by exact item id. Everything else, the
 //! mirrored docs in `config/docs/` included, is read whole. `scripts/drupal.mjs`
 //! makes the same claim about the pages a running site serves; this is the half
 //! that needs no site.
@@ -27,9 +27,6 @@ const ABOUT: &str = "0193b000-0003-7000-8000-000000000009";
 
 /// The items allowed to name Drupal, by exact id.
 const ALLOWED: [&str; 2] = [WHY, ABOUT];
-
-/// The variable that carries every translation, `/it/why` among them.
-const TRANSLATIONS: &str = "variable.plugin.trovato_site.site_translations.yml";
 
 fn config_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -157,49 +154,27 @@ fn config_files() -> (Vec<(String, String)>, Vec<String>) {
     (all, errors)
 }
 
-/// The translations file with the allowed items' entries taken out: its comment
-/// lines, each on the line it was on, then the rest of the value as JSON on the
-/// last line. Read as YAML, so the check does not depend on how the map is
-/// written. `/why` must be there; the Jeremy Andrews page may be.
-fn translations_without_allowed(text: &str) -> String {
-    let doc: serde_json::Value = serde_yml::from_str(text).expect("the translations file is YAML");
-    let mut value = doc
-        .get("value")
-        .cloned()
-        .expect("the translations file has a value");
-    let map = value
-        .as_object_mut()
-        .expect("the translations value is a map");
-    let removed = map.remove(WHY);
-    assert!(
-        removed.is_some(),
-        "the translations no longer carry /why ({WHY}); this check's exception is stale"
-    );
-    map.remove(ABOUT);
-    let mut out: Vec<String> = text
-        .lines()
-        .map(|l| {
-            if l.trim_start().starts_with('#') {
-                l.to_string()
-            } else {
-                String::new()
-            }
-        })
-        .collect();
-    out.push(format!("key: {} value: {value}", doc["key"]));
-    out.join("\n")
-}
-
 /// The text of a file with the allowed pages taken out: nothing for their item
-/// files, by exact name, and the translations variable without their entries.
+/// files and their translation files, by exact name, and everything else whole.
 fn without_allowed(name: &str, text: &str) -> String {
-    if ALLOWED.iter().any(|id| name == format!("item.{id}.yml")) {
+    if ALLOWED
+        .iter()
+        .any(|id| name == format!("item.{id}.yml") || is_translation_of(name, id))
+    {
         return String::new();
     }
-    if name == TRANSLATIONS {
-        return translations_without_allowed(text);
-    }
     text.to_string()
+}
+
+/// Whether `name` is `item_translation.<id>.<language>.yml` for this `id`, in
+/// `config/` itself: a language is lowercase letters and hyphens, and nothing
+/// else follows it.
+fn is_translation_of(name: &str, id: &str) -> bool {
+    name.strip_prefix(&format!("item_translation.{id}."))
+        .and_then(|rest| rest.strip_suffix(".yml"))
+        .is_some_and(|language| {
+            !language.is_empty() && language.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+        })
 }
 
 /// Each place the word appears: the file, the line, and the words around it.
@@ -272,9 +247,9 @@ fn why_still_names_it_in_both_languages() {
         "/why no longer names Drupal"
     );
 
-    let text = std::fs::read_to_string(root.join(TRANSLATIONS)).unwrap();
-    let doc: serde_json::Value = serde_yml::from_str(&text).unwrap();
-    let it = doc["value"][WHY].to_string().to_lowercase();
+    let it = std::fs::read_to_string(root.join(format!("item_translation.{WHY}.it.yml")))
+        .unwrap()
+        .to_lowercase();
     assert!(it.contains("drupal"), "/it/why no longer names Drupal");
 }
 
@@ -309,29 +284,32 @@ fn characters_that_change_length_when_lowercased_do_not_break_it() {
 }
 
 #[test]
-fn the_translations_are_read_as_yaml_whatever_their_layout() {
-    let flow = format!(
-        "# header\nkey: k\nvalue: {{\"{WHY}\": {{\"it\": \"Drupal\"}}, \"other\": {{\"it\": \"ok\"}}}}\n# trailing\n"
-    );
-    let block = format!(
-        "# header\nkey: k\nvalue:\n  \"{WHY}\":\n    it: Drupal\n  other:\n    it: ok\n# trailing\n"
-    );
-    for text in [&flow, &block] {
+fn only_the_allowed_pages_translation_files_are_allowed() {
+    let text = "{\"title\": \"Perché\", \"fields\": {\"body\": \"Drupal\"}}\n";
+    for name in [
+        format!("item_translation.{WHY}.it.yml"),
+        format!("item_translation.{ABOUT}.it.yml"),
+        format!("item_translation.{ABOUT}.pt-br.yml"),
+    ] {
         assert!(
-            mentions(TRANSLATIONS, &without_allowed(TRANSLATIONS, text)).is_empty(),
-            "{text}"
+            mentions(&name, &without_allowed(&name, text)).is_empty(),
+            "{name} is allowed"
         );
-        let named = text.replace("ok", "drupal");
+    }
+    // A neighbouring id, another extension, another directory or a name with
+    // more after the language is read in full.
+    for name in [
+        "item_translation.0193b000-0003-7000-8000-000000000011.it.yml".to_string(),
+        format!("item_translation.{WHY}.it.yml.orig"),
+        format!("item_translation.{WHY}.it.extra.yml"),
+        format!("item_translation.{WHY}..yml"),
+        format!("docs/item_translation.{WHY}.it.yml"),
+    ] {
         assert_eq!(
-            mentions(TRANSLATIONS, &without_allowed(TRANSLATIONS, &named)).len(),
+            mentions(&name, &without_allowed(&name, text)).len(),
             1,
-            "{named}"
+            "{name} must not be allowed"
         );
-        let in_comment = text.replace("# trailing", "# Drupal");
-        let found = mentions(TRANSLATIONS, &without_allowed(TRANSLATIONS, &in_comment));
-        assert_eq!(found.len(), 1, "{in_comment}");
-        let line = in_comment.lines().position(|l| l == "# Drupal").unwrap() + 1;
-        assert!(found[0].contains(&format!(":{line}: ")), "{}", found[0]);
     }
 }
 
@@ -399,15 +377,11 @@ fn the_jeremy_andrews_page_still_names_it() {
 
 #[test]
 fn a_translation_of_the_jeremy_andrews_page_may_name_it() {
-    let text = format!(
-        "key: k\nvalue:\n  \"{WHY}\":\n    it: Drupal\n  \"{ABOUT}\":\n    it: Drupal\n  other:\n    it: ok\n"
-    );
-    assert!(mentions(TRANSLATIONS, &without_allowed(TRANSLATIONS, &text)).is_empty());
-    let named = text.replace("ok", "Drupal");
-    assert_eq!(
-        mentions(TRANSLATIONS, &without_allowed(TRANSLATIONS, &named)).len(),
-        1
-    );
+    let name = format!("item_translation.{ABOUT}.it.yml");
+    let text = "{\"title\": \"Jeremy Andrews\", \"fields\": {\"body\": \"Drupal\"}}\n";
+    assert!(mentions(&name, &without_allowed(&name, text)).is_empty());
+    let other = "item_translation.0193b000-0003-7000-8000-000000000011.it.yml";
+    assert_eq!(mentions(other, &without_allowed(other, text)).len(), 1);
 }
 
 #[test]

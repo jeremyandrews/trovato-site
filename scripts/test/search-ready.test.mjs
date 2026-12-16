@@ -1,5 +1,5 @@
 // The browser gates against a fixture site whose search page renders only the
-// server results, as it does when the in-browser index fails to load. Both
+// server results, as it does when the in-browser search cannot serve it. Both
 // gates must fail, and for that reason alone: every other page is clean, so a
 // pass here would mean the gates had checked the fallback and called it the
 // search page.
@@ -44,7 +44,7 @@ async function run(script) {
   }
 }
 
-const MISSING = /NOT READY.*\/search\?q=Drupal: missing \.scolta-result-card, #search-fallback\[hidden\]/;
+const MISSING = /NOT READY.*\/search\?q=Drupal: missing \.scolta-result-card, !#search-fallback/;
 
 test("shoot fails a search page that shows only the server results", { timeout: 600_000 }, async () => {
   const { code, out } = await run("shoot.mjs");

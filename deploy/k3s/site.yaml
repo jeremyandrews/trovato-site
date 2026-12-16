@@ -117,7 +117,7 @@ spec:
             - name: RUST_LOG
               value: info,tower_http=info,sqlx=warn
             - name: PLUGINS_DIR
-              value: /app/plugins:/site/plugins
+              value: /app/plugins
             - name: TEMPLATES_DIR
               value: /app/templates:/site/templates
             # The search index is written to /app/static/pagefind, inside the

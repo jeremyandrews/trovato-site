@@ -112,24 +112,11 @@ If you leave the SMTP block empty, registration cannot be completed by anybody:
 the account is created and the verification link only ever exists in the email.
 That is worth knowing before you announce the site rather than after.
 
-### 3. Build the site plugin
+### 3. Nothing to build
 
-The plugin is built from source into the overlay the kernel mounts. This needs a
-Rust toolchain, and only for this step.
-
-```
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-. "$HOME/.cargo/env"
-./scripts/build-overlay.sh
-```
-
-`rust-toolchain.toml` in this repository pins the version and the
-`wasm32-wasip1` target, so rustup fetches the right ones without being told. The
-build takes a few minutes the first time and produces two files in `overlay/`.
-
-If you would rather not install Rust on the server, run this on any machine with
-the toolchain and copy the resulting `overlay/` directory across. It contains two
-files.
+The site has no plugin of its own, so there is nothing to compile. The kernel
+image runs as published, with this repository's `templates/`, `static/` and
+`config/` mounted beside it. The server needs no Rust toolchain.
 
 ### 4. Start it
 
@@ -172,7 +159,7 @@ the footer.
 dc exec site sh -c '
 for p in trovato_blog trovato_seo trovato_search trovato_contact \
          trovato_scheduled_publishing trovato_redirects trovato_comments \
-         trovato_spam trovato_media trovato_image_styles trovato_site; do
+         trovato_spam trovato_media trovato_image_styles; do
   ./trovato plugin install "$p" || ./trovato plugin enable "$p"
 done'
 ```
@@ -181,8 +168,8 @@ done'
 page: it is a media item, shown in an image style, and the style address answers
 503 while image styles are off.
 
-Every one of those except `trovato_site` ships in the kernel image. The site
-enables what exists rather than carrying its own copy.
+Every one of those ships in the kernel image. The site enables what exists and
+builds no plugin of its own.
 
 Then restart, because a plugin's content types are registered when the kernel
 loads it:
@@ -194,7 +181,11 @@ dc restart site
 ### 7. Import the content
 
 Two imports. `config import` reads one directory and does not recurse, and the
-mirrored documentation is a separate set of 72 files.
+mirrored documentation is a separate set of 111 files: each page, its alias, and
+a 301 from the address its markdown had before, `/learn/raw/<slug>`, to the
+static file it is now, `/static/docs/raw/<slug>.md`. The first import carries
+the translations, which config import stores, the front page's comment setting
+and the text served at `/llms.txt`.
 
 ```
 dc exec site ./trovato config import /site/config
@@ -219,7 +210,7 @@ curl -sI https://trovato.rs/why | grep -i 'cache-control\|strict-transport'
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://www.trovato.rs/
 ```
 
-Expect: `200`; a sitemap whose first `<loc>` is `https://trovato.rs/`;
+Expect: `200`; a sitemap index whose `<loc>` values start `https://trovato.rs/`;
 `Cache-Control: public, max-age=60, stale-while-revalidate=600` and an HSTS
 header; and a `301` to `https://trovato.rs/`.
 
@@ -335,18 +326,10 @@ curl -s -o /dev/null -w '%{http_code}\n' https://trovato.rs/
 Two things to do in the repository afterwards, neither of which is urgent and
 both of which drift if forgotten:
 
-- **The SDK pin, which is a triple.** `Cargo.toml` pins `trovato-sdk` to a
-  revision of the kernel repository, `plugins/trovato_site/trovato_site.info.toml`
-  declares an `api_version`, and `TROVATO_VERSION` names the image. The three
-  move together, and the comment above the pin records them so a later reader can
-  see whether they still agree. Resolve the revision from the tag rather than
-  copying a short hash: `git rev-list -n 1 v0.103.0` in a kernel clone.
-
-  The plugin keeps working across a minor release without rebuilding, because the
-  kernel accepts a plugin whose major version matches and whose minor version is
-  no higher than its own. Repin at your convenience; repin before a major. Moving
-  0.101.0 to 0.102.0 needed no plugin source change at all, and the rebuild took
-  the same 22 seconds it took before.
+- **The pin.** `kernel-release.toml` names the release, and
+  `scripts/sync-kernel-release.sh --set-version X.Y.Z` resolves its tag to a
+  commit and writes `TROVATO_VERSION` and every other copy. There is no plugin
+  to rebuild: the site is templates, static files and config.
 - **The documentation mirror.** `docs_ref` in `kernel-release.toml` names the
   kernel ref the documentation is mirrored from: the release tag, or an exact
   commit on the kernel's main branch. Change it, run
@@ -399,10 +382,11 @@ has a fixed address on a fixed subnet in the compose files. If you change
 hostname will always be reachable over TLS, for a year. Preloading is
 effectively irreversible and is a decision to make deliberately.
 
-**`/sitemap.xml` is served by the proxy from `/sitemap/pages.xml`.** The kernel
-owns `/sitemap.xml` and emits paths where the protocol requires absolute URLs,
-and lists items only, so the site generates its own. The plugin cannot claim the
-standard path because two handlers on one route make axum panic at startup.
+**`/sitemap.xml` is the kernel's.** It is an index of bounded chunks with
+absolute `<loc>` values from `SITE_URL`: the published items, the front page
+once as `/`, each translation at its own address, and the listing pages, such
+as `/news` and `/learn`, at `/sitemap-pages.xml`. The proxy only adds
+`Cache-Control`.
 
 ## What is not decided
 

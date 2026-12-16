@@ -86,16 +86,16 @@ fn only_a_redirect_counts_as_an_installed_site() {
 fn a_plugin_left_disabled_fails_the_deployment() {
     let ok = with_lib(
         &[],
-        "printf 'trovato_blog enabled\\ntrovato_site enabled\\n' | require_enabled trovato_blog trovato_site",
+        "printf 'trovato_blog enabled\\ntrovato_media enabled\\n' | require_enabled trovato_blog trovato_media",
     );
     assert!(ok.status.success());
 
     let bad = with_lib(
         &[],
-        "printf 'trovato_blog enabled\\ntrovato_site disabled\\n' | require_enabled trovato_blog trovato_site",
+        "printf 'trovato_blog enabled\\ntrovato_media disabled\\n' | require_enabled trovato_blog trovato_media",
     );
     assert!(!bad.status.success());
-    assert!(String::from_utf8_lossy(&bad.stderr).contains("trovato_site"));
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("trovato_media"));
 
     let missing = with_lib(
         &[],
@@ -110,7 +110,7 @@ fn populate_does_not_shrug_off_a_failed_step() {
     assert!(!lib.contains("WARNING: could not enable"));
     assert!(!lib.contains("WARNING: plugin migrate"));
     assert!(!lib.contains("WARNING: the cron tick failed"));
-    assert!(lib.contains("require_enabled \"${IMAGE_PLUGINS[@]}\" \"${SITE_PLUGINS[@]}\""));
+    assert!(lib.contains("require_enabled \"${IMAGE_PLUGINS[@]}\" || return 1"));
     assert!(lib.contains("/it/why is not served in Italian"));
     // The search page's in-browser search needs the index, so a deployment
     // that does not serve one has failed.
@@ -122,12 +122,12 @@ fn populate_does_not_shrug_off_a_failed_step() {
 fn the_staged_base_url_is_the_deployments_own_origin() {
     let dir = std::env::temp_dir().join(format!("k3s-base-url-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("variable.plugin.trovato_site.site_base_url.yml");
+    let file = dir.join("variable.llms_txt.yml");
     std::fs::copy(
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join("config")
-            .join("variable.plugin.trovato_site.site_base_url.yml"),
+            .join("variable.llms_txt.yml"),
         &file,
     )
     .unwrap();
@@ -135,7 +135,7 @@ fn the_staged_base_url_is_the_deployments_own_origin() {
     let out = with_lib(
         &[],
         &format!(
-            "set_plugin_base_url '{}' 'http://10.20.250.17.nip.io'",
+            "set_llms_base_url '{}' 'http://10.20.250.17.nip.io'",
             dir.display()
         ),
     );
@@ -143,12 +143,13 @@ fn the_staged_base_url_is_the_deployments_own_origin() {
     std::fs::remove_dir_all(&dir).unwrap();
 
     assert!(out.status.success());
-    assert!(text.contains("\nvalue: http://10.20.250.17.nip.io\n"));
-    assert!(!text.contains("value: https://trovato.rs"));
-    assert!(text.contains("key: plugin.trovato_site.site_base_url"));
+    assert!(text.contains("(http://10.20.250.17.nip.io/learn/readme)"));
+    assert!(text.contains("markdown at http://10.20.250.17.nip.io/static/docs/raw/readme.md"));
+    assert!(!text.contains("https://trovato.rs"));
+    assert!(text.contains("key: llms_txt"));
 
     let apply = read("apply.sh");
-    assert!(apply.contains("set_plugin_base_url \"$ctx/config\" \"http://${SITE_HOST}\""));
+    assert!(apply.contains("set_llms_base_url \"$ctx/config\" \"http://${SITE_HOST}\""));
 }
 
 #[test]
@@ -331,23 +332,19 @@ fn the_cron_sidecar_ticks_as_soon_as_the_kernel_answers() {
     );
 }
 
-/// The plugins `scripts/run.sh` enables, in its order: `IMAGE_PLUGINS` then
-/// `SITE_PLUGINS`.
+/// The plugins `scripts/run.sh` enables, in its order: `IMAGE_PLUGINS`. The
+/// site builds no plugin of its own.
 fn run_sh_plugins() -> Vec<String> {
     let run = std::fs::read_to_string(k3s_dir().join("../../scripts/run.sh")).unwrap();
-    let mut out = Vec::new();
-    for array in ["SITE_PLUGINS=(", "IMAGE_PLUGINS=("] {
-        let start = at(&run, array) + array.len();
-        let end = start + run[start..].find(')').unwrap();
-        out.extend(
-            run[start..end]
-                .lines()
-                .map(|l| l.split('#').next().unwrap().trim())
-                .filter(|l| !l.is_empty())
-                .map(String::from),
-        );
-    }
-    out
+    let array = "IMAGE_PLUGINS=(";
+    let start = at(&run, array) + array.len();
+    let end = start + run[start..].find(')').unwrap();
+    run[start..end]
+        .lines()
+        .map(|l| l.split('#').next().unwrap().trim())
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect()
 }
 
 #[test]

@@ -15,17 +15,17 @@ export const PAGES = [
   // them: an excerpt quoting a long URL once pushed this page to 614px at a
   // 390px viewport, and the page without a query showed no results to catch it.
   //
-  // `ready` is what must be on the page before it is checked: the in-browser
-  // result cards, and the server results hidden behind them. The server
-  // results render for this URL whether or not the in-browser search works, so
-  // without it a broken index would leave the gates checking the fallback and
-  // passing.
+  // `ready` is what must be true before it is checked: the in-browser result
+  // cards are there, and the server results are not. Since kernel 0.107.0
+  // (B284) one engine serves a request, and a search the in-browser engine
+  // cannot serve is served again by the server; without this the gates would
+  // check those server results and pass.
   {
     path: "/search?q=Drupal", name: "search", family: "search.html",
-    ready: [".scolta-result-card", "#search-fallback[hidden]"],
+    ready: [".scolta-result-card", "!#search-fallback"],
   },
   { path: "/user/login", name: "login",  family: "user/*" },
-  { path: "/learn",    name: "learn",    family: "gather/query--trovato_site.docs_index" },
+  { path: "/learn",    name: "learn",    family: "gather/query--site.docs_index" },
   { path: "/learn/tutorial-01-hello-trovato", name: "docs", family: "elements/item--docs" },
   // The Italian render of the front page. It is here despite the set being a
   // set of template families, because language is the one thing a second page
@@ -67,20 +67,23 @@ export const LAUNCH = {
 // How long a page has to show everything its `ready` list names.
 export const READY_TIMEOUT_MS = 15_000;
 
-// Wait until every selector in the entry's `ready` list matches. Returns null
-// when the page is ready (or has no list), else the selectors still missing.
+// Wait until every entry in the `ready` list holds: a selector matches, and a
+// selector written with a leading `!` matches nothing. Returns null when the
+// page is ready (or has no list), else the entries that still do not hold.
 export async function waitReady(page, entry) {
   if (!entry.ready) return null;
   try {
     await page.waitForFunction(
-      (selectors) => selectors.every((s) => document.querySelector(s)),
+      (selectors) =>
+        selectors.every((s) => (s.startsWith("!") ? !document.querySelector(s.slice(1)) : document.querySelector(s))),
       entry.ready,
       { timeout: READY_TIMEOUT_MS },
     );
     return null;
   } catch {
     return await page.evaluate(
-      (selectors) => selectors.filter((s) => !document.querySelector(s)),
+      (selectors) =>
+        selectors.filter((s) => (s.startsWith("!") ? document.querySelector(s.slice(1)) : !document.querySelector(s))),
       entry.ready,
     );
   }

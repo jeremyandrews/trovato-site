@@ -20,13 +20,15 @@ const FORBIDDEN = [
   { needle: "proof:", why: "the proof field's label" },
   { needle: 'class="breadcrumb"', why: "a breadcrumb" },
   // No comment thread and no comment form. The front page item holds
-  // `comment_mode: hidden` (kernel 0.106.0, B239), which the trovato_site
-  // plugin sets on cron, so the kernel renders neither and refuses a comment
-  // POST. A template that hid the thread would leave the page open to comments
+  // `comment_mode: hidden` (kernel 0.106.0, B239), set in its config file,
+  // so the kernel renders neither and refuses a comment POST. A template that hid the thread would leave the page open to comments
   // nobody can read, which is why this checks the served page and
   // scripts/check-moderation.sh checks the POST.
   { needle: '<section class="comments"', why: "a comment thread" },
   { needle: 'class="comment-form"', why: "a comment form" },
+  // The kernel's own comment form, which the site's thread template prints
+  // since kernel 0.107.0.
+  { needle: 'id="comment_form"', why: "the kernel's comment form" },
 ];
 
 // A form whose action is the comment route, whatever its class and however

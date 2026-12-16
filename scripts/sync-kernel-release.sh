@@ -102,20 +102,9 @@ rev="$(field rev)"
 docs_ref="$(field docs_ref)"
 [ -n "$docs_ref" ] || die "kernel-release.toml has no docs_ref"
 
-api="${version%.*}"
 short="$(printf '%.8s' "$rev")"
 
-echo "Trovato ${version} (tag v${version}, commit ${short}), plugin API ${api}"
-
-# The dependency rev. Cargo cannot read this out of another file, so the literal
-# stays in Cargo.toml and the test is what keeps it honest.
-rewrite "$root/Cargo.toml" \
-    -e "/^trovato-sdk = /s/rev = \"[0-9a-f]*\"/rev = \"${rev}\"/"
-
-# The plugin's declared API version, which the kernel refuses at load if it is
-# higher than the kernel's own.
-rewrite "$root/plugins/trovato_site/trovato_site.info.toml" \
-    -e "s/^api_version = \".*\"\$/api_version = \"${api}\"/"
+echo "Trovato ${version} (tag v${version}, commit ${short})"
 
 # The kernel image tag, as the environment variable and as the fallbacks that
 # make the documented commands work without one.
@@ -140,9 +129,8 @@ rewrite "$root/tools/src/docs_import.rs" \
 readme_block="$(mktemp)"
 cat > "$readme_block" <<BLOCK
 The site is built against Trovato \`${version}\` (tag \`v${version}\`, commit
-\`${short}\`): the SDK is pinned to that commit, the plugin declares
-\`api_version = "${api}"\`, and the stack runs
-\`ghcr.io/jeremyandrews/trovato:${version}\`.
+\`${short}\`): the stack runs \`ghcr.io/jeremyandrews/trovato:${version}\`, with
+no plugin of the site's own.
 BLOCK
 write_block "$root/README.md" "$readme_block"
 rm -f "$readme_block"

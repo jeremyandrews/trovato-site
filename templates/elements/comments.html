@@ -15,12 +15,14 @@
      user_logged_in   whether there is a viewer at all
      current_path     where to come back to
      comment_outcome  what happened to the last submission, if this is a redirect
-     csrf_token       only present when can_comment
+     comment_form     the kernel's comment form, rendered; only when can_comment
 
-   The form posts `application/x-www-form-urlencoded` to the same route the JSON
-   API uses. The kernel accepts both encodings, takes the token from `_csrf` for a
-   form, and answers a form with a redirect rather than JSON. So this works with
-   JavaScript switched off, which is the point.
+   The form is the kernel's own (kernel 0.107.0 serves the comment route at
+   `/api/v1/item/{id}/comments` and wants the form pipeline's `_token` and
+   `_form_build_id`, which only its form carries). It posts
+   `application/x-www-form-urlencoded`, and the kernel answers a form with a
+   redirect rather than JSON. So it works with JavaScript switched off, which is
+   the point.
 
    The interface strings are printed in English and in Italian, each with its
    own `lang`, and site.css shows the one that matches `<html lang>`: this
@@ -67,19 +69,14 @@
     {% endif %}
 
     {% if can_comment %}
-    <form class="comment-form" method="post" action="/api/item/{{ item_id }}/comments">
-        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
-        <div class="form-group">
-            <label for="comment-body"><span class="l10n" lang="en">Leave a comment</span><span class="l10n" lang="it">Lasciate un commento</span></label>
-            <textarea id="comment-body" name="body" rows="6" required></textarea>
-            <p class="help">
-                <span class="l10n" lang="en">Held until it is read, unless you have had three comments approved before.
-                <a href="/comment-policy">The comment policy</a> says what that means.</span><span class="l10n" lang="it">Resta in attesa finché qualcuno non lo legge, a meno che tre vostri commenti siano già stati approvati.
-                <a href="/comment-policy">Le regole sui commenti</a> spiegano cosa vuol dire.</span>
-            </p>
-        </div>
-        <button type="submit"><span class="l10n" lang="en">Post comment</span><span class="l10n" lang="it">Pubblica il commento</span></button>
-    </form>
+    {# SAFE: `comment_form` is the kernel's own comment form, built and
+       rendered by its form pipeline, with every value escaped there. #}
+    {{ comment_form | safe }}
+    <p class="help">
+        <span class="l10n" lang="en">Held until it is read, unless you have had three comments approved before.
+        <a href="/comment-policy">The comment policy</a> says what that means.</span><span class="l10n" lang="it">Resta in attesa finché qualcuno non lo legge, a meno che tre vostri commenti siano già stati approvati.
+        <a href="/comment-policy">Le regole sui commenti</a> spiegano cosa vuol dire.</span>
+    </p>
     {% elif user_logged_in %}
     <p class="comments__closed"><span class="l10n" lang="en">Your account cannot post comments.</span><span class="l10n" lang="it">Il vostro account non può pubblicare commenti.</span></p>
     {% else %}

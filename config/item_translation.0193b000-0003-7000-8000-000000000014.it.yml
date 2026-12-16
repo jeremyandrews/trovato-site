@@ -1,0 +1,14 @@
+# The Italian translation of AI that waits for you.
+# Read by config import (item_translation), which stores it in the kernel's
+# translation table. Each field keeps the shape the item itself stores.
+{
+  "item_id": "0193b000-0003-7000-8000-000000000014",
+  "language": "it",
+  "title": "Un&#8217;IA che aspetta il vostro sì",
+  "fields": {
+    "body": {
+      "value": "<p>Le funzioni di IA di Trovato girano su un fornitore che scegliete voi: OpenAI, Anthropic o un altro servizio, configurato da un amministratore con una chiave API letta dall&#8217;ambiente del server stesso, mai conservata nel database né mostrata a schermo. Impostate un budget mensile di token per ciascun fornitore, e il kernel lo fa rispettare.</p>\n\n<p>L&#8217;assistente IA è l&#8217;esempio più chiaro di che cosa questo garantisce. Legge i contenuti del vostro sito per rispondere a una domanda o preparare una modifica, e propone ciò che vuole fare come una scheda che potete leggere prima che accada qualunque cosa. Nulla di ciò che l&#8217;assistente propone ha effetto finché non lo approvate; scartate una proposta e nulla cambia. Una conversazione appartiene a chi l&#8217;ha avviata, e a nessun altro, nemmeno a un amministratore.</p>\n\n<p><a href=\"/learn/design-ai\">L&#8217;integrazione dell&#8217;IA</a> copre fornitori, budget e assistente per intero.</p>\n\n<p>La ricerca su un sito Trovato può usare anche l&#8217;IA; <a href=\"/it/ai-search\">come funziona la ricerca con l&#8217;IA</a>.</p>",
+      "format": "filtered_html"
+    }
+  }
+}

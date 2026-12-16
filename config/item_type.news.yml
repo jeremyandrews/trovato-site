@@ -6,16 +6,15 @@
 # is kept as a revision only, so visitors see the published text until the draft
 # is published.
 #
-# Import replaces the whole `settings` column, so the field list below is the
-# one the type already has, copied from `trovato config export`. Plugin
-# registration at boot merges its declared fields into it and keeps every other
-# key, `moderation` included. `docs` and `front_page` are not moderated.
+# The type exists only in config: no plugin declares it. Its create, edit and
+# delete permissions, and an author's own edit and delete, are derived from its
+# name by the kernel (B597). `docs` and `front_page` are not moderated.
 type: news
 label: News
 description: 'An announcement in the site''s voice: a release, a milestone, a change worth knowing about.'
 has_title: true
 title_label: Title
-plugin: trovato_site
+plugin: core
 settings:
   fields:
   - cardinality: 1

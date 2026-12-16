@@ -122,20 +122,28 @@ rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/user/login" \
 echo "==> Posting a comment"
 item_path="/news/trovato-0-101-0"
 rc "${work}/item.html" -b "$jar" "${BASE}${item_path}" || fail "could not load the item page"
-csrf="$(token_from "${work}/item.html" _csrf)"
+# The kernel's comment form (kernel 0.107.0): its own `_token` and
+# `_form_build_id`, taken from inside the form, since the page carries other
+# forms with a `_token` of their own.
+sed -n '/<form[^>]*comment-form/,/<\/form>/p' "${work}/item.html" > "${work}/comment-form.html"
+csrf="$(token_from "${work}/comment-form.html" _token)"
 [ -n "$csrf" ] || fail "the comment form was not offered to a logged-in account"
+build_id="$(token_from "${work}/comment-form.html" _form_build_id)"
+[ -n "$build_id" ] || fail "the comment form carries no _form_build_id"
 
-item_id="$(grep -o 'action="/api/item/[0-9a-f-]*/comments"' "${work}/item.html" \
-    | head -1 | sed 's|.*/api/item/||;s|/comments"||')"
+item_id="$(grep -o 'action="/api/v1/item/[0-9a-f-]*/comments"' "${work}/comment-form.html" \
+    | head -1 | sed 's|.*/api/v1/item/||;s|/comments"||')"
 [ -n "$item_id" ] || fail "could not find the comment form's target item"
 
-rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/api/item/${item_id}/comments" \
-    --data-urlencode "_csrf=${csrf}" \
+rc /dev/null -b "$jar" -c "$jar" -X POST "${BASE}/api/v1/item/${item_id}/comments" \
+    --data-urlencode "_token=${csrf}" \
+    --data-urlencode "_form_build_id=${build_id}" \
+    --data-urlencode "op=Post Comment" \
     --data-urlencode "body=${MARKER}" || fail "could not post the comment"
 
 # The front page takes no comment, even from an account that may post one. Its
-# item holds `comment_mode: hidden` (kernel 0.106.0, B239), set by the
-# trovato_site plugin on cron, and the comment route refuses an item that is
+# item holds `comment_mode: hidden` (kernel 0.106.0, B239), set in its config
+# file, and the comment route refuses an item that is
 # not open before it looks at anything else. JSON, so the refusal is a status
 # and a message rather than a redirect, with the session's header token from
 # the page above.
@@ -145,7 +153,7 @@ header_csrf="$(grep -o '<meta name="csrf-token" content="[^"]*"' "${work}/item.h
 [ -n "$header_csrf" ] || fail "the item page carries no csrf-token meta tag"
 for attempt in 1 2 3 4; do
     front_status="$(curl -sS -o "${work}/front-post.json" -w '%{http_code}' -b "$jar" -X POST \
-        "${BASE}/api/item/${front_id}/comments" \
+        "${BASE}/api/v1/item/${front_id}/comments" \
         -H 'Content-Type: application/json' -H "X-CSRF-Token: ${header_csrf}" \
         -d '{"body":"front page probe"}' || echo 000)"
     [ "$front_status" = "429" ] && [ "$attempt" -lt 4 ] || break

@@ -1,0 +1,14 @@
+# The Italian translation of Your data, your call.
+# Read by config import (item_translation), which stores it in the kernel's
+# translation table. Each field keeps the shape the item itself stores.
+{
+  "item_id": "0193b000-0003-7000-8000-000000000012",
+  "language": "it",
+  "title": "I vostri dati, decidete voi",
+  "fields": {
+    "body": {
+      "value": "<p>Chiunque abbia un account può scaricare una copia di tutto ciò che Trovato conserva su di lui: profilo, ruoli, ogni item e commento scritto, e quali dispositivi hanno una sessione aperta, in un unico file JSON, disponibile una volta all&#8217;ora. Il file dice anche che cosa non contiene: nessuna traccia di ciò che avete solo letto, e nessun token di sessione che permetterebbe a qualcun altro di riusarla.</p>\n\n<p>Cancellare un account è altrettanto diretto. Confermate chi siete, leggete esattamente che cosa accadrà, e l&#8217;account sparisce: ogni sessione chiusa ovunque, ogni passkey e token API rimosso, un&#8217;email di commiato inviata finché c&#8217;è ancora un indirizzo a cui mandarla. Ciò che avete scritto resta, attribuito a nessuno, così che una conversazione di cui avete fatto parte non resti con dei buchi. L&#8217;ultimo amministratore di un sito non può cancellare il proprio account e lasciare il sito senza nessuno al comando.</p>\n\n<p><a href=\"/it/get-started\">Come iniziare</a> con un sito tutto vostro.</p>",
+      "format": "filtered_html"
+    }
+  }
+}

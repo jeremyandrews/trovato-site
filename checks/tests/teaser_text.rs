@@ -91,7 +91,7 @@ fn no_template_uses_striptags() {
     // missed them would prove nothing.
     for listing in [
         "gather/query--blog_listing.html",
-        "gather/query--trovato_site.news_listing.html",
+        "gather/query--site.news_listing.html",
     ] {
         let text = std::fs::read_to_string(root.join(listing)).unwrap();
         assert!(text.contains("| plain_text"), "{listing} uses plain_text");
