@@ -2689,3 +2689,27 @@ gates. `kubectl` reached the API server through a loopback relay container,
 and the browser gates reached the LAN through a local forward proxy
 (`PLAYWRIGHT_PROXY`), since Chromium could not reach it directly from this
 session.
+
+**Parity.** The main content of every page in the old sitemap, plus `/learn`,
+`/search`, `/contact`, the account pages, `/about` and
+`/authors/jeremy-andrews`, in English and under `/it/` (138 addresses), was
+fetched from `main` and from this branch, each on a fresh stack, and the text
+compared. 130 are the same. The rest:
+- `/` and `/it/`: the kernel's tile heading "Recent posts", hidden by
+  `site.css`; the list's own bilingual heading shows as before. On `/it/` the
+  five links now carry the `/it/` prefix the kernel puts on a row's URL.
+- `/about/photo` and `/it/about/photo`: the kernel's own media page lists the
+  file before the alt text on 0.107.0. The site has no template for it.
+- `/news/this-site-runs-on-a-released-trovato`, both languages: the one copy
+  change, 4 to 5 Gather queries.
+- `/search`, both languages: the hidden no JavaScript form is not in the
+  in-browser search page any more. With JavaScript on, neither page shows it;
+  with JavaScript off, the page now goes on to `&engine=server`, which shows
+  the same form. Both looked the same as before in a browser.
+
+**Screenshots**, against the review site, in `docs/screenshots/`:
+`c39-front-1440.png`, `c39-front-390.png`, `c39-it-front-1440.png`,
+`c39-it-front-390.png`, `c39-learn-design-query-engine-1440.png` and
+`c39-news-1440.png`, each beside its baseline in `c39-contact-sheet.png`. Each
+is the same size as its baseline, and fewer than one pixel differs on any of
+them.
