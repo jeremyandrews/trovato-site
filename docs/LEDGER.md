@@ -2768,8 +2768,5 @@ contract is not finished, without naming any of the four. It was left as is.
 
 **Tests.** None quoted the old text, so none changed.
 
-**Checks.** `cargo fmt`, `cargo clippy`, `cargo test --all`, `npm test`,
-`docs-import --check` and every other gate of `scripts/check-all.sh` pass
-against sites brought up with `./scripts/run.sh --fresh --proxy`. The gates ran
-in parallel groups, each group against its own fresh compose project, because
-gates that share one site also share its rate limit.
+**Checks.** `cargo test --all`, `npm test`, and `scripts/check-all.sh` against
+one site brought up with `./scripts/run.sh --fresh --proxy`: all 16 gates pass.
