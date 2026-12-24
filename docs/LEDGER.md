@@ -2747,3 +2747,29 @@ compared. 130 are the same. The rest:
 `c39-news-1440.png`, each beside its baseline in `c39-contact-sheet.png`. Each
 is the same size as its baseline, and fewer than one pixel differs on any of
 them.
+
+## C28: /why and /get-started say what comes at 1.0
+
+**The change.** The section "What isn't done yet" on `/why` ("Cosa non è
+ancora fatto" on `/it/why`) listed four points as missing pieces. Two sections
+replace it. "Coming at 1.0" ("In arrivo con la 1.0") names the plan for a
+plugin registry and package format, and the admin screens for more settings.
+"Two choices to know about" ("Due scelte da conoscere") says that migrations
+only move forward by design, and that semantic search compares every vector so
+its results are exact. On `/get-started` and `/it/get-started`, one sentence in
+"Before you rely on it" became two that say the same about the registry and
+migrations. The rest of both pages is unchanged, including the first paragraph
+of `/why`, and `changed` on both items is the time of the edit.
+
+**Other pages.** No other file in `config/` outside `config/docs/` lists the
+four points as missing. The news post on the frozen plugin contract
+(`item.0193b000-0001-7000-8000-000000000002`) still says the CMS around the
+contract is not finished, without naming any of the four. It was left as is.
+
+**Tests.** None quoted the old text, so none changed.
+
+**Checks.** `cargo fmt`, `cargo clippy`, `cargo test --all`, `npm test`,
+`docs-import --check` and every other gate of `scripts/check-all.sh` pass
+against sites brought up with `./scripts/run.sh --fresh --proxy`. The gates ran
+in parallel groups, each group against its own fresh compose project, because
+gates that share one site also share its rate limit.

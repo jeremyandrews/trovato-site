@@ -4,7 +4,7 @@ title: Why Trovato
 language: en
 status: 1
 created: 1785542400
-changed: 1785542400
+changed: 1798100480
 fields:
   body:
     value: |
@@ -36,18 +36,23 @@ fields:
       <figcaption>The Gather queries of the tutorial&#8217;s site, in one admin table. Each row is a definition you can open, export and review.</figcaption>
       </figure>
 
-      <h2>What isn&#8217;t done yet</h2>
+      <h2>Coming at 1.0</h2>
 
-      <p>Trovato is working toward 1.0. The plugin contract is what a plugin and the kernel agree on. It is frozen, so a plugin written today keeps working on every release before 1.0. The CMS around that contract isn&#8217;t finished:</p>
+      <p>Trovato is working toward 1.0. The plugin contract, what a plugin and the kernel agree on, is frozen, so a plugin written today keeps working on every release before 1.0. Two things arrive with 1.0:</p>
 
       <ul>
-      <li><strong>There&#8217;s no plugin registry or package format.</strong> A plugin is built from a directory and installed from there. There&#8217;s nowhere to publish one, and no way to install someone else&#8217;s from a URL or an index.</li>
-      <li><strong>Some settings have no admin screen.</strong> Settings that plugins define, and the custom robots.txt, can only be changed by editing the site&#8217;s configuration files and importing them.</li>
-      <li><strong>Migrations only move forward.</strong> There are no down migrations, so rolling back means running the previous release on the newer schema. A release before 0.105.0 can&#8217;t do that, so going back to one means restoring a backup. Back up before every upgrade.</li>
-      <li><strong>Semantic search compares every vector.</strong> Search by meaning, which ranks content by comparing embedding vectors, has no approximate index yet, so each query compares against every stored vector and gets slower as the site grows.</li>
+      <li><strong>The plan for a plugin registry and package format.</strong> The registry will run on Trovato itself. Until it opens, you install a plugin from a directory.</li>
+      <li><strong>Admin screens for more settings.</strong> You can change the settings a plugin declares, the robots.txt text and which AI crawlers to block in the browser, with no configuration file to edit.</li>
       </ul>
 
-      <p><a href="/learn/known-issues">Known issues</a> lists more, and <a href="/learn/roadmap">the roadmap</a> says what comes next.</p>
+      <h2>Two choices to know about</h2>
+
+      <ul>
+      <li><strong>Migrations only move forward.</strong> This is by design. To undo a database change, you restore a backup, so back up before every upgrade.</li>
+      <li><strong>Semantic search compares every vector.</strong> Search by meaning checks each query against every stored vector, so its results are exact. It takes longer as a site grows, and an approximate index can follow after 1.0 if sites need one.</li>
+      </ul>
+
+      <p><a href="/learn/known-issues">Known issues</a> has the details, and <a href="/learn/roadmap">the roadmap</a> says what comes next.</p>
 
       <h2>What this site is</h2>
 
