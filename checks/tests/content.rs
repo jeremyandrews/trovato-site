@@ -580,6 +580,26 @@ fn about_is_canonical_at_slash_about_and_the_author_path_still_answers() {
     assert!(byline.contains("rel=\"author\" href=\"/about\""));
 }
 
+/// Whether `text` states `claim`, a count and its label, as a whole number:
+/// "15 Gather queries" does not state "5 Gather queries".
+fn states_count(text: &str, claim: &str) -> bool {
+    text.match_indices(claim).any(|(at, _)| {
+        !text[..at]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_ascii_digit())
+    })
+}
+
+#[test]
+fn states_count_reads_the_whole_number() {
+    let claim = "5 Gather queries";
+    assert!(states_count("5 Gather queries", claim));
+    assert!(states_count("7 variables, 5 Gather queries, 2", claim));
+    assert!(!states_count("7 variables, 15 Gather queries, 2", claim));
+    assert!(!states_count("7 variables, 6 Gather queries, 2", claim));
+}
+
 /// The news post is dated September 18, 2026 and states the counts `config/` had
 /// then. They stay as published when `config/` grows.
 #[test]
@@ -594,7 +614,7 @@ fn the_news_post_keeps_the_config_counts_it_was_published_with() {
         "5 Gather queries",
     ] {
         assert!(
-            post.contains(claim),
+            states_count(&post, claim),
             "the news post does not say \"{claim}\""
         );
     }

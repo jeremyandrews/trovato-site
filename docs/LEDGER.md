@@ -2790,8 +2790,9 @@ files in `config/` and failed unless the post gave the same numbers, so adding
 a page meant editing a dated post. It is now
 `the_news_post_keeps_the_config_counts_it_was_published_with`, which checks
 that the post still says 36 URL aliases, 17 menu links, 22 content items and 5
-Gather queries. `the_plugin_post_describes_the_manifest_the_plugin_has` expects
-the new wording of the sentence about database access, and keeps every check
+Gather queries. It reads each count as a whole number, so 15 Gather queries does
+not pass for 5, and `states_count_reads_the_whole_number` holds that.
+`the_plugin_post_describes_the_manifest_the_plugin_has` expects the new wording of the sentence about database access, and keeps every check
 for stale strings.
 
 **Comparison.** All eight pages, as served by a fresh local site, were compared
