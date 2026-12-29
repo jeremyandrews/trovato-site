@@ -2793,3 +2793,10 @@ that the post still says 36 URL aliases, 17 menu links, 22 content items and 5
 Gather queries. `the_plugin_post_describes_the_manifest_the_plugin_has` expects
 the new wording of the sentence about database access, and keeps every check
 for stale strings.
+
+**Comparison.** All eight pages, as served by a fresh local site, were compared
+with the supplied text paragraph by paragraph: zero differences. The dates and
+the order on `/news` and `/blog` are the same as before.
+
+**Screenshots** at 1440 wide of the eight pages, `/news` and `/blog` are in
+`docs/screenshots/c46/`.
