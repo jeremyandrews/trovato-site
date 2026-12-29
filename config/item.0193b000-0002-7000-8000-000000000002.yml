@@ -27,73 +27,74 @@ title: What a plugin may reach
 language: en
 status: 1
 created: 1789725600
-changed: 1789725600
+changed: 1798524860
 fields:
   field_body:
     value: |
-      <p>Trovato is a content management system written in Rust, and much of what a Trovato site does comes from plugins: the blog and the contact form are plugins, and so is this site&#8217;s own code. Each plugin ships a manifest, a short TOML file listing what it needs from the kernel, Trovato&#8217;s core. What a plugin is allowed to touch in the kernel is also the most a buggy or hostile one can reach there. This post explains the capabilities section of a plugin manifest, starting from this site&#8217;s own, which <a href="/rust">the Rust page</a> shows: what a plugin can ask for, what it gets without asking, what it cannot have at any price, and the one line that lets its SQL skip the check on which tables it may touch.</p>
+      <p>Trovato is a content management system written in Rust. It has a core kernel, with much of its functionality provided by plugins. For example, blogs and the contact form are plugins. Each plugin ships with a manifest, which is a short TOML file listing what it needs from the kernel.</p>
 
-      <h2>The linker is the enforcement</h2>
+      <h2>How the manifest is enforced</h2>
 
-      <p>A plugin is a WebAssembly module, and the kernel runs it at named points, which Trovato calls taps. Each plugin arrives with a manifest naming the host interfaces it wants, the groups of functions the kernel offers plugins, such as database access, logging or mail. At load the kernel builds that plugin a linker (the table that connects a module&#8217;s imports to real functions) containing those interfaces and no others.</p>
+      <p>A plugin is a WebAssembly module, and the kernel runs it at named points, which Trovato calls taps. Each plugin&#8217;s manifest names the host interfaces it wants. These are groups of functions the kernel offers to plugins, such as database access, logging or mail. When the kernel loads a plugin it builds a linker for it, which is the table that connects the functions a module imports to the real ones, and it only includes the interfaces that are named in the manifest.</p>
 
-      <p>The kernel checks a plugin&#8217;s imports once, when it loads the plugin, and does no per-call check of host functions. A WebAssembly module declares its imports up front, and instantiating it means resolving every one of them against the linker it is handed. If a plugin declared only <code>logging</code> but its module imports <code>db</code>, the kernel refuses the plugin when it loads it, with an error naming <code>db</code>, so none of its code runs.</p>
+      <p>A WebAssembly module has to declare its imports up front, and it can&#8217;t start until every one of them has been found in the linker. This means the kernel only has to check a plugin&#8217;s interfaces once, when it loads the plugin, and not each time the plugin calls a function. If a plugin&#8217;s manifest only names <code>logging</code> but its module also imports <code>db</code>, the kernel refuses to load it, with an error that names <code>db</code>, and none of the plugin&#8217;s code ever runs. If the manifest doesn&#8217;t name any interfaces at all, the plugin can compute things, but it can&#8217;t do anything else.</p>
 
-      <p>A plugin that declares no interfaces at all is handed a linker with no kernel interfaces in it. Such a plugin can compute and do nothing else, and the kernel has a test that says so: it builds a linker from <code>["logging"]</code>, confirms a module importing <code>logging</code> instantiates, confirms a module importing <code>db</code> does not, and then confirms that with an empty declaration even the <code>logging</code> import goes unlinked.</p>
+      <h2>The sixteen host interfaces</h2>
 
-      <h2>The sixteen</h2>
-
-      <p><code>host_interfaces</code> is a closed list. The kernel knows sixteen names, the same sixteen that the plugin interface definition says a plugin may import, and a manifest naming a seventeenth is rejected when it is parsed, with the full list in the error. Nothing a plugin can write adds one. A new host interface is a kernel release: it goes into the plugin contract, what plugins and the kernel agree on, and into the kernel&#8217;s list, together.</p>
+      <p>The kernel defines all the host interfaces plugins are allowed to call, and there are currently sixteen of them. A plugin can&#8217;t add another. Introducing a new one requires a kernel release, as it has to go into both the plugin contract (which is what plugins and the kernel have agreed on) and the kernel&#8217;s own list.</p>
 
       <ul>
-        <li><code>item-api</code>: the structured way to read and write content. An item is Trovato&#8217;s word for one piece of content. Load an item by id, save one, delete one, or query them, and every save writes a revision. The SDK has bindings for it, and this site&#8217;s plugin uses them to save its translations.</li>
-        <li><code>db</code>: the database, through the kernel. Structured selects, inserts, updates and deletes, each one checked against the plugin&#8217;s table allowlist before the query is built.</li>
-        <li><code>variables</code>: the site&#8217;s configuration values. Reads are namespaced to the calling plugin, so a plugin asking for another plugin&#8217;s key gets back the default it passed in, with no error. That trap is also on the site&#8217;s list of kernel problems.</li>
-        <li><code>request-context</code>: a key and value store scoped to the current request and to the calling plugin, for state that one plugin&#8217;s taps on that request need to share.</li>
-        <li><code>user-api</code>: two questions. Who is the current user, and do they have this permission.</li>
-        <li><code>cache-api</code>: get and set by bin and key, and invalidate by tag, so a plugin doing expensive work can stop doing it twice.</li>
-        <li><code>plugin-api</code>: calling another plugin, and asking whether a plugin can be called. With it a plugin can call other plugins as well as be called by the kernel, and a plugin gets it only by naming it.</li>
-        <li><code>logging</code>: the log. Cheap, and worth declaring, because without it a plugin cannot report a failure: when the query behind this site&#8217;s front-page listing fails, the log line is the only sign, and the listing disappears.</li>
-        <li><code>ai-api</code>: one call into the kernel&#8217;s provider registry. The plugin sends a request, the kernel picks the provider and adds the credentials, and the API key never crosses into the plugin at all.</li>
-        <li><code>crypto-api</code>: SHA-256, HMAC-SHA256, secure random bytes and a constant-time comparison, so that a plugin needing any of them does not bundle its own into WebAssembly.</li>
-        <li><code>http</code>: outbound requests, made by the kernel on the plugin&#8217;s behalf with protection against server-side request forgery, host rules, a timeout and a size cap. A plugin cannot open a socket.</li>
-        <li><code>queue</code>: deferred work, usually handed over from a cron tap, drained later by the kernel. The kernel stamps the calling plugin&#8217;s name on each job, so nothing can enqueue under another plugin&#8217;s identity.</li>
-        <li><code>mail</code>: one function, and it does not take a recipient. It sends to the address the site configured and nowhere else, which is enough for a visitor to reach the site owner and useless for reaching strangers.</li>
-        <li><code>text-format</code>: running a piece of user text through one of the site&#8217;s text formats, the same filters the kernel uses on content, so a plugin does not write its own HTML cleaner.</li>
-        <li><code>query</code>: running a Gather definition, a saved description of a listing, for the current viewer. The kernel applies the viewer&#8217;s access, the stage and the language, and gives each row its address.</li>
-        <li><code>vocabulary</code>: creating and listing the plugin&#8217;s own vocabularies, the sets of terms that content can be tagged with.</li>
+        <li><code>item-api</code>: the structured way to read and write content. An item is Trovato&#8217;s word for one piece of content. A plugin can load an item by its ID, save one, delete one, or query them, and every save writes a revision.</li>
+        <li><code>db</code>: the database, through the kernel. A plugin can select, insert, update and delete, and each of these is checked against the list of tables it&#8217;s allowed to use before the query is built.</li>
+        <li><code>variables</code>: the site&#8217;s configuration values. A plugin only sees its own, and if it asks for one that belongs to another plugin it gets back the default it passed in, with no error (to be fixed).</li>
+        <li><code>request-context</code>: a place for a plugin to keep values for as long as the current request lasts, so its taps can share them. Other plugins can&#8217;t see them.</li>
+        <li><code>user-api</code>: this answers two questions. Who is the current user, and do they have this permission?</li>
+        <li><code>cache-api</code>: get and set cached values by bin and key, and invalidate them by tag, so a plugin doing expensive work doesn&#8217;t have to do it twice.</li>
+        <li><code>plugin-api</code>: calling another plugin, and asking whether a plugin can be called.</li>
+        <li><code>logging</code>: the log. It&#8217;s cheap, and without it a plugin can&#8217;t report a failure.</li>
+        <li><code>ai-api</code>: sending a request to an AI provider. The kernel picks the provider and adds the credentials, so the plugin never sees the API key.</li>
+        <li><code>crypto-api</code>: SHA-256, HMAC-SHA256, secure random bytes and a constant-time comparison, so a plugin that needs one of these doesn&#8217;t have to bundle its own.</li>
+        <li><code>http</code>: requests to other servers. A plugin can&#8217;t open a socket, so the kernel makes the request for it, with host rules, a timeout, a size limit, and protection against server-side request forgery.</li>
+        <li><code>queue</code>: work for the kernel to run later, usually queued from a cron tap. The kernel puts the plugin&#8217;s name on each job, so a plugin can&#8217;t queue one under another plugin&#8217;s name.</li>
+        <li><code>mail</code>: sending email.</li>
+        <li><code>text-format</code>: running text from a user through one of the site&#8217;s text formats, which are the same filters the kernel uses on content, so a plugin doesn&#8217;t have to write its own HTML cleaner.</li>
+        <li><code>query</code>: running a Gather definition, which is a saved description of a listing, for whoever is viewing the page. The kernel applies their access, the page&#8217;s language and the stage (which keeps unpublished changes out of public view), and gives each row its address.</li>
+        <li><code>vocabulary</code>: creating and listing the plugin&#8217;s own vocabularies, which are sets of terms that content can be tagged with.</li>
       </ul>
 
-      <p>There is no filesystem interface, on purpose. The runtime hand-writes six stubs of WASI (WebAssembly&#8217;s standard system interface) and opens no directories. A plugin that writes to a file descriptor gets <code>ENOSYS</code>, and one that imports any other file function, such as <code>path_open</code>, cannot be instantiated. There is no interface for reaching into another plugin&#8217;s memory, because there is no path from one to another&#8217;s.</p>
+      <p>There is intentionally no filesystem interface. WebAssembly does have a standard system interface, called WASI, but we&#8217;ve only written stubs for six of its functions, and we never open a directory. A plugin that writes to a file descriptor gets <code>ENOSYS</code>, and one that imports any other file function, such as <code>path_open</code>, can&#8217;t be loaded at all. There&#8217;s also no way for a plugin to reach into another plugin&#8217;s memory, though it can call another plugin through <code>plugin-api</code>.</p>
 
-      <h2>The table allowlist has two halves</h2>
+      <h2>Which tables a plugin can use</h2>
 
-      <p>A plugin that declares <code>db</code> has cleared the first gate and met the second one. Every structured call names a table, and a table outside the plugin&#8217;s effective allowlist is rejected before the query is built.</p>
-
-      <p>That effective allowlist is a union of two sets, and only one of them is in the manifest:</p>
+      <p>A plugin that names <code>db</code> in its manifest still can&#8217;t use every table. Each select, insert, update or delete names a table, and if that table isn&#8217;t on the plugin&#8217;s allowlist, the call is rejected before the query is built. There are two ways for a table to get on the list:</p>
 
       <ul>
-        <li><strong>The tables the plugin&#8217;s own migrations create.</strong> The kernel reads the <code>CREATE TABLE</code> statements out of the migration SQL the plugin ships. A plugin owns what it made, and does not declare it.</li>
-        <li><strong>The tables named in <code>db_tables</code>.</strong> <code>db_tables</code> is the explicit extension: the tables a plugin needs to touch that it did not create, which generally means the kernel&#8217;s own tables, or another plugin&#8217;s.</li>
+        <li><strong>The plugin&#8217;s own migrations create it.</strong> The kernel reads the <code>CREATE TABLE</code> statements in the migrations the plugin ships, so a plugin doesn&#8217;t have to list the tables it made.</li>
+        <li><strong>It&#8217;s named in <code>db_tables</code>.</strong> This is where the manifest lists the tables a plugin needs but didn&#8217;t create, which generally means the kernel&#8217;s own tables, or another plugin&#8217;s.</li>
       </ul>
 
-      <p>So <code>db_tables</code> is not the plugin&#8217;s whole reach. A plugin with an empty <code>db_tables</code> whose migrations create three tables reaches those three tables through its structured calls. And a plugin can reach a table another plugin created, which is allowed and is sometimes the only sensible arrangement, but only by writing that table&#8217;s name, or the <code>raw_sql</code> line described below, in a file somebody reviews.</p>
+      <p>So <code>db_tables</code> doesn&#8217;t show you everything a plugin can reach. If it&#8217;s empty, but the plugin&#8217;s migrations create three tables, the plugin can use all three of them. A plugin can also use a table that another plugin created (sometimes that&#8217;s the only sensible way to do it), but it has to either name that table or ask for <code>raw_sql</code>, which I&#8217;ll get to next. Either way, the request is in a file that somebody reviews.</p>
 
-      <p>The plugin that runs this site declares no database access at all. It names no <code>db</code> interface, no tables and no <code>raw_sql</code>. It reads through <code>query</code> to build the front-page listing, the sitemap, llms.txt and the Markdown copy of each documentation page. The one thing it writes is translations, through <code>item-api</code>: the site carries its translations in configuration, and a cron tap copies them into the kernel on each tick.</p>
+      <p>This site&#8217;s own plugin doesn&#8217;t ask for any database access at all. It uses <code>query</code> to read what it needs for the listing on the front page, the sitemap, llms.txt, and the Markdown copy of each documentation page. The only thing it writes is translations, through <code>item-api</code>, as we keep those in the site&#8217;s configuration and the plugin copies them into the kernel each time cron runs.</p>
 
-      <h2>The line that gives some of it back</h2>
+      <h2>Raw SQL</h2>
 
-      <p>Then there is <code>raw_sql</code>. This site&#8217;s plugin does not declare it.</p>
+      <p>If a plugin&#8217;s manifest asks for <code>raw_sql</code>, it can write its own SQL, and the tables it uses aren&#8217;t checked against the allowlist. The kernel does still parse what it sends. It refuses anything that isn&#8217;t exactly one statement of the right kind, or that names one of its protected tables, such as <code>users</code> or <code>roles</code>, and it runs reads in a read-only transaction. But we don&#8217;t claim that we can confine arbitrary SQL by reading it, so giving a plugin <code>raw_sql</code> means you trust it.</p>
 
-      <p>With it, a plugin may call the raw query functions, and what it sends is not checked against the table allowlist. The kernel does parse each raw statement. It refuses anything that is not exactly one statement of the right kind, or that names one of its protected tables, such as <code>users</code> or <code>roles</code>, and it runs a raw read in a read-only transaction. But it does not claim it can confine arbitrary SQL by reading it, and the flag stays a grant of trust to the plugin that holds it.</p>
+      <p>This site&#8217;s plugin used to have it, because the item API couldn&#8217;t do everything that the front page listing needs in a single call. That listing sorts two types of content together, links each post to its URL alias (the readable path it&#8217;s served at), and limits how many it shows. On 0.105.0 the <code>query</code> interface can do all of that, so the listing is now a Gather definition. We moved the sitemap and the documentation over the same way, and then we were able to drop <code>raw_sql</code>.</p>
 
-      <p>This site&#8217;s plugin once held it for a dull reason. Its front-page listing sorts posts of two content types (kinds of content) together and links each post to its URL alias (the readable path it is served at), with a limit on the result, and the structured item API could not do that in a single call. On 0.105.0 the <code>query</code> interface does it: the listing is a Gather definition, and the kernel gives each row its address. The sitemap and documentation reads moved the same way, so the plugin dropped the flag.</p>
-
-      <p>A plugin can declare its way around the table allowlist, but only with a line in its manifest, which sits in the repository and went in through a reviewed change, so you can look up which plugins on a site have that line. The access may end up the same, but no plugin gets broad access that nobody decided to give it.</p>
+      <p>A plugin can use <code>raw_sql</code> to get around the table allowlist, but only with a line in its manifest. Changes to the manifest are reviewed like any others in the repository, so somebody had to agree to that line, and you can look up which of the plugins on a site have it.</p>
 
       <h2>Reading a manifest</h2>
 
-      <p>A plugin&#8217;s manifest is short enough to read in full, and four questions answer most of it. Which host interfaces did it name, and is <code>plugin-api</code> or <code>http</code> among them? Does it ship migrations of its own, and which other tables does it name in <code>db_tables</code>? Does it write anything it did not create? And is <code>raw_sql</code> there, and does the reason hold up?</p>
+      <p>A plugin&#8217;s manifest is short enough to read in full, and there are four things I&#8217;d look for:</p>
 
-      <p>The manifest answers the first two questions on its own and shows whether <code>raw_sql</code> is there. It does not say which of its tables the plugin writes, or why it needs <code>raw_sql</code>, so those take the plugin&#8217;s code, which sits in the repository next to the manifest. And the kernel will not link the plugin to any host interface its manifest does not name.</p>
+      <ul>
+        <li>Which host interfaces does it name, and are <code>plugin-api</code> or <code>http</code> among them?</li>
+        <li>Does it ship migrations of its own, and which other tables does it name in <code>db_tables</code>?</li>
+        <li>Does it write to anything it didn&#8217;t create?</li>
+        <li>Does it ask for <code>raw_sql</code>, and if so, is there a good reason?</li>
+      </ul>
+
+      <p>The manifest will answer the first two (it lists the plugin&#8217;s migrations too), and it will tell you whether <code>raw_sql</code> is there. To find out what the plugin writes to, or why it needs <code>raw_sql</code>, you&#8217;ll have to look at its code, which is in the repository next to the manifest.</p>
     format: filtered_html

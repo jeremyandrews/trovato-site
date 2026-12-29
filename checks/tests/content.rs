@@ -580,31 +580,41 @@ fn about_is_canonical_at_slash_about_and_the_author_path_still_answers() {
     assert!(byline.contains("rel=\"author\" href=\"/about\""));
 }
 
-/// The news post that counts the files in `config/` has to count what is there.
+/// Whether `text` states `claim`, a count and its label, as a whole number:
+/// "15 Gather queries" does not state "5 Gather queries".
+fn states_count(text: &str, claim: &str) -> bool {
+    text.match_indices(claim).any(|(at, _)| {
+        !text[..at]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_ascii_digit())
+    })
+}
+
 #[test]
-fn the_config_inventory_in_the_news_post_matches_config() {
+fn states_count_reads_the_whole_number() {
+    let claim = "5 Gather queries";
+    assert!(states_count("5 Gather queries", claim));
+    assert!(states_count("7 variables, 5 Gather queries, 2", claim));
+    assert!(!states_count("7 variables, 15 Gather queries, 2", claim));
+    assert!(!states_count("7 variables, 6 Gather queries, 2", claim));
+}
+
+/// The news post is dated September 18, 2026 and states the counts `config/` had
+/// then. They stay as published when `config/` grows.
+#[test]
+fn the_news_post_keeps_the_config_counts_it_was_published_with() {
     let post =
         std::fs::read_to_string(config_dir().join("item.0193b000-0001-7000-8000-000000000003.yml"))
             .unwrap();
-    let count = |prefix: &str| {
-        std::fs::read_dir(config_dir())
-            .unwrap()
-            .filter_map(Result::ok)
-            .filter(|e| {
-                let n = e.file_name().to_string_lossy().into_owned();
-                n.starts_with(prefix) && n.ends_with(".yml")
-            })
-            .count()
-    };
-    for (prefix, label) in [
-        ("url_alias.", "URL aliases"),
-        ("menu_link.", "menu links"),
-        ("item.", "content items"),
-        ("gather_query.", "Gather queries"),
+    for claim in [
+        "36 URL aliases",
+        "17 menu links",
+        "22 content items",
+        "5 Gather queries",
     ] {
-        let claim = format!("{} {label}", count(prefix));
         assert!(
-            post.contains(&claim),
+            states_count(&post, claim),
             "the news post does not say \"{claim}\""
         );
     }
@@ -618,7 +628,9 @@ fn the_plugin_post_describes_the_manifest_the_plugin_has() {
     let post =
         std::fs::read_to_string(config_dir().join("item.0193b000-0002-7000-8000-000000000002.yml"))
             .unwrap();
-    assert!(post.contains("This site&#8217;s plugin does not declare it."));
+    assert!(post.contains(
+        "This site&#8217;s own plugin doesn&#8217;t ask for any database access at all."
+    ));
     for stale in [
         "which this site&#8217;s plugin declares",
         "The SDK has no bindings for it yet",

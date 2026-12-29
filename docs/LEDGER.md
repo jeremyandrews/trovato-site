@@ -2770,3 +2770,34 @@ contract is not finished, without naming any of the four. It was left as is.
 
 **Checks.** `cargo test --all`, `npm test`, and `scripts/check-all.sh` against
 one site brought up with `./scripts/run.sh --fresh --proxy`: all 16 gates pass.
+
+## C46: the seven posts and the Italian translation, rewritten
+
+**The change.** All four news posts, all three blog posts and the Italian
+translation of "Twenty fields, one row" have new text, supplied in full in the
+run's prompt and fact checked before it. The whole of `body` or
+`field_body` was replaced in each, and the `summary` of each news post. Titles,
+addresses and publication dates are the same, and `changed` on the seven items
+is the time of the edit. No other page's text changed.
+
+**Dated posts stay as published.** A post describes the site as it was on its
+date. "This site runs on a released Trovato" is dated September 18, 2026 and
+describes a plugin, `trovato_site`, that C39 removed. That is intended, and the
+comment at the top of its file says so for the counts and the findings.
+
+**Tests.** `the_config_inventory_in_the_news_post_matches_config` counted the
+files in `config/` and failed unless the post gave the same numbers, so adding
+a page meant editing a dated post. It is now
+`the_news_post_keeps_the_config_counts_it_was_published_with`, which checks
+that the post still says 36 URL aliases, 17 menu links, 22 content items and 5
+Gather queries. It reads each count as a whole number, so 15 Gather queries does
+not pass for 5, and `states_count_reads_the_whole_number` holds that.
+`the_plugin_post_describes_the_manifest_the_plugin_has` expects the new wording of the sentence about database access, and keeps every check
+for stale strings.
+
+**Comparison.** All eight pages, as served by a fresh local site, were compared
+with the supplied text paragraph by paragraph: zero differences. The dates and
+the order on `/news` and `/blog` are the same as before.
+
+**Screenshots** at 1440 wide of the eight pages, `/news` and `/blog` are in
+`docs/screenshots/c46/`.
