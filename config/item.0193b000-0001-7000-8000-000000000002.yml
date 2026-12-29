@@ -4,13 +4,16 @@ title: The plugin contract is frozen
 language: en
 status: 1
 created: 1784505600
-changed: 1784505600
+changed: 1798524844
 fields:
   body:
     value: |
-      <p>A plugin built today for Trovato, a content management system written in Rust, keeps working on every release before 1.0. Plugins are how you add features to Trovato without changing its core, the kernel, and the plugin contract is what the two agree on. It covers taps, the named points where the kernel calls into a plugin; the manifest, a short file in which a plugin declares what it may reach; host interfaces, the groups of functions the kernel offers a plugin, such as database access or logging; and the SDK and error codes a plugin is built against. All of it is now fixed: releases before 1.0 can add to it, but not break it.</p>
-      <p>The version number stays below 1.0 because the CMS around the contract is not finished. <a href="https://github.com/jeremyandrews/trovato/blob/main/KNOWN-ISSUES.md">KNOWN-ISSUES.md</a> is the list of what is left.</p>
+      <p>If you write a plugin for Trovato today, it will keep working on every release before 1.0. Trovato is a content management system written in Rust, and plugins are how you add features to it without having to change its core, which we call the kernel. The plugin contract, which is everything that plugins and the kernel have agreed on, is now frozen. We can still add to it before 1.0, but we won&#8217;t break anything that&#8217;s already there.</p>
+
+      <p>The contract covers taps (the named points where the kernel calls into a plugin) and the manifest, a short file where each plugin lists what it&#8217;s allowed to use. It also covers what we call host interfaces, which are the groups of functions the kernel offers to plugins for things like talking to the database or writing to the log. The SDK and the error codes that plugins are built against are part of it too.</p>
+
+      <p>The version number is staying below 1.0 for now because the rest of the CMS isn&#8217;t finished yet. We&#8217;re keeping a list of what&#8217;s left in <a href="https://github.com/jeremyandrews/trovato/blob/main/KNOWN-ISSUES.md">KNOWN-ISSUES.md</a>.</p>
     format: filtered_html
   summary:
-    value: Plugins written today keep working on every release before 1.0. What is left to finish is the rest of the CMS.
+    value: A plugin written today will keep working on every release before 1.0, while we finish the rest of the CMS.
     format: plain_text
