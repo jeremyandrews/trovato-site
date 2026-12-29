@@ -1,74 +1,64 @@
 # The news post about how this site is built.
 #
-# The counts in the config paragraph are the contents of `config/` and will go
-# stale if entities are added without touching them. They are deliberately the
-# hand-written set and do not include the mirrored documentation under
-# `config/docs/`, which is generated and would make the number meaningless.
-#
-# The two findings quoted at the end are numbers 1 and 2 in docs/REPORT.md.
-# Their statuses there are re-derived against the tag this site runs, so if a
-# future release fixes one, the post is wrong and REPORT.md is the place that
-# will say so first.
+# The post is dated. Its counts and its findings are the ones published on
+# September 18, 2026, and they stay that way when `config/` grows or a later
+# kernel fixes a finding. The test
+# `the_news_post_keeps_the_config_counts_it_was_published_with` in
+# checks/tests/content.rs holds the counts in place.
 id: '0193b000-0001-7000-8000-000000000003'
 type: news
 title: This site runs on a released Trovato
 language: en
 status: 1
 created: 1789689600
-changed: 1789725600
+changed: 1798524860
 fields:
   body:
     value: |
-      <p>This website runs on Trovato (a content management system written in Rust) exactly as released, so moving it to a new release took a change to one pinned version and a run of the site&#8217;s checks.</p>
+      <p>This website runs on Trovato (a content management system written in Rust) exactly as it was released. We haven&#8217;t patched anything, so to move to a new release we change one version number and run the site&#8217;s checks again.</p>
 
-      <p>A Trovato site can live in its own repository and run beside the kernel, Trovato&#8217;s core. The kernel ships as a published release image, and this site is a separate repository that runs on that image without altering it, so building it never involved cloning the kernel, adding code to it and running the result. The integration is three environment variables and one import command. <code>PLUGINS_DIR</code>, <code>TEMPLATES_DIR</code> and <code>STATIC_DIR</code> are each a search path: a list of directories separated by colons and searched in order. This site sets each to the kernel&#8217;s own directory followed by its own, and a file in a later directory replaces a file of the same name in an earlier one.</p>
+      <p>A Trovato site can live in its own repository. The core of Trovato, which we call the kernel, is published as a release image, and our repository only holds what&#8217;s specific to this site, so we never had to clone the kernel and add our own code to it. Instead, there are three environment variables, <code>PLUGINS_DIR</code>, <code>TEMPLATES_DIR</code> and <code>STATIC_DIR</code>, and each one is a list of directories separated by colons. We set each of them to the kernel&#8217;s own directory followed by ours, and if both have a file with the same name, ours is the one that&#8217;s used. That covers our plugin, our templates and our static files. The only other thing we add is configuration, which has its own import command.</p>
 
-      <p>The site adds four things. Three of them are layered on through those search paths, and the fourth, its configuration, goes in with the kernel&#8217;s config import command.</p>
+      <h2>The plugin</h2>
 
-      <h2>A plugin</h2>
+      <p>A plugin is how you add behavior of your own to a site, such as a new type of content, a listing, or a scheduled job. It&#8217;s a WebAssembly module, and its code only runs when the kernel calls it, at named points that we call taps.</p>
 
-      <p>A plugin is how a site adds behaviour of its own, such as a new kind of content, a listing or a scheduled job. It is a WebAssembly module that implements named extension points, which Trovato calls taps. A plugin&#8217;s code runs only when the kernel calls one of its taps.</p>
+      <p>Ours is named <code>trovato_site</code>, and it&#8217;s about 1,900 lines of Rust. It uses <code>tap_item_info</code> to define the <code>news</code> content type, so this post is stored as a news item. It also builds the list of recent posts on the front page, and makes a sitemap of its own, because the kernel&#8217;s sitemap only has items in it and leaves out listings such as <code>/news</code>. It uses <code>tap_cron</code>, which runs with the kernel&#8217;s scheduled jobs, to keep the Italian translations in the database up to date (more on that below).</p>
 
-      <p>This site&#8217;s plugin is <code>trovato_site</code>, about 1,900 lines of Rust. Through <code>tap_item_info</code> it declares <code>news</code> as a content type (one of the kinds of content the site holds), which is why this post is stored as a news item. The plugin also renders the listing of recent posts on the front page. It builds a sitemap of its own, because the kernel&#8217;s lists items only and leaves out listings such as <code>/news</code>. And each time the kernel runs its scheduled jobs, <code>tap_cron</code> brings the database&#8217;s copy of the site&#8217;s Italian translations into line with the configuration, for reasons explained in &#8220;What it cost&#8221;, below.</p>
+      <p>Every plugin has a manifest that lists what it&#8217;s allowed to use. Ours is only 32 lines long, and about a third of those are comments. It asks for four host interfaces (groups of functions from the kernel), which it uses for logging, reading the site&#8217;s settings, running queries with Gather (Trovato&#8217;s query engine), and reading and writing content through the item API. It doesn&#8217;t ask for any database tables or for raw SQL. If you&#8217;re curious what all of that means, I go through it in <a href="/blog/what-a-plugin-may-reach">What a plugin may reach</a>.</p>
 
-      <p>Its manifest is the file listing what the plugin is allowed to use. It runs to 32 lines, about a third of them comments explaining each choice. It names four host interfaces (groups of kernel functions): logging, site settings, Gather queries and the item API. It names no database tables and does not ask for raw SQL. <a href="/blog/what-a-plugin-may-reach">What a plugin may reach</a> goes through what each of those means and why this one declares what it does.</p>
+      <h2>The templates</h2>
 
-      <h2>Some templates</h2>
+      <p>You can replace any of the kernel&#8217;s templates (the HTML files that turn content into a page) by adding your own with the same name. We&#8217;ve done that with <code>base.html</code> and <code>page.html</code>, which is how this site gets its navigation, its footer, and the metadata in the head of each page. We also have four templates under <code>gather/</code>, one for each of our listing pages.</p>
 
-      <p>A template is an HTML file that turns content into a page. To change one, the site ships its own file with the same name in a directory later in the search path, and the kernel never knows the difference.</p>
+      <p>The documentation has its own template, <code>elements/item--docs.html</code>. Those pages are copied in from Trovato&#8217;s repository, and they&#8217;ve already been turned into HTML by the time they get here, so the template prints that HTML directly (from <code>item.fields.html</code>) and ignores what the kernel has rendered. If it printed both, you&#8217;d get the whole document twice, and one copy would have all of its HTML tags showing.</p>
 
-      <p><code>base.html</code> and <code>page.html</code> replace the kernel&#8217;s own, which is where the site gets its head metadata, its navigation and its footer. The four files under <code>gather/</code> render the site&#8217;s lists of content, one per query in Gather, Trovato&#8217;s query engine. And <code>elements/item--docs.html</code>, which renders every documentation page on this site, ignores the kernel&#8217;s rendered <code>children</code> entirely and reads <code>item.fields.html</code> directly, because the documentation pages are rendered to finished HTML when they are copied in from Trovato&#8217;s repository. Running that HTML through the field pipeline would print the whole document twice, once escaped.</p>
+      <h2>The configuration</h2>
 
-      <h2>A config set</h2>
+      <p>The <code>config/</code> directory holds this site&#8217;s content and settings as text, with a YAML file for each thing. There are 36 URL aliases, 17 menu links, 22 content items, 7 variables (which are stored settings), 5 Gather queries, 2 languages and a role. The documentation adds another 72 files in <code>config/docs/</code>, for 36 pages and their URL aliases. Everything has a stable ID, and for content items, menu links, aliases and roles that&#8217;s a UUID.</p>
 
-      <p>The <code>config/</code> directory holds the site&#8217;s content and settings as text, one YAML file per entity: 36 URL aliases, 17 menu links, 22 content items, 7 variables (stored site settings), 5 Gather queries, 2 languages and a role. Its <code>docs/</code> subdirectory holds 72 more: the 36 documentation pages copied in from Trovato&#8217;s repository, and their 36 URL aliases. Each entity has a stable ID, and the content items, menu links, aliases and role use UUIDs.</p>
+      <p>As it&#8217;s all text, we can review a change to a page in a pull request, the same as we would a change to the code, and then import it into another copy of the site. To be sure that nothing gets lost along the way, CI runs a script on every change (<code>./scripts/check-roundtrip.sh</code>) that exports the configuration from a running site, and checks that everything we have in <code>config/</code> comes back with the same value.</p>
 
-      <p>So the configuration can be exported, reviewed in a pull request like anything else, and imported into the next environment unchanged, which is what the front page means when it says listings are configuration. <code>./scripts/check-roundtrip.sh</code> checks that, CI runs it on every change, and it is one of the site&#8217;s gates, the checks a change has to pass before it goes in: it exports the running site&#8217;s configuration and checks that every key this repository declares comes back with the same value.</p>
+      <h2>The static files</h2>
 
-      <h2>Its own static files</h2>
+      <p>The kernel has a <code>static/</code> directory, and we add another with this site&#8217;s stylesheets (<code>tokens.css</code>, <code>site.css</code> and <code>code.css</code>), its fonts (Inter and JetBrains Mono), its logos and illustrations, and <code>passkey-login.js</code>. The fonts are in our repository so your browser doesn&#8217;t have to fetch them from somebody else&#8217;s CDN. Nothing else comes from another website either, at least on the pages we check. That&#8217;s done with <code>npm run shoot</code>, which loads one page of each kind, records every request, and fails the build if any of them leave this site.</p>
 
-      <p>The kernel ships a <code>static/</code> of its own, so the site&#8217;s entry in <code>STATIC_DIR</code> comes second and its files win by name: <code>tokens.css</code> and <code>site.css</code> for the theme, <code>code.css</code> for the syntax colours, Inter and JetBrains Mono, the brand SVGs, the generated illustrations, and <code>passkey-login.js</code>.</p>
+      <h2>What we found</h2>
 
-      <p>The fonts live here, in the repository, instead of being fetched from anybody&#8217;s content delivery network. On every page that the gate below checks, nothing else is fetched from another origin either. <code>npm run shoot</code> is that gate: it loads one page of each kind, records every request, and fails the build if one of them leaves this site.</p>
+      <p>Building this site turned up twenty-two things that were either wrong with the kernel or missing from it. They&#8217;re all listed in <code>docs/REPORT.md</code> in the site&#8217;s repository, and we went back through the list on 0.102.0. Three had been fixed, eighteen were still open, and there was one we couldn&#8217;t reproduce. Where we could work around a problem, we did it in this site&#8217;s own files and wrote it down, without patching the kernel.</p>
 
-      <h2>What it cost</h2>
+      <p>One of the problems is that, on 0.102.0, the kernel limits how quickly you can load static files, as though they were API calls. It allows 100 requests a minute from each IP address, after which you get a 429 error, and there&#8217;s no setting to change it. A page here loads about ten files, so after ten or so pages in a minute, your fonts would stop loading. We ran into the limit ourselves while testing, both in the accessibility checks and when crawling the site. To keep our visitors from hitting it, we have a proxy (a small web server) in front of the kernel that serves this site&#8217;s static files, so the only ones the kernel still has to serve are the few that it ships itself.</p>
 
-      <p>Building this site found twenty-two things wrong with or missing from the kernel. They are listed in <code>docs/REPORT.md</code> in the site&#8217;s repository, each with its status re-derived against the release the site now runs: three fixed at 0.102.0, eighteen still open, and one that could not be reproduced and is recorded as such.</p>
+      <p>Another was that the kernel had no way to save a translation. You could import one with the rest of the configuration, but it was stored in the wrong place, so when the kernel went to display the page it found a language code where the text should have been, and displayed nothing. We got around that one by having our plugin save the translations each time <code>tap_cron</code> runs. It&#8217;s since been fixed in 0.105.0, where you can import a translation (as an <code>item_translation</code>), save one from the admin pages, or have a plugin save one through the item API, which is how ours now copies them in from our configuration.</p>
 
-      <p>Where the site could work around one, it did so in its own layer, with no patch to the kernel, and every one is written down.</p>
+      <h2>Moving to a new release</h2>
 
-      <p>One finding is that static assets are rate-limited as though they were API calls, at 100 requests per minute per address, with no configuration to change it. The 101st request for a stylesheet returns 429. A page here pulls about ten subresources, so a reader gets roughly ten pages in before their fonts stop loading. The site&#8217;s answer is a front proxy, a small web server in front of the kernel that receives every request first. It serves the site&#8217;s own files under <code>/static</code>, so the kernel sees only the few static requests for files it ships itself. The site&#8217;s accessibility pass and its crawl both hit the limit while checking this release.</p>
+      <p>We built this site on 0.101.0, and to move it to 0.102.0 we changed the version number and ran all of our checks. The plugin compiled without us having to change a line of its code. With three of our twenty-two problems fixed, we were also able to undo three workarounds. The footer had a hardcoded link to the Italian site on every page, and that&#8217;s now a real language switcher on each page that has a translation. Four of the Italian pages had a paragraph of handwritten links between the two languages at the bottom, which we took out. And we no longer had to hold back the Italian front page, which we&#8217;d written three weeks earlier (the kernel couldn&#8217;t display it before 0.102.0).</p>
 
-      <p>Another was that nothing in the kernel could write a content translation. Configuration import stored the translations as one map keyed by language inside the item&#8217;s own fields, where the renderer found a language code instead of a value and rendered nothing. On 0.105.0 that is fixed three ways: configuration import has an <code>item_translation</code> entity, the administrative translation screens save, and a plugin can save a translation through the item API. This site still keeps its translations in configuration, and its plugin&#8217;s <code>tap_cron</code> saves them through the item API.</p>
+      <p>The new release also turned up seven problems that weren&#8217;t on our original list. In most of them the kernel works something out, such as which language a page is in or which translations it has, but doesn&#8217;t pass it all the way along to the theme, and we had to find our own way around some of those as well.</p>
 
-      <h2>What that buys</h2>
-
-      <p>Because the kernel image is the published one, unchanged, and everything this site does is a file in a search path or a row in a config set, moving this site from 0.101.0 to 0.102.0 was a change to a pinned version and a run of the gates. The plugin compiled against the new kernel without a line changing, and three of the twenty-two findings were fixed, which meant three workarounds could be undone: a hardcoded Italian link in the footer of every page became a real per-page switcher on every page that has a translation, a paragraph of hand-written cross-language links came off the bottom of four Italian pages, and the Italian front page, written three weeks earlier and deliberately held back because nothing would have read it, went in.</p>
-
-      <p>The move to 0.102.0 also turned up seven things that were not on the original list at all, most of them places where the new release works something out, such as a page&#8217;s language or its translations, but does not pass it all the way to the theme that has to use it. Some of those needed answers of their own. Neither building the site on 0.101.0 nor moving it to 0.102.0 required touching the kernel, so there was no patch to unpick.</p>
-
-      <p>The site&#8217;s own repository is <a href="https://github.com/jeremyandrews/trovato-site">jeremyandrews/trovato-site</a>, including the report and the build log.</p>
+      <p>Everything is in <a href="https://github.com/jeremyandrews/trovato-site">this site&#8217;s repository</a>, including the report and the build log.</p>
     format: filtered_html
   summary:
-    value: This site runs on a released Trovato with no patches to Trovato’s core, and building it turned up twenty-two findings about the kernel.
+    value: We built this site on a released Trovato without patching it, and found twenty-two problems along the way.
     format: plain_text

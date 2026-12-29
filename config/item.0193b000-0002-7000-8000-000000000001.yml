@@ -6,10 +6,13 @@ title: Twenty fields, one row
 language: en
 status: 1
 created: 1785110400
-changed: 1785110400
+changed: 1798524860
 fields:
   field_body:
     value: |
-      <p>Trovato is a content management system written in Rust. In Trovato a site builder defines a content type, a kind of content such as an article, by adding fields to it. No code is needed. Trovato calls one piece of content an item.</p>
-      <p>Each item is one row in the database. A few things every item has, such as its title and its author, are ordinary columns. Every other field lives in one JSONB column (PostgreSQL&#8217;s JSON type). So twenty fields are twenty keys in that column, and loading the item is one indexed query. Adding a field to a content type changes no database schema. Trovato also keeps each saved version of an item as a revision you can go back to: every save through the editor or the item API (Trovato&#8217;s functions for reading and writing content) writes one. And on the content types a site chooses, an editor can save a draft that visitors don&#8217;t see until it is published.</p>
+      <p>In Trovato (a content management system written in Rust), each piece of content is called an item, and an item is always a single row in the database, no matter how many fields you give it. You choose the fields by defining a content type, such as an article, and adding whatever fields it needs, without having to write any code.</p>
+
+      <p>A few things that every item has, such as its title and its author, are stored in ordinary columns. Everything else goes into one more column, which uses PostgreSQL&#8217;s JSONB type. If your content type has twenty fields, that&#8217;s twenty keys inside that one column, and we can load the whole item with a single indexed query. You can also add another field later on without changing the database schema.</p>
+
+      <p>Every time you save an item, whether from the editor or through the item API (the functions Trovato provides for reading and writing content), we keep that version as a revision, so you can go back to it later. You can also decide, for each content type, whether an editor can save a draft, which visitors won&#8217;t see until it&#8217;s published.</p>
     format: filtered_html
