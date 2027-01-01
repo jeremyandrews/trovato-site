@@ -4,27 +4,23 @@ title: Community
 language: en
 status: 1
 created: 1785542400
-changed: 1785542400
+changed: 1798846521
 fields:
   body:
     value: |
-      <p>Trovato, a content management system written in Rust, is open source, and you&#8217;re welcome to help build it.</p>
+      <p>Trovato, a content management system written in Rust, is open source. We encourage you to help improve it.</p>
 
       <h2>Contributing</h2>
 
-      <p><a href="/learn/contributing">CONTRIBUTING.md</a> has the details; this is the short version. Issues and pull requests go to <a href="https://github.com/jeremyandrews/trovato">the repository</a>. Open an issue before starting anything larger than a bug fix. Run <code>./scripts/pre-commit-check.sh</code> before you submit. If you touch a shared test fixture, also run the full <code>cargo test --all</code> against one database, which catches test interference that CI&#8217;s three shards can miss.</p>
+      <p>Issues and pull requests go to <a href="https://github.com/jeremyandrews/trovato">the repository</a>. Open an issue before starting anything larger than a bug fix. Run <code>./scripts/pre-commit-check.sh</code> before you submit. If you touch a shared test fixture, also run the full <code>cargo test --all</code> against one database, which catches test interference that CI&#8217;s three shards can miss. Review <a href="/learn/contributing">CONTRIBUTING.md</a> for more. </p>
 
       <h2>How Trovato is built</h2>
 
-      <p>Trovato is written with substantial AI assistance. The maintainer decides what gets built and why, and reviews what&#8217;s written.</p>
-
-      <p>Because so much of the code is written this way, the tests and CI checks are stricter than they would otherwise be. The security audits so far were done in-house, and there hasn&#8217;t been an outside audit yet; <a href="/learn/known-issues">Known issues</a> has the details. Contributions written with AI help are welcome and held to the same standard as any other, and CONTRIBUTING.md covers what&#8217;s asked of them.</p>
-
-      <p>Using AI makes no claim about the code&#8217;s quality, and a bug counts the same whoever or whatever wrote it.</p>
+      <p>Trovato has been written with substantial AI assistance. We leverage comprehensive tests and CI checks to avoid regressions.</p>
 
       <h2>Code of conduct</h2>
 
-      <p>Trovato has a <a href="/learn/code-of-conduct">code of conduct</a>, and the maintainer enforces it. Reports go to the address in that document. If you&#8217;re not sure something is worth reporting, report it.</p>
+      <p>Trovato has a <a href="/learn/code-of-conduct">code of conduct</a>. Reports go to the address in that document. If you&#8217;re not sure something is worth reporting, report it.</p>
 
       <h2>Reporting a security problem</h2>
 

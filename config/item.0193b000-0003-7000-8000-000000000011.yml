@@ -4,7 +4,7 @@ title: Fast at any scale
 language: en
 status: 1
 created: 1785542400
-changed: 1785542400
+changed: 1798846521
 fields:
   body:
     value: |
@@ -16,7 +16,7 @@ fields:
 
       <p>Adding a field changes nothing about how that read works.</p>
 
-      <p>Plugins run compiled to WebAssembly inside the kernel rather than as separate services, so a page built from several plugins still renders in one process, one request. The design holds at ten pages, and it holds at ten million.</p>
+      <p>Plugins run compiled to WebAssembly inside the kernel rather than as separate services, so a page built from several plugins still renders in one process, one request. Automatic performance tests confirm that Trovato pages load quickly on sites with only ten pages, as well on sites with ten million pages.</p>
 
-      <p><a href="/learn/design-architecture">The architecture</a> walks through the rest of it.</p>
+      <p>Read on to learn more about <a href="/learn/design-architecture">the Trovato architecture</a>.</p>
     format: filtered_html

@@ -2801,3 +2801,40 @@ the order on `/news` and `/blog` are the same as before.
 
 **Screenshots** at 1440 wide of the eight pages, `/news` and `/blog` are in
 `docs/screenshots/c46/`.
+
+## C47: the live edits to four pages, kept in the repository
+
+**The change.** Jeremy edited four English pages on https://trovato.rs, and the
+repository did not have those edits, so the next load from it would have erased
+them. They are here now. The source is a config export of the live site from
+2027-01-01, read and not changed. The four live pages, read signed out on
+2027-01-02, had no edit newer than that export.
+
+- `/why` and `/get-started`, English: his edited sentences, together with the
+  text about 1.0 that C28 wrote and the live site does not have yet. "The rest
+  is still moving." is gone from `/get-started`.
+- `/it/why` and `/it/get-started`: the matching sentences in Italian.
+- `/community` and `/performance`, English only: his wording as it is on the
+  live site. The Italian versions still translate the text before his edits.
+
+`changed` on the four items is the time of the edit. No other page's text
+changed.
+
+**The live site is loaded separately.** Nothing here changes
+https://trovato.rs. It keeps its own text until somebody loads this config.
+
+**Left out.** The live site strips `figure` tags and turns bare addresses into
+links. That is its text filter, not an edit, so the figures stay as they were.
+
+**A claim to check.** `/performance` now says that automatic performance tests
+confirm fast pages at ten million pages. `docs/LAUNCH.md` says no benchmark has
+been run. The sentence is Jeremy's and is copied as he wrote it.
+
+**Tests.** `WHY_OPENERS` in `scripts/front-check.mjs` quotes the first
+paragraph of `/why` and `/it/why`, and now quotes the new ones. The comparison
+is the same: plain text, character for character.
+
+**Checks.** `npm test` and all 16 gates of `scripts/check-all.sh` pass, with
+the gates run side by side against four fresh local sites. All six pages, as
+served locally, were compared with the agreed text paragraph by paragraph: zero
+differences.
