@@ -2827,8 +2827,15 @@ https://trovato.rs. It keeps its own text until somebody loads this config.
 links. That is its text filter, not an edit, so the figures stay as they were.
 
 **A claim to check.** `/performance` now says that automatic performance tests
-confirm fast pages at ten million pages. `docs/LAUNCH.md` says no benchmark has
-been run. The sentence is Jeremy's and is copied as he wrote it.
+confirm pages load quickly at ten pages and at ten million. The sentence is
+Jeremy's and is copied as he wrote it. The kernel's
+`docs/performance/BASELINE.md`, measured 2026-12-09 to 2026-12-11, supports it
+in part. At 10 million items, for a visitor with warm caches, the median was 21
+ms for an item page, 40 ms for the front page and 427 ms for a tag listing. The
+signed in content list took 17.5 seconds and had failed requests, search failed
+149 times in 150, and every target the baseline set was missed. Its smallest
+site had 10 thousand items, not ten. `docs/LAUNCH.md` still says that nothing
+has been measured.
 
 **Tests.** `WHY_OPENERS` in `scripts/front-check.mjs` quotes the first
 paragraph of `/why` and `/it/why`, and now quotes the new ones. The comparison
