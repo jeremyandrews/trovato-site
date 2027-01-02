@@ -2833,9 +2833,9 @@ Jeremy's and is copied as he wrote it. The kernel's
 in part. At 10 million items, for a visitor with warm caches, the median was 21
 ms for an item page, 40 ms for the front page and 427 ms for a tag listing. The
 signed in content list took 17.5 seconds and had failed requests, search failed
-149 times in 150, and every target the baseline set was missed. Its smallest
-site had 10 thousand items, not ten. `docs/LAUNCH.md` still says that nothing
-has been measured.
+149 times in 150, and every response time target at that size was missed. The
+smallest site had 10 thousand items, not ten. `docs/LAUNCH.md` still says that
+nothing has been measured.
 
 **Tests.** `WHY_OPENERS` in `scripts/front-check.mjs` quotes the first
 paragraph of `/why` and `/it/why`, and now quotes the new ones. The comparison
