@@ -4,11 +4,11 @@ title: Get started
 language: en
 status: 1
 created: 1785542400
-changed: 1798100480
+changed: 1798846521
 fields:
   body:
     value: |
-      <p>Trovato is a content management system written in Rust, and there are two ways in: Docker gets you a running site without installing Rust, and building from source is the way to go if you plan to change Trovato itself.</p>
+      <p>Trovato is a content management system written in Rust. There are two ways to get started: use Docker for a running site without installing Rust, or build from source if you plan to change Trovato itself.</p>
 
       <h2>With Docker</h2>
 
@@ -19,14 +19,14 @@ fields:
       cp .env.example .env
       docker compose --profile full up</code></pre>
 
-      <p>Open <code>http://localhost:3001</code> and follow the installer. It asks for an administrator account and a site name, and then the site&#8217;s yours.</p>
+      <p>Open <code>http://localhost:3001</code> and follow the installer. It will require you to define an administrator account and a site name.</p>
 
       <figure>
       <img src="/static/docs/images/part-01/installer-welcome.png" width="1200" height="800" alt="The installer's welcome step, confirming PostgreSQL and Redis are connected and migrations have run, with a continue button.">
       <figcaption>The installer&#8217;s first screen, from <a href="/learn/tutorial-01-hello-trovato">the tutorial</a>: your databases, checked, before it asks you for anything.</figcaption>
       </figure>
 
-      <p>The <code>full</code> profile is what starts the Trovato container. Without it, <code>docker compose up</code> starts only PostgreSQL and Redis, which is what you want when you run the server natively on port 3000.</p>
+      <p>The <code>full</code> profile is what starts the Trovato container. Without it, <code>docker compose up</code> starts only PostgreSQL and Redis (allowing you to manually run the server on port 3000).</p>
 
       <h2>From source</h2>
 
@@ -45,7 +45,7 @@ fields:
 
       <h2>Before you rely on it</h2>
 
-      <p>Trovato isn&#8217;t at 1.0 yet. The plugin contract, what plugins and Trovato&#8217;s core agree on, is frozen, so a plugin you write now keeps working on every release before 1.0. The rest is still moving. The plugin registry isn&#8217;t open yet, so you install a plugin from a directory. Migrations only move forward by design, so back up before every upgrade.</p>
+      <p>Trovato isn&#8217;t at 1.0 yet. The plugin contract, what plugins and Trovato&#8217;s core agree on, is frozen, so a plugin you write now keeps working on every release before 1.0. The plugin registry isn&#8217;t open yet, so you install a plugin from a directory. Migrations only move forward by design, so back up before every upgrade.</p>
 
       <p><a href="/learn/known-issues">Known issues</a> lists what&#8217;s missing, and <a href="/why">Why Trovato</a> explains the design. Read both before you put a site you care about on it.</p>
     format: filtered_html

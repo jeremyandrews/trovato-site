@@ -201,12 +201,14 @@ export function crossPageProblems(enHtml, itHtml) {
 }
 
 // The first paragraph of /why and /it/why, as Jeremy wrote them on
-// 2026-12-09 (C36). A reader new to Trovato meets what it is, why Rust, and
-// what it keeps from Drupal before any word about storage. Compared as plain
-// text, character for character: the config writes them exactly as given.
+// 2026-12-09 (C36), with the sentence about the compiler as he
+// shortened it on the live site (C47). A reader new to Trovato meets what it
+// is, why Rust, and what it keeps from Drupal before any word about storage.
+// Compared as plain text, character for character: the config writes them
+// exactly as given.
 export const WHY_OPENERS = {
-  en: "Trovato is a content management system inspired by Drupal, the open source CMS that has run large websites for more than twenty years. It is written in Rust, a language whose compiler rejects the memory safety bugs behind many security holes. The same compiler checks every change to Trovato's Rust code, today and years from now, and catches many mistakes before they ship. Trovato keeps Drupal's way of building a site from content types, modules (Trovato calls them plugins) and listings, and modernizes them, starting with how content is stored.",
-  it: "Trovato è un sistema di gestione dei contenuti ispirato a Drupal, il CMS open source che da più di vent'anni fa funzionare grandi siti web. È scritto in Rust, un linguaggio il cui compilatore rifiuta gli errori di sicurezza della memoria all'origine di molte falle di sicurezza. Lo stesso compilatore controlla ogni modifica al codice Rust di Trovato, oggi e tra molti anni, e intercetta molti errori prima che arrivino in produzione. Trovato mantiene il modo di Drupal di costruire un sito a partire da tipi di contenuto, moduli (Trovato li chiama plugin) ed elenchi, e li modernizza, a cominciare da come vengono conservati i contenuti.",
+  en: "Trovato is a content management system inspired by Drupal, the open source CMS that has run large websites for more than twenty years. It is written in Rust, a language whose compiler rejects the memory safety bugs behind many security holes. The same compiler checks every change to Trovato's Rust code and catches many mistakes before they ship. Trovato keeps Drupal's way of building a site from content types, modules (Trovato calls them plugins) and listings, and modernizes them, starting with how content is stored.",
+  it: "Trovato è un sistema di gestione dei contenuti ispirato a Drupal, il CMS open source che da più di vent'anni fa funzionare grandi siti web. È scritto in Rust, un linguaggio il cui compilatore rifiuta gli errori di sicurezza della memoria all'origine di molte falle di sicurezza. Lo stesso compilatore controlla ogni modifica al codice Rust di Trovato e intercetta molti errori prima che arrivino in produzione. Trovato mantiene il modo di Drupal di costruire un sito a partire da tipi di contenuto, moduli (Trovato li chiama plugin) ed elenchi, e li modernizza, a cominciare da come vengono conservati i contenuti.",
 };
 
 /** The first paragraph inside <main>, as plain text; null when there is none. */
